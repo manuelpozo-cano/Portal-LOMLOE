@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portal LOMLOE - Colegio La Hispanidad</title>
+  <!-- Firebase SDK (App, Auth y Firestore) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card-bg: #ffffff;
+      --text: #0f172a;
+      --border: #e2e8f0;
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      padding: 24px 16px;
+      line-height: 1.5;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+    }
+    .container { max-width: 820px; width: 100%; }
+    .header-section { text-align: center; margin-bottom: 22px; padding-top: 6px; }
+    .header-section h1 {
+      color: #0f172a;
+      font-size: 2.15rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    .header-section p { color: #64748b; font-size: 1rem; font-weight: 500; }
+
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid #bae6fd;
+    }
+    .sync-badge.ok { background: #dcfce7; color: #15803d; border-color: #bbf7d0; }
+    .sync-badge.warn { background: #fef3c7; color: #b45309; border-color: #fde68a; }
+    .sync-badge.err { background: #fee2e2; color: #b91c1c; border-color: #fca5a5; }
+
+    /* Caja de Login con Google */
+    .login-container {
+      max-width: 440px;
+      margin: 0 auto;
+      background: var(--card-bg);
+      padding: 32px 26px;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+    .login-container h3 {
+      color: #1e293b;
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+    .login-container p.sub {
+      color: #64748b;
+      font-size: 0.88rem;
+      margin-bottom: 22px;
+    }
+    .btn-google {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      width: 100%;
+      padding: 13px 18px;
+      border-radius: 10px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #1e293b;
+      font-weight: 700;
+      font-size: 0.96rem;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+      transition: all 0.15s ease;
+    }
+    .btn-google:hover {
+      background: #f8fafc;
+      border-color: var(--primary);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 14px rgba(2, 132, 199, 0.12);
+    }
+    .btn-google:disabled { opacity: 0.6; cursor: not-allowed; }
+    .login-error {
+      margin-top: 16px;
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid #fca5a5;
+      padding: 10px 12px;
+      border-radius: 9px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      display: none;
+      text-align: left;
+    }
+
+    /* Barra de Administrador */
+    .admin-bar {
+      display: none;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #ffffff;
+      border-radius: 14px;
+      padding: 15px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.15);
+      border: 1px solid #334155;
+    }
+    .admin-bar-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .admin-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #f59e0b;
+      color: #0f172a;
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .admin-select-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .admin-select-row select {
+      flex: 1;
+      min-width: 240px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 0.9rem;
+      font-weight: 600;
+      outline: none;
+      cursor: pointer;
+    }
+    .admin-select-row select:focus { border-color: #38bdf8; }
+    .btn-admin-mine {
+      background: #38bdf8;
+      color: #0f172a;
+      border: none;
+      padding: 9px 13px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: filter 0.15s;
+    }
+    .btn-admin-mine:hover { filter: brightness(1.08); }
+
+    #panelHerramientas { display: none; max-width: 820px; margin: 0 auto; }
+    .user-welcome {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .user-welcome h2 { font-size: 1.35rem; color: #0f172a; font-weight: 800; }
+    .role-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 7px;
+    }
+    .role-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+    .role-dept { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
+    .role-tutor { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; }
+    .role-pt { background: #ede9fe; color: #6d28d9; border: 1px solid #ddd6fe; }
+    .role-sub { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
+
+    .btn-logout {
+      background: #ef4444;
+      color: #ffffff;
+      border: none;
+      padding: 8px 15px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.85rem;
+      transition: background 0.2s;
+    }
+    .btn-logout:hover { background: #dc2626; }
+    .btn-reset {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid #fca5a5;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-reset:hover { background: #dc2626; color: #ffffff; }
+
+    .grid-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+    }
+    .tool-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px 18px;
+      text-align: center;
+      text-decoration: none;
+      color: var(--text);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 205px;
+      position: relative;
+    }
+    .tool-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 20px rgba(2, 132, 199, 0.12);
+      border-color: var(--primary);
+    }
+    .tool-card.pendientes-card { border-top: 4px solid #f59e0b; }
+    .tool-card.informes-card { border-top: 4px solid #0284c7; }
+    .tool-card.informes-card:hover {
+      border-color: #0369a1;
+      box-shadow: 0 12px 20px rgba(2, 132, 199, 0.14);
+    }
+    .tool-card.pendientes-card:hover {
+      border-color: #d97706;
+      box-shadow: 0 12px 20px rgba(217, 119, 6, 0.14);
+    }
+    .card-pill {
+      margin-top: 10px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      background: #fef3c7;
+      color: #b45309;
+      border: 1px solid #fde68a;
+    }
+    .tool-icon { font-size: 2.7rem; margin-bottom: 10px; }
+    .tool-title { font-size: 1.12rem; font-weight: 800; margin-bottom: 7px; color: #1e293b; }
+    .tool-desc { font-size: 0.85rem; color: #64748b; line-height: 1.45; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="header-section">
+    <h1><span>🎓</span> Portal LOMLOE</h1>
+    <p>Colegio La Hispanidad</p>
+    <div id="syncBadge" class="sync-badge">⏳ Verificando sesión docente...</div>
+  </div>
+
+  <!-- Pantalla de acceso con Google -->
+  <div id="panelLogin" class="login-container" style="display:none;">
+    <h3>Acceso al Cuaderno Docente</h3>
+    <p class="sub">Inicia sesión con tu cuenta corporativa <strong>@colegiolahispanidad.es</strong></p>
+
+    <button id="btnGoogleLogin" onclick="iniciarSesionConGoogle()" class="btn-google">
+      <svg width="20" height="20" viewBox="0 0 48 48">
+        <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+        <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+        <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+        <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+      </svg>
+      <span>Entrar con Google (@colegiolahispanidad.es)</span>
+    </button>
+
+    <div id="loginErrorBox" class="login-error"></div>
+  </div>
+
+  <!-- Panel principal de herramientas -->
+  <div id="panelHerramientas">
+    <!-- Barra exclusiva de Administrador -->
+    <div id="adminBar" class="admin-bar">
+      <div class="admin-bar-top">
+        <span class="admin-tag">🛡️ Modo Administrador · Supervisión de Claustro</span>
+        <span id="adminStatusText" style="font-size:0.8rem; color:#cbd5e1;">Viendo tu espacio personal</span>
+      </div>
+      <div class="admin-select-row">
+        <select id="adminTeacherSelect" onchange="cambiarPerfilSupervisado(this.value)"></select>
+        <button onclick="volverAMiPerfilAdmin()" class="btn-admin-mine">👤 Volver a mi perfil</button>
+      </div>
+    </div>
+
+    <div class="user-welcome">
+      <div>
+        <h2 id="bienvenidaProfe">Bienvenido</h2>
+        <p style="color:#64748b; font-weight:600; font-size:0.9rem;" id="subtituloProfe">Selecciona el módulo de trabajo</p>
+        <div id="badgesRolProfe" class="role-badges"></div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button onclick="limpiarEntornoVirgen()" class="btn-reset">🧹 Reset Caché</button>
+        <button onclick="cerrarSesion()" class="btn-logout">🚪 Cerrar Sesión</button>
+      </div>
+    </div>
+
+    <div class="grid-cards">
+      <a href="seguimiento.html" class="tool-card">
+        <div class="tool-icon">📋</div>
+        <div class="tool-title">Cuaderno de Seguimiento</div>
+        <div class="tool-desc">Matriz criterial completa, sábana multi-asignatura y fichas individuales de alumnos.</div>
+      </a>
+      <a href="evaluador_directo.html" class="tool-card">
+        <div class="tool-icon">📝</div>
+        <div class="tool-title">Evaluador Directo</div>
+        <div class="tool-desc">Calificación directa por criterios oficiales LOMLOE, ponderación de exámenes y pruebas.</div>
+      </a>
+      <a href="evaluador_sda.html" class="tool-card">
+        <div class="tool-icon">📁</div>
+        <div class="tool-title">Gestor de SdAs</div>
+        <div class="tool-desc">Diseño de rúbricas por criterios y evaluación por niveles de Situaciones de Aprendizaje.</div>
+      </a>
+      <a href="pendientes.html" class="tool-card pendientes-card">
+        <div class="tool-icon">📌</div>
+        <div class="tool-title">Gestión de Pendientes</div>
+        <div class="tool-desc">Calificación (0–10) y seguimiento de materias de cursos anteriores por departamento, tutoría y PT.</div>
+        <div id="badgePendientesCard" class="card-pill" style="display:none;"></div>
+      </a>
+      <a href="informes.html" class="tool-card informes-card">
+        <div class="tool-icon">📄</div>
+        <div class="tool-title">Boletines e Informes</div>
+        <div class="tool-desc">Boletines individuales y grupales por trimestre, copia directa para Séneca/iPasen y planes de recuperación.</div>
+      </a>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Configuración oficial Firebase - Proyecto: evaluador-eso-lomloe
+  const firebaseConfig = {
+    apiKey: "AIzaSyAFolcRjd3OxgvSYPvgpZD67lIxaIwRjK4",
+    authDomain: "evaluador-eso-lomloe.firebaseapp.com",
+    projectId: "evaluador-eso-lomloe",
+    storageBucket: "evaluador-eso-lomloe.firebasestorage.app",
+    messagingSenderId: "557691770692",
+    appId: "1:557691770692:web:4ef51e8c851b039dca2911"
+  };
+
+  firebase.initializeApp(firebaseConfig);
+  const auth = firebase.auth();
+  const db = firebase.firestore();
+
+  // Correos de Administradores con acceso a todo el claustro
+  const ADMIN_EMAILS = [
+    "manuel.pozo@colegiolahispanidad.es"
+  ];
+
+  // Listado oficial de profesorado con puente (legacyEmail) para conservar datos previos en Firestore
+  const PROFESORADO_INDEX = [
+    {
+      email: "manuel.pozo@colegiolahispanidad.es",
+      legacyEmail: "mpozo@colegiolahispanidad.es",
+      sustitutoEmail: null,
+      nombre: "Manuel Pozo Cano",
+      etiqueta: "Manuel Pozo Cano (Tecnología / Digitalización)",
+      icono: "🧑‍🏫",
+      departamento: "Tecnología y Digitalización",
+      areasBase: ["TYD", "DIG", "CYR"],
+      tutoria: "4ºB",
+      rolPT: false
+    },
+    {
+      email: "leandro.flores@colegiolahispanidad.es",
+      legacyEmail: "leandro_flores@colegiolahispanidad.es",
+      sustitutoEmail: null,
+      nombre: "Leandro Joaquín Flores Pérez",
+      etiqueta: "Leandro Joaquín Flores Pérez (Educación Física)",
+      icono: "🏃",
+      departamento: "Educación Física",
+      areasBase: ["EFI"],
+      tutoria: "1ºA",
+      rolPT: false
+    },
+    {
+      email: "carmen.gomez@colegiolahispanidad.es",
+      legacyEmail: "carmen_gomez@colegiolahispanidad.es",
+      sustitutoEmail: null,
+      nombre: "Mª del Carmen Gómez Rodríguez",
+      etiqueta: "Mª del Carmen Gómez Rodríguez (Geo e Hist / Economía)",
+      icono: "🌍",
+      departamento: "Geografía e Historia / Economía",
+      areasBase: ["GEH", "ECE", "IAE", "ACC", "VCE"],
+      tutoria: "4ºA",
+      rolPT: false
+    },
+    {
+      email: "cristina.baez@colegiolahispanidad.es",
+      legacyEmail: "cristina_baez@colegiolahispanidad.es",
+      sustitutoEmail: null,
+      nombre: "Cristina Báez Garrido",
+      etiqueta: "Cristina Báez Garrido (PT / Orientación y Apoyo)",
+      icono: "🤝",
+      departamento: "PT / Orientación y Apoyo",
+      areasBase: ["LCL","MAT","MAA","MAB","BYG","FYQ","GEH","ING","FRA2","TYD","CYR","DIG","EFI","EPV","MUS","REL","VCE","OYD","IAE","ECE","ACC","ATEDU"],
+      tutoria: null,
+      rolPT: true
+    },
+    {
+      email: "ramon.calles@colegiolahispanidad.es",
+      legacyEmail: "ramon_calles@colegiolahispanidad.es",
+      sustitutoEmail: null,
+      nombre: "Ramón Calles Rodríguez",
+      etiqueta: "Ramón Calles Rodríguez (Matemáticas)",
+      icono: "📐",
+      departamento: "Matemáticas",
+      areasBase: ["MAT", "MAA", "MAB"],
+      tutoria: "2ºA",
+      rolPT: false
+    },
+    {
+      email: "ana.palma@colegiolahispanidad.es",
+      legacyEmail: "ana_palma@colegiolahispanidad.es",
+      sustitutoEmail: null,
+      nombre: "Ana Mª Palma Morgado",
+      etiqueta: "Ana Mª Palma Morgado (Matemáticas)",
+      icono: "📊",
+      departamento: "Matemáticas",
+      areasBase: ["MAT", "MAA", "MAB"],
+      tutoria: "3ºB",
+      rolPT: false
+    },
+    {
+      email: "rocio.arias@colegiolahispanidad.es",
+      legacyEmail: "rocio_arias@colegiolahispanidad.es",
+      sustitutoEmail: null,
+      nombre: "Rocío Arias Márquez",
+      etiqueta: "Rocío Arias Márquez (Lengua Castellana / Francés)",
+      icono: "📚",
+      departamento: "Lengua Castellana / Francés",
+      areasBase: ["LCL", "OYD", "FRA2"],
+      tutoria: "1ºB",
+      rolPT: false
+    },
+    {
+      email: "marta.garcia@colegiolahispanidad.es",
+      legacyEmail: "marta_garcia@colegiolahispanidad.es",
+      sustitutoEmail: null,
+      nombre: "Marta García Valle",
+      etiqueta: "Marta García Valle (Lengua / Valores / Oratoria)",
+      icono: "📖",
+      departamento: "Lengua / Valores / Economía",
+      areasBase: ["LCL", "OYD", "VCE", "IAE", "ECE"],
+      tutoria: null,
+      rolPT: false
+    },
+    {
+      email: "isabel.riquelme@colegiolahispanidad.es",
+      legacyEmail: "isabel_riquelme@colegiolahispanidad.es",
+      sustitutoEmail: null,
+      nombre: "Isabel Riquelme Llompart",
+      etiqueta: "Isabel Riquelme Llompart (Lengua / Atención Educativa)",
+      icono: "✍️",
+      departamento: "Lengua Castellana / At. Educativa",
+      areasBase: ["LCL", "OYD", "ATEDU"],
+      tutoria: "3ºA",
+      rolPT: false
+    },
+    {
+      email: "mariaeugenia.beltran@colegiolahispanidad.es",
+      legacyEmail: "eugenia_beltran@colegiolahispanidad.es",
+      sustitutoEmail: null,
+      nombre: "Mª Eugenia Beltrán Becerril",
+      etiqueta: "Mª Eugenia Beltrán Becerril (Biología / FyQ / Lengua)",
+      icono: "🧬",
+      departamento: "Biología / FyQ / Lengua",
+      areasBase: ["BYG", "FYQ", "LCL", "OYD"],
+      tutoria: "2ºB",
+      rolPT: false
+    },
+    {
+      email: "pedro.oliveira@colegiolahispanidad.es",
+      legacyEmail: "pedro_oliveira@colegiolahispanidad.es",
+      sustitutoEmail: null,
+      nombre: "Pedro Oliveira Asensi",
+      etiqueta: "Pedro Oliveira Asensi (Física y Química / Biología)",
+      icono: "⚗️",
+      departamento: "Biología y Geología / Física y Química",
+      areasBase: ["BYG", "FYQ"],
+      tutoria: null,
+      rolPT: false
+    },
+    {
+      email: "paco.marquez@colegiolahispanidad.es",
+      legacyEmail: "francisco_marquez@colegiolahispanidad.es",
+      sustitutoEmail: null,
+      nombre: "Francisco Márquez Arroyo",
+      etiqueta: "Francisco Márquez Arroyo (Inglés / Atención Educativa)",
+      icono: "🇬🇧",
+      departamento: "Inglés / Atención Educativa",
+      areasBase: ["ING", "ATEDU"],
+      tutoria: null,
+      rolPT: false
+    },
+    {
+      email: "isabelmaria.manga@colegiolahispanidad.es",
+      legacyEmail: "isabel_manga@colegiolahispanidad.es",
+      sustitutoEmail: null,
+      nombre: "Isabel Mª Manga Gómez",
+      etiqueta: "Isabel Mª Manga Gómez (Inglés 2º y 4º ESO)",
+      icono: "🗣️",
+      departamento: "Inglés",
+      areasBase: ["ING"],
+      tutoria: null,
+      rolPT: false
+    },
+    {
+      email: "lidia_calvo@colegiolahispanidad.es",
+      legacyEmail: "lidia_calvo@colegiolahispanidad.es",
+      sustitutoEmail: null,
+      nombre: "Lidia Calvo Lagares",
+      etiqueta: "Lidia Calvo Lagares (Ed. Plástica, Visual y Audiovisual)",
+      icono: "🎨",
+      departamento: "Ed. Plástica, Visual y Audiovisual",
+      areasBase: ["EPV"],
+      tutoria: null,
+      rolPT: false
+    },
+    {
+      email: "lorena.quintero@colegiolahispanidad.es",
+      legacyEmail: "lorena_quintero@colegiolahispanidad.es",
+      sustitutoEmail: null,
+      nombre: "Lorena Quintero Domínguez",
+      etiqueta: "Lorena Quintero Domínguez (Música 1º y 2º ESO)",
+      icono: "🎵",
+      departamento: "Música",
+      areasBase: ["MUS"],
+      tutoria: null,
+      rolPT: false
+    },
+    {
+      email: "anagarrido@colegiolahispanidad.es",
+      legacyEmail: "ana_garrido@colegiolahispanidad.es",
+      sustitutoEmail: null,
+      nombre: "Ana Garrido Fargas",
+      etiqueta: "Ana Garrido Fargas (Religión 1º a 4º ESO)",
+      icono: "🕊️",
+      departamento: "Religión Católica",
+      areasBase: ["REL"],
+      tutoria: null,
+      rolPT: false
+    },
+    {
+      email: "chrary.dominguez@colegiolahispanidad.es",
+      legacyEmail: "rosario_dominguez@colegiolahispanidad.es",
+      sustitutoEmail: null,
+      nombre: "Rosario del Pilar Domínguez Díaz",
+      etiqueta: "Rosario del Pilar Domínguez Díaz (Geo e Hist / Cultura Clásica)",
+      icono: "📜",
+      departamento: "Geografía e Historia / Cultura Clásica",
+      areasBase: ["GEH", "ACC", "VCE"],
+      tutoria: null,
+      rolPT: false
+    }
+  ];
+
+  const PERFIL_DOCENTE_KEY = "sesion_docente_perfil_v1";
+  const PENDIENTES_STORAGE_KEY = "lomloe_pendientes_centro_v1";
+  const ADMIN_TARGET_KEY = "lomloe_admin_target_email";
+
+  let usuarioGoogleActual = null;
+  let esAdministrador = false;
+
+  function actualizarBadgeNube(estado, texto) {
+    const badge = document.getElementById("syncBadge");
+    badge.className = "sync-badge " + estado;
+    badge.innerText = texto;
+  }
+
+  function mostrarErrorLogin(msg) {
+    const box = document.getElementById("loginErrorBox");
+    box.innerHTML = msg;
+    box.style.display = "block";
+  }
+
+  async function iniciarSesionConGoogle() {
+    const btn = document.getElementById("btnGoogleLogin");
+    btn.disabled = true;
+    document.getElementById("loginErrorBox").style.display = "none";
+
+    const provider = new firebase.auth.GoogleAuthProvider();
+    provider.setCustomParameters({
+      hd: "colegiolahispanidad.es",
+      prompt: "select_account"
+    });
+
+    try {
+      await auth.signInWithPopup(provider);
+    } catch (err) {
+      console.error("Error en Google Sign-In:", err);
+      if (err.code === "auth/unauthorized-domain") {
+        mostrarErrorLogin("⚠️ Dominio no autorizado en Firebase. Añade tu dominio de GitHub Pages en Firebase Console > Authentication > Configuración > Dominios autorizados.");
+      } else if (err.code !== "auth/popup-closed-by-user") {
+        mostrarErrorLogin("❌ No se pudo iniciar sesión: " + err.message);
+      }
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  // Busca el perfil asociado al correo de Google (titular o sustituto)
+  function resolverPerfilPorEmailGoogle(emailGoogle) {
+    const norm = emailGoogle.toLowerCase().trim();
+    // 1. Buscar como titular
+    const titular = PROFESORADO_INDEX.find(p => p.email.toLowerCase() === norm);
+    if (titular) return { prof: titular, esSustituto: false };
+
+    // 2. Buscar como sustituto asignado
+    const sustituido = PROFESORADO_INDEX.find(p => p.sustitutoEmail && p.sustitutoEmail.toLowerCase() === norm);
+    if (sustituido) return { prof: sustituido, esSustituto: true };
+
+    return null;
+  }
+
+  function inicializarSelectorAdmin(perfilSeleccionado) {
+    const adminBar = document.getElementById("adminBar");
+    const select = document.getElementById("adminTeacherSelect");
+    adminBar.style.display = "block";
+    select.innerHTML = "";
+
+    PROFESORADO_INDEX.forEach(p => {
+      const opt = document.createElement("option");
+      opt.value = p.email;
+      const esMio = p.email.toLowerCase() === usuarioGoogleActual.email.toLowerCase();
+      opt.textContent = (esMio ? "⭐ [MI ESPACIO] " : "👤 ") + p.etiqueta;
+      if (perfilSeleccionado && p.email.toLowerCase() === perfilSeleccionado.email.toLowerCase()) {
+        opt.selected = true;
+      }
+      select.appendChild(opt);
+    });
+  }
+
+  function cambiarPerfilSupervisado(emailDestino) {
+    if (!esAdministrador) return;
+    const prof = PROFESORADO_INDEX.find(p => p.email.toLowerCase() === emailDestino.toLowerCase());
+    if (!prof) return;
+
+    sessionStorage.setItem(ADMIN_TARGET_KEY, prof.email.toLowerCase());
+    activarEspacioDocente(prof, false, true);
+  }
+
+  function volverAMiPerfilAdmin() {
+    if (!esAdministrador || !usuarioGoogleActual) return;
+    sessionStorage.removeItem(ADMIN_TARGET_KEY);
+    const miPerfil = PROFESORADO_INDEX.find(p => p.email.toLowerCase() === usuarioGoogleActual.email.toLowerCase());
+    if (miPerfil) {
+      document.getElementById("adminTeacherSelect").value = miPerfil.email;
+      activarEspacioDocente(miPerfil, false, false);
+    }
+  }
+
+  function activarEspacioDocente(prof, esSustituto, modoSupervisionAdmin) {
+    // Clave interna de almacenamiento: usa legacyEmail para conservar intactos los datos ya subidos a Firestore
+    const storageEmail = (prof.legacyEmail || prof.email).toLowerCase().trim();
+
+    localStorage.setItem("sesion_docente_activa", storageEmail);
+    localStorage.setItem("sesion_docente_nombre", prof.nombre);
+    localStorage.setItem("docente_email_lomloe", storageEmail);
+    localStorage.setItem("teacherEmail", storageEmail);
+
+    const payload = {
+      email: storageEmail,
+      googleEmail: prof.email.toLowerCase(),
+      nombre: prof.nombre,
+      etiqueta: prof.etiqueta,
+      departamento: prof.departamento,
+      areasBase: prof.areasBase || [],
+      tutoria: prof.tutoria || null,
+      rolPT: Boolean(prof.rolPT)
+    };
+    localStorage.setItem(PERFIL_DOCENTE_KEY, JSON.stringify(payload));
+
+    // Sincronizar metadatos en Firestore sin borrar nada
+    if (db) {
+      db.collection("perfiles_docentes").doc(storageEmail).set({
+        email: storageEmail,
+        googleEmail: prof.email.toLowerCase(),
+        nombre: prof.nombre,
+        etiqueta: prof.etiqueta,
+        departamento: prof.departamento,
+        areasBase: payload.areasBase,
+        tutoria: payload.tutoria,
+        rolPT: payload.rolPT
+      }, { merge: true }).catch(() => {});
+    }
+
+    // Actualizar enlaces de los 5 módulos con el identificador de datos
+    document.querySelectorAll("#panelHerramientas a.tool-card").forEach(link => {
+      const baseHref = link.getAttribute("href").split("?")[0];
+      link.setAttribute("href", `${baseHref}?docente=${encodeURIComponent(storageEmail)}`);
+    });
+
+    // Actualizar UI
+    document.getElementById("panelLogin").style.display = "none";
+    document.getElementById("panelHerramientas").style.display = "block";
+
+    if (modoSupervisionAdmin) {
+      document.getElementById("bienvenidaProfe").innerText = "Supervisando: " + prof.nombre;
+      document.getElementById("adminStatusText").innerText = `Viendo cuaderno de ${prof.nombre} (ID nube: ${storageEmail})`;
+    } else {
+      document.getElementById("bienvenidaProfe").innerText = "Hola, " + prof.nombre;
+      if (esAdministrador) {
+        document.getElementById("adminStatusText").innerText = `Viendo tu espacio personal (ID nube: ${storageEmail})`;
+      }
+    }
+
+    document.getElementById("subtituloProfe").innerText = prof.etiqueta || "Selecciona el módulo de trabajo";
+
+    const badgesBox = document.getElementById("badgesRolProfe");
+    badgesBox.innerHTML = "";
+    if (prof.departamento) {
+      badgesBox.innerHTML += `<span class="role-badge role-dept">🏢 Dpto. ${prof.departamento}</span>`;
+    }
+    if (prof.tutoria) {
+      badgesBox.innerHTML += `<span class="role-badge role-tutor">🎓 Tutoría: ${prof.tutoria} ESO</span>`;
+    }
+    if (prof.rolPT) {
+      badgesBox.innerHTML += `<span class="role-badge role-pt">🤝 Rol PT / Orientación (Acceso Global)</span>`;
+    }
+    if (esSustituto) {
+      badgesBox.innerHTML += `<span class="role-badge role-sub">🔄 Acceso como Docente Sustituto/a</span>`;
+    }
+
+    actualizarContadorPendientesCard(prof);
+  }
+
+  async function actualizarContadorPendientesCard(prof) {
+    const pill = document.getElementById("badgePendientesCard");
+    if (!pill || !prof) return;
+    let registros = [];
+    try {
+      const localRaw = localStorage.getItem(PENDIENTES_STORAGE_KEY);
+      if (localRaw) {
+        const parsed = JSON.parse(localRaw);
+        if (Array.isArray(parsed.registros)) registros = parsed.registros;
+      }
+    } catch (e) {}
+
+    if (db) {
+      try {
+        const docSnap = await db.collection("pendientes_centro").doc("estado_general").get();
+        if (docSnap.exists && Array.isArray(docSnap.data().registros)) {
+          registros = docSnap.data().registros;
+          localStorage.setItem(PENDIENTES_STORAGE_KEY, JSON.stringify(docSnap.data()));
+        }
+      } catch (e) {}
+    }
+
+    if (!registros.length) {
+      pill.style.display = "inline-block";
+      pill.innerText = "📋 Actas Séneca listas para cargar";
+      return;
+    }
+
+    const visibles = registros.filter(r => {
+      if (prof.rolPT) return true;
+      const esArea = (prof.areasBase || []).includes(r.baseCode);
+      const esTutor = Boolean(prof.tutoria && prof.tutoria === r.grupo);
+      return esArea || esTutor;
+    });
+    const sinSuperar = visibles.filter(r => r.nota === "" || r.nota === null || Number(r.nota) < 5).length;
+    pill.style.display = "inline-block";
+    pill.innerText = `${visibles.length} materias visibles · ${sinSuperar} por superar`;
+  }
+
+  async function cerrarSesion() {
+    sessionStorage.removeItem(ADMIN_TARGET_KEY);
+    localStorage.removeItem("sesion_docente_activa");
+    localStorage.removeItem("sesion_docente_nombre");
+    localStorage.removeItem("docente_email_lomloe");
+    localStorage.removeItem("teacherEmail");
+    localStorage.removeItem(PERFIL_DOCENTE_KEY);
+    await auth.signOut();
+  }
+
+  function limpiarEntornoVirgen() {
+    if (confirm("🔄 ¿Deseas refrescar la caché visual sin borrar tus pruebas ni Situaciones de Aprendizaje?")) {
+      const targetAdmin = sessionStorage.getItem(ADMIN_TARGET_KEY);
+      sessionStorage.clear();
+      if (targetAdmin) sessionStorage.setItem(ADMIN_TARGET_KEY, targetAdmin);
+      alert("✅ Caché visual refrescada. Tus pruebas y SdAs siguen intactas.");
+      window.location.reload();
+    }
+  }
+
+  // Observador principal de sesión de Firebase Auth
+  auth.onAuthStateChanged(async (user) => {
+    if (!user) {
+      usuarioGoogleActual = null;
+      esAdministrador = false;
+      document.getElementById("adminBar").style.display = "none";
+      document.getElementById("panelHerramientas").style.display = "none";
+      document.getElementById("panelLogin").style.display = "block";
+      actualizarBadgeNube("warn", "🔒 Inicia sesión con tu cuenta del centro");
+      return;
+    }
+
+    const emailGoogle = (user.email || "").toLowerCase().trim();
+    const resultado = resolverPerfilPorEmailGoogle(emailGoogle);
+
+    if (!resultado) {
+      await auth.signOut();
+      document.getElementById("panelHerramientas").style.display = "none";
+      document.getElementById("panelLogin").style.display = "block";
+      actualizarBadgeNube("err", "⛔ Correo no autorizado en el claustro");
+      mostrarErrorLogin(`El correo <strong>${emailGoogle}</strong> no está dado de alta en el claustro de Colegio La Hispanidad. Contacta con Manuel Pozo.`);
+      return;
+    }
+
+    usuarioGoogleActual = user;
+    esAdministrador = ADMIN_EMAILS.includes(emailGoogle);
+    actualizarBadgeNube("ok", `☁️ Conectado como ${emailGoogle}`);
+
+    // Si es administrador y había elegido supervisar a un compañero, mantenerlo
+    let perfilActivo = resultado.prof;
+    let modoSupervision = false;
+
+    if (esAdministrador) {
+      const targetEmail = sessionStorage.getItem(ADMIN_TARGET_KEY);
+      if (targetEmail) {
+        const encontrado = PROFESORADO_INDEX.find(p => p.email.toLowerCase() === targetEmail.toLowerCase());
+        if (encontrado) {
+          perfilActivo = encontrado;
+          modoSupervision = encontrado.email.toLowerCase() !== emailGoogle;
+        }
+      }
+      inicializarSelectorAdmin(perfilActivo);
+    }
+
+    activarEspacioDocente(perfilActivo, resultado.esSustituto, modoSupervision);
+  });
+</script>
+</body>
+</html>

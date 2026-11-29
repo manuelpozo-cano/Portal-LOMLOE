@@ -1,0 +1,1807 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestión de Materias Pendientes - Colegio La Hispanidad</title>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --amber: #d97706;
+      --green: #16a34a;
+      --red: #dc2626;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding: 18px 16px 40px 16px;
+      line-height: 1.45;
+    }
+    .container { max-width: 1220px; margin: 0 auto; }
+
+    /* Top Header */
+    .topbar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .topbar-left h1 {
+      font-size: 1.38rem;
+      font-weight: 800;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .topbar-sub {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 2px;
+      font-weight: 500;
+    }
+    .role-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+      align-items: center;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .badge-user { background: #f1f5f9; color: #1e293b; border: 1px solid #cbd5e1; }
+    .badge-dept { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
+    .badge-tutor { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; }
+    .badge-pt { background: #ede9fe; color: #6d28d9; border: 1px solid #ddd6fe; }
+    .badge-sync-ok { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
+    .badge-sync-warn { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; }
+
+    .nav-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .btn-nav {
+      text-decoration: none;
+      background: #f8fafc;
+      color: #1e293b;
+      border: 1px solid #cbd5e1;
+      padding: 8px 13px;
+      border-radius: 9px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+    .btn-nav:hover { background: #e2e8f0; }
+    .btn-nav.home { background: #0f172a; color: #ffffff; border-color: #0f172a; }
+    .btn-nav.home:hover { background: #334155; }
+
+    /* Teacher fallback selector if opened without session */
+    .auth-banner {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .auth-banner select {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      font-weight: 700;
+      font-size: 0.88rem;
+      background: #ffffff;
+    }
+
+    /* KPIs */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+    }
+    .kpi-label { font-size: 0.78rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+    .kpi-val { font-size: 1.65rem; font-weight: 800; color: #0f172a; margin-top: 2px; }
+    .kpi-card.ok .kpi-val { color: #16a34a; }
+    .kpi-card.pend .kpi-val { color: #dc2626; }
+    .kpi-card.wait .kpi-val { color: #d97706; }
+
+    /* Toolbar & Filters */
+    .toolbar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    }
+    .filters-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      flex: 1;
+    }
+    .filters-group select, .filters-group input {
+      padding: 8px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      background: #ffffff;
+      color: #0f172a;
+      outline: none;
+    }
+    .filters-group select:focus, .filters-group input:focus {
+      border-color: var(--primary);
+    }
+    .filters-group input[type="search"] { min-width: 210px; }
+
+    .cta-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .btn-add {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      padding: 9px 15px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 2px 6px rgba(2, 132, 199, 0.25);
+      transition: background 0.15s;
+    }
+    .btn-add:hover { background: var(--primary-dark); }
+    .btn-secondary {
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      padding: 8px 12px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .btn-secondary:hover { background: #e2e8f0; }
+
+    /* Student Group Cards */
+    .group-section {
+      margin-bottom: 22px;
+    }
+    .group-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      background: #1e293b;
+      color: #ffffff;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+    .group-header span.sub {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #cbd5e1;
+    }
+
+    .student-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 8px;
+      overflow: hidden;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .student-card:hover {
+      border-color: #cbd5e1;
+    }
+    .student-card.expanded {
+      border-color: #93c5fd;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.08);
+    }
+    .student-card.highlighted-link {
+      border-color: #0284c7;
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.18), 0 6px 16px rgba(2, 132, 199, 0.12);
+    }
+    .deep-link-banner {
+      background: #e0f2fe;
+      border: 1px solid #7dd3fc;
+      color: #0c4a6e;
+      border-radius: 12px;
+      padding: 10px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .btn-clear-deeplink {
+      background: #0284c7;
+      color: #ffffff;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-clear-deeplink:hover {
+      background: #0369a1;
+    }
+    .student-card-header {
+      background: #f8fafc;
+      padding: 10px 16px;
+      border-bottom: 1px solid transparent;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.15s;
+    }
+    .student-card-header:hover {
+      background: #f1f5f9;
+    }
+    .student-card.expanded .student-card-header {
+      background: #f0f9ff;
+      border-bottom-color: var(--border);
+    }
+    .chevron-toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      font-size: 0.72rem;
+      color: #475569;
+      background: #e2e8f0;
+      border-radius: 6px;
+      transition: transform 0.18s ease, background 0.15s, color 0.15s;
+      flex-shrink: 0;
+    }
+    .student-card.expanded .chevron-toggle {
+      transform: rotate(90deg);
+      background: var(--primary);
+      color: #ffffff;
+    }
+    .count-tag {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #64748b;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      padding: 1px 8px;
+      border-radius: 999px;
+    }
+    .student-card-body {
+      display: none;
+    }
+    .student-card.expanded .student-card-body {
+      display: block;
+    }
+    .student-name {
+      font-weight: 800;
+      font-size: 0.98rem;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .group-tag {
+      background: #e0f2fe;
+      color: #0369a1;
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+    .student-stats {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .mini-pill {
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .mini-pill.ok { background: #dcfce7; color: #15803d; }
+    .mini-pill.pend { background: #fee2e2; color: #b91c1c; }
+    .mini-pill.wait { background: #fef3c7; color: #b45309; }
+
+    .subjects-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .subjects-table td {
+      padding: 9px 14px;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: middle;
+      font-size: 0.88rem;
+    }
+    .subjects-table tr:last-child td { border-bottom: none; }
+    .subjects-table tr:hover { background: #f8fafc; }
+
+    .col-materia { width: 34%; font-weight: 700; color: #1e293b; }
+    .col-scope { width: 15%; }
+    .col-nota { width: 12%; text-align: center; }
+    .col-estado { width: 15%; text-align: center; }
+    .col-obs { width: 20%; }
+    .col-del { width: 4%; text-align: right; }
+
+    .scope-tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+    .scope-area { background: #e0f2fe; color: #0369a1; }
+    .scope-tutor { background: #fef3c7; color: #b45309; }
+    .scope-both { background: #dcfce7; color: #15803d; }
+    .scope-pt { background: #ede9fe; color: #6d28d9; }
+
+    .nota-input {
+      width: 76px;
+      padding: 6px 8px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      text-align: center;
+      outline: none;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .nota-input:focus { border-color: var(--primary); }
+    .nota-input.pass { border-color: #22c55e; background: #f0fdf4; color: #15803d; }
+    .nota-input.fail { border-color: #ef4444; background: #fef2f2; color: #b91c1c; }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      min-width: 112px;
+    }
+    .status-wait { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+    .status-fail { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+    .status-pass { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+
+    .obs-input {
+      width: 100%;
+      padding: 6px 9px;
+      border: 1px solid #e2e8f0;
+      border-radius: 7px;
+      font-size: 0.82rem;
+      color: #334155;
+      background: #f8fafc;
+      outline: none;
+    }
+    .obs-input:focus {
+      border-color: var(--primary);
+      background: #ffffff;
+    }
+
+    .btn-del {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      font-size: 1rem;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 6px;
+      transition: all 0.15s;
+    }
+    .btn-del:hover { background: #fee2e2; color: #dc2626; }
+
+    .empty-state {
+      background: var(--card);
+      border: 1px dashed #cbd5e1;
+      border-radius: 14px;
+      padding: 40px 20px;
+      text-align: center;
+      color: var(--muted);
+    }
+    .empty-state h3 { color: #1e293b; margin-bottom: 6px; font-size: 1.1rem; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+    .modal-backdrop.active { display: flex; }
+    .modal-card {
+      background: #ffffff;
+      border-radius: 16px;
+      max-width: 490px;
+      width: 100%;
+      padding: 24px;
+      box-shadow: 0 20px 35px rgba(15, 23, 42, 0.22);
+      border: 1px solid var(--border);
+    }
+    .modal-card h3 { font-size: 1.18rem; font-weight: 800; margin-bottom: 6px; color: #0f172a; }
+    .modal-card p.sub { font-size: 0.84rem; color: var(--muted); margin-bottom: 16px; }
+    .form-group { margin-bottom: 13px; }
+    .form-group label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 5px;
+    }
+    .form-group select, .form-group input {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+    .form-group select:focus, .form-group input:focus { border-color: var(--primary); }
+    .check-inline {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.8rem;
+      color: #475569;
+      margin-top: 6px;
+      cursor: pointer;
+    }
+    .check-inline input { width: auto; }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 18px;
+    }
+    .btn-cancel {
+      background: #f1f5f9;
+      color: #475569;
+      border: 1px solid #cbd5e1;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-save {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-save:hover { background: var(--primary-dark); }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.25);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.2s;
+      pointer-events: none;
+      z-index: 2000;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 780px) {
+      .subjects-table, .subjects-table tbody, .subjects-table tr, .subjects-table td {
+        display: block;
+        width: 100%;
+      }
+      .subjects-table tr {
+        padding: 10px 14px;
+        border-bottom: 1px solid var(--border);
+      }
+      .subjects-table td {
+        padding: 4px 0;
+        border: none;
+        text-align: left !important;
+      }
+    }
+
+    @media print {
+      body { background: #ffffff; padding: 0; }
+      .nav-actions, .toolbar, .btn-del, .auth-banner, .chevron-toggle { display: none !important; }
+      .topbar, .kpi-card, .student-card { box-shadow: none; border-color: #cbd5e1; }
+      .student-card-body { display: block !important; }
+      .student-card-header { border-bottom: 1px solid #cbd5e1 !important; background: #f8fafc !important; }
+      .obs-input, .nota-input { border: 1px solid #94a3b8; background: #ffffff !important; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <!-- Cabecera principal -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <h1><span>📌</span> Gestión de Materias Pendientes</h1>
+      <div class="topbar-sub">Seguimiento de materias no superadas de cursos anteriores (aislado de medias LOMLOE del curso actual)</div>
+      <div class="role-badges" id="headerBadges"></div>
+    </div>
+    <div class="nav-actions">
+      <a id="linkInicio" href="index.html" class="btn-nav home">🏠 Volver al Inicio</a>
+      <a id="linkCuaderno" href="seguimiento.html" class="btn-nav">📋 Cuaderno</a>
+      <a id="linkEvaluador" href="evaluador_directo.html" class="btn-nav">📝 Evaluador Directo</a>
+    </div>
+  </div>
+
+  <!-- Banner de selección rápida si se abre sin sesión -->
+  <div id="authBanner" class="auth-banner">
+    <div>
+      <strong>⚠️ No se ha detectado sesión docente activa.</strong>
+      <span style="font-size:0.85rem; color:#78350f;">Selecciona tu perfil para aplicar tus permisos de Área, Tutoría o PT:</span>
+    </div>
+    <select id="selectDocenteFallback" onchange="cambiarDocenteFallback(this.value)"></select>
+  </div>
+
+  <!-- Indicadores resumen -->
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">Alumnos con pendientes</div>
+      <div class="kpi-val" id="kpiAlumnos">0</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Materias visibles</div>
+      <div class="kpi-val" id="kpiTotal">0</div>
+    </div>
+    <div class="kpi-card ok">
+      <div class="kpi-label">Recuperadas (≥ 5)</div>
+      <div class="kpi-val" id="kpiRecuperadas">0</div>
+    </div>
+    <div class="kpi-card pend">
+      <div class="kpi-label">Pendientes (< 5 o sin nota)</div>
+      <div class="kpi-val" id="kpiPendientes">0</div>
+    </div>
+  </div>
+
+  <!-- Barra de filtros y acciones -->
+  <div class="toolbar">
+    <div class="filters-group">
+      <select id="filtroAmbito" onchange="renderizarLista()" style="display:none;" title="Filtrar por tipo de permiso">
+        <option value="TODOS">👁️ Todas mis visibles (Área + Tutoría)</option>
+        <option value="TUTORIA">🎓 Solo mi Tutoría</option>
+        <option value="AREA">🏢 Solo mi Departamento</option>
+      </select>
+
+      <select id="filtroGrupo" onchange="renderizarLista()" title="Filtrar por grupo actual">
+        <option value="TODOS">Todos los grupos</option>
+        <option value="1ºA">1ºA ESO</option>
+        <option value="1ºB">1ºB ESO</option>
+        <option value="2ºA">2ºA ESO</option>
+        <option value="2ºB">2ºB ESO</option>
+        <option value="3ºA">3ºA ESO</option>
+        <option value="3ºB">3ºB ESO</option>
+        <option value="4ºA">4ºA ESO</option>
+        <option value="4ºB">4ºB ESO</option>
+      </select>
+
+      <select id="filtroMateria" onchange="renderizarLista()" title="Filtrar por materia pendiente">
+        <option value="TODAS">Todas las materias</option>
+      </select>
+
+      <select id="filtroEstado" onchange="renderizarLista()" title="Filtrar por estado">
+        <option value="TODOS">Todos los estados</option>
+        <option value="SIN_NOTA">⏳ Sin evaluar</option>
+        <option value="SUSPENSA">❌ Pendiente (&lt; 5)</option>
+        <option value="RECUPERADA">✅ Recuperada (≥ 5)</option>
+      </select>
+
+      <input type="search" id="filtroBusqueda" oninput="renderizarLista()" placeholder="🔍 Buscar alumno/a...">
+    </div>
+
+    <div class="cta-group">
+      <button onclick="abrirModalAñadir()" class="btn-add">➕ Añadir alumno / pendiente</button>
+      <button onclick="expandirTodosVisibles(true)" class="btn-secondary" title="Desplegar todos los alumnos mostrados">📂 Expandir todo</button>
+      <button onclick="expandirTodosVisibles(false)" class="btn-secondary" title="Contraer todos los alumnos mostrados">📁 Contraer todo</button>
+      <button onclick="window.print()" class="btn-secondary" title="Imprimir o guardar en PDF">🖨️ Imprimir</button>
+    </div>
+  </div>
+
+  <!-- Banner de acceso directo desde Cuaderno de Seguimiento -->
+  <div id="deepLinkBanner" class="deep-link-banner" style="display:none;"></div>
+
+  <!-- Listado agrupado por curso y alumno (solo alumnos con pendientes) -->
+  <div id="contenedorPrincipal"></div>
+</div>
+
+<!-- Modal Añadir Alumno / Materia Pendiente -->
+<div id="modalAñadir" class="modal-backdrop">
+  <div class="modal-card">
+    <h3>➕ Añadir Alumno o Materia Pendiente</h3>
+    <p class="sub">Selecciona cualquier alumno/a del censo del grupo (tenga o no pendientes previas) y la materia de curso anterior.</p>
+
+    <div class="form-group">
+      <label for="addGrupo">1. Grupo actual del alumno/a</label>
+      <select id="addGrupo" onchange="actualizarSelectAlumnosModal()"></select>
+    </div>
+
+    <div class="form-group">
+      <label for="addAlumno">2. Alumno / Alumna</label>
+      <select id="addAlumno"></select>
+      <label class="check-inline">
+        <input type="checkbox" id="chkSoloSinPendientes" onchange="actualizarSelectAlumnosModal()">
+        Mostrar solo alumnado que actualmente no tiene pendientes
+      </label>
+    </div>
+
+    <div class="form-group">
+      <label for="addMateria">3. Materia pendiente (curso anterior)</label>
+      <select id="addMateria" onchange="toggleMateriaCustom(this.value)"></select>
+    </div>
+
+    <div class="form-group" id="grupoMateriaCustom" style="display:none;">
+      <label for="addMateriaCustomNombre">Nombre de la materia pendiente (ej. Taller de... 2º ESO)</label>
+      <input type="text" id="addMateriaCustomNombre" placeholder="Escribe el nombre y curso de la materia">
+    </div>
+
+    <div style="display:grid; grid-template-columns: 120px 1fr; gap:10px;">
+      <div class="form-group">
+        <label for="addNota">Nota (0–10)</label>
+        <input type="number" id="addNota" min="0" max="10" step="0.1" placeholder="Opcional">
+      </div>
+      <div class="form-group">
+        <label for="addObs">Observación breve</label>
+        <input type="text" id="addObs" placeholder="Ej. Plan de recuperación T1">
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button type="button" class="btn-cancel" onclick="cerrarModalAñadir()">Cancelar</button>
+      <button type="button" class="btn-save" onclick="guardarNuevaPendiente()">Guardar Pendiente</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyAFolcRjd3OxgvSYPvgpZD67lIxaIwRjK4",
+    authDomain: "evaluador-eso-lomloe.firebaseapp.com",
+    projectId: "evaluador-eso-lomloe",
+    storageBucket: "evaluador-eso-lomloe.firebasestorage.app",
+    messagingSenderId: "557691770692",
+    appId: "1:557691770692:web:4ef51e8c851b039dca2911"
+  };
+
+  let db = null;
+  try {
+    firebase.initializeApp(firebaseConfig);
+    db = firebase.firestore();
+  } catch (e) {
+    console.warn("Firebase no inicializado:", e);
+  }
+
+  const PROFESORADO_PERFILES = [
+  {
+    "email": "mpozo@colegiolahispanidad.es",
+    "nombre": "Manuel Pozo Cano",
+    "etiqueta": "Manuel Pozo Cano (Tecnología / Digitalización)",
+    "icono": "🧑‍🏫",
+    "color": "#d97706",
+    "departamento": "Tecnología y Digitalización",
+    "areasBase": [
+      "TYD",
+      "DIG",
+      "CYR"
+    ],
+    "tutoria": "4ºB",
+    "rolPT": false
+  },
+  {
+    "email": "leandro_flores@colegiolahispanidad.es",
+    "nombre": "Leandro Flores Pérez",
+    "etiqueta": "Leandro Flores Pérez (Educación Física)",
+    "icono": "🏃",
+    "color": "#16a34a",
+    "departamento": "Educación Física",
+    "areasBase": [
+      "EFI"
+    ],
+    "tutoria": "1ºA",
+    "rolPT": false
+  },
+  {
+    "email": "carmen_gomez@colegiolahispanidad.es",
+    "nombre": "Carmen Gómez Rodríguez",
+    "etiqueta": "Carmen Gómez Rodríguez (Geo e Hist / Economía)",
+    "icono": "🌍",
+    "color": "#9333ea",
+    "departamento": "Geografía e Historia / Economía",
+    "areasBase": [
+      "GEH",
+      "ECE",
+      "IAE",
+      "ACC",
+      "VCE"
+    ],
+    "tutoria": "4ºA",
+    "rolPT": false
+  },
+  {
+    "email": "cristina_baez@colegiolahispanidad.es",
+    "nombre": "Cristina Báez Garrido",
+    "etiqueta": "Cristina Báez Garrido (PT / Orientación y Apoyo)",
+    "icono": "🤝",
+    "color": "#475569",
+    "departamento": "PT / Orientación y Apoyo",
+    "areasBase": [
+      "LCL",
+      "MAT",
+      "MAA",
+      "MAB",
+      "BYG",
+      "FYQ",
+      "GEH",
+      "ING",
+      "FRA2",
+      "TYD",
+      "CYR",
+      "DIG",
+      "EFI",
+      "EPV",
+      "MUS",
+      "REL",
+      "VCE",
+      "OYD",
+      "IAE",
+      "ECE",
+      "ACC",
+      "ATEDU"
+    ],
+    "tutoria": null,
+    "rolPT": true
+  },
+  {
+    "email": "ramon_calles@colegiolahispanidad.es",
+    "nombre": "Ramón Calles Rodríguez",
+    "etiqueta": "Ramón Calles Rodríguez (Matemáticas)",
+    "icono": "📐",
+    "color": "#0284c7",
+    "departamento": "Matemáticas",
+    "areasBase": [
+      "MAT",
+      "MAA",
+      "MAB"
+    ],
+    "tutoria": "2ºA",
+    "rolPT": false
+  },
+  {
+    "email": "ana_palma@colegiolahispanidad.es",
+    "nombre": "Ana Mª Palma Morgado",
+    "etiqueta": "Ana Mª Palma Morgado (Matemáticas)",
+    "icono": "📊",
+    "color": "#0369a1",
+    "departamento": "Matemáticas",
+    "areasBase": [
+      "MAT",
+      "MAA",
+      "MAB"
+    ],
+    "tutoria": "3ºB",
+    "rolPT": false
+  },
+  {
+    "email": "rocio_arias@colegiolahispanidad.es",
+    "nombre": "Rocío Arias Márquez",
+    "etiqueta": "Rocío Arias Márquez (Lengua Castellana / Francés)",
+    "icono": "📚",
+    "color": "#e11d48",
+    "departamento": "Lengua Castellana / Francés",
+    "areasBase": [
+      "LCL",
+      "OYD",
+      "FRA2"
+    ],
+    "tutoria": "1ºB",
+    "rolPT": false
+  },
+  {
+    "email": "marta_garcia@colegiolahispanidad.es",
+    "nombre": "Marta García Valle",
+    "etiqueta": "Marta García Valle (Lengua / Valores / Oratoria)",
+    "icono": "📖",
+    "color": "#be123c",
+    "departamento": "Lengua / Valores / Economía",
+    "areasBase": [
+      "LCL",
+      "OYD",
+      "VCE",
+      "IAE",
+      "ECE"
+    ],
+    "tutoria": null,
+    "rolPT": false
+  },
+  {
+    "email": "isabel_riquelme@colegiolahispanidad.es",
+    "nombre": "Isabel Riquelme Llompart",
+    "etiqueta": "Isabel Riquelme Llompart (Lengua / Atención Educativa)",
+    "icono": "✍️",
+    "color": "#db2777",
+    "departamento": "Lengua Castellana / At. Educativa",
+    "areasBase": [
+      "LCL",
+      "OYD",
+      "ATEDU"
+    ],
+    "tutoria": "3ºA",
+    "rolPT": false
+  },
+  {
+    "email": "eugenia_beltran@colegiolahispanidad.es",
+    "nombre": "Mª Eugenia Beltrán Becerril",
+    "etiqueta": "Mª Eugenia Beltrán Becerril (Biología / FyQ / Lengua)",
+    "icono": "🧬",
+    "color": "#059669",
+    "departamento": "Biología / FyQ / Lengua",
+    "areasBase": [
+      "BYG",
+      "FYQ",
+      "LCL",
+      "OYD"
+    ],
+    "tutoria": "2ºB",
+    "rolPT": false
+  },
+  {
+    "email": "pedro_oliveira@colegiolahispanidad.es",
+    "nombre": "Pedro Oliveira Asensi",
+    "etiqueta": "Pedro Oliveira Asensi (Física y Química / Biología)",
+    "icono": "⚗️",
+    "color": "#0d9488",
+    "departamento": "Biología y Geología / Física y Química",
+    "areasBase": [
+      "BYG",
+      "FYQ"
+    ],
+    "tutoria": null,
+    "rolPT": false
+  },
+  {
+    "email": "francisco_marquez@colegiolahispanidad.es",
+    "nombre": "Francisco Márquez Arroyo",
+    "etiqueta": "Francisco Márquez Arroyo (Inglés / Atención Educativa)",
+    "icono": "🇬🇧",
+    "color": "#4f46e5",
+    "departamento": "Inglés / Atención Educativa",
+    "areasBase": [
+      "ING",
+      "ATEDU"
+    ],
+    "tutoria": null,
+    "rolPT": false
+  },
+  {
+    "email": "isabel_manga@colegiolahispanidad.es",
+    "nombre": "Isabel Manga Gómez",
+    "etiqueta": "Isabel Manga Gómez (Inglés 2º y 4º ESO)",
+    "icono": "🗣️",
+    "color": "#6366f1",
+    "departamento": "Inglés",
+    "areasBase": [
+      "ING"
+    ],
+    "tutoria": null,
+    "rolPT": false
+  },
+  {
+    "email": "lidia_calvo@colegiolahispanidad.es",
+    "nombre": "Lidia Calvo Lagares",
+    "etiqueta": "Lidia Calvo Lagares (Ed. Plástica, Visual y Audiovisual)",
+    "icono": "🎨",
+    "color": "#ea580c",
+    "departamento": "Ed. Plástica, Visual y Audiovisual",
+    "areasBase": [
+      "EPV"
+    ],
+    "tutoria": null,
+    "rolPT": false
+  },
+  {
+    "email": "lorena_quintero@colegiolahispanidad.es",
+    "nombre": "Lorena Quintero Domínguez",
+    "etiqueta": "Lorena Quintero Domínguez (Música 1º y 2º ESO)",
+    "icono": "🎵",
+    "color": "#7c3aed",
+    "departamento": "Música",
+    "areasBase": [
+      "MUS"
+    ],
+    "tutoria": null,
+    "rolPT": false
+  },
+  {
+    "email": "ana_garrido@colegiolahispanidad.es",
+    "nombre": "Ana Garrido Fargas",
+    "etiqueta": "Ana Garrido Fargas (Religión 1º a 4º ESO)",
+    "icono": "🕊️",
+    "color": "#0891b2",
+    "departamento": "Religión Católica",
+    "areasBase": [
+      "REL"
+    ],
+    "tutoria": null,
+    "rolPT": false
+  },
+  {
+    "email": "rosario_dominguez@colegiolahispanidad.es",
+    "nombre": "Rosario Domínguez Díaz",
+    "etiqueta": "Rosario Domínguez Díaz (Geo e Hist / Cultura Clásica)",
+    "icono": "📜",
+    "color": "#2563eb",
+    "departamento": "Geografía e Historia / Cultura Clásica",
+    "areasBase": [
+      "GEH",
+      "ACC",
+      "VCE"
+    ],
+    "tutoria": null,
+    "rolPT": false
+  }
+];
+  const CENSO_ALUMNADO_CENTRO = {"1ºA": ["Barroso Santos, Ádam", "Bayo Montaño, Adriana", "Beas Castilla, Alejandro", "Blanco Rodríguez, Lucía", "Carrasco Constantín, Zoila M", "Castellano Díaz, Izan", "Cotallo Ibarra, Alejandro", "Egea Luque, Alejandro", "Fernández Limpio, Anabella Sofía", "Ferreira Castilla, Claudia", "Flores Rueda, Adrián", "Galloso Rodríguez, Germán Junior", "García Bermúdez, Daniela", "Gómez Hernández, Laurent Mariana", "Jiménez Rodríguez, Emilia", "Montaño Martín, Baldomero", "Pavón Cabello, Joaquín", "Pavón Cabello, Sandra", "Pérez Martínez, Ariadna", "Presa Bueno, Lucía del Rocío", "Ramos Aznar, Elsa", "Rodríguez De Lucas, Paula", "Salvador Romero, Paula", "Silva Rodríguez, Valerio"], "1ºB": ["Alcuña Romero, Ángel", "Álvarez Ndiaye, Diala", "Avilés Chamorro, Ylenia", "Bautista Palacios, Ariadna", "Bogado Aragón, Ainara", "Bolovan, Andrea María", "Botello Acin, Jimena", "Carrasco Melero, Rocío", "Delgado Quintero, Lorena", "García Luna, Ana", "González Maestre, Coraima", "González Trinidad, Gisela", "Hernández Luna, Alba del Rocío", "Luque Lorenzo, Israel", "Mocanu García, Diana", "Molina Nieto, Antonio", "Ndiaye Salazar, Diarra", "Orta Contreras, Sara", "Ortiz Azaustre, Álvaro", "Rodríguez Garrido, Ehilyn Aranza", "Rodríguez Sánchez, Azahara", "Romero Corral, Gael", "Salazar Moreno, Fernando", "Serrano Pozón, Carla"], "2ºA": ["Bada Blanco, Ainara", "Bravo Rodríguez, Lucía", "Contreras Santiago, Manuel", "Contreras Santiago, Paula", "Correa Rodríguez, Ainara", "Costa Redondo, Saray", "Cruz Feria, Esteban", "Cuaresma Rodríguez, Indhira", "Cuaresma Rodríguez, Nayma", "De la Luz Patricio, Elena", "García Caparrós, Indira", "Garrido Fernández, Yamileth", "Gomes López, Daniella", "Gómez Brito, Adriana", "Gutiérrez Valencia, Thomas", "López Gómez, Hugo", "López Salguero, Héctor Jesús", "Mora Chico, Hugo", "Mykhailyshyn, Iryna", "Presa Bueno, Luca", "Rengel Padilla, Alejandra", "Reyes Pérez, Francisco José", "Rodríguez Domínguez, Antonio", "Silva López, Ainhoa", "Torrescusa Borrero, Miguel"], "2ºB": ["Bautista Lepe, Izan", "Bueno Merino, Indira", "Diallo, Zoumana", "Díaz Pinto, Giulia", "El Hajoui Moustekfy, Ryan", "El Hajoui Moustekfy, Yasmina", "Funes Aranda, Jean Alessandro", "Gutiérrez Álvarez, Adriano", "Hernández Tarriño, Estrella", "Herrán Góngora, Laura Sofía", "Hierro Masa, Ximena", "Jiménez Vázquez, Indira", "Lemos Del Toro, Alejandro", "Masero Rodríguez, Ana de los Remedios", "Moya Mera, Aitor", "Muñoz López, Yerai", "Núñez Álvarez, Jose", "Pérez Márquez, Juan Marcelo", "Pozo Orta, Julia", "Rodríguez Enríquez, Daniela", "Rodríguez Ospina, Juan David", "Sánchez Alonso, Libertad", "Sánchez Pérez, Erick", "Sola Infantes, Lucía", "Tristán Wert, Aarón"], "3ºA": ["Becerro Larios, Aitana", "Benítez Márquez, Azahara", "Brito Rasero, Valeria", "Cordón Pérez, Bryam", "Fernández Rebollo, Alejandro", "Flores Rueda, Lucía", "Gálvez Sfatolea, Rocío", "Gómez Damota, Aitor", "Gómez Soto, Francisco Javier", "González Rodríguez, Adriana", "Heredia Medel, Rocío", "Hernández Barrera, Alejandro José", "Ibánez Montagut, Ainhoa", "Martín Griñolo, Paula", "Mateo Ramos, Rubén", "Mora Reyes, Manuel", "Naranjo Romero, David", "Nawaz Kousar, Muhammad Afnan", "Palomares Magro, Jesús", "Palomares Puga, Alejandro", "Pérez Hermoso, Jesús", "Prieto Évora, Judith", "Rodríguez Rodríguez, Alicia", "Silvera Iftimie, José Miguel", "Toledano Millares, Sergio", "Torres Benítez, Diego", "Viatela Arteaga, Juan Manuel"], "3ºB": ["Beas Castilla, Sara", "Canelo Suárez, Manuel Darío", "Contreras Cuaresma, Daniela", "Díaz Fariña, Iker", "García Varela, Marco", "Gómez Borrero, Alejandro", "Gómez Del Pino, Enrique", "Gómez Fernández, Adrián", "Gutiérrez Colete, Miguel", "Ichou Er Raji, Chaima", "Jiménez Rodríguez, Sheila", "López González, María", "Luque Lorenzo, Adrián", "Márquez Rivero, Oriol", "Martín Cerrejón, Antonio", "Mora Garrido, Rita", "Moreno Lepe, Andrés", "Muñoz Díaz, Coraima", "Nieto González, Daniel", "Orta Gómez, Samuel", "Pérez Paredes, Natalia", "Rodríguez De Lucas, Alejandro", "Romero Barbero, José Antonio", "Suero Robles, Daniel", "Suero Robles, Iván", "Vázquez Boza, María"], "4ºA": ["Arazo Pérez, Nahyra", "Bacedoni Camero, Minerva", "Cáceres Cruz, Andrea", "Castellano Díaz, Paula", "De la Rosa Paredes, Claudia", "González Rodríguez, Miguel Ángel", "López Borrero, José Francisco", "Luardo Pérez, David", "Marín García, Yaiza", "Márquez Domínguez, Natalia", "Martín Gómez, Alicia", "Oliva Pernil, Eva", "Ortiz Azaustre, Claudia", "Palomares Magro, Juan Manuel", "Paredes Díaz, Ainhoa", "Paredes Gil, Sergio", "Pavón Barrera, Andrea", "Pérez Calvo, Angelo", "Torrado Ternero, Estela"], "4ºB": ["Araujo Carrasco, José Manuel", "Borrero De Paula, José Antonio", "Boulal, Jilali", "Escudero Limón, Daniela", "Kykish Toporovska, Diana", "Lobato Ramos, Hugo", "Martín Venegas, Ester", "Naranjo Romero, Aitana", "Pérez Rodríguez, Pablo", "Rivero Hernández, Diego Alejandro", "Rivero Hernández, Enrique Alejandro", "Rodríguez Brejano, Alexys", "Salazar Fernández, Yamilet", "Soto García, Ángela", "Sánchez Lozada, Sergio Enrique", "Sánchez Pérez, Induara", "Sánchez Ternero, Alejandro", "Terrón Quintero, José Antonio", "Torres Hernández, Javier", "Tounsi Tounsi, Rayan", "Wert Hermoso, Laura"]};
+  const NOMBRES_MATERIAS = {"BYG": "Biología y Geología", "EFI": "Educación Física", "EPV": "Ed. Plástica, Visual y Audiovisual", "FYQ": "Física y Química", "GEH": "Geografía e Historia", "LCL": "Lengua Castellana y Literatura", "MAT": "Matemáticas", "TYD": "Tecnología y Digitalización", "ING": "Inglés", "IAE": "Iniciación Act. Emprendedora y Empresarial", "ATEDU": "Atención Educativa", "REL": "Religión Católica", "VCE": "Ed. en Valores Cívicos y Éticos", "MUS": "Música", "OYD": "Oratoria y Debate", "FRA2": "Francés (Segundo Idioma)", "CYR": "Computación y Robótica", "ACC": "Ampliación de Cultura Clásica", "DIG": "Digitalización", "ECE": "Economía y Emprendimiento", "MAA": "Matemáticas A", "MAB": "Matemáticas B"};
+  const DATOS_INICIALES_SENECA = [{"id": "2ºA__Bada Blanco, Ainara__BYG_1", "grupo": "2ºA", "alumno": "Bada Blanco, Ainara", "codigo": "BYG_1", "baseCode": "BYG", "nivelOrigen": 1, "materia": "Biología y Geología (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "2ºA__Bada Blanco, Ainara__EPV_1", "grupo": "2ºA", "alumno": "Bada Blanco, Ainara", "codigo": "EPV_1", "baseCode": "EPV", "nivelOrigen": 1, "materia": "Ed. Plástica, Visual y Audiovisual (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "2ºA__Correa Rodríguez, Ainara__MAT_1", "grupo": "2ºA", "alumno": "Correa Rodríguez, Ainara", "codigo": "MAT_1", "baseCode": "MAT", "nivelOrigen": 1, "materia": "Matemáticas (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "2ºA__Cruz Feria, Esteban__EPV_1", "grupo": "2ºA", "alumno": "Cruz Feria, Esteban", "codigo": "EPV_1", "baseCode": "EPV", "nivelOrigen": 1, "materia": "Ed. Plástica, Visual y Audiovisual (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "2ºA__Cruz Feria, Esteban__FRA2_1", "grupo": "2ºA", "alumno": "Cruz Feria, Esteban", "codigo": "FRA2_1", "baseCode": "FRA2", "nivelOrigen": 1, "materia": "Francés (Segundo Idioma) (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "2ºA__Cruz Feria, Esteban__GEH_1", "grupo": "2ºA", "alumno": "Cruz Feria, Esteban", "codigo": "GEH_1", "baseCode": "GEH", "nivelOrigen": 1, "materia": "Geografía e Historia (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "2ºA__Cruz Feria, Esteban__ING_1", "grupo": "2ºA", "alumno": "Cruz Feria, Esteban", "codigo": "ING_1", "baseCode": "ING", "nivelOrigen": 1, "materia": "Inglés (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "2ºA__García Caparrós, Indira__BYG_1", "grupo": "2ºA", "alumno": "García Caparrós, Indira", "codigo": "BYG_1", "baseCode": "BYG", "nivelOrigen": 1, "materia": "Biología y Geología (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "2ºA__García Caparrós, Indira__FRA2_1", "grupo": "2ºA", "alumno": "García Caparrós, Indira", "codigo": "FRA2_1", "baseCode": "FRA2", "nivelOrigen": 1, "materia": "Francés (Segundo Idioma) (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "2ºA__García Caparrós, Indira__GEH_1", "grupo": "2ºA", "alumno": "García Caparrós, Indira", "codigo": "GEH_1", "baseCode": "GEH", "nivelOrigen": 1, "materia": "Geografía e Historia (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "2ºA__García Caparrós, Indira__MAT_1", "grupo": "2ºA", "alumno": "García Caparrós, Indira", "codigo": "MAT_1", "baseCode": "MAT", "nivelOrigen": 1, "materia": "Matemáticas (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "2ºA__García Caparrós, Indira__REL_1", "grupo": "2ºA", "alumno": "García Caparrós, Indira", "codigo": "REL_1", "baseCode": "REL", "nivelOrigen": 1, "materia": "Religión Católica (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "2ºA__Garrido Fernández, Yamileth__BYG_1", "grupo": "2ºA", "alumno": "Garrido Fernández, Yamileth", "codigo": "BYG_1", "baseCode": "BYG", "nivelOrigen": 1, "materia": "Biología y Geología (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "2ºA__Garrido Fernández, Yamileth__GEH_1", "grupo": "2ºA", "alumno": "Garrido Fernández, Yamileth", "codigo": "GEH_1", "baseCode": "GEH", "nivelOrigen": 1, "materia": "Geografía e Historia (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "2ºA__Gomes López, Daniella__ING_1", "grupo": "2ºA", "alumno": "Gomes López, Daniella", "codigo": "ING_1", "baseCode": "ING", "nivelOrigen": 1, "materia": "Inglés (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "2ºA__Gomes López, Daniella__MAT_1", "grupo": "2ºA", "alumno": "Gomes López, Daniella", "codigo": "MAT_1", "baseCode": "MAT", "nivelOrigen": 1, "materia": "Matemáticas (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "2ºA__Presa Bueno, Luca__BYG_1", "grupo": "2ºA", "alumno": "Presa Bueno, Luca", "codigo": "BYG_1", "baseCode": "BYG", "nivelOrigen": 1, "materia": "Biología y Geología (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "2ºA__Presa Bueno, Luca__CYR_1", "grupo": "2ºA", "alumno": "Presa Bueno, Luca", "codigo": "CYR_1", "baseCode": "CYR", "nivelOrigen": 1, "materia": "Computación y Robótica (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "2ºA__Presa Bueno, Luca__EPV_1", "grupo": "2ºA", "alumno": "Presa Bueno, Luca", "codigo": "EPV_1", "baseCode": "EPV", "nivelOrigen": 1, "materia": "Ed. Plástica, Visual y Audiovisual (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "2ºA__Presa Bueno, Luca__FRA2_1", "grupo": "2ºA", "alumno": "Presa Bueno, Luca", "codigo": "FRA2_1", "baseCode": "FRA2", "nivelOrigen": 1, "materia": "Francés (Segundo Idioma) (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "2ºA__Presa Bueno, Luca__GEH_1", "grupo": "2ºA", "alumno": "Presa Bueno, Luca", "codigo": "GEH_1", "baseCode": "GEH", "nivelOrigen": 1, "materia": "Geografía e Historia (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "2ºA__Presa Bueno, Luca__ING_1", "grupo": "2ºA", "alumno": "Presa Bueno, Luca", "codigo": "ING_1", "baseCode": "ING", "nivelOrigen": 1, "materia": "Inglés (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "2ºA__Presa Bueno, Luca__LCL_1", "grupo": "2ºA", "alumno": "Presa Bueno, Luca", "codigo": "LCL_1", "baseCode": "LCL", "nivelOrigen": 1, "materia": "Lengua Castellana y Literatura (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "2ºA__Presa Bueno, Luca__MAT_1", "grupo": "2ºA", "alumno": "Presa Bueno, Luca", "codigo": "MAT_1", "baseCode": "MAT", "nivelOrigen": 1, "materia": "Matemáticas (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "2ºA__Presa Bueno, Luca__REL_1", "grupo": "2ºA", "alumno": "Presa Bueno, Luca", "codigo": "REL_1", "baseCode": "REL", "nivelOrigen": 1, "materia": "Religión Católica (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "2ºA__Rengel Padilla, Alejandra__BYG_1", "grupo": "2ºA", "alumno": "Rengel Padilla, Alejandra", "codigo": "BYG_1", "baseCode": "BYG", "nivelOrigen": 1, "materia": "Biología y Geología (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "2ºA__Rengel Padilla, Alejandra__EPV_1", "grupo": "2ºA", "alumno": "Rengel Padilla, Alejandra", "codigo": "EPV_1", "baseCode": "EPV", "nivelOrigen": 1, "materia": "Ed. Plástica, Visual y Audiovisual (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "2ºA__Rengel Padilla, Alejandra__GEH_1", "grupo": "2ºA", "alumno": "Rengel Padilla, Alejandra", "codigo": "GEH_1", "baseCode": "GEH", "nivelOrigen": 1, "materia": "Geografía e Historia (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "2ºA__Rengel Padilla, Alejandra__REL_1", "grupo": "2ºA", "alumno": "Rengel Padilla, Alejandra", "codigo": "REL_1", "baseCode": "REL", "nivelOrigen": 1, "materia": "Religión Católica (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "2ºA__Reyes Pérez, Francisco José__MAT_1", "grupo": "2ºA", "alumno": "Reyes Pérez, Francisco José", "codigo": "MAT_1", "baseCode": "MAT", "nivelOrigen": 1, "materia": "Matemáticas (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "2ºA__Rodríguez Domínguez, Antonio__BYG_1", "grupo": "2ºA", "alumno": "Rodríguez Domínguez, Antonio", "codigo": "BYG_1", "baseCode": "BYG", "nivelOrigen": 1, "materia": "Biología y Geología (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "2ºA__Rodríguez Domínguez, Antonio__CYR_1", "grupo": "2ºA", "alumno": "Rodríguez Domínguez, Antonio", "codigo": "CYR_1", "baseCode": "CYR", "nivelOrigen": 1, "materia": "Computación y Robótica (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "2ºA__Rodríguez Domínguez, Antonio__EPV_1", "grupo": "2ºA", "alumno": "Rodríguez Domínguez, Antonio", "codigo": "EPV_1", "baseCode": "EPV", "nivelOrigen": 1, "materia": "Ed. Plástica, Visual y Audiovisual (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "2ºA__Rodríguez Domínguez, Antonio__FRA2_1", "grupo": "2ºA", "alumno": "Rodríguez Domínguez, Antonio", "codigo": "FRA2_1", "baseCode": "FRA2", "nivelOrigen": 1, "materia": "Francés (Segundo Idioma) (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "2ºA__Rodríguez Domínguez, Antonio__GEH_1", "grupo": "2ºA", "alumno": "Rodríguez Domínguez, Antonio", "codigo": "GEH_1", "baseCode": "GEH", "nivelOrigen": 1, "materia": "Geografía e Historia (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "2ºA__Rodríguez Domínguez, Antonio__ING_1", "grupo": "2ºA", "alumno": "Rodríguez Domínguez, Antonio", "codigo": "ING_1", "baseCode": "ING", "nivelOrigen": 1, "materia": "Inglés (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "2ºA__Rodríguez Domínguez, Antonio__LCL_1", "grupo": "2ºA", "alumno": "Rodríguez Domínguez, Antonio", "codigo": "LCL_1", "baseCode": "LCL", "nivelOrigen": 1, "materia": "Lengua Castellana y Literatura (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "2ºA__Rodríguez Domínguez, Antonio__MAT_1", "grupo": "2ºA", "alumno": "Rodríguez Domínguez, Antonio", "codigo": "MAT_1", "baseCode": "MAT", "nivelOrigen": 1, "materia": "Matemáticas (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "2ºA__Rodríguez Domínguez, Antonio__MUS_1", "grupo": "2ºA", "alumno": "Rodríguez Domínguez, Antonio", "codigo": "MUS_1", "baseCode": "MUS", "nivelOrigen": 1, "materia": "Música (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "2ºA__Rodríguez Domínguez, Antonio__REL_1", "grupo": "2ºA", "alumno": "Rodríguez Domínguez, Antonio", "codigo": "REL_1", "baseCode": "REL", "nivelOrigen": 1, "materia": "Religión Católica (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "2ºB__Bautista Lepe, Izan__FRA2_1", "grupo": "2ºB", "alumno": "Bautista Lepe, Izan", "codigo": "FRA2_1", "baseCode": "FRA2", "nivelOrigen": 1, "materia": "Francés (Segundo Idioma) (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "2ºB__Bueno Merino, Indira__FRA2_1", "grupo": "2ºB", "alumno": "Bueno Merino, Indira", "codigo": "FRA2_1", "baseCode": "FRA2", "nivelOrigen": 1, "materia": "Francés (Segundo Idioma) (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "2ºB__Diallo, Zoumana__BYG_1", "grupo": "2ºB", "alumno": "Diallo, Zoumana", "codigo": "BYG_1", "baseCode": "BYG", "nivelOrigen": 1, "materia": "Biología y Geología (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "2ºB__Diallo, Zoumana__CYR_1", "grupo": "2ºB", "alumno": "Diallo, Zoumana", "codigo": "CYR_1", "baseCode": "CYR", "nivelOrigen": 1, "materia": "Computación y Robótica (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "2ºB__Diallo, Zoumana__FRA2_1", "grupo": "2ºB", "alumno": "Diallo, Zoumana", "codigo": "FRA2_1", "baseCode": "FRA2", "nivelOrigen": 1, "materia": "Francés (Segundo Idioma) (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "2ºB__Diallo, Zoumana__GEH_1", "grupo": "2ºB", "alumno": "Diallo, Zoumana", "codigo": "GEH_1", "baseCode": "GEH", "nivelOrigen": 1, "materia": "Geografía e Historia (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "2ºB__Diallo, Zoumana__ING_1", "grupo": "2ºB", "alumno": "Diallo, Zoumana", "codigo": "ING_1", "baseCode": "ING", "nivelOrigen": 1, "materia": "Inglés (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "2ºB__Diallo, Zoumana__MAT_1", "grupo": "2ºB", "alumno": "Diallo, Zoumana", "codigo": "MAT_1", "baseCode": "MAT", "nivelOrigen": 1, "materia": "Matemáticas (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "2ºB__El Hajoui Moustekfy, Ryan__ATEDU_1", "grupo": "2ºB", "alumno": "El Hajoui Moustekfy, Ryan", "codigo": "ATEDU_1", "baseCode": "ATEDU", "nivelOrigen": 1, "materia": "Atención Educativa (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "2ºB__El Hajoui Moustekfy, Ryan__BYG_1", "grupo": "2ºB", "alumno": "El Hajoui Moustekfy, Ryan", "codigo": "BYG_1", "baseCode": "BYG", "nivelOrigen": 1, "materia": "Biología y Geología (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "2ºB__El Hajoui Moustekfy, Ryan__CYR_1", "grupo": "2ºB", "alumno": "El Hajoui Moustekfy, Ryan", "codigo": "CYR_1", "baseCode": "CYR", "nivelOrigen": 1, "materia": "Computación y Robótica (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "2ºB__El Hajoui Moustekfy, Ryan__EPV_1", "grupo": "2ºB", "alumno": "El Hajoui Moustekfy, Ryan", "codigo": "EPV_1", "baseCode": "EPV", "nivelOrigen": 1, "materia": "Ed. Plástica, Visual y Audiovisual (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "2ºB__El Hajoui Moustekfy, Ryan__EFI_1", "grupo": "2ºB", "alumno": "El Hajoui Moustekfy, Ryan", "codigo": "EFI_1", "baseCode": "EFI", "nivelOrigen": 1, "materia": "Educación Física (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "2ºB__El Hajoui Moustekfy, Ryan__FRA2_1", "grupo": "2ºB", "alumno": "El Hajoui Moustekfy, Ryan", "codigo": "FRA2_1", "baseCode": "FRA2", "nivelOrigen": 1, "materia": "Francés (Segundo Idioma) (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "2ºB__El Hajoui Moustekfy, Ryan__GEH_1", "grupo": "2ºB", "alumno": "El Hajoui Moustekfy, Ryan", "codigo": "GEH_1", "baseCode": "GEH", "nivelOrigen": 1, "materia": "Geografía e Historia (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "2ºB__El Hajoui Moustekfy, Ryan__ING_1", "grupo": "2ºB", "alumno": "El Hajoui Moustekfy, Ryan", "codigo": "ING_1", "baseCode": "ING", "nivelOrigen": 1, "materia": "Inglés (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "2ºB__El Hajoui Moustekfy, Ryan__LCL_1", "grupo": "2ºB", "alumno": "El Hajoui Moustekfy, Ryan", "codigo": "LCL_1", "baseCode": "LCL", "nivelOrigen": 1, "materia": "Lengua Castellana y Literatura (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "2ºB__El Hajoui Moustekfy, Ryan__MAT_1", "grupo": "2ºB", "alumno": "El Hajoui Moustekfy, Ryan", "codigo": "MAT_1", "baseCode": "MAT", "nivelOrigen": 1, "materia": "Matemáticas (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "2ºB__El Hajoui Moustekfy, Ryan__MUS_1", "grupo": "2ºB", "alumno": "El Hajoui Moustekfy, Ryan", "codigo": "MUS_1", "baseCode": "MUS", "nivelOrigen": 1, "materia": "Música (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "2ºB__Jiménez Vázquez, Indira__BYG_1", "grupo": "2ºB", "alumno": "Jiménez Vázquez, Indira", "codigo": "BYG_1", "baseCode": "BYG", "nivelOrigen": 1, "materia": "Biología y Geología (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "2ºB__Jiménez Vázquez, Indira__CYR_1", "grupo": "2ºB", "alumno": "Jiménez Vázquez, Indira", "codigo": "CYR_1", "baseCode": "CYR", "nivelOrigen": 1, "materia": "Computación y Robótica (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "2ºB__Jiménez Vázquez, Indira__FRA2_1", "grupo": "2ºB", "alumno": "Jiménez Vázquez, Indira", "codigo": "FRA2_1", "baseCode": "FRA2", "nivelOrigen": 1, "materia": "Francés (Segundo Idioma) (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "2ºB__Jiménez Vázquez, Indira__GEH_1", "grupo": "2ºB", "alumno": "Jiménez Vázquez, Indira", "codigo": "GEH_1", "baseCode": "GEH", "nivelOrigen": 1, "materia": "Geografía e Historia (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "2ºB__Muñoz López, Yerai__BYG_1", "grupo": "2ºB", "alumno": "Muñoz López, Yerai", "codigo": "BYG_1", "baseCode": "BYG", "nivelOrigen": 1, "materia": "Biología y Geología (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "2ºB__Muñoz López, Yerai__EPV_1", "grupo": "2ºB", "alumno": "Muñoz López, Yerai", "codigo": "EPV_1", "baseCode": "EPV", "nivelOrigen": 1, "materia": "Ed. Plástica, Visual y Audiovisual (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "2ºB__Muñoz López, Yerai__GEH_1", "grupo": "2ºB", "alumno": "Muñoz López, Yerai", "codigo": "GEH_1", "baseCode": "GEH", "nivelOrigen": 1, "materia": "Geografía e Historia (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "2ºB__Rodríguez Enríquez, Daniela__MAT_1", "grupo": "2ºB", "alumno": "Rodríguez Enríquez, Daniela", "codigo": "MAT_1", "baseCode": "MAT", "nivelOrigen": 1, "materia": "Matemáticas (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "2ºB__Sola Infantes, Lucía__BYG_1", "grupo": "2ºB", "alumno": "Sola Infantes, Lucía", "codigo": "BYG_1", "baseCode": "BYG", "nivelOrigen": 1, "materia": "Biología y Geología (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "2ºB__Sola Infantes, Lucía__ING_1", "grupo": "2ºB", "alumno": "Sola Infantes, Lucía", "codigo": "ING_1", "baseCode": "ING", "nivelOrigen": 1, "materia": "Inglés (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "2ºB__Sola Infantes, Lucía__LCL_1", "grupo": "2ºB", "alumno": "Sola Infantes, Lucía", "codigo": "LCL_1", "baseCode": "LCL", "nivelOrigen": 1, "materia": "Lengua Castellana y Literatura (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "2ºB__Sola Infantes, Lucía__MAT_1", "grupo": "2ºB", "alumno": "Sola Infantes, Lucía", "codigo": "MAT_1", "baseCode": "MAT", "nivelOrigen": 1, "materia": "Matemáticas (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "2ºB__Sánchez Alonso, Libertad__BYG_1", "grupo": "2ºB", "alumno": "Sánchez Alonso, Libertad", "codigo": "BYG_1", "baseCode": "BYG", "nivelOrigen": 1, "materia": "Biología y Geología (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºA__Becerro Larios, Aitana__FRA2_1", "grupo": "3ºA", "alumno": "Becerro Larios, Aitana", "codigo": "FRA2_1", "baseCode": "FRA2", "nivelOrigen": 1, "materia": "Francés (Segundo Idioma) (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºA__Becerro Larios, Aitana__FYQ_2", "grupo": "3ºA", "alumno": "Becerro Larios, Aitana", "codigo": "FYQ_2", "baseCode": "FYQ", "nivelOrigen": 2, "materia": "Física y Química (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºA__Becerro Larios, Aitana__ING_2", "grupo": "3ºA", "alumno": "Becerro Larios, Aitana", "codigo": "ING_2", "baseCode": "ING", "nivelOrigen": 2, "materia": "Inglés (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºA__Becerro Larios, Aitana__MAT_2", "grupo": "3ºA", "alumno": "Becerro Larios, Aitana", "codigo": "MAT_2", "baseCode": "MAT", "nivelOrigen": 2, "materia": "Matemáticas (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºA__Brito Rasero, Valeria__MAT_2", "grupo": "3ºA", "alumno": "Brito Rasero, Valeria", "codigo": "MAT_2", "baseCode": "MAT", "nivelOrigen": 2, "materia": "Matemáticas (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºA__Cordón Pérez, Bryam__MAT_2", "grupo": "3ºA", "alumno": "Cordón Pérez, Bryam", "codigo": "MAT_2", "baseCode": "MAT", "nivelOrigen": 2, "materia": "Matemáticas (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºA__Fernández Rebollo, Alejandro__VCE_2", "grupo": "3ºA", "alumno": "Fernández Rebollo, Alejandro", "codigo": "VCE_2", "baseCode": "VCE", "nivelOrigen": 2, "materia": "Ed. en Valores Cívicos y Éticos (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºA__Fernández Rebollo, Alejandro__GEH_2", "grupo": "3ºA", "alumno": "Fernández Rebollo, Alejandro", "codigo": "GEH_2", "baseCode": "GEH", "nivelOrigen": 2, "materia": "Geografía e Historia (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºA__Fernández Rebollo, Alejandro__ING_2", "grupo": "3ºA", "alumno": "Fernández Rebollo, Alejandro", "codigo": "ING_2", "baseCode": "ING", "nivelOrigen": 2, "materia": "Inglés (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºA__Fernández Rebollo, Alejandro__LCL_2", "grupo": "3ºA", "alumno": "Fernández Rebollo, Alejandro", "codigo": "LCL_2", "baseCode": "LCL", "nivelOrigen": 2, "materia": "Lengua Castellana y Literatura (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºA__Fernández Rebollo, Alejandro__MAT_2", "grupo": "3ºA", "alumno": "Fernández Rebollo, Alejandro", "codigo": "MAT_2", "baseCode": "MAT", "nivelOrigen": 2, "materia": "Matemáticas (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºA__Fernández Rebollo, Alejandro__OYD_2", "grupo": "3ºA", "alumno": "Fernández Rebollo, Alejandro", "codigo": "OYD_2", "baseCode": "OYD", "nivelOrigen": 2, "materia": "Oratoria y Debate (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºA__Flores Rueda, Lucía__BYG_1", "grupo": "3ºA", "alumno": "Flores Rueda, Lucía", "codigo": "BYG_1", "baseCode": "BYG", "nivelOrigen": 1, "materia": "Biología y Geología (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºA__Flores Rueda, Lucía__ING_1", "grupo": "3ºA", "alumno": "Flores Rueda, Lucía", "codigo": "ING_1", "baseCode": "ING", "nivelOrigen": 1, "materia": "Inglés (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºA__Flores Rueda, Lucía__LCL_1", "grupo": "3ºA", "alumno": "Flores Rueda, Lucía", "codigo": "LCL_1", "baseCode": "LCL", "nivelOrigen": 1, "materia": "Lengua Castellana y Literatura (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºA__Flores Rueda, Lucía__MAT_1", "grupo": "3ºA", "alumno": "Flores Rueda, Lucía", "codigo": "MAT_1", "baseCode": "MAT", "nivelOrigen": 1, "materia": "Matemáticas (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºA__Flores Rueda, Lucía__VCE_2", "grupo": "3ºA", "alumno": "Flores Rueda, Lucía", "codigo": "VCE_2", "baseCode": "VCE", "nivelOrigen": 2, "materia": "Ed. en Valores Cívicos y Éticos (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºA__Flores Rueda, Lucía__FYQ_2", "grupo": "3ºA", "alumno": "Flores Rueda, Lucía", "codigo": "FYQ_2", "baseCode": "FYQ", "nivelOrigen": 2, "materia": "Física y Química (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºA__Flores Rueda, Lucía__GEH_2", "grupo": "3ºA", "alumno": "Flores Rueda, Lucía", "codigo": "GEH_2", "baseCode": "GEH", "nivelOrigen": 2, "materia": "Geografía e Historia (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºA__Flores Rueda, Lucía__ING_2", "grupo": "3ºA", "alumno": "Flores Rueda, Lucía", "codigo": "ING_2", "baseCode": "ING", "nivelOrigen": 2, "materia": "Inglés (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºA__Flores Rueda, Lucía__LCL_2", "grupo": "3ºA", "alumno": "Flores Rueda, Lucía", "codigo": "LCL_2", "baseCode": "LCL", "nivelOrigen": 2, "materia": "Lengua Castellana y Literatura (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºA__Flores Rueda, Lucía__MAT_2", "grupo": "3ºA", "alumno": "Flores Rueda, Lucía", "codigo": "MAT_2", "baseCode": "MAT", "nivelOrigen": 2, "materia": "Matemáticas (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºA__Flores Rueda, Lucía__MUS_2", "grupo": "3ºA", "alumno": "Flores Rueda, Lucía", "codigo": "MUS_2", "baseCode": "MUS", "nivelOrigen": 2, "materia": "Música (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºA__Flores Rueda, Lucía__TYD_2", "grupo": "3ºA", "alumno": "Flores Rueda, Lucía", "codigo": "TYD_2", "baseCode": "TYD", "nivelOrigen": 2, "materia": "Tecnología y Digitalización (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºA__Heredia Medel, Rocío__BYG_1", "grupo": "3ºA", "alumno": "Heredia Medel, Rocío", "codigo": "BYG_1", "baseCode": "BYG", "nivelOrigen": 1, "materia": "Biología y Geología (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºA__Heredia Medel, Rocío__GEH_1", "grupo": "3ºA", "alumno": "Heredia Medel, Rocío", "codigo": "GEH_1", "baseCode": "GEH", "nivelOrigen": 1, "materia": "Geografía e Historia (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºA__Heredia Medel, Rocío__MAT_1", "grupo": "3ºA", "alumno": "Heredia Medel, Rocío", "codigo": "MAT_1", "baseCode": "MAT", "nivelOrigen": 1, "materia": "Matemáticas (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºA__Heredia Medel, Rocío__VCE_2", "grupo": "3ºA", "alumno": "Heredia Medel, Rocío", "codigo": "VCE_2", "baseCode": "VCE", "nivelOrigen": 2, "materia": "Ed. en Valores Cívicos y Éticos (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºA__Heredia Medel, Rocío__FYQ_2", "grupo": "3ºA", "alumno": "Heredia Medel, Rocío", "codigo": "FYQ_2", "baseCode": "FYQ", "nivelOrigen": 2, "materia": "Física y Química (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºA__Heredia Medel, Rocío__GEH_2", "grupo": "3ºA", "alumno": "Heredia Medel, Rocío", "codigo": "GEH_2", "baseCode": "GEH", "nivelOrigen": 2, "materia": "Geografía e Historia (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºA__Heredia Medel, Rocío__ING_2", "grupo": "3ºA", "alumno": "Heredia Medel, Rocío", "codigo": "ING_2", "baseCode": "ING", "nivelOrigen": 2, "materia": "Inglés (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºA__Heredia Medel, Rocío__LCL_2", "grupo": "3ºA", "alumno": "Heredia Medel, Rocío", "codigo": "LCL_2", "baseCode": "LCL", "nivelOrigen": 2, "materia": "Lengua Castellana y Literatura (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºA__Heredia Medel, Rocío__MAT_2", "grupo": "3ºA", "alumno": "Heredia Medel, Rocío", "codigo": "MAT_2", "baseCode": "MAT", "nivelOrigen": 2, "materia": "Matemáticas (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºA__Heredia Medel, Rocío__OYD_2", "grupo": "3ºA", "alumno": "Heredia Medel, Rocío", "codigo": "OYD_2", "baseCode": "OYD", "nivelOrigen": 2, "materia": "Oratoria y Debate (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºA__Heredia Medel, Rocío__TYD_2", "grupo": "3ºA", "alumno": "Heredia Medel, Rocío", "codigo": "TYD_2", "baseCode": "TYD", "nivelOrigen": 2, "materia": "Tecnología y Digitalización (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºA__Hernández Barrera, Alejandro José__LCL_2", "grupo": "3ºA", "alumno": "Hernández Barrera, Alejandro José", "codigo": "LCL_2", "baseCode": "LCL", "nivelOrigen": 2, "materia": "Lengua Castellana y Literatura (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºA__Hernández Barrera, Alejandro José__MAT_2", "grupo": "3ºA", "alumno": "Hernández Barrera, Alejandro José", "codigo": "MAT_2", "baseCode": "MAT", "nivelOrigen": 2, "materia": "Matemáticas (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºA__Ibánez Montagut, Ainhoa__ING_2", "grupo": "3ºA", "alumno": "Ibánez Montagut, Ainhoa", "codigo": "ING_2", "baseCode": "ING", "nivelOrigen": 2, "materia": "Inglés (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºA__Mateo Ramos, Rubén__BYG_1", "grupo": "3ºA", "alumno": "Mateo Ramos, Rubén", "codigo": "BYG_1", "baseCode": "BYG", "nivelOrigen": 1, "materia": "Biología y Geología (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºA__Mateo Ramos, Rubén__GEH_1", "grupo": "3ºA", "alumno": "Mateo Ramos, Rubén", "codigo": "GEH_1", "baseCode": "GEH", "nivelOrigen": 1, "materia": "Geografía e Historia (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºA__Mateo Ramos, Rubén__ING_1", "grupo": "3ºA", "alumno": "Mateo Ramos, Rubén", "codigo": "ING_1", "baseCode": "ING", "nivelOrigen": 1, "materia": "Inglés (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºA__Mateo Ramos, Rubén__LCL_1", "grupo": "3ºA", "alumno": "Mateo Ramos, Rubén", "codigo": "LCL_1", "baseCode": "LCL", "nivelOrigen": 1, "materia": "Lengua Castellana y Literatura (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºA__Mateo Ramos, Rubén__VCE_2", "grupo": "3ºA", "alumno": "Mateo Ramos, Rubén", "codigo": "VCE_2", "baseCode": "VCE", "nivelOrigen": 2, "materia": "Ed. en Valores Cívicos y Éticos (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºA__Mateo Ramos, Rubén__GEH_2", "grupo": "3ºA", "alumno": "Mateo Ramos, Rubén", "codigo": "GEH_2", "baseCode": "GEH", "nivelOrigen": 2, "materia": "Geografía e Historia (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºA__Mateo Ramos, Rubén__ING_2", "grupo": "3ºA", "alumno": "Mateo Ramos, Rubén", "codigo": "ING_2", "baseCode": "ING", "nivelOrigen": 2, "materia": "Inglés (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºA__Mateo Ramos, Rubén__LCL_2", "grupo": "3ºA", "alumno": "Mateo Ramos, Rubén", "codigo": "LCL_2", "baseCode": "LCL", "nivelOrigen": 2, "materia": "Lengua Castellana y Literatura (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºA__Mateo Ramos, Rubén__MAT_2", "grupo": "3ºA", "alumno": "Mateo Ramos, Rubén", "codigo": "MAT_2", "baseCode": "MAT", "nivelOrigen": 2, "materia": "Matemáticas (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºA__Mateo Ramos, Rubén__OYD_2", "grupo": "3ºA", "alumno": "Mateo Ramos, Rubén", "codigo": "OYD_2", "baseCode": "OYD", "nivelOrigen": 2, "materia": "Oratoria y Debate (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºA__Mateo Ramos, Rubén__TYD_2", "grupo": "3ºA", "alumno": "Mateo Ramos, Rubén", "codigo": "TYD_2", "baseCode": "TYD", "nivelOrigen": 2, "materia": "Tecnología y Digitalización (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºA__Mora Reyes, Manuel__GEH_2", "grupo": "3ºA", "alumno": "Mora Reyes, Manuel", "codigo": "GEH_2", "baseCode": "GEH", "nivelOrigen": 2, "materia": "Geografía e Historia (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºA__Mora Reyes, Manuel__ING_2", "grupo": "3ºA", "alumno": "Mora Reyes, Manuel", "codigo": "ING_2", "baseCode": "ING", "nivelOrigen": 2, "materia": "Inglés (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºA__Mora Reyes, Manuel__LCL_2", "grupo": "3ºA", "alumno": "Mora Reyes, Manuel", "codigo": "LCL_2", "baseCode": "LCL", "nivelOrigen": 2, "materia": "Lengua Castellana y Literatura (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºA__Naranjo Romero, David__GEH_2", "grupo": "3ºA", "alumno": "Naranjo Romero, David", "codigo": "GEH_2", "baseCode": "GEH", "nivelOrigen": 2, "materia": "Geografía e Historia (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºA__Naranjo Romero, David__ING_2", "grupo": "3ºA", "alumno": "Naranjo Romero, David", "codigo": "ING_2", "baseCode": "ING", "nivelOrigen": 2, "materia": "Inglés (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºA__Palomares Puga, Alejandro__GEH_2", "grupo": "3ºA", "alumno": "Palomares Puga, Alejandro", "codigo": "GEH_2", "baseCode": "GEH", "nivelOrigen": 2, "materia": "Geografía e Historia (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºA__Silvera Iftimie, José Miguel__FYQ_2", "grupo": "3ºA", "alumno": "Silvera Iftimie, José Miguel", "codigo": "FYQ_2", "baseCode": "FYQ", "nivelOrigen": 2, "materia": "Física y Química (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºA__Silvera Iftimie, José Miguel__ING_2", "grupo": "3ºA", "alumno": "Silvera Iftimie, José Miguel", "codigo": "ING_2", "baseCode": "ING", "nivelOrigen": 2, "materia": "Inglés (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºA__Silvera Iftimie, José Miguel__MAT_2", "grupo": "3ºA", "alumno": "Silvera Iftimie, José Miguel", "codigo": "MAT_2", "baseCode": "MAT", "nivelOrigen": 2, "materia": "Matemáticas (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºA__Silvera Iftimie, José Miguel__MUS_2", "grupo": "3ºA", "alumno": "Silvera Iftimie, José Miguel", "codigo": "MUS_2", "baseCode": "MUS", "nivelOrigen": 2, "materia": "Música (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºA__Silvera Iftimie, José Miguel__OYD_2", "grupo": "3ºA", "alumno": "Silvera Iftimie, José Miguel", "codigo": "OYD_2", "baseCode": "OYD", "nivelOrigen": 2, "materia": "Oratoria y Debate (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºA__Silvera Iftimie, José Miguel__REL_2", "grupo": "3ºA", "alumno": "Silvera Iftimie, José Miguel", "codigo": "REL_2", "baseCode": "REL", "nivelOrigen": 2, "materia": "Religión Católica (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºA__Viatela Arteaga, Juan Manuel__VCE_2", "grupo": "3ºA", "alumno": "Viatela Arteaga, Juan Manuel", "codigo": "VCE_2", "baseCode": "VCE", "nivelOrigen": 2, "materia": "Ed. en Valores Cívicos y Éticos (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºA__Viatela Arteaga, Juan Manuel__FYQ_2", "grupo": "3ºA", "alumno": "Viatela Arteaga, Juan Manuel", "codigo": "FYQ_2", "baseCode": "FYQ", "nivelOrigen": 2, "materia": "Física y Química (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºA__Viatela Arteaga, Juan Manuel__GEH_2", "grupo": "3ºA", "alumno": "Viatela Arteaga, Juan Manuel", "codigo": "GEH_2", "baseCode": "GEH", "nivelOrigen": 2, "materia": "Geografía e Historia (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºA__Viatela Arteaga, Juan Manuel__ING_2", "grupo": "3ºA", "alumno": "Viatela Arteaga, Juan Manuel", "codigo": "ING_2", "baseCode": "ING", "nivelOrigen": 2, "materia": "Inglés (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºA__Viatela Arteaga, Juan Manuel__LCL_2", "grupo": "3ºA", "alumno": "Viatela Arteaga, Juan Manuel", "codigo": "LCL_2", "baseCode": "LCL", "nivelOrigen": 2, "materia": "Lengua Castellana y Literatura (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºA__Viatela Arteaga, Juan Manuel__MAT_2", "grupo": "3ºA", "alumno": "Viatela Arteaga, Juan Manuel", "codigo": "MAT_2", "baseCode": "MAT", "nivelOrigen": 2, "materia": "Matemáticas (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºA__Viatela Arteaga, Juan Manuel__OYD_2", "grupo": "3ºA", "alumno": "Viatela Arteaga, Juan Manuel", "codigo": "OYD_2", "baseCode": "OYD", "nivelOrigen": 2, "materia": "Oratoria y Debate (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºA__Viatela Arteaga, Juan Manuel__REL_2", "grupo": "3ºA", "alumno": "Viatela Arteaga, Juan Manuel", "codigo": "REL_2", "baseCode": "REL", "nivelOrigen": 2, "materia": "Religión Católica (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºA__Viatela Arteaga, Juan Manuel__TYD_2", "grupo": "3ºA", "alumno": "Viatela Arteaga, Juan Manuel", "codigo": "TYD_2", "baseCode": "TYD", "nivelOrigen": 2, "materia": "Tecnología y Digitalización (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºB__Canelo Suárez, Manuel Darío__CYR_2", "grupo": "3ºB", "alumno": "Canelo Suárez, Manuel Darío", "codigo": "CYR_2", "baseCode": "CYR", "nivelOrigen": 2, "materia": "Computación y Robótica (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºB__Canelo Suárez, Manuel Darío__MAT_2", "grupo": "3ºB", "alumno": "Canelo Suárez, Manuel Darío", "codigo": "MAT_2", "baseCode": "MAT", "nivelOrigen": 2, "materia": "Matemáticas (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºB__Díaz Fariña, Iker__LCL_1", "grupo": "3ºB", "alumno": "Díaz Fariña, Iker", "codigo": "LCL_1", "baseCode": "LCL", "nivelOrigen": 1, "materia": "Lengua Castellana y Literatura (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºB__Díaz Fariña, Iker__ING_2", "grupo": "3ºB", "alumno": "Díaz Fariña, Iker", "codigo": "ING_2", "baseCode": "ING", "nivelOrigen": 2, "materia": "Inglés (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºB__Díaz Fariña, Iker__MAT_2", "grupo": "3ºB", "alumno": "Díaz Fariña, Iker", "codigo": "MAT_2", "baseCode": "MAT", "nivelOrigen": 2, "materia": "Matemáticas (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºB__García Varela, Marco__GEH_2", "grupo": "3ºB", "alumno": "García Varela, Marco", "codigo": "GEH_2", "baseCode": "GEH", "nivelOrigen": 2, "materia": "Geografía e Historia (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºB__García Varela, Marco__LCL_2", "grupo": "3ºB", "alumno": "García Varela, Marco", "codigo": "LCL_2", "baseCode": "LCL", "nivelOrigen": 2, "materia": "Lengua Castellana y Literatura (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºB__Gómez Del Pino, Enrique__MAT_1", "grupo": "3ºB", "alumno": "Gómez Del Pino, Enrique", "codigo": "MAT_1", "baseCode": "MAT", "nivelOrigen": 1, "materia": "Matemáticas (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºB__Gómez Del Pino, Enrique__VCE_2", "grupo": "3ºB", "alumno": "Gómez Del Pino, Enrique", "codigo": "VCE_2", "baseCode": "VCE", "nivelOrigen": 2, "materia": "Ed. en Valores Cívicos y Éticos (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºB__Gómez Del Pino, Enrique__FYQ_2", "grupo": "3ºB", "alumno": "Gómez Del Pino, Enrique", "codigo": "FYQ_2", "baseCode": "FYQ", "nivelOrigen": 2, "materia": "Física y Química (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºB__Gómez Del Pino, Enrique__GEH_2", "grupo": "3ºB", "alumno": "Gómez Del Pino, Enrique", "codigo": "GEH_2", "baseCode": "GEH", "nivelOrigen": 2, "materia": "Geografía e Historia (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºB__Gómez Del Pino, Enrique__ING_2", "grupo": "3ºB", "alumno": "Gómez Del Pino, Enrique", "codigo": "ING_2", "baseCode": "ING", "nivelOrigen": 2, "materia": "Inglés (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºB__Gómez Del Pino, Enrique__LCL_2", "grupo": "3ºB", "alumno": "Gómez Del Pino, Enrique", "codigo": "LCL_2", "baseCode": "LCL", "nivelOrigen": 2, "materia": "Lengua Castellana y Literatura (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºB__Gómez Del Pino, Enrique__MAT_2", "grupo": "3ºB", "alumno": "Gómez Del Pino, Enrique", "codigo": "MAT_2", "baseCode": "MAT", "nivelOrigen": 2, "materia": "Matemáticas (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºB__Gómez Del Pino, Enrique__MUS_2", "grupo": "3ºB", "alumno": "Gómez Del Pino, Enrique", "codigo": "MUS_2", "baseCode": "MUS", "nivelOrigen": 2, "materia": "Música (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºB__Gómez Del Pino, Enrique__OYD_2", "grupo": "3ºB", "alumno": "Gómez Del Pino, Enrique", "codigo": "OYD_2", "baseCode": "OYD", "nivelOrigen": 2, "materia": "Oratoria y Debate (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºB__Gómez Del Pino, Enrique__TYD_2", "grupo": "3ºB", "alumno": "Gómez Del Pino, Enrique", "codigo": "TYD_2", "baseCode": "TYD", "nivelOrigen": 2, "materia": "Tecnología y Digitalización (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºB__Ichou Er Raji, Chaima__GEH_1", "grupo": "3ºB", "alumno": "Ichou Er Raji, Chaima", "codigo": "GEH_1", "baseCode": "GEH", "nivelOrigen": 1, "materia": "Geografía e Historia (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºB__Ichou Er Raji, Chaima__ING_1", "grupo": "3ºB", "alumno": "Ichou Er Raji, Chaima", "codigo": "ING_1", "baseCode": "ING", "nivelOrigen": 1, "materia": "Inglés (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºB__Ichou Er Raji, Chaima__ING_2", "grupo": "3ºB", "alumno": "Ichou Er Raji, Chaima", "codigo": "ING_2", "baseCode": "ING", "nivelOrigen": 2, "materia": "Inglés (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºB__Jiménez Rodríguez, Sheila__ING_2", "grupo": "3ºB", "alumno": "Jiménez Rodríguez, Sheila", "codigo": "ING_2", "baseCode": "ING", "nivelOrigen": 2, "materia": "Inglés (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºB__Luque Lorenzo, Adrián__GEH_2", "grupo": "3ºB", "alumno": "Luque Lorenzo, Adrián", "codigo": "GEH_2", "baseCode": "GEH", "nivelOrigen": 2, "materia": "Geografía e Historia (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºB__Luque Lorenzo, Adrián__ING_2", "grupo": "3ºB", "alumno": "Luque Lorenzo, Adrián", "codigo": "ING_2", "baseCode": "ING", "nivelOrigen": 2, "materia": "Inglés (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºB__Luque Lorenzo, Adrián__MAT_2", "grupo": "3ºB", "alumno": "Luque Lorenzo, Adrián", "codigo": "MAT_2", "baseCode": "MAT", "nivelOrigen": 2, "materia": "Matemáticas (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºB__Mora Garrido, Rita__GEH_1", "grupo": "3ºB", "alumno": "Mora Garrido, Rita", "codigo": "GEH_1", "baseCode": "GEH", "nivelOrigen": 1, "materia": "Geografía e Historia (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºB__Mora Garrido, Rita__VCE_2", "grupo": "3ºB", "alumno": "Mora Garrido, Rita", "codigo": "VCE_2", "baseCode": "VCE", "nivelOrigen": 2, "materia": "Ed. en Valores Cívicos y Éticos (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºB__Mora Garrido, Rita__GEH_2", "grupo": "3ºB", "alumno": "Mora Garrido, Rita", "codigo": "GEH_2", "baseCode": "GEH", "nivelOrigen": 2, "materia": "Geografía e Historia (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºB__Mora Garrido, Rita__ING_2", "grupo": "3ºB", "alumno": "Mora Garrido, Rita", "codigo": "ING_2", "baseCode": "ING", "nivelOrigen": 2, "materia": "Inglés (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºB__Mora Garrido, Rita__LCL_2", "grupo": "3ºB", "alumno": "Mora Garrido, Rita", "codigo": "LCL_2", "baseCode": "LCL", "nivelOrigen": 2, "materia": "Lengua Castellana y Literatura (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºB__Mora Garrido, Rita__MAT_2", "grupo": "3ºB", "alumno": "Mora Garrido, Rita", "codigo": "MAT_2", "baseCode": "MAT", "nivelOrigen": 2, "materia": "Matemáticas (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºB__Mora Garrido, Rita__MUS_2", "grupo": "3ºB", "alumno": "Mora Garrido, Rita", "codigo": "MUS_2", "baseCode": "MUS", "nivelOrigen": 2, "materia": "Música (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºB__Mora Garrido, Rita__OYD_2", "grupo": "3ºB", "alumno": "Mora Garrido, Rita", "codigo": "OYD_2", "baseCode": "OYD", "nivelOrigen": 2, "materia": "Oratoria y Debate (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºB__Mora Garrido, Rita__TYD_2", "grupo": "3ºB", "alumno": "Mora Garrido, Rita", "codigo": "TYD_2", "baseCode": "TYD", "nivelOrigen": 2, "materia": "Tecnología y Digitalización (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºB__Moreno Lepe, Andrés__VCE_2", "grupo": "3ºB", "alumno": "Moreno Lepe, Andrés", "codigo": "VCE_2", "baseCode": "VCE", "nivelOrigen": 2, "materia": "Ed. en Valores Cívicos y Éticos (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºB__Moreno Lepe, Andrés__TYD_2", "grupo": "3ºB", "alumno": "Moreno Lepe, Andrés", "codigo": "TYD_2", "baseCode": "TYD", "nivelOrigen": 2, "materia": "Tecnología y Digitalización (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºB__Muñoz Díaz, Coraima__ING_2", "grupo": "3ºB", "alumno": "Muñoz Díaz, Coraima", "codigo": "ING_2", "baseCode": "ING", "nivelOrigen": 2, "materia": "Inglés (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºB__Márquez Rivero, Oriol__ING_1", "grupo": "3ºB", "alumno": "Márquez Rivero, Oriol", "codigo": "ING_1", "baseCode": "ING", "nivelOrigen": 1, "materia": "Inglés (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºB__Márquez Rivero, Oriol__ING_2", "grupo": "3ºB", "alumno": "Márquez Rivero, Oriol", "codigo": "ING_2", "baseCode": "ING", "nivelOrigen": 2, "materia": "Inglés (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºB__Márquez Rivero, Oriol__MAT_2", "grupo": "3ºB", "alumno": "Márquez Rivero, Oriol", "codigo": "MAT_2", "baseCode": "MAT", "nivelOrigen": 2, "materia": "Matemáticas (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºB__Nieto González, Daniel__MAT_1", "grupo": "3ºB", "alumno": "Nieto González, Daniel", "codigo": "MAT_1", "baseCode": "MAT", "nivelOrigen": 1, "materia": "Matemáticas (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºB__Nieto González, Daniel__ING_2", "grupo": "3ºB", "alumno": "Nieto González, Daniel", "codigo": "ING_2", "baseCode": "ING", "nivelOrigen": 2, "materia": "Inglés (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºB__Nieto González, Daniel__MAT_2", "grupo": "3ºB", "alumno": "Nieto González, Daniel", "codigo": "MAT_2", "baseCode": "MAT", "nivelOrigen": 2, "materia": "Matemáticas (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºB__Orta Gómez, Samuel__VCE_2", "grupo": "3ºB", "alumno": "Orta Gómez, Samuel", "codigo": "VCE_2", "baseCode": "VCE", "nivelOrigen": 2, "materia": "Ed. en Valores Cívicos y Éticos (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºB__Pérez Paredes, Natalia__CYR_1", "grupo": "3ºB", "alumno": "Pérez Paredes, Natalia", "codigo": "CYR_1", "baseCode": "CYR", "nivelOrigen": 1, "materia": "Computación y Robótica (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºB__Pérez Paredes, Natalia__ING_2", "grupo": "3ºB", "alumno": "Pérez Paredes, Natalia", "codigo": "ING_2", "baseCode": "ING", "nivelOrigen": 2, "materia": "Inglés (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºB__Pérez Paredes, Natalia__MAT_2", "grupo": "3ºB", "alumno": "Pérez Paredes, Natalia", "codigo": "MAT_2", "baseCode": "MAT", "nivelOrigen": 2, "materia": "Matemáticas (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºB__Romero Barbero, José Antonio__FYQ_2", "grupo": "3ºB", "alumno": "Romero Barbero, José Antonio", "codigo": "FYQ_2", "baseCode": "FYQ", "nivelOrigen": 2, "materia": "Física y Química (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºB__Romero Barbero, José Antonio__LCL_2", "grupo": "3ºB", "alumno": "Romero Barbero, José Antonio", "codigo": "LCL_2", "baseCode": "LCL", "nivelOrigen": 2, "materia": "Lengua Castellana y Literatura (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "3ºB__Romero Barbero, José Antonio__TYD_2", "grupo": "3ºB", "alumno": "Romero Barbero, José Antonio", "codigo": "TYD_2", "baseCode": "TYD", "nivelOrigen": 2, "materia": "Tecnología y Digitalización (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "4ºA__Arazo Pérez, Nahyra__MAT_3", "grupo": "4ºA", "alumno": "Arazo Pérez, Nahyra", "codigo": "MAT_3", "baseCode": "MAT", "nivelOrigen": 3, "materia": "Matemáticas (3º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "4ºA__Bacedoni Camero, Minerva__MAT_2", "grupo": "4ºA", "alumno": "Bacedoni Camero, Minerva", "codigo": "MAT_2", "baseCode": "MAT", "nivelOrigen": 2, "materia": "Matemáticas (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "4ºA__Palomares Magro, Juan Manuel__GEH_2", "grupo": "4ºA", "alumno": "Palomares Magro, Juan Manuel", "codigo": "GEH_2", "baseCode": "GEH", "nivelOrigen": 2, "materia": "Geografía e Historia (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "4ºA__Paredes Gil, Sergio__BYG_3", "grupo": "4ºA", "alumno": "Paredes Gil, Sergio", "codigo": "BYG_3", "baseCode": "BYG", "nivelOrigen": 3, "materia": "Biología y Geología (3º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "4ºB__Araujo Carrasco, José Manuel__ING_3", "grupo": "4ºB", "alumno": "Araujo Carrasco, José Manuel", "codigo": "ING_3", "baseCode": "ING", "nivelOrigen": 3, "materia": "Inglés (3º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "4ºB__Borrero De Paula, José Antonio__CYR_2", "grupo": "4ºB", "alumno": "Borrero De Paula, José Antonio", "codigo": "CYR_2", "baseCode": "CYR", "nivelOrigen": 2, "materia": "Computación y Robótica (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "4ºB__Borrero De Paula, José Antonio__EFI_2", "grupo": "4ºB", "alumno": "Borrero De Paula, José Antonio", "codigo": "EFI_2", "baseCode": "EFI", "nivelOrigen": 2, "materia": "Educación Física (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "4ºB__Borrero De Paula, José Antonio__FYQ_2", "grupo": "4ºB", "alumno": "Borrero De Paula, José Antonio", "codigo": "FYQ_2", "baseCode": "FYQ", "nivelOrigen": 2, "materia": "Física y Química (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "4ºB__Borrero De Paula, José Antonio__LCL_2", "grupo": "4ºB", "alumno": "Borrero De Paula, José Antonio", "codigo": "LCL_2", "baseCode": "LCL", "nivelOrigen": 2, "materia": "Lengua Castellana y Literatura (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "4ºB__Borrero De Paula, José Antonio__MAT_2", "grupo": "4ºB", "alumno": "Borrero De Paula, José Antonio", "codigo": "MAT_2", "baseCode": "MAT", "nivelOrigen": 2, "materia": "Matemáticas (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "4ºB__Borrero De Paula, José Antonio__MUS_2", "grupo": "4ºB", "alumno": "Borrero De Paula, José Antonio", "codigo": "MUS_2", "baseCode": "MUS", "nivelOrigen": 2, "materia": "Música (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "4ºB__Borrero De Paula, José Antonio__REL_2", "grupo": "4ºB", "alumno": "Borrero De Paula, José Antonio", "codigo": "REL_2", "baseCode": "REL", "nivelOrigen": 2, "materia": "Religión Católica (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "4ºB__Escudero Limón, Daniela__ING_2", "grupo": "4ºB", "alumno": "Escudero Limón, Daniela", "codigo": "ING_2", "baseCode": "ING", "nivelOrigen": 2, "materia": "Inglés (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "4ºB__Escudero Limón, Daniela__BYG_3", "grupo": "4ºB", "alumno": "Escudero Limón, Daniela", "codigo": "BYG_3", "baseCode": "BYG", "nivelOrigen": 3, "materia": "Biología y Geología (3º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "4ºB__Escudero Limón, Daniela__EPV_3", "grupo": "4ºB", "alumno": "Escudero Limón, Daniela", "codigo": "EPV_3", "baseCode": "EPV", "nivelOrigen": 3, "materia": "Ed. Plástica, Visual y Audiovisual (3º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "4ºB__Kykish Toporovska, Diana__LCL_2", "grupo": "4ºB", "alumno": "Kykish Toporovska, Diana", "codigo": "LCL_2", "baseCode": "LCL", "nivelOrigen": 2, "materia": "Lengua Castellana y Literatura (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "4ºB__Lobato Ramos, Hugo__BYG_3", "grupo": "4ºB", "alumno": "Lobato Ramos, Hugo", "codigo": "BYG_3", "baseCode": "BYG", "nivelOrigen": 3, "materia": "Biología y Geología (3º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "4ºB__Lobato Ramos, Hugo__LCL_3", "grupo": "4ºB", "alumno": "Lobato Ramos, Hugo", "codigo": "LCL_3", "baseCode": "LCL", "nivelOrigen": 3, "materia": "Lengua Castellana y Literatura (3º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "4ºB__Martín Venegas, Ester__GEH_2", "grupo": "4ºB", "alumno": "Martín Venegas, Ester", "codigo": "GEH_2", "baseCode": "GEH", "nivelOrigen": 2, "materia": "Geografía e Historia (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "4ºB__Martín Venegas, Ester__MAT_2", "grupo": "4ºB", "alumno": "Martín Venegas, Ester", "codigo": "MAT_2", "baseCode": "MAT", "nivelOrigen": 2, "materia": "Matemáticas (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "4ºB__Martín Venegas, Ester__BYG_3", "grupo": "4ºB", "alumno": "Martín Venegas, Ester", "codigo": "BYG_3", "baseCode": "BYG", "nivelOrigen": 3, "materia": "Biología y Geología (3º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "4ºB__Martín Venegas, Ester__MAT_3", "grupo": "4ºB", "alumno": "Martín Venegas, Ester", "codigo": "MAT_3", "baseCode": "MAT", "nivelOrigen": 3, "materia": "Matemáticas (3º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "4ºB__Naranjo Romero, Aitana__GEH_1", "grupo": "4ºB", "alumno": "Naranjo Romero, Aitana", "codigo": "GEH_1", "baseCode": "GEH", "nivelOrigen": 1, "materia": "Geografía e Historia (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "4ºB__Naranjo Romero, Aitana__EFI_3", "grupo": "4ºB", "alumno": "Naranjo Romero, Aitana", "codigo": "EFI_3", "baseCode": "EFI", "nivelOrigen": 3, "materia": "Educación Física (3º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "4ºB__Rivero Hernández, Enrique Alejandro__GEH_1", "grupo": "4ºB", "alumno": "Rivero Hernández, Enrique Alejandro", "codigo": "GEH_1", "baseCode": "GEH", "nivelOrigen": 1, "materia": "Geografía e Historia (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "4ºB__Rivero Hernández, Enrique Alejandro__LCL_2", "grupo": "4ºB", "alumno": "Rivero Hernández, Enrique Alejandro", "codigo": "LCL_2", "baseCode": "LCL", "nivelOrigen": 2, "materia": "Lengua Castellana y Literatura (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "4ºB__Rivero Hernández, Enrique Alejandro__BYG_3", "grupo": "4ºB", "alumno": "Rivero Hernández, Enrique Alejandro", "codigo": "BYG_3", "baseCode": "BYG", "nivelOrigen": 3, "materia": "Biología y Geología (3º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "4ºB__Rivero Hernández, Enrique Alejandro__ING_3", "grupo": "4ºB", "alumno": "Rivero Hernández, Enrique Alejandro", "codigo": "ING_3", "baseCode": "ING", "nivelOrigen": 3, "materia": "Inglés (3º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "4ºB__Rivero Hernández, Enrique Alejandro__MAT_3", "grupo": "4ºB", "alumno": "Rivero Hernández, Enrique Alejandro", "codigo": "MAT_3", "baseCode": "MAT", "nivelOrigen": 3, "materia": "Matemáticas (3º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "4ºB__Rodríguez Brejano, Alexys__ING_3", "grupo": "4ºB", "alumno": "Rodríguez Brejano, Alexys", "codigo": "ING_3", "baseCode": "ING", "nivelOrigen": 3, "materia": "Inglés (3º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "4ºB__Salazar Fernández, Yamilet__BYG_1", "grupo": "4ºB", "alumno": "Salazar Fernández, Yamilet", "codigo": "BYG_1", "baseCode": "BYG", "nivelOrigen": 1, "materia": "Biología y Geología (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "4ºB__Salazar Fernández, Yamilet__ING_2", "grupo": "4ºB", "alumno": "Salazar Fernández, Yamilet", "codigo": "ING_2", "baseCode": "ING", "nivelOrigen": 2, "materia": "Inglés (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "4ºB__Salazar Fernández, Yamilet__LCL_2", "grupo": "4ºB", "alumno": "Salazar Fernández, Yamilet", "codigo": "LCL_2", "baseCode": "LCL", "nivelOrigen": 2, "materia": "Lengua Castellana y Literatura (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "4ºB__Salazar Fernández, Yamilet__MAT_2", "grupo": "4ºB", "alumno": "Salazar Fernández, Yamilet", "codigo": "MAT_2", "baseCode": "MAT", "nivelOrigen": 2, "materia": "Matemáticas (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "4ºB__Salazar Fernández, Yamilet__BYG_3", "grupo": "4ºB", "alumno": "Salazar Fernández, Yamilet", "codigo": "BYG_3", "baseCode": "BYG", "nivelOrigen": 3, "materia": "Biología y Geología (3º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "4ºB__Salazar Fernández, Yamilet__EPV_3", "grupo": "4ºB", "alumno": "Salazar Fernández, Yamilet", "codigo": "EPV_3", "baseCode": "EPV", "nivelOrigen": 3, "materia": "Ed. Plástica, Visual y Audiovisual (3º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "4ºB__Salazar Fernández, Yamilet__EFI_3", "grupo": "4ºB", "alumno": "Salazar Fernández, Yamilet", "codigo": "EFI_3", "baseCode": "EFI", "nivelOrigen": 3, "materia": "Educación Física (3º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "4ºB__Salazar Fernández, Yamilet__GEH_3", "grupo": "4ºB", "alumno": "Salazar Fernández, Yamilet", "codigo": "GEH_3", "baseCode": "GEH", "nivelOrigen": 3, "materia": "Geografía e Historia (3º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "4ºB__Salazar Fernández, Yamilet__ING_3", "grupo": "4ºB", "alumno": "Salazar Fernández, Yamilet", "codigo": "ING_3", "baseCode": "ING", "nivelOrigen": 3, "materia": "Inglés (3º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "4ºB__Salazar Fernández, Yamilet__IAE_3", "grupo": "4ºB", "alumno": "Salazar Fernández, Yamilet", "codigo": "IAE_3", "baseCode": "IAE", "nivelOrigen": 3, "materia": "Iniciación Act. Emprendedora y Empresarial (3º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "4ºB__Salazar Fernández, Yamilet__LCL_3", "grupo": "4ºB", "alumno": "Salazar Fernández, Yamilet", "codigo": "LCL_3", "baseCode": "LCL", "nivelOrigen": 3, "materia": "Lengua Castellana y Literatura (3º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "4ºB__Salazar Fernández, Yamilet__MAT_3", "grupo": "4ºB", "alumno": "Salazar Fernández, Yamilet", "codigo": "MAT_3", "baseCode": "MAT", "nivelOrigen": 3, "materia": "Matemáticas (3º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "4ºB__Salazar Fernández, Yamilet__TYD_3", "grupo": "4ºB", "alumno": "Salazar Fernández, Yamilet", "codigo": "TYD_3", "baseCode": "TYD", "nivelOrigen": 3, "materia": "Tecnología y Digitalización (3º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "4ºB__Sánchez Pérez, Induara__BYG_1", "grupo": "4ºB", "alumno": "Sánchez Pérez, Induara", "codigo": "BYG_1", "baseCode": "BYG", "nivelOrigen": 1, "materia": "Biología y Geología (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "4ºB__Sánchez Pérez, Induara__GEH_2", "grupo": "4ºB", "alumno": "Sánchez Pérez, Induara", "codigo": "GEH_2", "baseCode": "GEH", "nivelOrigen": 2, "materia": "Geografía e Historia (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "4ºB__Sánchez Pérez, Induara__ING_2", "grupo": "4ºB", "alumno": "Sánchez Pérez, Induara", "codigo": "ING_2", "baseCode": "ING", "nivelOrigen": 2, "materia": "Inglés (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "4ºB__Sánchez Pérez, Induara__MAT_2", "grupo": "4ºB", "alumno": "Sánchez Pérez, Induara", "codigo": "MAT_2", "baseCode": "MAT", "nivelOrigen": 2, "materia": "Matemáticas (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "4ºB__Sánchez Pérez, Induara__IAE_3", "grupo": "4ºB", "alumno": "Sánchez Pérez, Induara", "codigo": "IAE_3", "baseCode": "IAE", "nivelOrigen": 3, "materia": "Iniciación Act. Emprendedora y Empresarial (3º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "4ºB__Sánchez Pérez, Induara__MAT_3", "grupo": "4ºB", "alumno": "Sánchez Pérez, Induara", "codigo": "MAT_3", "baseCode": "MAT", "nivelOrigen": 3, "materia": "Matemáticas (3º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "4ºB__Sánchez Pérez, Induara__TYD_3", "grupo": "4ºB", "alumno": "Sánchez Pérez, Induara", "codigo": "TYD_3", "baseCode": "TYD", "nivelOrigen": 3, "materia": "Tecnología y Digitalización (3º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "4ºB__Sánchez Ternero, Alejandro__BYG_3", "grupo": "4ºB", "alumno": "Sánchez Ternero, Alejandro", "codigo": "BYG_3", "baseCode": "BYG", "nivelOrigen": 3, "materia": "Biología y Geología (3º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "4ºB__Sánchez Ternero, Alejandro__EPV_3", "grupo": "4ºB", "alumno": "Sánchez Ternero, Alejandro", "codigo": "EPV_3", "baseCode": "EPV", "nivelOrigen": 3, "materia": "Ed. Plástica, Visual y Audiovisual (3º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "4ºB__Sánchez Ternero, Alejandro__EFI_3", "grupo": "4ºB", "alumno": "Sánchez Ternero, Alejandro", "codigo": "EFI_3", "baseCode": "EFI", "nivelOrigen": 3, "materia": "Educación Física (3º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "4ºB__Sánchez Ternero, Alejandro__IAE_3", "grupo": "4ºB", "alumno": "Sánchez Ternero, Alejandro", "codigo": "IAE_3", "baseCode": "IAE", "nivelOrigen": 3, "materia": "Iniciación Act. Emprendedora y Empresarial (3º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "4ºB__Terrón Quintero, José Antonio__BYG_3", "grupo": "4ºB", "alumno": "Terrón Quintero, José Antonio", "codigo": "BYG_3", "baseCode": "BYG", "nivelOrigen": 3, "materia": "Biología y Geología (3º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "4ºB__Terrón Quintero, José Antonio__LCL_3", "grupo": "4ºB", "alumno": "Terrón Quintero, José Antonio", "codigo": "LCL_3", "baseCode": "LCL", "nivelOrigen": 3, "materia": "Lengua Castellana y Literatura (3º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "4ºB__Torres Hernández, Javier__BYG_1", "grupo": "4ºB", "alumno": "Torres Hernández, Javier", "codigo": "BYG_1", "baseCode": "BYG", "nivelOrigen": 1, "materia": "Biología y Geología (1º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "4ºB__Torres Hernández, Javier__GEH_2", "grupo": "4ºB", "alumno": "Torres Hernández, Javier", "codigo": "GEH_2", "baseCode": "GEH", "nivelOrigen": 2, "materia": "Geografía e Historia (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "4ºB__Torres Hernández, Javier__ING_2", "grupo": "4ºB", "alumno": "Torres Hernández, Javier", "codigo": "ING_2", "baseCode": "ING", "nivelOrigen": 2, "materia": "Inglés (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "4ºB__Torres Hernández, Javier__LCL_2", "grupo": "4ºB", "alumno": "Torres Hernández, Javier", "codigo": "LCL_2", "baseCode": "LCL", "nivelOrigen": 2, "materia": "Lengua Castellana y Literatura (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "4ºB__Torres Hernández, Javier__MAT_2", "grupo": "4ºB", "alumno": "Torres Hernández, Javier", "codigo": "MAT_2", "baseCode": "MAT", "nivelOrigen": 2, "materia": "Matemáticas (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "4ºB__Torres Hernández, Javier__TYD_2", "grupo": "4ºB", "alumno": "Torres Hernández, Javier", "codigo": "TYD_2", "baseCode": "TYD", "nivelOrigen": 2, "materia": "Tecnología y Digitalización (2º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "4ºB__Torres Hernández, Javier__BYG_3", "grupo": "4ºB", "alumno": "Torres Hernández, Javier", "codigo": "BYG_3", "baseCode": "BYG", "nivelOrigen": 3, "materia": "Biología y Geología (3º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "4ºB__Torres Hernández, Javier__EPV_3", "grupo": "4ºB", "alumno": "Torres Hernández, Javier", "codigo": "EPV_3", "baseCode": "EPV", "nivelOrigen": 3, "materia": "Ed. Plástica, Visual y Audiovisual (3º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "4ºB__Torres Hernández, Javier__EFI_3", "grupo": "4ºB", "alumno": "Torres Hernández, Javier", "codigo": "EFI_3", "baseCode": "EFI", "nivelOrigen": 3, "materia": "Educación Física (3º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "4ºB__Torres Hernández, Javier__FYQ_3", "grupo": "4ºB", "alumno": "Torres Hernández, Javier", "codigo": "FYQ_3", "baseCode": "FYQ", "nivelOrigen": 3, "materia": "Física y Química (3º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "4ºB__Torres Hernández, Javier__GEH_3", "grupo": "4ºB", "alumno": "Torres Hernández, Javier", "codigo": "GEH_3", "baseCode": "GEH", "nivelOrigen": 3, "materia": "Geografía e Historia (3º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "4ºB__Torres Hernández, Javier__ING_3", "grupo": "4ºB", "alumno": "Torres Hernández, Javier", "codigo": "ING_3", "baseCode": "ING", "nivelOrigen": 3, "materia": "Inglés (3º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "4ºB__Torres Hernández, Javier__LCL_3", "grupo": "4ºB", "alumno": "Torres Hernández, Javier", "codigo": "LCL_3", "baseCode": "LCL", "nivelOrigen": 3, "materia": "Lengua Castellana y Literatura (3º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "4ºB__Torres Hernández, Javier__MAT_3", "grupo": "4ºB", "alumno": "Torres Hernández, Javier", "codigo": "MAT_3", "baseCode": "MAT", "nivelOrigen": 3, "materia": "Matemáticas (3º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "4ºB__Torres Hernández, Javier__TYD_3", "grupo": "4ºB", "alumno": "Torres Hernández, Javier", "codigo": "TYD_3", "baseCode": "TYD", "nivelOrigen": 3, "materia": "Tecnología y Digitalización (3º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "4ºB__Tounsi Tounsi, Rayan__ING_3", "grupo": "4ºB", "alumno": "Tounsi Tounsi, Rayan", "codigo": "ING_3", "baseCode": "ING", "nivelOrigen": 3, "materia": "Inglés (3º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "4ºB__Tounsi Tounsi, Rayan__LCL_3", "grupo": "4ºB", "alumno": "Tounsi Tounsi, Rayan", "codigo": "LCL_3", "baseCode": "LCL", "nivelOrigen": 3, "materia": "Lengua Castellana y Literatura (3º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}, {"id": "4ºB__Tounsi Tounsi, Rayan__MAT_3", "grupo": "4ºB", "alumno": "Tounsi Tounsi, Rayan", "codigo": "MAT_3", "baseCode": "MAT", "nivelOrigen": 3, "materia": "Matemáticas (3º ESO)", "nota": "", "obs": "", "origenDato": "seneca_pdf"}];
+
+  const PENDIENTES_STORAGE_KEY = "lomloe_pendientes_centro_v1";
+  const PERFIL_DOCENTE_KEY = "sesion_docente_perfil_v1";
+
+  // Catálogo oficial de materias pendientes posibles (1º, 2º y 3º ESO)
+  const CATALOGO_PENDIENTES = [
+    { codigo: "LCL_1", baseCode: "LCL", nivel: 1, label: "Lengua Castellana y Literatura (1º ESO)" },
+    { codigo: "LCL_2", baseCode: "LCL", nivel: 2, label: "Lengua Castellana y Literatura (2º ESO)" },
+    { codigo: "LCL_3", baseCode: "LCL", nivel: 3, label: "Lengua Castellana y Literatura (3º ESO)" },
+    { codigo: "MAT_1", baseCode: "MAT", nivel: 1, label: "Matemáticas (1º ESO)" },
+    { codigo: "MAT_2", baseCode: "MAT", nivel: 2, label: "Matemáticas (2º ESO)" },
+    { codigo: "MAT_3", baseCode: "MAT", nivel: 3, label: "Matemáticas (3º ESO)" },
+    { codigo: "ING_1", baseCode: "ING", nivel: 1, label: "Inglés (1º ESO)" },
+    { codigo: "ING_2", baseCode: "ING", nivel: 2, label: "Inglés (2º ESO)" },
+    { codigo: "ING_3", baseCode: "ING", nivel: 3, label: "Inglés (3º ESO)" },
+    { codigo: "GEH_1", baseCode: "GEH", nivel: 1, label: "Geografía e Historia (1º ESO)" },
+    { codigo: "GEH_2", baseCode: "GEH", nivel: 2, label: "Geografía e Historia (2º ESO)" },
+    { codigo: "GEH_3", baseCode: "GEH", nivel: 3, label: "Geografía e Historia (3º ESO)" },
+    { codigo: "BYG_1", baseCode: "BYG", nivel: 1, label: "Biología y Geología (1º ESO)" },
+    { codigo: "BYG_3", baseCode: "BYG", nivel: 3, label: "Biología y Geología (3º ESO)" },
+    { codigo: "FYQ_2", baseCode: "FYQ", nivel: 2, label: "Física y Química (2º ESO)" },
+    { codigo: "FYQ_3", baseCode: "FYQ", nivel: 3, label: "Física y Química (3º ESO)" },
+    { codigo: "TYD_2", baseCode: "TYD", nivel: 2, label: "Tecnología y Digitalización (2º ESO)" },
+    { codigo: "TYD_3", baseCode: "TYD", nivel: 3, label: "Tecnología y Digitalización (3º ESO)" },
+    { codigo: "CYR_1", baseCode: "CYR", nivel: 1, label: "Computación y Robótica (1º ESO)" },
+    { codigo: "CYR_2", baseCode: "CYR", nivel: 2, label: "Computación y Robótica (2º ESO)" },
+    { codigo: "EFI_1", baseCode: "EFI", nivel: 1, label: "Educación Física (1º ESO)" },
+    { codigo: "EFI_2", baseCode: "EFI", nivel: 2, label: "Educación Física (2º ESO)" },
+    { codigo: "EFI_3", baseCode: "EFI", nivel: 3, label: "Educación Física (3º ESO)" },
+    { codigo: "EPV_1", baseCode: "EPV", nivel: 1, label: "Ed. Plástica, Visual y Audiovisual (1º ESO)" },
+    { codigo: "EPV_3", baseCode: "EPV", nivel: 3, label: "Ed. Plástica, Visual y Audiovisual (3º ESO)" },
+    { codigo: "MUS_1", baseCode: "MUS", nivel: 1, label: "Música (1º ESO)" },
+    { codigo: "MUS_2", baseCode: "MUS", nivel: 2, label: "Música (2º ESO)" },
+    { codigo: "FRA2_1", baseCode: "FRA2", nivel: 1, label: "Francés (Segundo Idioma) (1º ESO)" },
+    { codigo: "FRA2_2", baseCode: "FRA2", nivel: 2, label: "Francés (Segundo Idioma) (2º ESO)" },
+    { codigo: "OYD_2", baseCode: "OYD", nivel: 2, label: "Oratoria y Debate (2º ESO)" },
+    { codigo: "VCE_2", baseCode: "VCE", nivel: 2, label: "Ed. en Valores Cívicos y Éticos (2º ESO)" },
+    { codigo: "IAE_3", baseCode: "IAE", nivel: 3, label: "Iniciación Act. Emprendedora y Empresarial (3º ESO)" },
+    { codigo: "REL_1", baseCode: "REL", nivel: 1, label: "Religión Católica (1º ESO)" },
+    { codigo: "REL_2", baseCode: "REL", nivel: 2, label: "Religión Católica (2º ESO)" },
+    { codigo: "REL_3", baseCode: "REL", nivel: 3, label: "Religión Católica (3º ESO)" },
+    { codigo: "ATEDU_1", baseCode: "ATEDU", nivel: 1, label: "Atención Educativa (1º ESO)" },
+    { codigo: "ATEDU_2", baseCode: "ATEDU", nivel: 2, label: "Atención Educativa (2º ESO)" },
+    { codigo: "ATEDU_3", baseCode: "ATEDU", nivel: 3, label: "Atención Educativa (3º ESO)" }
+  ];
+
+  let perfilActivo = null;
+  let registros = [];
+  let estadoNube = "conectando"; // "conectando" | "ok" | "warn"
+  let guardandoRemoto = false;
+  const alumnosExpandidos = new Set();
+  let alumnoDeepLink = null; // { grupo, alumno }
+
+  function normalizarTextoBusqueda(str) {
+    return String(str || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[̀-ͯ]/g, "")
+      .trim();
+  }
+
+  function mostrarToast(texto) {
+    const t = document.getElementById("toast");
+    t.innerText = texto;
+    t.classList.add("show");
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+  }
+
+  function detectarDocenteActivo() {
+    const params = new URLSearchParams(window.location.search);
+    const emailParam = (params.get("docente") || "").toLowerCase().trim();
+    const emailStorage = (
+      localStorage.getItem("sesion_docente_activa") ||
+      localStorage.getItem("docente_email_lomloe") ||
+      localStorage.getItem("teacherEmail") ||
+      ""
+    ).toLowerCase().trim();
+
+    const emailFinal = emailParam || emailStorage;
+    if (emailFinal) {
+      const encontrado = PROFESORADO_PERFILES.find(p => p.email.toLowerCase() === emailFinal);
+      if (encontrado) {
+        perfilActivo = encontrado;
+        localStorage.setItem("sesion_docente_activa", encontrado.email.toLowerCase());
+        localStorage.setItem("sesion_docente_nombre", encontrado.nombre);
+        localStorage.setItem("docente_email_lomloe", encontrado.email.toLowerCase());
+        localStorage.setItem("teacherEmail", encontrado.email.toLowerCase());
+        localStorage.setItem(PERFIL_DOCENTE_KEY, JSON.stringify(encontrado));
+      }
+    }
+
+    if (!perfilActivo) {
+      document.getElementById("authBanner").style.display = "flex";
+      const sel = document.getElementById("selectDocenteFallback");
+      sel.innerHTML = `<option value="">-- Elige tu perfil docente --</option>` +
+        PROFESORADO_PERFILES.map(p => `<option value="${p.email}">${p.nombre} (${p.departamento}${p.tutoria ? ' · Tutor/a ' + p.tutoria : ''}${p.rolPT ? ' · PT' : ''})</option>`).join("");
+    } else {
+      document.getElementById("authBanner").style.display = "none";
+      const q = "?docente=" + encodeURIComponent(perfilActivo.email.toLowerCase());
+      document.getElementById("linkInicio").href = "index.html" + q;
+      document.getElementById("linkCuaderno").href = "seguimiento.html" + q;
+      document.getElementById("linkEvaluador").href = "evaluador_directo.html" + q;
+    }
+
+    actualizarCabeceraBadges();
+  }
+
+  function cambiarDocenteFallback(email) {
+    if (!email) return;
+    window.location.href = "pendientes.html?docente=" + encodeURIComponent(email.toLowerCase());
+  }
+
+  function actualizarCabeceraBadges() {
+    const box = document.getElementById("headerBadges");
+    box.innerHTML = "";
+
+    if (perfilActivo) {
+      box.innerHTML += `<span class="badge badge-user">${perfilActivo.icono} ${perfilActivo.nombre}</span>`;
+      box.innerHTML += `<span class="badge badge-dept">🏢 Dpto. ${perfilActivo.departamento}</span>`;
+      if (perfilActivo.tutoria) {
+        box.innerHTML += `<span class="badge badge-tutor">🎓 Tutoría: ${perfilActivo.tutoria} ESO</span>`;
+      }
+      if (perfilActivo.rolPT) {
+        box.innerHTML += `<span class="badge badge-pt">🤝 Rol PT / Orientación (Acceso Global)</span>`;
+      }
+
+      const selAmbito = document.getElementById("filtroAmbito");
+      if (perfilActivo.tutoria && !perfilActivo.rolPT) {
+        selAmbito.style.display = "inline-block";
+        selAmbito.options[1].text = `🎓 Solo mi Tutoría (${perfilActivo.tutoria})`;
+        selAmbito.options[2].text = `🏢 Solo mi Dpto. (${perfilActivo.departamento})`;
+      } else {
+        selAmbito.style.display = "none";
+      }
+    }
+
+    if (estadoNube === "ok") {
+      box.innerHTML += `<span class="badge badge-sync-ok">☁️ Sincronizado en tiempo real</span>`;
+    } else if (estadoNube === "warn") {
+      box.innerHTML += `<span class="badge badge-sync-warn">⚠️ Modo local (sin conexión nube)</span>`;
+    } else {
+      box.innerHTML += `<span class="badge badge-dept">⏳ Conectando con Firebase...</span>`;
+    }
+  }
+
+  function evaluarPermisoRegistro(reg) {
+    if (!perfilActivo) return { visible: false, tipo: "none", etiqueta: "" };
+    if (perfilActivo.rolPT) {
+      return { visible: true, tipo: "pt", etiqueta: "🤝 PT / Global" };
+    }
+    const esArea = (perfilActivo.areasBase || []).includes(reg.baseCode);
+    const esTutor = Boolean(perfilActivo.tutoria && perfilActivo.tutoria === reg.grupo);
+    if (esArea && esTutor) {
+      return { visible: true, tipo: "both", etiqueta: "🏢 Área + 🎓 Tutoría" };
+    }
+    if (esArea) {
+      return { visible: true, tipo: "area", etiqueta: "🏢 Tu Área" };
+    }
+    if (esTutor) {
+      return { visible: true, tipo: "tutor", etiqueta: `🎓 Tutoría ${perfilActivo.tutoria}` };
+    }
+    return { visible: false, tipo: "none", etiqueta: "" };
+  }
+
+  function cargarDatosLocales() {
+    try {
+      const raw = localStorage.getItem(PENDIENTES_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.registros)) {
+          registros = parsed.registros;
+          return true;
+        }
+      }
+    } catch (e) {
+      console.warn("Error leyendo caché local de pendientes:", e);
+    }
+    registros = JSON.parse(JSON.stringify(DATOS_INICIALES_SENECA));
+    localStorage.setItem(PENDIENTES_STORAGE_KEY, JSON.stringify({
+      registros: registros,
+      actualizadoEn: new Date().toISOString(),
+      origen: "seneca_pdf_inicial"
+    }));
+    return false;
+  }
+
+  async function persistirCambios(mensajeToast) {
+    const payload = {
+      registros: registros,
+      actualizadoEn: new Date().toISOString(),
+      actualizadoPor: perfilActivo ? perfilActivo.email : "desconocido"
+    };
+    localStorage.setItem(PENDIENTES_STORAGE_KEY, JSON.stringify(payload));
+    if (mensajeToast) mostrarToast(mensajeToast);
+
+    if (db) {
+      guardandoRemoto = true;
+      try {
+        await db.collection("pendientes_centro").doc("estado_general").set(payload);
+        estadoNube = "ok";
+        actualizarCabeceraBadges();
+      } catch (err) {
+        console.warn("Error guardando pendientes en Firestore:", err);
+        estadoNube = "warn";
+        actualizarCabeceraBadges();
+      } finally {
+        setTimeout(() => { guardandoRemoto = false; }, 350);
+      }
+    }
+  }
+
+  function iniciarSincronizacionFirebase() {
+    if (!db) {
+      estadoNube = "warn";
+      actualizarCabeceraBadges();
+      return;
+    }
+
+    const docRef = db.collection("pendientes_centro").doc("estado_general");
+
+    docRef.onSnapshot(async (snap) => {
+      if (snap.exists) {
+        const data = snap.data();
+        if (Array.isArray(data.registros)) {
+          if (!guardandoRemoto) {
+            registros = data.registros;
+            localStorage.setItem(PENDIENTES_STORAGE_KEY, JSON.stringify(data));
+            // Evitar redibujar si el usuario está escribiendo dentro de un input activo
+            const activeTag = document.activeElement ? document.activeElement.tagName : "";
+            if (activeTag !== "INPUT") {
+              actualizarOpcionesFiltroMateria();
+              renderizarLista();
+            }
+          }
+        }
+        estadoNube = "ok";
+        actualizarCabeceraBadges();
+      } else {
+        // Primera vez en Firestore: sembrar automáticamente los datos oficiales de Séneca
+        try {
+          await docRef.set({
+            registros: registros,
+            actualizadoEn: new Date().toISOString(),
+            actualizadoPor: perfilActivo ? perfilActivo.email : "sistema_seneca"
+          });
+          estadoNube = "ok";
+          actualizarCabeceraBadges();
+        } catch (e) {
+          estadoNube = "warn";
+          actualizarCabeceraBadges();
+        }
+      }
+    }, (err) => {
+      console.warn("Error en listener de pendientes_centro:", err);
+      estadoNube = "warn";
+      actualizarCabeceraBadges();
+    });
+  }
+
+  function actualizarOpcionesFiltroMateria() {
+    const sel = document.getElementById("filtroMateria");
+    const valorPrevio = sel.value;
+    const visibles = registros.filter(r => evaluarPermisoRegistro(r).visible);
+    const mapaMaterias = new Map();
+    visibles.forEach(r => {
+      if (!mapaMaterias.has(r.codigo)) {
+        mapaMaterias.set(r.codigo, r.materia);
+      }
+    });
+
+    const ordenadas = Array.from(mapaMaterias.entries()).sort((a, b) => a[1].localeCompare(b[1], "es"));
+    sel.innerHTML = `<option value="TODAS">Todas las materias (${ordenadas.length})</option>` +
+      ordenadas.map(([cod, nom]) => `<option value="${cod}">${nom}</option>`).join("");
+
+    if (mapaMaterias.has(valorPrevio)) {
+      sel.value = valorPrevio;
+    }
+  }
+
+  function obtenerEstadoNota(notaRaw) {
+    if (notaRaw === "" || notaRaw === null || notaRaw === undefined) {
+      return { code: "SIN_NOTA", label: "⏳ Sin evaluar", cls: "status-wait", inputCls: "" };
+    }
+    const num = Number(notaRaw);
+    if (isNaN(num)) {
+      return { code: "SIN_NOTA", label: "⏳ Sin evaluar", cls: "status-wait", inputCls: "" };
+    }
+    if (num >= 5) {
+      return { code: "RECUPERADA", label: "✅ Recuperada", cls: "status-pass", inputCls: "pass" };
+    }
+    return { code: "SUSPENSA", label: "❌ Pendiente", cls: "status-fail", inputCls: "fail" };
+  }
+
+  function renderizarLista() {
+    const contenedor = document.getElementById("contenedorPrincipal");
+
+    if (!perfilActivo) {
+      contenedor.innerHTML = `
+        <div class="empty-state">
+          <h3>Selecciona tu perfil docente arriba</h3>
+          <p>Para proteger la privacidad y mostrar únicamente las materias pendientes de tu departamento, tutoría o PT, elige tu usuario.</p>
+        </div>
+      `;
+      return;
+    }
+
+    const fAmbito = document.getElementById("filtroAmbito").value;
+    const fGrupo = document.getElementById("filtroGrupo").value;
+    const fMateria = document.getElementById("filtroMateria").value;
+    const fEstado = document.getElementById("filtroEstado").value;
+    const fBusqRaw = document.getElementById("filtroBusqueda").value.trim();
+    const fBusq = normalizarTextoBusqueda(fBusqRaw);
+
+    // 1. Filtrar por permisos del docente
+    const visiblesBase = [];
+    registros.forEach(r => {
+      const perm = evaluarPermisoRegistro(r);
+      if (!perm.visible) return;
+      if (fAmbito === "TUTORIA" && !(perm.tipo === "tutor" || perm.tipo === "both")) return;
+      if (fAmbito === "AREA" && !(perm.tipo === "area" || perm.tipo === "both")) return;
+      visiblesBase.push({ ...r, perm });
+    });
+
+    // KPIs sobre el ámbito visible (antes de filtros de búsqueda)
+    const alumnosUnicosTotal = new Set(visiblesBase.map(x => x.grupo + "__" + x.alumno)).size;
+    const recuperadasTotal = visiblesBase.filter(x => obtenerEstadoNota(x.nota).code === "RECUPERADA").length;
+    const sinSuperarTotal = visiblesBase.length - recuperadasTotal;
+
+    document.getElementById("kpiAlumnos").innerText = alumnosUnicosTotal;
+    document.getElementById("kpiTotal").innerText = visiblesBase.length;
+    document.getElementById("kpiRecuperadas").innerText = recuperadasTotal;
+    document.getElementById("kpiPendientes").innerText = sinSuperarTotal;
+
+    // 2. Aplicar filtros activos de barra
+    const filtrados = visiblesBase.filter(r => {
+      if (fGrupo !== "TODOS" && r.grupo !== fGrupo) return false;
+      if (fMateria !== "TODAS" && r.codigo !== fMateria) return false;
+      const st = obtenerEstadoNota(r.nota).code;
+      if (fEstado !== "TODOS" && st !== fEstado) return false;
+      if (fBusq && !normalizarTextoBusqueda(r.alumno).includes(fBusq)) return false;
+      return true;
+    });
+
+    if (filtrados.length === 0) {
+      contenedor.innerHTML = `
+        <div class="empty-state">
+          <h3>No hay materias pendientes que coincidan con estos filtros</h3>
+          <p>Solo se muestran los alumnos con materias pendientes asignadas. Puedes pulsar <strong>➕ Añadir alumno / pendiente</strong> si necesitas dar de alta alguna.</p>
+        </div>
+      `;
+      return;
+    }
+
+    // 3. Agrupar por Grupo -> Alumno (solo alumnos con pendientes visibles)
+    const porGrupo = new Map();
+    filtrados.forEach(item => {
+      if (!porGrupo.has(item.grupo)) porGrupo.set(item.grupo, new Map());
+      const mapaAlumnos = porGrupo.get(item.grupo);
+      if (!mapaAlumnos.has(item.alumno)) mapaAlumnos.set(item.alumno, []);
+      mapaAlumnos.get(item.alumno).push(item);
+    });
+
+    const gruposOrdenados = Array.from(porGrupo.keys()).sort();
+    let html = "";
+
+    gruposOrdenados.forEach(grupo => {
+      const mapaAlumnos = porGrupo.get(grupo);
+      const alumnosOrdenados = Array.from(mapaAlumnos.keys()).sort((a, b) => a.localeCompare(b, "es"));
+      const totalMateriasGrupo = Array.from(mapaAlumnos.values()).reduce((acc, l) => acc + l.length, 0);
+
+      html += `
+        <div class="group-section">
+          <div class="group-header">
+            <span>🎓 Grupo ${grupo} ESO</span>
+            <span class="sub">${alumnosOrdenados.length} alumnos con pendientes · ${totalMateriasGrupo} materias</span>
+          </div>
+      `;
+
+      alumnosOrdenados.forEach(alumno => {
+        const listaMat = mapaAlumnos.get(alumno).sort((a, b) => a.nivelOrigen - b.nivelOrigen || a.materia.localeCompare(b.materia, "es"));
+        const nRec = listaMat.filter(m => obtenerEstadoNota(m.nota).code === "RECUPERADA").length;
+        const nSus = listaMat.filter(m => obtenerEstadoNota(m.nota).code === "SUSPENSA").length;
+        const nWait = listaMat.filter(m => obtenerEstadoNota(m.nota).code === "SIN_NOTA").length;
+        const claveAlumno = `${grupo}__${alumno}`;
+        const esDestinoEnlace = Boolean(
+          alumnoDeepLink &&
+          (!alumnoDeepLink.grupo || alumnoDeepLink.grupo === grupo) &&
+          normalizarTextoBusqueda(alumnoDeepLink.alumno) === normalizarTextoBusqueda(alumno)
+        );
+        const estaAbierto = Boolean(fBusq) || esDestinoEnlace || alumnosExpandidos.has(claveAlumno);
+
+        html += `
+          <div class="student-card ${estaAbierto ? 'expanded' : ''} ${esDestinoEnlace ? 'highlighted-link' : ''}" data-student-key="${escapeAttr(claveAlumno)}">
+            <div class="student-card-header" role="button" tabindex="0" aria-expanded="${estaAbierto}" onclick="toggleAlumnoCard(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleAlumnoCard(this);}">
+              <div class="student-name">
+                <span class="chevron-toggle">▶</span>
+                <span class="group-tag">${grupo}</span>
+                <span>${escapeHtml(alumno)}</span>
+                <span class="count-tag">${listaMat.length} ${listaMat.length === 1 ? 'materia' : 'materias'}</span>
+              </div>
+              <div class="student-stats">
+                ${nRec > 0 ? `<span class="mini-pill ok">✅ ${nRec} recup.</span>` : ""}
+                ${nSus > 0 ? `<span class="mini-pill pend">❌ ${nSus} susp.</span>` : ""}
+                ${nWait > 0 ? `<span class="mini-pill wait">⏳ ${nWait} sin nota</span>` : ""}
+              </div>
+            </div>
+            <div class="student-card-body">
+              <table class="subjects-table">
+                <tbody>
+        `;
+
+        listaMat.forEach(m => {
+          const st = obtenerEstadoNota(m.nota);
+          const scopeCls = m.perm.tipo === "pt" ? "scope-pt"
+                         : m.perm.tipo === "both" ? "scope-both"
+                         : m.perm.tipo === "tutor" ? "scope-tutor" : "scope-area";
+          html += `
+            <tr data-row-id="${escapeAttr(m.id)}">
+              <td class="col-materia">
+                ${escapeHtml(m.materia)}
+                <span style="font-size:0.74rem; color:#64748b; font-weight:600; margin-left:4px;">[${escapeHtml(m.codigo)}]</span>
+              </td>
+              <td class="col-scope">
+                <span class="scope-tag ${scopeCls}">${m.perm.etiqueta}</span>
+              </td>
+              <td class="col-nota">
+                <input
+                  type="number"
+                  min="0"
+                  max="10"
+                  step="0.1"
+                  class="nota-input ${st.inputCls}"
+                  value="${m.nota !== '' && m.nota !== null ? m.nota : ''}"
+                  placeholder="0–10"
+                  aria-label="Nota de ${escapeAttr(m.materia)} para ${escapeAttr(alumno)}"
+                  onchange="actualizarNota('${escapeAttr(m.id)}', this.value)"
+                >
+              </td>
+              <td class="col-estado">
+                <span class="status-badge ${st.cls}" id="st_${cssSafeId(m.id)}">${st.label}</span>
+              </td>
+              <td class="col-obs">
+                <input
+                  type="text"
+                  class="obs-input"
+                  value="${escapeAttr(m.obs || '')}"
+                  placeholder="Observación breve opcional..."
+                  onchange="actualizarObs('${escapeAttr(m.id)}', this.value)"
+                >
+              </td>
+              <td class="col-del">
+                <button class="btn-del" title="Quitar esta materia pendiente" onclick="eliminarPendiente('${escapeAttr(m.id)}')">🗑️</button>
+              </td>
+            </tr>
+          `;
+        });
+
+        html += `
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      });
+
+    // Helper para desplegar / contraer tarjetas de alumno
+    window.toggleAlumnoCard = function(headerEl) {
+      const card = headerEl.closest(".student-card");
+      if (!card) return;
+      const key = card.getAttribute("data-student-key");
+      const abierto = card.classList.toggle("expanded");
+      headerEl.setAttribute("aria-expanded", abierto ? "true" : "false");
+      if (key) {
+        if (abierto) alumnosExpandidos.add(key);
+        else alumnosExpandidos.delete(key);
+      }
+    };
+
+    window.expandirTodosVisibles = function(expandir) {
+      document.querySelectorAll("#contenedorPrincipal .student-card").forEach(card => {
+        const key = card.getAttribute("data-student-key");
+        const header = card.querySelector(".student-card-header");
+        if (expandir) {
+          card.classList.add("expanded");
+          if (header) header.setAttribute("aria-expanded", "true");
+          if (key) alumnosExpandidos.add(key);
+        } else {
+          card.classList.remove("expanded");
+          if (header) header.setAttribute("aria-expanded", "false");
+          if (key) alumnosExpandidos.delete(key);
+        }
+      });
+    };
+
+      html += `</div>`;
+    });
+
+    contenedor.innerHTML = html;
+  }
+
+  async function actualizarNota(id, rawVal) {
+    const idx = registros.findIndex(r => r.id === id);
+    if (idx === -1) return;
+
+    const limpio = String(rawVal).replace(",", ".").trim();
+    if (limpio === "") {
+      registros[idx].nota = "";
+    } else {
+      const num = parseFloat(limpio);
+      if (isNaN(num) || num < 0 || num > 10) {
+        alert("⚠️ Introduce una calificación válida entre 0 y 10.");
+        renderizarLista();
+        return;
+      }
+      registros[idx].nota = Math.round(num * 100) / 100;
+    }
+
+    await persistirCambios("💾 Nota guardada");
+    renderizarLista();
+  }
+
+  async function actualizarObs(id, rawObs) {
+    const idx = registros.findIndex(r => r.id === id);
+    if (idx === -1) return;
+    registros[idx].obs = rawObs.trim();
+    await persistirCambios("💾 Observación guardada");
+  }
+
+  async function eliminarPendiente(id) {
+    const reg = registros.find(r => r.id === id);
+    if (!reg) return;
+    if (!confirm(`🗑️ ¿Seguro que deseas quitar "${reg.materia}" de ${reg.alumno} (${reg.grupo})?`)) return;
+    registros = registros.filter(r => r.id !== id);
+    actualizarOpcionesFiltroMateria();
+    await persistirCambios("🗑️ Materia pendiente eliminada");
+    renderizarLista();
+  }
+
+  // ============================================================================
+  // MODAL: AÑADIR ALUMNO / PENDIENTE
+  // ============================================================================
+  function abrirModalAñadir() {
+    if (!perfilActivo) return;
+    const selGrupo = document.getElementById("addGrupo");
+    const grupos = Object.keys(CENSO_ALUMNADO_CENTRO).sort();
+    selGrupo.innerHTML = grupos.map(g => `<option value="${g}">${g} ESO</option>`).join("");
+
+    // Si es tutor/a, preseleccionar su grupo de tutoría por comodidad
+    if (perfilActivo.tutoria && grupos.includes(perfilActivo.tutoria)) {
+      selGrupo.value = perfilActivo.tutoria;
+    } else if (document.getElementById("filtroGrupo").value !== "TODOS") {
+      selGrupo.value = document.getElementById("filtroGrupo").value;
+    } else {
+      selGrupo.value = "2ºA";
+    }
+
+    document.getElementById("chkSoloSinPendientes").checked = false;
+    document.getElementById("addNota").value = "";
+    document.getElementById("addObs").value = "";
+    document.getElementById("grupoMateriaCustom").style.display = "none";
+    document.getElementById("addMateriaCustomNombre").value = "";
+
+    actualizarSelectAlumnosModal();
+    document.getElementById("modalAñadir").classList.add("active");
+  }
+
+  function cerrarModalAñadir() {
+    document.getElementById("modalAñadir").classList.remove("active");
+  }
+
+  function actualizarSelectAlumnosModal() {
+    const grupo = document.getElementById("addGrupo").value;
+    const soloSin = document.getElementById("chkSoloSinPendientes").checked;
+    const selAlumno = document.getElementById("addAlumno");
+
+    const censo = CENSO_ALUMNADO_CENTRO[grupo] || [];
+    const alumnosConPend = new Set(registros.filter(r => r.grupo === grupo).map(r => r.alumno));
+
+    const filtrados = soloSin ? censo.filter(a => !alumnosConPend.has(a)) : censo;
+    if (filtrados.length === 0) {
+      selAlumno.innerHTML = `<option value="">-- Todos los alumnos de ${grupo} tienen ya pendientes --</option>`;
+    } else {
+      selAlumno.innerHTML = filtrados.map(a => {
+        const tiene = alumnosConPend.has(a);
+        return `<option value="${escapeAttr(a)}">${escapeHtml(a)} ${tiene ? '• (con pendientes)' : '• (sin pendientes actualmente)'}</option>`;
+      }).join("");
+    }
+
+    actualizarSelectMateriasModal(grupo);
+  }
+
+  function actualizarSelectMateriasModal(grupo) {
+    const selMat = document.getElementById("addMateria");
+    const puedeTodas = perfilActivo.rolPT || (perfilActivo.tutoria && perfilActivo.tutoria === grupo);
+
+    const disponibles = CATALOGO_PENDIENTES.filter(m => {
+      if (puedeTodas) return true;
+      return (perfilActivo.areasBase || []).includes(m.baseCode);
+    });
+
+    let opts = disponibles.map(m => `<option value="${m.codigo}">${m.label}</option>`).join("");
+    if (puedeTodas) {
+      opts += `<option value="CUSTOM">➕ Otra materia no listada (escribir nombre)...</option>`;
+    }
+    selMat.innerHTML = opts;
+    toggleMateriaCustom(selMat.value);
+  }
+
+  function toggleMateriaCustom(val) {
+    document.getElementById("grupoMateriaCustom").style.display = val === "CUSTOM" ? "block" : "none";
+  }
+
+  async function guardarNuevaPendiente() {
+    const grupo = document.getElementById("addGrupo").value;
+    const alumno = document.getElementById("addAlumno").value;
+    const matCod = document.getElementById("addMateria").value;
+    const notaRaw = document.getElementById("addNota").value.trim();
+    const obsRaw = document.getElementById("addObs").value.trim();
+
+    if (!grupo || !alumno) {
+      alert("⚠️ Selecciona un grupo y un alumno/a.");
+      return;
+    }
+
+    let codigo = matCod;
+    let baseCode = "";
+    let nivelOrigen = 1;
+    let materiaLabel = "";
+
+    if (matCod === "CUSTOM") {
+      const customNom = document.getElementById("addMateriaCustomNombre").value.trim();
+      if (!customNom) {
+        alert("⚠️ Escribe el nombre de la materia pendiente.");
+        return;
+      }
+      baseCode = "OTRA";
+      codigo = "OTRA_" + Date.now();
+      materiaLabel = customNom;
+    } else {
+      const itemCat = CATALOGO_PENDIENTES.find(c => c.codigo === matCod);
+      if (!itemCat) return;
+      baseCode = itemCat.baseCode;
+      nivelOrigen = itemCat.nivel;
+      materiaLabel = itemCat.label;
+    }
+
+    // Evitar duplicados exactos
+    const yaExiste = registros.some(r => r.grupo === grupo && r.alumno === alumno && r.codigo === codigo);
+    if (yaExiste) {
+      alert(`ℹ️ ${alumno} (${grupo}) ya tiene registrada la materia "${materiaLabel}".`);
+      return;
+    }
+
+    let notaVal = "";
+    if (notaRaw !== "") {
+      const num = parseFloat(notaRaw.replace(",", "."));
+      if (isNaN(num) || num < 0 || num > 10) {
+        alert("⚠️ La nota debe estar entre 0 y 10.");
+        return;
+      }
+      notaVal = Math.round(num * 100) / 100;
+    }
+
+    registros.push({
+      id: `${grupo}__${alumno}__${codigo}`,
+      grupo,
+      alumno,
+      codigo,
+      baseCode,
+      nivelOrigen,
+      materia: materiaLabel,
+      nota: notaVal,
+      obs: obsRaw,
+      origenDato: "manual_" + (perfilActivo ? perfilActivo.email : "docente")
+    });
+
+    alumnosExpandidos.add(`${grupo}__${alumno}`);
+    cerrarModalAñadir();
+    actualizarOpcionesFiltroMateria();
+    await persistirCambios("✅ Materia pendiente añadida");
+    renderizarLista();
+  }
+
+  // ============================================================================
+  // [RESERVADO CURSOS POSTERIORES] Carga masiva desde nuevas Actas de Séneca
+  // ============================================================================
+  async function importarNuevasActasSeneca(nuevosRegistros, reemplazarTodo = false) {
+    if (!Array.isArray(nuevosRegistros) || !nuevosRegistros.length) return;
+    if (reemplazarTodo) {
+      registros = nuevosRegistros;
+    } else {
+      const idsExistentes = new Set(registros.map(r => r.id));
+      nuevosRegistros.forEach(item => {
+        if (!idsExistentes.has(item.id)) registros.push(item);
+      });
+    }
+    actualizarOpcionesFiltroMateria();
+    await persistirCambios("📥 Nuevas actas importadas");
+    renderizarLista();
+  }
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function escapeAttr(str) {
+    return String(str || "").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  function cssSafeId(str) {
+    return String(str || "").replace(/[^a-zA-Z0-9_-]/g, "_");
+  }
+
+  function aplicarParametrosUrlAlumno() {
+    const params = new URLSearchParams(window.location.search);
+    const grupoParam = (params.get("grupo") || "").trim();
+    const alumnoParam = (params.get("alumno") || "").trim();
+    if (!alumnoParam) return;
+
+    alumnoDeepLink = { grupo: grupoParam, alumno: alumnoParam };
+
+    const selGrupo = document.getElementById("filtroGrupo");
+    if (grupoParam && Array.from(selGrupo.options).some(o => o.value === grupoParam)) {
+      selGrupo.value = grupoParam;
+    }
+
+    const inputBusq = document.getElementById("filtroBusqueda");
+    inputBusq.value = alumnoParam;
+
+    const normTarget = normalizarTextoBusqueda(alumnoParam);
+    registros.forEach(r => {
+      if ((!grupoParam || r.grupo === grupoParam) && normalizarTextoBusqueda(r.alumno).includes(normTarget)) {
+        alumnosExpandidos.add(`${r.grupo}__${r.alumno}`);
+      }
+    });
+    if (grupoParam) {
+      alumnosExpandidos.add(`${grupoParam}__${alumnoParam}`);
+    }
+
+    const banner = document.getElementById("deepLinkBanner");
+    if (banner) {
+      banner.style.display = "flex";
+      banner.innerHTML = `
+        <span>🔗 Acceso directo desde Cuaderno de Seguimiento: <strong>${escapeHtml(alumnoParam)}</strong>${grupoParam ? ` (${escapeHtml(grupoParam)} ESO)` : ""}</span>
+        <button type="button" class="btn-clear-deeplink" onclick="limpiarFiltroAlumnoDirecto()">✖ Ver listado completo</button>
+      `;
+    }
+  }
+
+  function limpiarFiltroAlumnoDirecto() {
+    alumnoDeepLink = null;
+    document.getElementById("filtroBusqueda").value = "";
+    document.getElementById("filtroGrupo").value = "TODOS";
+    const banner = document.getElementById("deepLinkBanner");
+    if (banner) banner.style.display = "none";
+    renderizarLista();
+  }
+
+  window.onload = () => {
+    detectarDocenteActivo();
+    cargarDatosLocales();
+    aplicarParametrosUrlAlumno();
+    actualizarOpcionesFiltroMateria();
+    renderizarLista();
+    if (alumnoDeepLink) {
+      setTimeout(() => {
+        const targetCard = document.querySelector(".student-card.highlighted-link, #contenedorPrincipal .student-card");
+        if (targetCard) targetCard.scrollIntoView({ behavior: "smooth", block: "center" });
+      }, 120);
+    }
+    iniciarSincronizacionFirebase();
+  };
+</script>
+</body>
+</html>
