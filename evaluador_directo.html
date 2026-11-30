@@ -268,10 +268,50 @@
       filter: brightness(1.05);
     }
     .ia-modal-box {
-      max-width: 820px;
+      max-width: 850px;
       width: 95%;
       height: auto;
       max-height: 92vh;
+    }
+    .ia-mode-tabs {
+      display: flex;
+      border-bottom: 2px solid #e2e8f0;
+      background: #f8fafc;
+      margin: -18px -22px 4px -22px;
+      padding: 0 16px;
+      gap: 6px;
+    }
+    .ia-mode-tab {
+      padding: 11px 16px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #64748b;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      margin-bottom: -2px;
+      transition: all 0.15s ease;
+      user-select: none;
+    }
+    .ia-mode-tab:hover {
+      color: #1e293b;
+      background: #f1f5f9;
+    }
+    .ia-mode-tab.active {
+      color: #312e81;
+      border-bottom-color: #4f46e5;
+      background: #ffffff;
+    }
+    .ia-auto-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.77rem;
+      font-weight: 700;
     }
     .ia-body-scroll {
       padding: 18px 22px;
@@ -708,13 +748,18 @@
   <div class="modal-lista-box ia-modal-box" role="dialog" aria-modal="true" aria-labelledby="modalIAPruebaTitulo">
     <div class="modal-lista-header" style="background:linear-gradient(135deg,#1e1b4b 0%,#312e81 100%);">
       <div>
-        <h2 id="modalIAPruebaTitulo" style="color:#ffffff;">✨ Generador de Pruebas Escritas LOMLOE con IA</h2>
-        <p id="modalIAPruebaSubtitulo" style="color:#c7d2fe;">Puente directo con Gemini / ChatGPT · Formato oficial Colegio La Hispanidad</p>
+        <h2 id="modalIAPruebaTitulo" style="color:#ffffff;">✨ Asistente de Pruebas Escritas LOMLOE con IA</h2>
+        <p id="modalIAPruebaSubtitulo" style="color:#c7d2fe;">Plantilla Rápida LOMLOE + Puente IA Manual · Colegio La Hispanidad</p>
       </div>
       <button type="button" class="btn-close-modal" onclick="cerrarModalGeneradorPruebaIA()" title="Cerrar">✕</button>
     </div>
 
     <div class="ia-body-scroll">
+      <div class="ia-mode-tabs">
+        <div id="iaTabModoRapido" class="ia-mode-tab active" onclick="cambiarModoModalPruebaIA('rapido')">⚡ Plantilla Rápida LOMLOE (Sin salir)</div>
+        <div id="iaTabModoPuente" class="ia-mode-tab" onclick="cambiarModoModalPruebaIA('puente')">🤖 Puente IA Manual (Gemini / ChatGPT)</div>
+      </div>
+
       <div class="ia-grid-2">
         <div class="form-group">
           <label for="iaPruebaTitulo">📝 Título del Examen / Prueba:</label>
@@ -728,12 +773,15 @@
 
       <div class="form-group">
         <label for="iaPruebaSaberes">📚 Tema, Saberes Básicos e indicaciones para el examen:</label>
-        <textarea id="iaPruebaSaberes" class="form-control" rows="2" style="resize:vertical;" placeholder="Ej: Tipos de esfuerzos (tracción, compresión, flexión, torsión, cortadura), triangulación y estabilidad. Nivel adaptado a 2º ESO con problemas prácticos cotidianos."></textarea>
+        <textarea id="iaPruebaSaberes" class="form-control" rows="2" style="resize:vertical;" oninput="alCambiarTemaPruebaIA()" placeholder="Ej: Tipos de esfuerzos (tracción, compresión, flexión, torsión, cortadura), triangulación y estabilidad. Si no marcas criterios abajo, se adaptarán automáticamente a este tema."></textarea>
       </div>
 
       <div class="ia-box-section">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-          <strong style="font-size:0.85rem; color:#0369a1;">🎯 Criterios LOMLOE a evaluar (Orden 30/05/2023)</strong>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <strong style="font-size:0.85rem; color:#0369a1;">🎯 Criterios LOMLOE a evaluar (Orden 30/05/2023)</strong>
+            <button type="button" class="btn btn-outline" style="padding:3px 9px; font-size:0.75rem;" onclick="limpiarCriteriosModalIA()" title="Dejar vacío para que se adapten automáticamente al tema">🪄 Dejar automático según tema</button>
+          </div>
           <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
             <select id="iaSelectAddCriterio" class="form-control" style="max-width:300px; padding:4px 8px; font-size:0.8rem;"></select>
             <button type="button" class="btn btn-outline" style="padding:4px 10px; font-size:0.8rem;" onclick="agregarCriterioModalIA()">+ Añadir criterio</button>
@@ -767,45 +815,76 @@
         </div>
       </div>
 
-      <div class="ia-box-section">
-        <strong style="font-size:0.85rem; color:#0f172a; display:block; margin-bottom:8px;">📎 Materiales de apoyo opcionales (Apuntes y Enlaces Web)</strong>
-        <div class="ia-file-drop">
-          <div style="font-size:0.81rem; color:#475569;">
-            <strong>Subir apuntes (.pdf, .docx, .txt):</strong> Se extraen en tu navegador sin enviar archivos a ningún servidor externo.
+      <!-- PANEL A: PLANTILLA RÁPIDA LOMLOE (SIN SALIR DE LA APP) -->
+      <div id="iaPanelModoRapido" style="display:flex; flex-direction:column; gap:12px;">
+        <div class="ia-box-section" style="background:#f0f9ff; border-color:#bae6fd;">
+          <div class="ia-grid-2">
+            <div class="form-group">
+              <label for="iaRapidoBloque">🧩 Bloque Temático Sugerido (autocompleta si el tema está vacío):</label>
+              <select id="iaRapidoBloque" class="form-control" onchange="alCambiarBloqueRapidoPruebaIA()"></select>
+            </div>
+            <div class="form-group">
+              <label for="iaRapidoEnfoque">🎓 Estilo / Enfoque de la Prueba:</label>
+              <select id="iaRapidoEnfoque" class="form-control">
+                <option value="competencial">Competencial LOMLOE (Aplicación + Teoría)</option>
+                <option value="conceptual">Control de Contenidos y Conceptos Clave</option>
+                <option value="practico">Resolución de Problemas y Casos Prácticos</option>
+              </select>
+            </div>
           </div>
-          <label class="btn btn-outline" style="padding:5px 11px; font-size:0.8rem; cursor:pointer; margin:0;">
-            📂 Seleccionar archivos
-            <input type="file" id="iaArchivosInput" accept=".pdf,.docx,.txt,.md" multiple style="display:none;" onchange="procesarArchivosApuntesIA(event)">
-          </label>
+          <div style="margin-top:8px; font-size:0.81rem; color:#0369a1; line-height:1.4;">
+            ⚡ <strong>Generación Instantánea Local:</strong> Crea al momento la estructura oficial de la prueba adaptada al tema y reparte las preguntas entre los criterios marcados (o los detectados automáticamente según tu tema).
+          </div>
         </div>
-        <div id="iaArchivosBadges" class="ia-file-badges"></div>
 
-        <div class="form-group" style="margin-top:10px;">
-          <label for="iaEnlacesWeb" style="font-size:0.8rem;">🔗 Enlaces web de referencia (Genially, Google Sites, blogs, vídeos... uno por línea):</label>
-          <textarea id="iaEnlacesWeb" class="form-control" rows="2" style="font-size:0.82rem; resize:vertical;" placeholder="https://view.genially.com/..."></textarea>
+        <div style="display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap; padding-top:4px;">
+          <button type="button" class="btn btn-outline" onclick="cerrarModalGeneradorPruebaIA()">Cancelar</button>
+          <button type="button" class="btn btn-primary" style="padding:8px 16px; font-weight:700;" onclick="generarPruebaDesdePlantillaRapida()">⚡ Generar Prueba Rápida y Maquetar</button>
         </div>
       </div>
 
-      <div class="ia-step-banner">
-        <strong>Paso 1 · Puente hacia la IA:</strong> Pulsa en <em>"Copiar orden maestra para IA"</em> y pégala en Gemini o ChatGPT. La orden ya lleva tus criterios LOMLOE exactos, los apuntes extraídos y el formato JSON compatible.
-      </div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button type="button" class="btn btn-ia-magic" style="padding:8px 14px; border-radius:8px; font-size:0.85rem; cursor:pointer;" onclick="copiarPromptMaestroPruebaIA()">📋 Copiar orden maestra para IA</button>
-        <a href="https://gemini.google.com/app" target="_blank" rel="noopener" class="btn btn-outline" style="padding:8px 12px; font-size:0.84rem; text-decoration:none;">↗ Abrir Gemini</a>
-        <a href="https://chatgpt.com/" target="_blank" rel="noopener" class="btn btn-outline" style="padding:8px 12px; font-size:0.84rem; text-decoration:none;">↗ Abrir ChatGPT</a>
-      </div>
+      <!-- PANEL B: PUENTE IA MANUAL (GEMINI / CHATGPT) -->
+      <div id="iaPanelModoPuente" style="display:none; flex-direction:column; gap:12px;">
+        <div class="ia-box-section">
+          <strong style="font-size:0.85rem; color:#0f172a; display:block; margin-bottom:8px;">📎 Materiales de apoyo opcionales (Apuntes y Enlaces Web)</strong>
+          <div class="ia-file-drop">
+            <div style="font-size:0.81rem; color:#475569;">
+              <strong>Subir apuntes (.pdf, .docx, .txt):</strong> Se extraen en tu navegador sin enviar archivos a ningún servidor externo.
+            </div>
+            <label class="btn btn-outline" style="padding:5px 11px; font-size:0.8rem; cursor:pointer; margin:0;">
+              📂 Seleccionar archivos
+              <input type="file" id="iaArchivosInput" accept=".pdf,.docx,.txt,.md" multiple style="display:none;" onchange="procesarArchivosApuntesIA(event)">
+            </label>
+          </div>
+          <div id="iaArchivosBadges" class="ia-file-badges"></div>
 
-      <div class="ia-step-banner" style="background:#f0fdf4; border-left-color:#16a34a; color:#14532d;">
-        <strong>Paso 2 · Importar y Maquetar Examen:</strong> Copia el bloque JSON que te devuelva la IA, pégalo debajo y pulsa importar. Se actualizarán los criterios y preguntas en la prueba actual (sin borrar notas), se guardará en Firestore y se abrirá el formato oficial del Colegio La Hispanidad.
-      </div>
-      <div class="form-group">
-        <label for="iaRespuestaJsonPrueba">📥 Respuesta JSON de Gemini / ChatGPT:</label>
-        <textarea id="iaRespuestaJsonPrueba" class="form-control" rows="5" style="font-family:monospace; font-size:0.8rem; resize:vertical;" placeholder='Pega aquí el código JSON generado por la IA...'></textarea>
-      </div>
+          <div class="form-group" style="margin-top:10px;">
+            <label for="iaEnlacesWeb" style="font-size:0.8rem;">🔗 Enlaces web de referencia (Genially, Google Sites, blogs, vídeos... uno por línea):</label>
+            <textarea id="iaEnlacesWeb" class="form-control" rows="2" style="font-size:0.82rem; resize:vertical;" placeholder="https://view.genially.com/..."></textarea>
+          </div>
+        </div>
 
-      <div style="display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap; padding-top:4px;">
-        <button type="button" class="btn btn-outline" onclick="cerrarModalGeneradorPruebaIA()">Cancelar</button>
-        <button type="button" class="btn btn-success" style="padding:8px 16px; font-weight:700;" onclick="importarPruebaDesdeIA()">⚡ Importar Examen y Maquetar</button>
+        <div class="ia-step-banner">
+          <strong>Paso 1 · Puente hacia la IA:</strong> Pulsa en <em>"Copiar orden maestra para IA"</em> y pégala en Gemini o ChatGPT. Si has marcado criterios arriba se usarán esos; <strong>si no has marcado ninguno, la IA seleccionará automáticamente los criterios oficiales más adecuados al tema</strong>.
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-ia-magic" style="padding:8px 14px; border-radius:8px; font-size:0.85rem; cursor:pointer;" onclick="copiarPromptMaestroPruebaIA()">📋 Copiar orden maestra para IA</button>
+          <a href="https://gemini.google.com/app" target="_blank" rel="noopener" class="btn btn-outline" style="padding:8px 12px; font-size:0.84rem; text-decoration:none;">↗ Abrir Gemini</a>
+          <a href="https://chatgpt.com/" target="_blank" rel="noopener" class="btn btn-outline" style="padding:8px 12px; font-size:0.84rem; text-decoration:none;">↗ Abrir ChatGPT</a>
+        </div>
+
+        <div class="ia-step-banner" style="background:#f0fdf4; border-left-color:#16a34a; color:#14532d;">
+          <strong>Paso 2 · Importar y Maquetar Examen:</strong> Copia el bloque JSON que te devuelva la IA, pégalo debajo y pulsa importar. Se actualizarán los criterios y preguntas en la prueba actual (sin borrar notas), se guardará en Firestore y se abrirá el formato oficial del Colegio La Hispanidad.
+        </div>
+        <div class="form-group">
+          <label for="iaRespuestaJsonPrueba">📥 Respuesta JSON de Gemini / ChatGPT:</label>
+          <textarea id="iaRespuestaJsonPrueba" class="form-control" rows="5" style="font-family:monospace; font-size:0.8rem; resize:vertical;" placeholder='Pega aquí el código JSON generado por la IA...'></textarea>
+        </div>
+
+        <div style="display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap; padding-top:4px;">
+          <button type="button" class="btn btn-outline" onclick="cerrarModalGeneradorPruebaIA()">Cancelar</button>
+          <button type="button" class="btn btn-success" style="padding:8px 16px; font-weight:700;" onclick="importarPruebaDesdeIA()">⚡ Importar Examen y Maquetar</button>
+        </div>
       </div>
     </div>
   </div>
@@ -6711,6 +6790,134 @@
       .replace(/"/g, "&quot;");
   }
 
+  const IA_BLOQUES_MATERIA_PRUEBA = {
+    TYD: [
+      { id: "estructuras", label: "Estructuras y esfuerzos mecánicos", titulo: "Control · Estructuras y Esfuerzos Mecánicos", saberes: "Tipos de esfuerzos (tracción, compresión, flexión, torsión, cortadura), elementos estructurales, triangulación y condiciones de estabilidad." },
+      { id: "mecanismos", label: "Mecanismos y transmisión del movimiento", titulo: "Prueba Escrita · Mecanismos y Máquinas", saberes: "Palancas, poleas, polipastos, engranajes, relación de transmisión y sistemas de transformación del movimiento." },
+      { id: "electricidad", label: "Circuitos eléctricos y magnitudes básicas", titulo: "Examen · Circuitos Eléctricos y Ley de Ohm", saberes: "Magnitudes eléctricas (voltaje, intensidad, resistencia), Ley de Ohm, circuitos serie, paralelo y mixtos, y seguridad eléctrica." },
+      { id: "programacion", label: "Programación, pensamiento computacional y robótica", titulo: "Prueba · Pensamiento Computacional y Robótica", saberes: "Algoritmos, estructuras de control, sensores, actuadores y resolución de problemas mediante programación." },
+      { id: "materiales", label: "Materiales técnicos, dibujo y sostenibilidad", titulo: "Control · Materiales Técnicos y Expresión Gráfica", saberes: "Propiedades de maderas, metales y plásticos, impacto ambiental, vistas diédricas y acotación normalizada." }
+    ],
+    DIG: [
+      { id: "dispositivos", label: "Arquitectura de ordenadores, redes y sistemas operativos", titulo: "Examen · Arquitectura de Ordenadores y Redes", saberes: "Hardware, software, sistemas operativos, redes locales, direccionamiento IP y resolución de incidencias técnicas." },
+      { id: "seguridad", label: "Ciberseguridad, protección de datos y bienestar digital", titulo: "Prueba · Ciberseguridad y Privacidad Digital", saberes: "Amenazas digitales (malware, phishing), contraseñas seguras, copias de seguridad, protección de datos personales y hábitos saludables." },
+      { id: "creacion", label: "Creación de contenidos multimedia, web y licencias", titulo: "Control · Creación Digital y Derechos de Autor", saberes: "Formatos multimedia, diseño web, accesibilidad, licencias Creative Commons y propiedad intelectual." },
+      { id: "ciudadania", label: "Ciudadanía digital crítica, IA y huella ecológica", titulo: "Prueba · Inteligencia Artificial y Ciudadanía Crítica", saberes: "Funcionamiento básico y sesgos de la IA, desinformación, huella digital y sostenibilidad tecnológica." }
+    ],
+    GENERAL: [
+      { id: "unidad", label: "Unidad Didáctica / Bloque de Saberes Básicos", titulo: "Prueba Escrita de Evaluación LOMLOE", saberes: "Contenidos fundamentales y aplicación competencial de los saberes básicos trabajados en la unidad." },
+      { id: "global", label: "Prueba Global / Trimestral de Síntesis", titulo: "Examen Global de Evaluación", saberes: "Integración de conceptos clave, resolución de problemas y análisis crítico del trimestre." }
+    ]
+  };
+
+  function obtenerBloquesPruebaParaAsignatura(asigId) {
+    const asigObj = obtenerObjAsignatura(asigId);
+    const cat = (asigObj && asigObj.catCrit) || "";
+    if (cat.startsWith("TYD_")) return IA_BLOQUES_MATERIA_PRUEBA.TYD;
+    if (cat.startsWith("DIG_")) return IA_BLOQUES_MATERIA_PRUEBA.DIG;
+    return IA_BLOQUES_MATERIA_PRUEBA.GENERAL;
+  }
+
+  function deducirCriteriosPorTemaLOMLOE(textoTema, listaCrit, maxCriterios = 3) {
+    if (!Array.isArray(listaCrit) || listaCrit.length === 0) return [];
+    const norm = (str) => String(str || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9\s]/g, " ");
+
+    const stopwords = new Set([
+      "para", "como", "sobre", "entre", "desde", "hasta", "mediante", "segun",
+      "tras", "ante", "bajo", "contra", "hacia", "esta", "este", "estos", "estas",
+      "unos", "unas", "como", "cual", "cuales", "donde", "cuando", "forma",
+      "manera", "uso", "tema", "examen", "prueba", "nivel", "eso", "curso",
+      "alumnos", "alumnado", "actividades", "preguntas", "basicos", "saberes"
+    ]);
+
+    const palabrasTema = norm(textoTema)
+      .split(/\s+/)
+      .filter(w => w.length >= 4 && !stopwords.has(w));
+
+    // Diccionario semántico de apoyo para materias técnicas (TYD / DIG) y generales
+    const sinónimos = {
+      estructura: ["disenar", "construir", "materiales", "soluciones", "objetos", "sistemas", "analisis"],
+      esfuerzo: ["objetos", "sistemas", "analisis", "disenar", "construir", "soluciones"],
+      traccion: ["objetos", "sistemas", "analisis", "soluciones"],
+      compresion: ["objetos", "sistemas", "analisis", "soluciones"],
+      mecanismo: ["objetos", "sistemas", "simulacion", "disenar", "construir"],
+      polea: ["objetos", "sistemas", "simulacion", "construir"],
+      engranaje: ["objetos", "sistemas", "simulacion", "construir"],
+      electricidad: ["circuitos", "objetos", "sistemas", "simulacion", "construir", "sostenibles"],
+      circuito: ["objetos", "sistemas", "simulacion", "construir"],
+      ohm: ["objetos", "sistemas", "simulacion", "metodo"],
+      programacion: ["programar", "automatizacion", "robotica", "algoritmos", "aplicaciones", "digitales"],
+      robotica: ["programar", "automatizacion", "sistemas", "aplicaciones"],
+      ciberseguridad: ["seguridad", "proteccion", "datos", "riesgos", "dispositivos", "bienestar", "privacidad"],
+      seguridad: ["proteccion", "datos", "riesgos", "dispositivos", "preventivas"],
+      red: ["redes", "dispositivos", "configurar", "comunicacion", "conectividad"],
+      internet: ["redes", "busqueda", "informacion", "fuentes", "seguridad", "comunicacion"],
+      web: ["contenidos", "digitales", "crear", "herramientas", "licencias"],
+      multimedia: ["contenidos", "digitales", "crear", "reelaborar", "licencias"],
+      ia: ["inteligencia", "artificial", "critica", "etica", "impacto", "herramientas", "digitales"],
+      sostenibilidad: ["sostenibles", "ambiental", "ecologico", "impacto", "recursos"]
+    };
+
+    const tokensExpandidos = new Set(palabrasTema);
+    palabrasTema.forEach(p => {
+      Object.keys(sinónimos).forEach(clave => {
+        if (p.includes(clave) || clave.includes(p)) {
+          sinónimos[clave].forEach(s => tokensExpandidos.add(s));
+        }
+      });
+    });
+
+    if (tokensExpandidos.size === 0) {
+      // Si no hay texto suficiente, distribuir 3 criterios representativos del catálogo
+      const res = [];
+      const paso = Math.max(1, Math.floor(listaCrit.length / maxCriterios));
+      for (let i = 0; i < listaCrit.length && res.length < maxCriterios; i += paso) {
+        res.push(listaCrit[i].id);
+      }
+      return res;
+    }
+
+    const puntuados = listaCrit.map((c, idx) => {
+      const textoCrit = norm(c.label);
+      let score = 0;
+      tokensExpandidos.forEach(tok => {
+        if (textoCrit.includes(tok)) {
+          score += palabrasTema.includes(tok) ? 3 : 1;
+        }
+      });
+      return { id: c.id, score, idx };
+    });
+
+    puntuados.sort((a, b) => (b.score - a.score) || (a.idx - b.idx));
+    const mejores = puntuados.filter(x => x.score > 0).slice(0, maxCriterios).map(x => x.id);
+
+    if (mejores.length > 0) return mejores;
+
+    // Fallback equilibrado si ninguna palabra clave coincidió literalmente
+    const fallback = [];
+    const paso = Math.max(1, Math.floor(listaCrit.length / maxCriterios));
+    for (let i = 0; i < listaCrit.length && fallback.length < maxCriterios; i += paso) {
+      fallback.push(listaCrit[i].id);
+    }
+    return fallback;
+  }
+
+  function cambiarModoModalPruebaIA(modo) {
+    const tabRapido = document.getElementById("iaTabModoRapido");
+    const tabPuente = document.getElementById("iaTabModoPuente");
+    const panelRapido = document.getElementById("iaPanelModoRapido");
+    const panelPuente = document.getElementById("iaPanelModoPuente");
+
+    if (tabRapido) tabRapido.classList.toggle("active", modo === "rapido");
+    if (tabPuente) tabPuente.classList.toggle("active", modo === "puente");
+    if (panelRapido) panelRapido.style.display = modo === "rapido" ? "flex" : "none";
+    if (panelPuente) panelPuente.style.display = modo === "puente" ? "flex" : "none";
+  }
+
   function abrirModalGeneradorPruebaIA() {
     const asigId = document.getElementById("selectCurso").value;
     const evalSel = document.getElementById("selectEval").value;
@@ -6730,12 +6937,22 @@
       `<option value="${c.id}">${c.id} · ${escapeHtmlExamen(c.label.substring(0, 72))}...</option>`
     ).join("");
 
-    // Tomar criterios ya marcados en la prueba activa, o los 2 primeros por defecto
-    if (pActiva && Array.isArray(pActiva.criterios) && pActiva.criterios.length > 0) {
+    // Poblar bloques temáticos rápidos según la materia
+    const bloques = obtenerBloquesPruebaParaAsignatura(asigId);
+    const selBloque = document.getElementById("iaRapidoBloque");
+    if (selBloque) {
+      selBloque.innerHTML = `<option value="">-- Personalizado según el tema escrito arriba --</option>` +
+        bloques.map(b => `<option value="${b.id}">${escapeHtmlExamen(b.label)}</option>`).join("");
+    }
+
+    // Si la prueba activa ya tiene criterios propios guardados distintos de un único criterio por defecto vacío, cargarlos; si no, dejar vacío (modo automático según tema)
+    if (pActiva && Array.isArray(pActiva.criterios) && pActiva.criterios.length > 0 && pActiva.examenGenerado) {
       iaModalCriteriosSel = [...pActiva.criterios];
     } else {
-      iaModalCriteriosSel = listaCrit.slice(0, 2).map(c => c.id);
+      iaModalCriteriosSel = [];
     }
+
+    cambiarModoModalPruebaIA("rapido");
     renderizarChipsCriteriosModalIA();
     actualizarTotalPreguntasIA();
 
@@ -6746,6 +6963,30 @@
     document.getElementById("modalGeneradorPruebaIA").classList.remove("open");
   }
 
+  function limpiarCriteriosModalIA() {
+    iaModalCriteriosSel = [];
+    renderizarChipsCriteriosModalIA();
+    mostrarToastIA("🪄 Criterios en modo automático: se adaptarán al tema indicado");
+  }
+
+  function alCambiarTemaPruebaIA() {
+    if (iaModalCriteriosSel.length === 0) {
+      renderizarChipsCriteriosModalIA();
+    }
+  }
+
+  function alCambiarBloqueRapidoPruebaIA() {
+    const asigId = document.getElementById("selectCurso").value;
+    const bloques = obtenerBloquesPruebaParaAsignatura(asigId);
+    const bId = document.getElementById("iaRapidoBloque").value;
+    const bloqueObj = bloques.find(b => b.id === bId);
+    if (!bloqueObj) return;
+
+    document.getElementById("iaPruebaTitulo").value = bloqueObj.titulo;
+    document.getElementById("iaPruebaSaberes").value = bloqueObj.saberes;
+    renderizarChipsCriteriosModalIA();
+  }
+
   function renderizarChipsCriteriosModalIA() {
     const asigId = document.getElementById("selectCurso").value;
     const listaCrit = obtenerCriteriosDeAsignatura(asigId);
@@ -6753,7 +6994,10 @@
     if (!wrap) return;
 
     if (iaModalCriteriosSel.length === 0) {
-      wrap.innerHTML = `<span style="font-size:0.8rem; color:#b45309; font-weight:700;">⚠️ Selecciona al menos un criterio LOMLOE oficial arriba.</span>`;
+      const temaTxt = (document.getElementById("iaPruebaTitulo")?.value || "") + " " + (document.getElementById("iaPruebaSaberes")?.value || "");
+      const sugeridos = deducirCriteriosPorTemaLOMLOE(temaTxt, listaCrit, 3);
+      const previewSug = sugeridos.length > 0 ? ` (Preselección sugerida: <strong>${sugeridos.join(", ")}</strong>)` : "";
+      wrap.innerHTML = `<span class="ia-auto-badge">🪄 Modo Automático activo: al no marcar criterios manuales, se adaptarán automáticamente al tema y apuntes${previewSug}.</span>`;
       return;
     }
 
@@ -6790,6 +7034,135 @@
     const total = n1 + n2 + n3 + n4;
     const badge = document.getElementById("iaTotalPreguntasBadge");
     if (badge) badge.textContent = `Total: ${total} pregunta${total === 1 ? "" : "s"}`;
+  }
+
+  function generarPruebaDesdePlantillaRapida() {
+    const asigId = document.getElementById("selectCurso").value;
+    const evalSel = document.getElementById("selectEval").value;
+    const asigObj = obtenerObjAsignatura(asigId);
+    const listaCrit = obtenerCriteriosDeAsignatura(asigId);
+    const enfoque = document.getElementById("iaRapidoEnfoque").value;
+
+    const tituloInput = (document.getElementById("iaPruebaTitulo").value || "").trim();
+    const saberesInput = (document.getElementById("iaPruebaSaberes").value || "").trim();
+    const temaBase = tituloInput || saberesInput || "Contenidos de la unidad didáctica";
+    const tituloFinal = tituloInput || `Prueba Escrita · ${temaBase.slice(0, 48)}`;
+
+    const nTest = Math.max(0, parseInt(document.getElementById("iaNumTest").value, 10) || 0);
+    const nCortas = Math.max(0, parseInt(document.getElementById("iaNumCortas").value, 10) || 0);
+    const nDes = Math.max(0, parseInt(document.getElementById("iaNumDesarrollo").value, 10) || 0);
+    const nCrit = Math.max(0, parseInt(document.getElementById("iaNumCritico").value, 10) || 0);
+    const totalPreg = nTest + nCortas + nDes + nCrit;
+
+    if (totalPreg === 0) {
+      mostrarToastIA("⚠️ Indica al menos 1 pregunta en la distribución");
+      return;
+    }
+
+    // Si no hay criterios marcados manualmente, adaptarlos automáticamente al tema
+    const criteriosUsados = iaModalCriteriosSel.length > 0
+      ? [...iaModalCriteriosSel]
+      : deducirCriteriosPorTemaLOMLOE(`${tituloFinal} ${saberesInput}`, listaCrit, 3);
+
+    if (criteriosUsados.length === 0) {
+      mostrarToastIA("⚠️ No hay criterios disponibles en esta asignatura");
+      return;
+    }
+
+    const etiquetaEnfoque = enfoque === "practico"
+      ? "Caso práctico aplicado"
+      : (enfoque === "conceptual" ? "Concepto fundamental" : "Situación competencial");
+
+    const preguntas = [];
+    let num = 1;
+    const asignarCrit = (i) => criteriosUsados[i % criteriosUsados.length];
+
+    for (let i = 0; i < nTest; i++) {
+      const cId = asignarCrit(num - 1);
+      const cObj = listaCrit.find(c => c.id === cId);
+      const foco = saberesInput ? saberesInput.split(/[.,;]/)[0].trim() : temaBase;
+      preguntas.push({
+        numero: num++,
+        criterio: cId,
+        tipo: "test",
+        enunciado: `[${etiquetaEnfoque}] En relación con "${foco}", selecciona la afirmación técnicamente correcta vinculada a este bloque:`,
+        opciones: [
+          "a) Primera alternativa conceptual (editar enunciado/opciones según el aula)",
+          "b) Respuesta correcta ajustada al fundamento técnico trabajado",
+          "c) Tercera alternativa con distractor habitual",
+          "d) Cuarta alternativa incorrecta"
+        ],
+        respuestaCorrecta: `b) Respuesta correcta (Criterio ${cId}: ${cObj ? cObj.label.slice(0, 90) + "..." : ""})`,
+        lineasRespuesta: 0
+      });
+    }
+
+    for (let i = 0; i < nCortas; i++) {
+      const cId = asignarCrit(num - 1);
+      preguntas.push({
+        numero: num++,
+        criterio: cId,
+        tipo: "corta",
+        enunciado: `Define con precisión técnica y pon un ejemplo real relacionado con: ${saberesInput || temaBase}.`,
+        opciones: [],
+        respuestaCorrecta: "Se valorará la precisión en el vocabulario técnico de la materia y la pertinencia del ejemplo aportado.",
+        lineasRespuesta: 4
+      });
+    }
+
+    for (let i = 0; i < nDes; i++) {
+      const cId = asignarCrit(num - 1);
+      preguntas.push({
+        numero: num++,
+        criterio: cId,
+        tipo: "desarrollo",
+        enunciado: `Resuelve y justifica paso a paso el siguiente supuesto práctico sobre ${temaBase}${saberesInput ? ` (${saberesInput})` : ""}:`,
+        opciones: [],
+        respuestaCorrecta: "Planteamiento correcto (30%), desarrollo/cálculo o procedimiento técnico (50%) y conclusión justificada (20%).",
+        lineasRespuesta: 7
+      });
+    }
+
+    for (let i = 0; i < nCrit; i++) {
+      const cId = asignarCrit(num - 1);
+      preguntas.push({
+        numero: num++,
+        criterio: cId,
+        tipo: "critico",
+        enunciado: `Analiza de forma crítica las ventajas, limitaciones e impacto (social, técnico o medioambiental) de aplicar soluciones basadas en ${temaBase}.`,
+        opciones: [],
+        respuestaCorrecta: "Argumentación razonada con al menos dos criterios técnicos/éticos y propuesta de mejora viable.",
+        lineasRespuesta: 5
+      });
+    }
+
+    // Ordenar preguntas agrupadas por criterio para maquetación oficial LOMLOE
+    preguntas.sort((a, b) => criteriosUsados.indexOf(a.criterio) - criteriosUsados.indexOf(b.criterio));
+    preguntas.forEach((q, idx) => { q.numero = idx + 1; });
+
+    const conteoPorCriterio = {};
+    criteriosUsados.forEach(cid => { conteoPorCriterio[cid] = 0; });
+    preguntas.forEach(q => { conteoPorCriterio[q.criterio] = (conteoPorCriterio[q.criterio] || 0) + 1; });
+
+    const pActiva = obtenerPruebaActiva();
+    if (!pActiva) return;
+
+    pActiva.nombre = tituloFinal;
+    pActiva.criterios = criteriosUsados;
+    pActiva.preguntasConfig = conteoPorCriterio;
+    pActiva.examenGenerado = {
+      titulo: tituloFinal,
+      asignaturaCurso: asigObj ? asigObj.label : asigId,
+      evaluacion: nombreTrimestreLegible(evalSel),
+      preguntas: preguntas,
+      fechaGeneracion: new Date().toISOString()
+    };
+
+    cerrarModalGeneradorPruebaIA();
+    renderizarTodo();
+    guardarPruebaActual(true);
+    mostrarToastIA(`⚡ Prueba creada con ${criteriosUsados.length} criterio(s) adaptado(s) al tema`);
+    abrirVistaPreviaExamenGuardado();
   }
 
   async function procesarArchivosApuntesIA(event) {
@@ -6862,18 +7235,19 @@
   }
 
   function copiarPromptMaestroPruebaIA() {
-    if (iaModalCriteriosSel.length === 0) {
-      mostrarToastIA("⚠️ Selecciona al menos un criterio LOMLOE oficial");
-      return;
-    }
-
     const asigId = document.getElementById("selectCurso").value;
     const evalSel = document.getElementById("selectEval").value;
     const asigObj = obtenerObjAsignatura(asigId);
     const listaCrit = obtenerCriteriosDeAsignatura(asigId);
 
     const tituloExamen = (document.getElementById("iaPruebaTitulo").value || "").trim() || "Prueba Escrita de Evaluación";
-    const saberes = (document.getElementById("iaPruebaSaberes").value || "").trim() || "Contenidos trabajados en el aula según los criterios seleccionados.";
+    const saberes = (document.getElementById("iaPruebaSaberes").value || "").trim();
+
+    if (iaModalCriteriosSel.length === 0 && !saberes && tituloExamen === "Prueba Escrita de Evaluación" && iaApuntesExtraidos.length === 0) {
+      mostrarToastIA("⚠️ Escribe al menos el tema/saberes o marca algún criterio para orientar a la IA");
+      document.getElementById("iaPruebaSaberes").focus();
+      return;
+    }
 
     const nTest = Math.max(0, parseInt(document.getElementById("iaNumTest").value, 10) || 0);
     const nCortas = Math.max(0, parseInt(document.getElementById("iaNumCortas").value, 10) || 0);
@@ -6886,10 +7260,20 @@
       return;
     }
 
-    const criteriosDetalle = iaModalCriteriosSel.map(cId => {
+    const modoAutoCriterios = iaModalCriteriosSel.length === 0;
+    const criteriosObjetivo = modoAutoCriterios ? listaCrit : iaModalCriteriosSel.map(cId => {
       const obj = listaCrit.find(c => c.id === cId);
-      return `- ${cId}: ${obj ? obj.label : cId}`;
-    }).join("\n");
+      return obj || { id: cId, label: cId };
+    });
+
+    const criteriosDetalle = criteriosObjetivo.map(c => `- ${c.id}: ${c.label}`).join("\n");
+
+    const instruccionCriterios = modoAutoCriterios
+      ? `SELECCIÓN AUTOMÁTICA DE CRITERIOS LOMLOE (El docente no ha fijado criterios manuales):
+Analiza el título, el tema/saberes básicos y los apuntes aportados, y SELECCIONA TÚ MISMO entre 2 y 4 criterios oficiales de la siguiente lista completa de la materia que mejor encajen con los contenidos evaluados (usa EXCLUSIVAMENTE sus códigos exactos):
+${criteriosDetalle}`
+      : `CRITERIOS LOMLOE OFICIALES A EVALUAR (usa EXCLUSIVAMENTE estos códigos exactos):
+${criteriosDetalle}`;
 
     let bloqueMateriales = "";
     if (iaApuntesExtraidos.length > 0) {
@@ -6906,10 +7290,9 @@
     const promptMaestro = `Actúa como docente experto en diseño de pruebas escritas competenciales LOMLOE en Andalucía (Orden de 30 de mayo de 2023) para el Colegio "La Hispanidad", materia "${asigObj ? asigObj.label : asigId}" (${nombreTrimestreLegible(evalSel)}).
 
 Diseña un examen titulado "${tituloExamen}" sobre:
-"${saberes}"
+"${saberes || "Contenidos vinculados al título del examen y materiales adjuntos."}"
 ${bloqueMateriales}
-CRITERIOS LOMLOE OFICIALES A EVALUAR (usa EXCLUSIVAMENTE estos códigos exactos):
-${criteriosDetalle}
+${instruccionCriterios}
 
 DISTRIBUCIÓN OBLIGATORIA DE PREGUNTAS (Total: ${totalPreg} preguntas):
 - Tipo Test (4 opciones a, b, c, d): ${nTest} preguntas (tipo: "test")
@@ -6917,7 +7300,7 @@ DISTRIBUCIÓN OBLIGATORIA DE PREGUNTAS (Total: ${totalPreg} preguntas):
 - Desarrollo / Aplicación práctica: ${nDes} preguntas (tipo: "desarrollo")
 - Pensamiento crítico / Reflexión: ${nCrit} preguntas (tipo: "critico")
 
-Reparte equilibradamente las ${totalPreg} preguntas entre los criterios indicados y agrúpalas ordenadamente por criterio.
+Reparte equilibradamente las ${totalPreg} preguntas entre los criterios elegidos y agrúpalas ordenadamente por criterio.
 Devuelve ÚNICAMENTE un objeto JSON válido (sin texto antes ni después, sin bloques markdown si no es necesario) con esta estructura exacta:
 {
   "titulo": "${tituloExamen}",
@@ -6949,7 +7332,9 @@ Notas sobre campos:
 - En preguntas "corta" (3-4 líneas), "desarrollo" (6-8 líneas) y "critico" (5-6 líneas), "opciones" será [] y "lineasRespuesta" indicará el espacio pautado para el alumno.`;
 
     navigator.clipboard.writeText(promptMaestro).then(() => {
-      mostrarToastIA("📋 Orden maestra copiada con criterios, apuntes y formato oficial. Pégala en Gemini o ChatGPT.");
+      mostrarToastIA(modoAutoCriterios
+        ? "📋 Orden maestra copiada (modo automático: la IA elegirá los criterios según el tema)."
+        : "📋 Orden maestra copiada con los criterios marcados y apuntes.");
     }).catch(() => {
       alert("No se pudo acceder automáticamente al portapapeles. Revisa los permisos del navegador.");
     });
@@ -6979,7 +7364,9 @@ Notas sobre campos:
       const evalSel = document.getElementById("selectEval").value;
       const asigObj = obtenerObjAsignatura(asigId);
       const listaCrit = obtenerCriteriosDeAsignatura(asigId);
-      const fallbackCrit = iaModalCriteriosSel[0] || (listaCrit[0] ? listaCrit[0].id : "");
+      const temaTxt = `${data.titulo || ""} ${document.getElementById("iaPruebaTitulo")?.value || ""} ${document.getElementById("iaPruebaSaberes")?.value || ""}`;
+      const autoSugeridos = deducirCriteriosPorTemaLOMLOE(temaTxt, listaCrit, 3);
+      const fallbackCrit = iaModalCriteriosSel[0] || autoSugeridos[0] || (listaCrit[0] ? listaCrit[0].id : "");
 
       const preguntasNormalizadas = data.preguntas.map((q, idx) => {
         const critRaw = (q.criterio || q.critId || "").trim();
