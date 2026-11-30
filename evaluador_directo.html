@@ -450,7 +450,7 @@
 
     /* === MODAL VISTA PREVIA / IMPRESIÓN FORMATO OFICIAL COLEGIO LA HISPANIDAD === */
     .exam-preview-box {
-      max-width: 960px;
+      max-width: 920px;
       width: 96%;
       height: 92vh;
       display: flex;
@@ -492,12 +492,12 @@
       background: #ffffff;
       max-width: 210mm;
       margin: 0 auto;
-      padding: 14mm 16mm;
+      padding: 16mm 18mm;
       box-shadow: 0 4px 18px rgba(0,0,0,0.18);
       font-family: "Times New Roman", Times, Georgia, serif;
       color: #000000;
-      font-size: 11pt;
-      line-height: 1.4;
+      font-size: 11.5pt;
+      line-height: 1.42;
     }
     .exam-header-box {
       border: 1.5pt solid #000000;
@@ -578,7 +578,6 @@
     .exam-question-item {
       margin-bottom: 12px;
       page-break-inside: avoid;
-      break-inside: avoid;
     }
     .exam-q-enunciado {
       font-weight: 700;
@@ -615,85 +614,19 @@
       font-size: 9.5pt;
       color: #064e3b;
     }
-    @page {
-      size: A4 portrait;
-      margin: 12mm 14mm;
-    }
     @media print {
-      html, body {
-        height: auto !important;
-        min-height: 0 !important;
-        overflow: visible !important;
-        background: #ffffff !important;
-        margin: 0 !important;
-        padding: 0 !important;
-      }
-      body > *:not(#modalVistaPreviaExamen) {
-        display: none !important;
-      }
-      #modalVistaPreviaExamen {
-        display: block !important;
-        position: static !important;
-        width: 100% !important;
-        height: auto !important;
-        max-height: none !important;
-        overflow: visible !important;
-        background: transparent !important;
-        padding: 0 !important;
-        margin: 0 !important;
-        box-shadow: none !important;
-      }
-      .exam-preview-box {
-        display: block !important;
-        width: 100% !important;
-        max-width: none !important;
-        height: auto !important;
-        max-height: none !important;
-        overflow: visible !important;
-        box-shadow: none !important;
-        border: none !important;
-        margin: 0 !important;
-        padding: 0 !important;
-      }
-      .modal-lista-header,
-      .exam-tabs-bar,
-      .exam-edit-toolbar,
-      .no-print {
-        display: none !important;
-      }
-      .exam-sheet-scroll {
-        display: block !important;
-        overflow: visible !important;
-        height: auto !important;
-        max-height: none !important;
-        background: #ffffff !important;
-        padding: 0 !important;
-        margin: 0 !important;
-      }
+      body * { visibility: hidden !important; }
+      #examPrintArea, #examPrintArea * { visibility: visible !important; }
       #examPrintArea {
-        display: block !important;
-        position: static !important;
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
         width: 100% !important;
-        max-width: none !important;
         margin: 0 !important;
-        padding: 0 !important;
+        padding: 10mm 14mm !important;
         box-shadow: none !important;
       }
-      .exam-criterio-block-title {
-        background: #f1f5f9 !important;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-        page-break-after: avoid;
-        break-after: avoid;
-      }
-      .exam-header-box {
-        page-break-inside: avoid;
-        break-inside: avoid;
-      }
-      .exam-teacher-sol {
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-      }
+      .exam-teacher-sol { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     }
   </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -973,10 +906,8 @@
         <button type="button" id="tabModeloAlumno" class="exam-tab-btn active" onclick="cambiarModoVistaExamen('alumno')">📝 Modelo Alumno (Limpio)</button>
         <button type="button" id="tabGuiaDocente" class="exam-tab-btn" onclick="cambiarModoVistaExamen('docente')">✅ Guía Docente / Solucionario</button>
       </div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-        <button type="button" id="btnToggleEdicionExamen" class="btn btn-outline" style="padding:6px 12px; font-size:0.82rem; border-color:#f59e0b; background:#fffbeb; color:#92400e;" onclick="toggleModoEdicionExamen()">🖊️ Editar Examen</button>
-        <button type="button" id="btnGuardarEdicionExamen" class="btn btn-success" style="display:none; padding:6px 13px; font-size:0.82rem; font-weight:700;" onclick="guardarEdicionManualExamen()">💾 Guardar Cambios</button>
-        <button type="button" class="btn btn-outline" style="padding:6px 12px; font-size:0.82rem;" onclick="abrirModalGeneradorPruebaIA()">✨ Regenerar con IA</button>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-outline" style="padding:6px 12px; font-size:0.82rem;" onclick="abrirModalGeneradorPruebaIA()">✏️ Regenerar con IA</button>
         <button type="button" class="btn btn-success" style="padding:6px 14px; font-size:0.84rem; font-weight:700;" onclick="window.print()">🖨️ Imprimir / Guardar PDF</button>
       </div>
     </div>
@@ -7499,27 +7430,6 @@ Notas sobre campos:
     }
   }
 
-  let modoEdicionExamenActivo = false;
-
-  function actualizarBotonesEdicionExamen() {
-    const btnEdit = document.getElementById("btnToggleEdicionExamen");
-    const btnSave = document.getElementById("btnGuardarEdicionExamen");
-    if (!btnEdit || !btnSave) return;
-    if (modoEdicionExamenActivo) {
-      btnEdit.textContent = "✖️ Salir de Edición";
-      btnEdit.style.background = "#fee2e2";
-      btnEdit.style.borderColor = "#fca5a5";
-      btnEdit.style.color = "#b91c1c";
-      btnSave.style.display = "inline-flex";
-    } else {
-      btnEdit.textContent = "🖊️ Editar Examen";
-      btnEdit.style.background = "#fffbeb";
-      btnEdit.style.borderColor = "#f59e0b";
-      btnEdit.style.color = "#92400e";
-      btnSave.style.display = "none";
-    }
-  }
-
   function abrirVistaPreviaExamenGuardado() {
     const pActiva = obtenerPruebaActiva();
     if (!pActiva || !pActiva.examenGenerado || !Array.isArray(pActiva.examenGenerado.preguntas)) {
@@ -7527,8 +7437,6 @@ Notas sobre campos:
       return;
     }
     modoVistaExamenActual = "alumno";
-    modoEdicionExamenActivo = false;
-    actualizarBotonesEdicionExamen();
     document.getElementById("tabModeloAlumno").classList.add("active");
     document.getElementById("tabGuiaDocente").classList.remove("active");
     renderizarHojaExamenOficial(pActiva.examenGenerado, "alumno");
@@ -7536,15 +7444,10 @@ Notas sobre campos:
   }
 
   function cerrarModalVistaPreviaExamen() {
-    modoEdicionExamenActivo = false;
-    actualizarBotonesEdicionExamen();
     document.getElementById("modalVistaPreviaExamen").classList.remove("open");
   }
 
   function cambiarModoVistaExamen(modo) {
-    if (modoEdicionExamenActivo) {
-      sincronizarEdicionDesdeDOM(false);
-    }
     modoVistaExamenActual = modo;
     document.getElementById("tabModeloAlumno").classList.toggle("active", modo === "alumno");
     document.getElementById("tabGuiaDocente").classList.toggle("active", modo === "docente");
@@ -7554,136 +7457,6 @@ Notas sobre campos:
     }
   }
 
-  function toggleModoEdicionExamen() {
-    const pActiva = obtenerPruebaActiva();
-    if (!pActiva || !pActiva.examenGenerado) return;
-    if (modoEdicionExamenActivo) {
-      sincronizarEdicionDesdeDOM(true);
-      modoEdicionExamenActivo = false;
-    } else {
-      modoEdicionExamenActivo = true;
-    }
-    actualizarBotonesEdicionExamen();
-    renderizarHojaExamenOficial(pActiva.examenGenerado, modoVistaExamenActual);
-  }
-
-  function sincronizarEdicionDesdeDOM(persistirEnNube) {
-    const pActiva = obtenerPruebaActiva();
-    const container = document.getElementById("examPrintArea");
-    if (!pActiva || !pActiva.examenGenerado || !container) return;
-
-    const ex = pActiva.examenGenerado;
-    const inpAsig = container.querySelector('[data-exam-field="asignaturaCurso"]');
-    const inpEval = container.querySelector('[data-exam-field="evaluacion"]');
-    const inpTit = container.querySelector('[data-exam-field="titulo"]');
-    const inpWarn = container.querySelector('[data-exam-field="instrucciones"]');
-
-    if (inpAsig) ex.asignaturaCurso = inpAsig.value.trim();
-    if (inpEval) ex.evaluacion = inpEval.value.trim();
-    if (inpTit) ex.titulo = inpTit.value.trim();
-    if (inpWarn) ex.instrucciones = inpWarn.value.trim();
-
-    const bloquesDom = container.querySelectorAll("[data-q-index]");
-    bloquesDom.forEach(b => {
-      const idx = parseInt(b.getAttribute("data-q-index"), 10);
-      const q = ex.preguntas[idx];
-      if (!q) return;
-
-      const selCrit = b.querySelector('[data-q-field="criterio"]');
-      const txtEnun = b.querySelector('[data-q-field="enunciado"]');
-      const inpLineas = b.querySelector('[data-q-field="lineasRespuesta"]');
-      const txtSol = b.querySelector('[data-q-field="respuestaCorrecta"]');
-
-      if (selCrit) q.criterio = selCrit.value;
-      if (txtEnun) q.enunciado = txtEnun.value.trim();
-      if (inpLineas) {
-        const valL = parseInt(inpLineas.value, 10);
-        q.lineasRespuesta = isNaN(valL) ? 0 : Math.max(0, Math.min(25, valL));
-      }
-      if (txtSol) q.respuestaCorrecta = txtSol.value.trim();
-
-      const opsInputs = b.querySelectorAll('[data-q-option-index]');
-      if (opsInputs.length > 0 && Array.isArray(q.opciones)) {
-        opsInputs.forEach(opInp => {
-          const opIdx = parseInt(opInp.getAttribute("data-q-option-index"), 10);
-          q.opciones[opIdx] = opInp.value.trim();
-        });
-      }
-    });
-
-    if (persistirEnNube) {
-      const critsUnicos = [];
-      ex.preguntas.forEach(q => {
-        if (q.criterio && !critsUnicos.includes(q.criterio)) critsUnicos.push(q.criterio);
-      });
-      if (critsUnicos.length > 0) {
-        pActiva.criteriosSeleccionados = critsUnicos;
-        repartirPesosEquitativamente(pActiva);
-      }
-      renderizarTodo();
-      guardarPruebaActual(true);
-      mostrarToastIA("💾 Cambios del examen guardados en Firestore");
-    }
-  }
-
-  function guardarEdicionManualExamen() {
-    const pActiva = obtenerPruebaActiva();
-    if (!pActiva || !pActiva.examenGenerado) return;
-    sincronizarEdicionDesdeDOM(true);
-    modoEdicionExamenActivo = false;
-    actualizarBotonesEdicionExamen();
-    renderizarHojaExamenOficial(pActiva.examenGenerado, modoVistaExamenActual);
-  }
-
-  function editarAddPreguntaManual() {
-    const pActiva = obtenerPruebaActiva();
-    if (!pActiva || !pActiva.examenGenerado) return;
-    sincronizarEdicionDesdeDOM(false);
-    const asigId = document.getElementById("selectCurso").value;
-    const listaCrit = obtenerCriteriosDeAsignatura(asigId);
-    const critDef = (pActiva.criteriosSeleccionados && pActiva.criteriosSeleccionados[0]) || (listaCrit[0] ? listaCrit[0].id : "1.1");
-    pActiva.examenGenerado.preguntas.push({
-      criterio: critDef,
-      tipo: "desarrollo",
-      enunciado: "Nueva pregunta de desarrollo...",
-      opciones: [],
-      respuestaCorrecta: "Criterio de corrección / respuesta esperada...",
-      lineasRespuesta: 4
-    });
-    renderizarHojaExamenOficial(pActiva.examenGenerado, modoVistaExamenActual);
-  }
-
-  function editarEliminarPregunta(idx) {
-    const pActiva = obtenerPruebaActiva();
-    if (!pActiva || !pActiva.examenGenerado) return;
-    if (pActiva.examenGenerado.preguntas.length <= 1) {
-      alert("⚠️ El examen debe tener al menos una pregunta.");
-      return;
-    }
-    sincronizarEdicionDesdeDOM(false);
-    pActiva.examenGenerado.preguntas.splice(idx, 1);
-    renderizarHojaExamenOficial(pActiva.examenGenerado, modoVistaExamenActual);
-  }
-
-  function editarCambiarTipoPregunta(idx, nuevoTipo) {
-    const pActiva = obtenerPruebaActiva();
-    if (!pActiva || !pActiva.examenGenerado) return;
-    sincronizarEdicionDesdeDOM(false);
-    const q = pActiva.examenGenerado.preguntas[idx];
-    if (!q) return;
-    q.tipo = nuevoTipo;
-    if (nuevoTipo === "test") {
-      if (!Array.isArray(q.opciones) || q.opciones.length === 0) {
-        q.opciones = ["a) Opción 1", "b) Opción 2", "c) Opción 3", "d) Opción 4"];
-      }
-      q.lineasRespuesta = 0;
-    } else {
-      q.opciones = [];
-      if (!q.lineasRespuesta || q.lineasRespuesta < 1) q.lineasRespuesta = 4;
-    }
-    renderizarHojaExamenOficial(pActiva.examenGenerado, modoVistaExamenActual);
-  }
-
   function renderizarHojaExamenOficial(examenData, modo) {
     const container = document.getElementById("examPrintArea");
     if (!container || !examenData) return;
@@ -7691,97 +7464,8 @@ Notas sobre campos:
     const asigId = document.getElementById("selectCurso").value;
     const listaCrit = obtenerCriteriosDeAsignatura(asigId);
     const preguntas = examenData.preguntas || [];
-    const textoAdvertencia = examenData.instrucciones || "LEE CON DETENIMIENTO Y CONTESTA EXACTAMENTE A LO QUE SE TE PREGUNTA. CUIDA LA ORTOGRAFÍA Y NO OLVIDES LA ACENTUACIÓN. HAZ UN EXAMEN LIMPIO Y ORGANIZADO Y EVITA LOS TACHONES.";
 
-    // MODO EDICIÓN MANUAL INTERACTIVO
-    if (modoEdicionExamenActivo) {
-      let editorItemsHtml = "";
-      preguntas.forEach((q, idx) => {
-        const opcionesCrit = listaCrit.map(c =>
-          `<option value="${escapeHtmlExamen(c.id)}" ${c.id === q.criterio ? "selected" : ""}>${escapeHtmlExamen(c.id)} — ${escapeHtmlExamen(c.label.substring(0, 75))}${c.label.length > 75 ? "..." : ""}</option>`
-        ).join("");
-
-        let detalleTipoHtml = "";
-        if (q.tipo === "test") {
-          const ops = Array.isArray(q.opciones) ? q.opciones : [];
-          detalleTipoHtml = `<div style="margin-top:8px; padding-left:12px; display:flex; flex-direction:column; gap:5px;">
-            <span style="font-size:0.78rem; font-weight:700; color:#475569;">Opciones tipo test:</span>
-            ${ops.map((op, opIdx) => `
-              <input type="text" data-q-option-index="${opIdx}" value="${escapeHtmlExamen(op)}" style="width:100%; padding:5px 8px; border:1px solid #cbd5e1; border-radius:6px; font-size:0.86rem; font-family:inherit;">
-            `).join("")}
-          </div>`;
-        } else {
-          detalleTipoHtml = `<div style="margin-top:8px; display:flex; align-items:center; gap:8px; font-size:0.82rem; font-family:Arial, sans-serif;">
-            <label style="font-weight:700; color:#334155;">📏 Líneas pautadas para responder:</label>
-            <input type="number" data-q-field="lineasRespuesta" min="0" max="25" value="${Number(q.lineasRespuesta) || 0}" style="width:68px; padding:4px 8px; border:1px solid #cbd5e1; border-radius:6px; font-weight:700;">
-          </div>`;
-        }
-
-        editorItemsHtml += `
-          <div data-q-index="${idx}" style="border:1.5px solid #cbd5e1; border-left:4px solid #0284c7; border-radius:8px; padding:12px; margin-bottom:12px; background:#f8fafc; font-family:Arial, Helvetica, sans-serif;">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
-              <strong style="font-size:0.9rem; color:#0f172a;">Pregunta #${idx + 1}</strong>
-              <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-                <select data-q-field="criterio" style="padding:4px 8px; border:1px solid #94a3b8; border-radius:6px; font-size:0.8rem; max-width:290px; font-weight:700;">
-                  ${opcionesCrit}
-                </select>
-                <select onchange="editarCambiarTipoPregunta(${idx}, this.value)" style="padding:4px 8px; border:1px solid #94a3b8; border-radius:6px; font-size:0.8rem; font-weight:700;">
-                  <option value="desarrollo" ${q.tipo !== "test" ? "selected" : ""}>✍️ Desarrollo / Corta</option>
-                  <option value="test" ${q.tipo === "test" ? "selected" : ""}>☑️ Tipo Test</option>
-                </select>
-                <button type="button" onclick="editarEliminarPregunta(${idx})" style="background:#fee2e2; color:#b91c1c; border:1px solid #fca5a5; border-radius:6px; padding:4px 8px; font-size:0.78rem; font-weight:700; cursor:pointer;" title="Eliminar pregunta">🗑️ Eliminar</button>
-              </div>
-            </div>
-            <label style="display:block; font-size:0.78rem; font-weight:700; color:#475569; margin-bottom:3px;">Enunciado:</label>
-            <textarea data-q-field="enunciado" rows="2" style="width:100%; padding:7px 9px; border:1px solid #94a3b8; border-radius:6px; font-size:0.92rem; font-family:'Times New Roman', serif; resize:vertical;">${escapeHtmlExamen(q.enunciado || "")}</textarea>
-            ${detalleTipoHtml}
-            <div style="margin-top:8px;">
-              <label style="display:block; font-size:0.78rem; font-weight:700; color:#065f46; margin-bottom:3px;">✅ Solución / Criterio de corrección (Guía Docente):</label>
-              <textarea data-q-field="respuestaCorrecta" rows="2" style="width:100%; padding:6px 8px; border:1px solid #6ee7b7; background:#ecfdf5; border-radius:6px; font-size:0.84rem; color:#064e3b; resize:vertical;">${escapeHtmlExamen(q.respuestaCorrecta || "")}</textarea>
-            </div>
-          </div>
-        `;
-      });
-
-      container.innerHTML = `
-        <div class="exam-edit-toolbar" style="background:#fef3c7; border:1px solid #f59e0b; color:#92400e; padding:10px 14px; border-radius:8px; margin-bottom:14px; font-family:Arial, sans-serif; font-size:0.85rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-          <span><strong>🖊️ Modo Edición Activo:</strong> Modifica encabezados, enunciados, criterios o solucionario y pulsa <strong>Guardar Cambios</strong>.</span>
-          <button type="button" class="btn btn-success" style="padding:5px 12px; font-size:0.82rem;" onclick="guardarEdicionManualExamen()">💾 Guardar Cambios</button>
-        </div>
-
-        <div style="border:1.5px solid #94a3b8; border-radius:8px; padding:12px; margin-bottom:14px; background:#f8fafc; font-family:Arial, sans-serif;">
-          <div style="font-weight:800; font-size:0.88rem; color:#0f172a; margin-bottom:8px;">📋 Datos de Cabecera Oficial:</div>
-          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:8px; margin-bottom:8px;">
-            <div>
-              <label style="font-size:0.76rem; font-weight:700; color:#475569;">Asignatura y Curso:</label>
-              <input type="text" data-exam-field="asignaturaCurso" value="${escapeHtmlExamen(examenData.asignaturaCurso || "")}" style="width:100%; padding:5px 8px; border:1px solid #cbd5e1; border-radius:6px; font-size:0.86rem;">
-            </div>
-            <div>
-              <label style="font-size:0.76rem; font-weight:700; color:#475569;">Evaluación:</label>
-              <input type="text" data-exam-field="evaluacion" value="${escapeHtmlExamen(examenData.evaluacion || "")}" style="width:100%; padding:5px 8px; border:1px solid #cbd5e1; border-radius:6px; font-size:0.86rem;">
-            </div>
-            <div>
-              <label style="font-size:0.76rem; font-weight:700; color:#475569;">Título de la Prueba:</label>
-              <input type="text" data-exam-field="titulo" value="${escapeHtmlExamen(examenData.titulo || "")}" style="width:100%; padding:5px 8px; border:1px solid #cbd5e1; border-radius:6px; font-size:0.86rem;">
-            </div>
-          </div>
-          <div>
-            <label style="font-size:0.76rem; font-weight:700; color:#475569;">Instrucciones para el alumnado:</label>
-            <textarea data-exam-field="instrucciones" rows="2" style="width:100%; padding:5px 8px; border:1px solid #cbd5e1; border-radius:6px; font-size:0.82rem; resize:vertical;">${escapeHtmlExamen(textoAdvertencia)}</textarea>
-          </div>
-        </div>
-
-        ${editorItemsHtml}
-
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-top:10px; font-family:Arial, sans-serif;">
-          <button type="button" class="btn btn-outline" style="border-color:#0284c7; color:#0369a1; font-weight:700;" onclick="editarAddPreguntaManual()">➕ Añadir Pregunta</button>
-          <button type="button" class="btn btn-success" style="font-weight:700;" onclick="guardarEdicionManualExamen()">💾 Guardar Cambios y Ver Vista Previa</button>
-        </div>
-      `;
-      return;
-    }
-
-    // MODO VISTA PREVIA OFICIAL / IMPRESIÓN (ALUMNO O DOCENTE)
+    // Agrupar preguntas por criterio manteniendo orden de aparición
     const grupos = [];
     const mapaGrupos = {};
     preguntas.forEach(q => {
@@ -7858,7 +7542,7 @@ Notas sobre campos:
       </div>
 
       <div class="exam-warning-box">
-        ${escapeHtmlExamen(textoAdvertencia)}
+        LEE CON DETENIMIENTO Y CONTESTA EXACTAMENTE A LO QUE SE TE PREGUNTA. CUIDA LA ORTOGRAFÍA Y NO OLVIDES LA ACENTUACIÓN. HAZ UN EXAMEN LIMPIO Y ORGANIZADO Y EVITA LOS TACHONES.
       </div>
 
       <div class="exam-criterios-bar">
