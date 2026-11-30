@@ -580,77 +580,6 @@
       page-break-inside: avoid;
       break-inside: avoid;
     }
-    .exam-q-layout-integrada {
-      display: flex;
-      gap: 14px;
-      align-items: flex-start;
-      justify-content: space-between;
-    }
-    .exam-q-layout-integrada .exam-q-main-col {
-      flex: 1 1 auto;
-      min-width: 0;
-    }
-    .exam-q-img-wrap {
-      margin: 6px 0 8px 0;
-      page-break-inside: avoid;
-      break-inside: avoid;
-    }
-    .exam-q-img-wrap.align-left {
-      text-align: left;
-    }
-    .exam-q-img-wrap.align-center {
-      text-align: center;
-    }
-    .exam-q-img-wrap.align-right {
-      text-align: right;
-    }
-    .exam-q-img-wrap.align-integrada {
-      flex: 0 0 auto;
-      margin: 0 0 4px 0;
-      text-align: center;
-    }
-    .exam-q-img-wrap img {
-      max-width: 100%;
-      height: auto;
-      border: 1px solid #cbd5e1;
-      border-radius: 4px;
-      display: inline-block;
-    }
-    .exam-q-img-caption {
-      font-family: Arial, Helvetica, sans-serif;
-      font-size: 8.2pt;
-      color: #475569;
-      font-style: italic;
-      margin-top: 3px;
-    }
-    .exam-img-quickbar {
-      display: inline-flex;
-      flex-wrap: wrap;
-      gap: 4px;
-      align-items: center;
-      background: #f1f5f9;
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
-      padding: 3px 6px;
-      margin-top: 4px;
-      font-family: Arial, Helvetica, sans-serif;
-      font-size: 0.72rem;
-    }
-    .exam-img-quickbar button {
-      background: #ffffff;
-      border: 1px solid #cbd5e1;
-      border-radius: 4px;
-      padding: 2px 6px;
-      font-size: 0.7rem;
-      font-weight: 700;
-      color: #334155;
-      cursor: pointer;
-    }
-    .exam-img-quickbar button.active {
-      background: #0284c7;
-      border-color: #0284c7;
-      color: #ffffff;
-    }
     .exam-q-enunciado {
       font-weight: 700;
       margin-bottom: 5px;
@@ -729,7 +658,6 @@
       .modal-lista-header,
       .exam-tabs-bar,
       .exam-edit-toolbar,
-      .exam-img-quickbar,
       .no-print {
         display: none !important;
       }
@@ -7442,8 +7370,7 @@ DISTRIBUCIÓN OBLIGATORIA DE PREGUNTAS (Total: ${totalPreg} preguntas):
 - Pensamiento crítico / Reflexión: ${nCrit} preguntas (tipo: "critico")
 
 Reparte equilibradamente las ${totalPreg} preguntas entre los criterios elegidos y agrúpalas ordenadamente por criterio.
-IMPORTANTE SOBRE EL FORMATO DE RESPUESTA:
-Devuelve ÚNICAMENTE el objeto JSON encerrado obligatoriamente dentro de un bloque de código markdown ```json ... ``` (sin ningún texto explicativo antes ni después del bloque) para que aparezca el botón superior de copiar código. Usa esta estructura exacta:
+Devuelve ÚNICAMENTE un objeto JSON válido (sin texto antes ni después, sin bloques markdown si no es necesario) con esta estructura exacta:
 {
   "titulo": "${tituloExamen}",
   "asignaturaCurso": "${asigObj ? asigObj.label : asigId}",
@@ -7526,11 +7453,7 @@ Notas sobre campos:
           enunciado: (q.enunciado || "").trim(),
           opciones: opciones,
           respuestaCorrecta: (q.respuestaCorrecta || q.solucion || "").trim(),
-          lineasRespuesta: lineas,
-          imagenDataUrl: (q.imagenDataUrl || q.imagenUrl || "").trim(),
-          imagenAncho: Number(q.imagenAncho) || 50,
-          imagenAlineacion: q.imagenAlineacion || "center",
-          imagenPie: (q.imagenPie || "").trim()
+          lineasRespuesta: lineas
         };
       });
 
@@ -7670,8 +7593,6 @@ Notas sobre campos:
       const txtEnun = b.querySelector('[data-q-field="enunciado"]');
       const inpLineas = b.querySelector('[data-q-field="lineasRespuesta"]');
       const txtSol = b.querySelector('[data-q-field="respuestaCorrecta"]');
-      const inpImgUrl = b.querySelector('[data-q-field="imagenDataUrl"]');
-      const inpImgPie = b.querySelector('[data-q-field="imagenPie"]');
 
       if (selCrit) q.criterio = selCrit.value;
       if (txtEnun) q.enunciado = txtEnun.value.trim();
@@ -7680,8 +7601,6 @@ Notas sobre campos:
         q.lineasRespuesta = isNaN(valL) ? 0 : Math.max(0, Math.min(25, valL));
       }
       if (txtSol) q.respuestaCorrecta = txtSol.value.trim();
-      if (inpImgUrl) q.imagenDataUrl = inpImgUrl.value.trim();
-      if (inpImgPie) q.imagenPie = inpImgPie.value.trim();
 
       const opsInputs = b.querySelectorAll('[data-q-option-index]');
       if (opsInputs.length > 0 && Array.isArray(q.opciones)) {
@@ -7765,119 +7684,6 @@ Notas sobre campos:
     renderizarHojaExamenOficial(pActiva.examenGenerado, modoVistaExamenActual);
   }
 
-
-  function procesarImagenPreguntaBlob(idx, fileOrBlob) {
-    if (!fileOrBlob) return;
-    const pActiva = obtenerPruebaActiva();
-    if (!pActiva || !pActiva.examenGenerado || !pActiva.examenGenerado.preguntas[idx]) return;
-    if (modoEdicionExamenActivo) sincronizarEdicionDesdeDOM(false);
-
-    const reader = new FileReader();
-    reader.onload = function(ev) {
-      const rawDataUrl = ev.target.result;
-      const img = new Image();
-      img.onload = function() {
-        // Redimensionar inteligentemente si excede 1100px para no saturar Firestore (límite 1MB por doc)
-        const maxSide = 1100;
-        let w = img.naturalWidth || 600;
-        let h = img.naturalHeight || 400;
-        if (w > maxSide || h > maxSide) {
-          if (w >= h) {
-            h = Math.round(h * (maxSide / w));
-            w = maxSide;
-          } else {
-            w = Math.round(w * (maxSide / h));
-            h = maxSide;
-          }
-        }
-        const canvas = document.createElement("canvas");
-        canvas.width = w;
-        canvas.height = h;
-        const ctx = canvas.getContext("2d");
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(0, 0, w, h);
-        ctx.drawImage(img, 0, 0, w, h);
-        const optimizada = canvas.toDataURL("image/jpeg", 0.84);
-
-        const q = pActiva.examenGenerado.preguntas[idx];
-        q.imagenDataUrl = optimizada;
-        // Auto-maquetación según proporción (vertical/cuadrada -> integrada a la derecha; apaisada -> centrada)
-        if (h >= w * 0.95) {
-          q.imagenAlineacion = "integrada";
-          q.imagenAncho = 35;
-        } else {
-          q.imagenAlineacion = "center";
-          q.imagenAncho = 60;
-        }
-        renderizarHojaExamenOficial(pActiva.examenGenerado, modoVistaExamenActual);
-        if (!modoEdicionExamenActivo) {
-          guardarPruebaActual(true);
-        }
-        mostrarToastIA("🖼️ Imagen añadida y auto-maquetada según su proporción");
-      };
-      img.src = rawDataUrl;
-    };
-    reader.readAsDataURL(fileOrBlob);
-  }
-
-  function editarSubirImagenPregunta(idx, inputEl) {
-    const file = inputEl && inputEl.files && inputEl.files[0];
-    if (file) procesarImagenPreguntaBlob(idx, file);
-  }
-
-  function editarPegarImagenPregunta(idx, event) {
-    const items = (event.clipboardData || (event.originalEvent && event.originalEvent.clipboardData))?.items;
-    if (!items) return;
-    for (let i = 0; i < items.length; i++) {
-      if (items[i].type.indexOf("image") !== -1) {
-        event.preventDefault();
-        const blob = items[i].getAsFile();
-        procesarImagenPreguntaBlob(idx, blob);
-        return;
-      }
-    }
-  }
-
-  function editarAplicarUrlImagenPregunta(idx) {
-    const pActiva = obtenerPruebaActiva();
-    if (!pActiva || !pActiva.examenGenerado || !pActiva.examenGenerado.preguntas[idx]) return;
-    if (modoEdicionExamenActivo) sincronizarEdicionDesdeDOM(false);
-    const q = pActiva.examenGenerado.preguntas[idx];
-    if (!q.imagenDataUrl) {
-      mostrarToastIA("⚠️ Introduce primero una URL válida de imagen");
-      return;
-    }
-    if (!q.imagenAncho) q.imagenAncho = 50;
-    if (!q.imagenAlineacion) q.imagenAlineacion = "center";
-    renderizarHojaExamenOficial(pActiva.examenGenerado, modoVistaExamenActual);
-  }
-
-  function editarConfigImagenPregunta(idx, ancho, alineacion, persistir) {
-    const pActiva = obtenerPruebaActiva();
-    if (!pActiva || !pActiva.examenGenerado || !pActiva.examenGenerado.preguntas[idx]) return;
-    if (modoEdicionExamenActivo) sincronizarEdicionDesdeDOM(false);
-    const q = pActiva.examenGenerado.preguntas[idx];
-    if (ancho !== null && ancho !== undefined) q.imagenAncho = ancho;
-    if (alineacion) q.imagenAlineacion = alineacion;
-    renderizarHojaExamenOficial(pActiva.examenGenerado, modoVistaExamenActual);
-    if (persistir && !modoEdicionExamenActivo) {
-      guardarPruebaActual(true);
-    }
-  }
-
-  function editarEliminarImagenPregunta(idx) {
-    const pActiva = obtenerPruebaActiva();
-    if (!pActiva || !pActiva.examenGenerado || !pActiva.examenGenerado.preguntas[idx]) return;
-    if (modoEdicionExamenActivo) sincronizarEdicionDesdeDOM(false);
-    const q = pActiva.examenGenerado.preguntas[idx];
-    q.imagenDataUrl = "";
-    q.imagenPie = "";
-    renderizarHojaExamenOficial(pActiva.examenGenerado, modoVistaExamenActual);
-    if (!modoEdicionExamenActivo) {
-      guardarPruebaActual(true);
-    }
-  }
-
   function renderizarHojaExamenOficial(examenData, modo) {
     const container = document.getElementById("examPrintArea");
     if (!container || !examenData) return;
@@ -7928,40 +7734,6 @@ Notas sobre campos:
             </div>
             <label style="display:block; font-size:0.78rem; font-weight:700; color:#475569; margin-bottom:3px;">Enunciado:</label>
             <textarea data-q-field="enunciado" rows="2" style="width:100%; padding:7px 9px; border:1px solid #94a3b8; border-radius:6px; font-size:0.92rem; font-family:'Times New Roman', serif; resize:vertical;">${escapeHtmlExamen(q.enunciado || "")}</textarea>
-
-            <div style="margin-top:8px; padding:8px 10px; background:#ffffff; border:1px dashed #94a3b8; border-radius:6px;">
-              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
-                <span style="font-size:0.78rem; font-weight:700; color:#0369a1;">🖼️ Imagen / Esquema / Circuito de la pregunta:</span>
-                <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-                  <label style="background:#e0f2fe; color:#0369a1; border:1px solid #7dd3fc; border-radius:5px; padding:3px 8px; font-size:0.76rem; font-weight:700; cursor:pointer; margin:0;">
-                    📁 Subir archivo
-                    <input type="file" accept="image/*" style="display:none;" onchange="editarSubirImagenPregunta(${idx}, this)">
-                  </label>
-                  <input type="text" placeholder="📋 Clic aquí y Ctrl+V para pegar captura" onpaste="editarPegarImagenPregunta(${idx}, event)" style="width:225px; padding:3px 7px; border:1px solid #cbd5e1; border-radius:5px; font-size:0.75rem; background:#f8fafc;">
-                  ${q.imagenDataUrl ? `<button type="button" onclick="editarEliminarImagenPregunta(${idx})" style="background:#fee2e2; color:#b91c1c; border:1px solid #fca5a5; border-radius:5px; padding:3px 7px; font-size:0.74rem; font-weight:700; cursor:pointer;">🗑️ Quitar imagen</button>` : ""}
-                </div>
-              </div>
-              <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-                <input type="text" data-q-field="imagenDataUrl" value="${escapeHtmlExamen(q.imagenDataUrl || "")}" placeholder="O pega aquí una URL de imagen (https://...)" style="flex:1 1 220px; padding:4px 7px; border:1px solid #cbd5e1; border-radius:5px; font-size:0.76rem;">
-                <button type="button" onclick="editarAplicarUrlImagenPregunta(${idx})" style="background:#f1f5f9; border:1px solid #94a3b8; border-radius:5px; padding:4px 8px; font-size:0.75rem; font-weight:700; cursor:pointer;">Aplicar URL</button>
-                <input type="text" data-q-field="imagenPie" value="${escapeHtmlExamen(q.imagenPie || "")}" placeholder="Pie de figura opcional (ej: Fig. 1. Circuito serie)" style="flex:1 1 180px; padding:4px 7px; border:1px solid #cbd5e1; border-radius:5px; font-size:0.76rem;">
-              </div>
-              ${q.imagenDataUrl ? `
-                <div style="margin-top:8px; display:flex; align-items:center; gap:12px; flex-wrap:wrap; background:#f8fafc; padding:6px; border-radius:5px;">
-                  <img src="${escapeHtmlExamen(q.imagenDataUrl)}" alt="Vista previa imagen" style="max-height:85px; max-width:150px; border:1px solid #cbd5e1; border-radius:4px;">
-                  <div style="display:flex; flex-direction:column; gap:5px; font-size:0.75rem;">
-                    <div>
-                      <strong>Ancho en hoja:</strong>
-                      ${[25, 50, 75, 100].map(pct => `<button type="button" onclick="editarConfigImagenPregunta(${idx}, ${pct}, null, false)" style="margin-left:3px; padding:2px 6px; border-radius:4px; border:1px solid #94a3b8; background:${(Number(q.imagenAncho)||50)===pct ? '#0284c7' : '#fff'}; color:${(Number(q.imagenAncho)||50)===pct ? '#fff' : '#1e293b'}; font-weight:700; cursor:pointer;">${pct}%</button>`).join("")}
-                    </div>
-                    <div>
-                      <strong>Alineación:</strong>
-                      ${[["left","⬅️ Izquierda"],["center","⏺️ Centro"],["right","➡️ Derecha"],["integrada","📐 Integrada junto al texto"]].map(([alKey, alLbl]) => `<button type="button" onclick="editarConfigImagenPregunta(${idx}, null, '${alKey}', false)" style="margin-left:3px; padding:2px 6px; border-radius:4px; border:1px solid #94a3b8; background:${(q.imagenAlineacion||'center')===alKey ? '#0284c7' : '#fff'}; color:${(q.imagenAlineacion||'center')===alKey ? '#fff' : '#1e293b'}; font-weight:700; cursor:pointer;">${alLbl}</button>`).join("")}
-                    </div>
-                  </div>
-                </div>
-              ` : ""}
-            </div>
             ${detalleTipoHtml}
             <div style="margin-top:8px;">
               <label style="display:block; font-size:0.78rem; font-weight:700; color:#065f46; margin-bottom:3px;">✅ Solución / Criterio de corrección (Guía Docente):</label>
@@ -8039,68 +7811,32 @@ Notas sobre campos:
 
       pregsGrupo.forEach(q => {
         const num = contadorGlobal++;
-        const qIdxReal = preguntas.indexOf(q);
-        const tieneImg = Boolean(q.imagenDataUrl && q.imagenDataUrl.trim());
-        const imgAncho = Number(q.imagenAncho) || 50;
-        const imgAlign = q.imagenAlineacion || "center";
-        const esIntegrada = tieneImg && imgAlign === "integrada";
-
-        let imagenHtml = "";
-        if (tieneImg) {
-          const wrapStyle = esIntegrada ? `width:${Math.min(imgAncho, 55)}%;` : "";
-          const imgStyle = esIntegrada ? `width:100%;` : `width:${imgAncho}%;`;
-          imagenHtml = `
-            <div class="exam-q-img-wrap align-${escapeHtmlExamen(imgAlign)}" style="${wrapStyle}">
-              <img src="${escapeHtmlExamen(q.imagenDataUrl)}" alt="Figura pregunta ${num}" style="${imgStyle}">
-              ${q.imagenPie ? `<div class="exam-q-img-caption">${escapeHtmlExamen(q.imagenPie)}</div>` : ""}
-              <div class="exam-img-quickbar no-print">
-                <span>🖼️</span>
-                ${[25, 50, 75, 100].map(pct => `<button type="button" class="${imgAncho===pct ? 'active' : ''}" onclick="editarConfigImagenPregunta(${qIdxReal}, ${pct}, null, true)">${pct}%</button>`).join("")}
-                <span style="margin:0 2px; color:#94a3b8;">|</span>
-                ${[["left","Izq"],["center","Centro"],["right","Der"],["integrada","Integrada"]].map(([k, lbl]) => `<button type="button" class="${imgAlign===k ? 'active' : ''}" onclick="editarConfigImagenPregunta(${qIdxReal}, null, '${k}', true)">${lbl}</button>`).join("")}
-              </div>
-            </div>`;
-        }
-
-        let cuerpoPregHtml = `
+        bloquesHtml += `<div class="exam-question-item">
           <div class="exam-q-enunciado">
             ${num}. ${escapeHtmlExamen(q.enunciado)} <span class="exam-q-crit-tag">(Criterio ${escapeHtmlExamen(cId)})</span>
           </div>`;
 
-        if (tieneImg && !esIntegrada) {
-          cuerpoPregHtml += imagenHtml;
-        }
-
         if (q.tipo === "test" && Array.isArray(q.opciones) && q.opciones.length > 0) {
-          cuerpoPregHtml += `<ul class="exam-mc-options">`;
+          bloquesHtml += `<ul class="exam-mc-options">`;
           q.opciones.forEach(op => {
-            cuerpoPregHtml += `<li>☐ ${escapeHtmlExamen(op)}</li>`;
+            bloquesHtml += `<li>☐ ${escapeHtmlExamen(op)}</li>`;
           });
-          cuerpoPregHtml += `</ul>`;
+          bloquesHtml += `</ul>`;
         } else if (modo === "alumno" && q.lineasRespuesta > 0) {
-          cuerpoPregHtml += `<div class="exam-answer-lines">`;
+          bloquesHtml += `<div class="exam-answer-lines">`;
           for (let l = 0; l < q.lineasRespuesta; l++) {
-            cuerpoPregHtml += `<div class="exam-answer-line"></div>`;
+            bloquesHtml += `<div class="exam-answer-line"></div>`;
           }
-          cuerpoPregHtml += `</div>`;
+          bloquesHtml += `</div>`;
         }
 
         if (modo === "docente") {
-          cuerpoPregHtml += `<div class="exam-teacher-sol">
+          bloquesHtml += `<div class="exam-teacher-sol">
             <strong>✅ Solución / Criterio de corrección (${escapeHtmlExamen(cId)}):</strong> ${escapeHtmlExamen(q.respuestaCorrecta || "Respuesta abierta según rúbrica del criterio.")}
           </div>`;
         }
 
-        if (esIntegrada) {
-          bloquesHtml += `<div class="exam-question-item">
-            <div class="exam-q-layout-integrada">
-              <div class="exam-q-main-col">${cuerpoPregHtml}</div>
-              ${imagenHtml}
-            </div>
-          </div>`;
-        } else {
-          bloquesHtml += `<div class="exam-question-item">${cuerpoPregHtml}</div>`;
-        }
+        bloquesHtml += `</div>`;
       });
 
       bloquesHtml += `</div>`;
