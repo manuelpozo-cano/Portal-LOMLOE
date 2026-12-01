@@ -868,7 +868,7 @@
         </div>
         <div style="margin-bottom:10px;">
           <label>Título de la Prueba (así aparecerá en tu Evaluador Directo / Seguimiento)</label>
-          <input type="text" id="tituloTest" placeholder="Ej: Test Rápido Tema 2" value="Test Plickers">
+          <input type="text" id="tituloTest" placeholder="Ej: Test Rápido Tema 2" value="Test Plickers" oninput="programarGuardadoBorradorLocal()">
         </div>
         <div>
           <label>Criterios Base de <span id="lblMateriaCrit" style="color:var(--primary-dark);">la materia</span> (usados si una pregunta no tiene criterio propio)</label>
@@ -881,11 +881,13 @@
     <div class="card">
       <div class="card-header">
         <div class="card-title">❓ Preguntas del Cuestionario (<span id="countPreguntas">0</span>)</div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
           <select id="selectTestsGuardados" onchange="cargarTestGuardado(this.value)" style="width:auto; min-width:220px;">
             <option value="">📂 Cargar cuestionario guardado...</option>
           </select>
+          <button class="btn btn-outline btn-sm" onclick="nuevoCuestionarioLimpio()" title="Limpiar cuestionario actual para empezar uno nuevo en esta materia">📄 Nuevo Test</button>
           <button class="btn btn-outline btn-sm" onclick="guardarCuestionarioNube()">💾 Guardar Test</button>
+          <button class="btn btn-purple btn-sm" onclick="abrirModalDuplicarTest()" title="Clonar este cuestionario en este curso o enviarlo a otro grupo del mismo nivel">📋 Duplicar Test</button>
           <button class="btn btn-ia btn-sm" onclick="abrirModalIA()">✨ Generar preguntas con IA</button>
           <button class="btn btn-primary btn-sm" onclick="agregarPregunta()">➕ Añadir Pregunta</button>
         </div>
@@ -1053,6 +1055,48 @@
   </div>
 </div>
 
+
+<!-- MODAL DUPLICAR TEST A OTRO GRUPO O MISMO CURSO -->
+<div id="modalDuplicarTest" class="ia-modal-backdrop no-print" onclick="if(event.target===this) cerrarModalDuplicarTest()">
+  <div class="ia-modal-box" style="max-width:540px;" role="dialog" aria-modal="true" aria-labelledby="modalDuplicarTitulo">
+    <div class="ia-modal-header">
+      <div>
+        <h3 id="modalDuplicarTitulo">📋 Duplicar Cuestionario Plickers</h3>
+        <p>Clona el test actual en el mismo curso o envíalo directamente a otro grupo</p>
+      </div>
+      <button type="button" class="btn-close-ia-modal" onclick="cerrarModalDuplicarTest()" title="Cerrar">✕</button>
+    </div>
+    <div class="ia-body-scroll">
+      <div class="ia-box-section" style="background:#f0f9ff; border-color:#bae6fd;">
+        <div style="font-size:0.83rem; color:#0369a1;">
+          <strong>Origen actual:</strong> <span id="dupOrigenLabel"></span><br>
+          <strong>Preguntas a clonar:</strong> <span id="dupCountPreguntas"></span>
+        </div>
+      </div>
+
+      <div>
+        <label for="dupDestinoAsig">🎯 Asignatura / Grupo de destino:</label>
+        <select id="dupDestinoAsig" onchange="actualizarSugerenciaTituloDuplicado()"></select>
+        <span id="dupAvisoNivel" style="display:block; margin-top:4px; font-size:0.77rem; color:#64748b;"></span>
+      </div>
+
+      <div>
+        <label for="dupNuevoTitulo">📝 Título del cuestionario duplicado:</label>
+        <input type="text" id="dupNuevoTitulo" placeholder="Ej: Test Plickers (Copia)">
+      </div>
+
+      <div style="display:flex; align-items:center; gap:8px;">
+        <input type="checkbox" id="dupCambiarAlDestino" checked style="width:auto; accent-color:var(--primary);">
+        <label for="dupCambiarAlDestino" style="margin:0; cursor:pointer; font-size:0.83rem;">Cambiar automáticamente al grupo de destino tras duplicar</label>
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:6px;">
+        <button type="button" class="btn btn-outline" onclick="cerrarModalDuplicarTest()">Cancelar</button>
+        <button type="button" class="btn btn-purple" onclick="ejecutarDuplicarTest()">📋 Confirmar Duplicado</button>
+      </div>
+    </div>
+  </div>
+</div>
 
 <!-- MODAL GENERADOR DE TEST PLICKERS LOMLOE CON IA -->
 <div id="modalGeneradorIA" class="ia-modal-backdrop no-print" onclick="if(event.target===this) cerrarModalIA()">
@@ -6059,20 +6103,26 @@
   }
 
   // =========================================================================
-  // 2. ESTADO GLOBAL Y SINCRONIZACIÓN DUAL EN TIEMPO REAL (plickers_live_rooms)
+  // 2. ESTADO GLOBAL Y SINCRONIZACIÓN DUAL AISLADA POR ASIGNATURA (plickers_live_rooms)
   // =========================================================================
   let listasCustomNube = {};
   let alumnosActivos = [];
   let criteriosActualesMateria = [];
-  let preguntas = [
-    {
-      id: Date.now(),
+  let testsGuardadosCache = []; // Caché completa de cuestionarios del docente filtrada por asigId
+  let borradoresPorAsignatura = {}; // Aislamiento en memoria por asigId: { [asigId]: { titulo, criterios, preguntas, preguntaActualIdx, respuestasLive } }
+  let asigIdActivaAnterior = null;
+
+  function crearPreguntaVacia() {
+    return {
+      id: Date.now() + Math.random(),
       texto: "",
       opciones: { A: "", B: "", C: "", D: "" },
       correcta: "A",
       criterio: "" // "" = usa los criterios base marcados arriba
-    }
-  ];
+    };
+  }
+
+  let preguntas = [crearPreguntaVacia()];
   let preguntaActualIdx = 0;
   let revelarRespuesta = false;
   let respuestasLive = {};
@@ -6081,12 +6131,100 @@
   let unsubscribeLiveRoom = null;
   let ignorarProximoSnapshot = false;
   let syncTimeoutId = null;
+  let borradorSaveTimeoutId = null;
 
   let videoStream = null;
   let scanningLoopId = null;
   let arucoDetector = null;
   const offscreenCanvas = document.createElement("canvas");
   const offscreenCtx = offscreenCanvas.getContext("2d", { willReadFrequently: true });
+
+  function getBorradorStorageKey(asigId) {
+    return `plickers_borrador_${docenteActivo ? docenteActivo.id : "doc"}_${asigId}`;
+  }
+
+  function guardarEstadoAsignaturaActualEnCache(asigId) {
+    if (!asigId || !docenteActivo) return;
+    const estadoAsig = {
+      titulo: document.getElementById("tituloTest")?.value || "Test Plickers",
+      criterios: getCriteriosBaseSeleccionados(),
+      preguntas: JSON.parse(JSON.stringify(preguntas)),
+      preguntaActualIdx: preguntaActualIdx,
+      respuestasLive: JSON.parse(JSON.stringify(respuestasLive)),
+      updatedAt: Date.now()
+    };
+    borradoresPorAsignatura[asigId] = estadoAsig;
+    try {
+      localStorage.setItem(getBorradorStorageKey(asigId), JSON.stringify(estadoAsig));
+    } catch (e) {}
+  }
+
+  function programarGuardadoBorradorLocal() {
+    const asigObj = obtenerAsignaturaSeleccionada();
+    if (!asigObj) return;
+    if (borradorSaveTimeoutId) clearTimeout(borradorSaveTimeoutId);
+    borradorSaveTimeoutId = setTimeout(() => {
+      guardarEstadoAsignaturaActualEnCache(asigObj.id);
+    }, 250);
+  }
+
+  function cargarEstadoAisladoAsignatura(asigId, critsValidosSet) {
+    // 1. Memoria activa de la sesión
+    let estado = borradoresPorAsignatura[asigId] || null;
+
+    // 2. LocalStorage específico de esta asignatura/curso
+    if (!estado) {
+      try {
+        const raw = localStorage.getItem(getBorradorStorageKey(asigId));
+        if (raw) estado = JSON.parse(raw);
+      } catch (e) {}
+    }
+
+    // 3. Último cuestionario guardado en Firestore específicamente para esta asignatura
+    if (!estado && Array.isArray(testsGuardadosCache) && testsGuardadosCache.length > 0) {
+      const ultimoTestAsig = testsGuardadosCache.find(t => t.asigId === asigId);
+      if (ultimoTestAsig && Array.isArray(ultimoTestAsig.preguntas) && ultimoTestAsig.preguntas.length > 0) {
+        estado = {
+          titulo: ultimoTestAsig.titulo || "Test Plickers",
+          criterios: Array.isArray(ultimoTestAsig.criterios) ? ultimoTestAsig.criterios : [],
+          preguntas: JSON.parse(JSON.stringify(ultimoTestAsig.preguntas)),
+          preguntaActualIdx: 0,
+          respuestasLive: {}
+        };
+      }
+    }
+
+    if (estado && Array.isArray(estado.preguntas) && estado.preguntas.length > 0) {
+      document.getElementById("tituloTest").value = estado.titulo || "Test Plickers";
+      preguntas = estado.preguntas.map(q => ({
+        ...q,
+        criterio: (q.criterio && critsValidosSet.has(q.criterio)) ? q.criterio : ""
+      }));
+      preguntaActualIdx = Math.min(Math.max(0, estado.preguntaActualIdx || 0), preguntas.length - 1);
+      respuestasLive = estado.respuestasLive || {};
+
+      if (Array.isArray(estado.criterios) && estado.criterios.length > 0) {
+        document.querySelectorAll("#listaCriterios input[type=checkbox]").forEach(chk => {
+          chk.checked = estado.criterios.includes(chk.value);
+        });
+      }
+    } else {
+      // Carpeta limpia para esta asignatura (sin arrastrar jamás preguntas de otro nivel)
+      document.getElementById("tituloTest").value = "Test Plickers";
+      preguntas = [crearPreguntaVacia()];
+      preguntaActualIdx = 0;
+      respuestasLive = {};
+    }
+
+    revelarRespuesta = false;
+    borradoresPorAsignatura[asigId] = {
+      titulo: document.getElementById("tituloTest").value,
+      criterios: getCriteriosBaseSeleccionados(),
+      preguntas: JSON.parse(JSON.stringify(preguntas)),
+      preguntaActualIdx,
+      respuestasLive: JSON.parse(JSON.stringify(respuestasLive))
+    };
+  }
 
   function getLiveRoomRef() {
     if (!docenteActivo) return null;
@@ -6109,29 +6247,48 @@
       const data = docSnap.data();
       if (!data) return;
 
-      // Sincronizar asignatura si cambió desde el otro dispositivo
-      if (data.asigId && document.getElementById("selectAsignaturaDocente").value !== data.asigId) {
-        if (docenteActivo.asignaturas.some(a => a.id === data.asigId)) {
-          document.getElementById("selectAsignaturaDocente").value = data.asigId;
-          alCambiarAsignaturaDocente(true);
-        }
-      }
+      const asigActual = document.getElementById("selectAsignaturaDocente").value;
+      const roomAsigId = data.asigId || asigActual;
 
-      if (typeof data.tituloTest === "string") {
-        document.getElementById("tituloTest").value = data.tituloTest;
-      }
-      if (Array.isArray(data.preguntas) && data.preguntas.length > 0) {
-        preguntas = data.preguntas;
-        renderizarPreguntas();
-      }
-      if (typeof data.preguntaActualIdx === "number") {
-        preguntaActualIdx = Math.min(Math.max(0, data.preguntaActualIdx), preguntas.length - 1);
-      }
-      if (typeof data.revelarRespuesta === "boolean") {
-        revelarRespuesta = data.revelarRespuesta;
-      }
-      if (data.respuestasLive && typeof data.respuestasLive === "object") {
-        respuestasLive = data.respuestasLive;
+      // Extraer estado de la carpeta por asignatura en sala dual (o fallback legado si coincide asigId)
+      const carpetasSala = (data.carpetas && typeof data.carpetas === "object") ? data.carpetas : {};
+      const carpetaRoom = carpetasSala[roomAsigId] || (data.asigId === roomAsigId ? data : null);
+
+      // Si cambió de asignatura en el otro dispositivo sincronizado
+      if (roomAsigId && asigActual !== roomAsigId && docenteActivo.asignaturas.some(a => a.id === roomAsigId)) {
+        if (carpetaRoom && Array.isArray(carpetaRoom.preguntas) && carpetaRoom.preguntas.length > 0) {
+          borradoresPorAsignatura[roomAsigId] = {
+            titulo: carpetaRoom.tituloTest || carpetaRoom.titulo || "Test Plickers",
+            criterios: carpetaRoom.criterios || [],
+            preguntas: carpetaRoom.preguntas,
+            preguntaActualIdx: carpetaRoom.preguntaActualIdx || 0,
+            respuestasLive: carpetaRoom.respuestasLive || {}
+          };
+        }
+        document.getElementById("selectAsignaturaDocente").value = roomAsigId;
+        alCambiarAsignaturaDocente(true);
+      } else if (carpetaRoom) {
+        // Actualizar solo si los datos recibidos corresponden estrictamente a la asignatura activa
+        const tituloRec = carpetaRoom.tituloTest || carpetaRoom.titulo;
+        if (typeof tituloRec === "string") {
+          document.getElementById("tituloTest").value = tituloRec;
+        }
+        if (Array.isArray(carpetaRoom.preguntas) && carpetaRoom.preguntas.length > 0) {
+          preguntas = carpetaRoom.preguntas;
+          renderizarPreguntas();
+        }
+        if (typeof carpetaRoom.preguntaActualIdx === "number") {
+          preguntaActualIdx = Math.min(Math.max(0, carpetaRoom.preguntaActualIdx), preguntas.length - 1);
+        }
+        if (typeof carpetaRoom.revelarRespuesta === "boolean") {
+          revelarRespuesta = carpetaRoom.revelarRespuesta;
+        } else if (typeof data.revelarRespuesta === "boolean") {
+          revelarRespuesta = data.revelarRespuesta;
+        }
+        if (carpetaRoom.respuestasLive && typeof carpetaRoom.respuestasLive === "object") {
+          respuestasLive = carpetaRoom.respuestasLive;
+        }
+        guardarEstadoAsignaturaActualEnCache(asigActual);
       }
 
       const statusEl = document.getElementById("syncStatus");
@@ -6152,21 +6309,41 @@
   function emitirEstadoSalaDual(inmediato = false) {
     const ref = getLiveRoomRef();
     if (!ref) return;
+    const asigObj = obtenerAsignaturaSeleccionada();
+    if (asigObj) guardarEstadoAsignaturaActualEnCache(asigObj.id);
 
     const ejecutar = async () => {
       try {
-        const asigObj = obtenerAsignaturaSeleccionada();
+        const asigAct = obtenerAsignaturaSeleccionada();
+        const asigId = asigAct ? asigAct.id : "";
+        const tituloActual = document.getElementById("tituloTest").value || "Test Plickers";
+        const critsBase = getCriteriosBaseSeleccionados();
+
         ignorarProximoSnapshot = true;
-        await ref.set({
+        const payload = {
           docenteId: docenteActivo.id,
-          asigId: asigObj ? asigObj.id : "",
-          tituloTest: document.getElementById("tituloTest").value || "Test Plickers",
+          asigId: asigId,
+          tituloTest: tituloActual,
           preguntas: preguntas,
           preguntaActualIdx: preguntaActualIdx,
           revelarRespuesta: revelarRespuesta,
           respuestasLive: respuestasLive,
           updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-        }, { merge: true });
+        };
+        if (asigId) {
+          payload.carpetas = {
+            [asigId]: {
+              tituloTest: tituloActual,
+              criterios: critsBase,
+              preguntas: preguntas,
+              preguntaActualIdx: preguntaActualIdx,
+              revelarRespuesta: revelarRespuesta,
+              respuestasLive: respuestasLive,
+              updatedAt: Date.now()
+            }
+          };
+        }
+        await ref.set(payload, { merge: true });
       } catch (e) {
         ignorarProximoSnapshot = false;
       }
@@ -6200,6 +6377,10 @@
   // =========================================================================
   function inicializarDesplegableDocente() {
     if (!docenteActivo) return;
+    borradoresPorAsignatura = {};
+    testsGuardadosCache = [];
+    asigIdActivaAnterior = null;
+
     const sel = document.getElementById("selectAsignaturaDocente");
     sel.innerHTML = "";
     docenteActivo.asignaturas.forEach(a => {
@@ -6246,6 +6427,12 @@
     const asigObj = obtenerAsignaturaSeleccionada();
     if (!asigObj) return;
 
+    // Guardar estado del curso anterior antes de cambiar de carpeta
+    if (asigIdActivaAnterior && asigIdActivaAnterior !== asigObj.id) {
+      guardarEstadoAsignaturaActualEnCache(asigIdActivaAnterior);
+    }
+    asigIdActivaAnterior = asigObj.id;
+
     document.getElementById("resAsignaturaLabel").innerText = asigObj.label;
     document.getElementById("lblMateriaCrit").innerText = asigObj.label;
 
@@ -6265,19 +6452,26 @@
 
     const catCrit = asigObj.catCrit || "COMP_APOYO";
     criteriosActualesMateria = BANK_CRITERIOS[catCrit] || BANK_CRITERIOS["COMP_APOYO"] || [];
+    const critsValidosSet = new Set(criteriosActualesMateria.map(c => c.id));
     const box = document.getElementById("listaCriterios");
     box.innerHTML = criteriosActualesMateria.map((c, idx) => `
       <label class="crit-item">
-        <input type="checkbox" value="${c.id}" ${idx === 0 ? "checked" : ""}>
+        <input type="checkbox" value="${c.id}" ${idx === 0 ? "checked" : ""} onchange="programarGuardadoBorradorLocal()">
         <span><span class="crit-code">${c.id}</span> · ${escapeHtml(c.label)}</span>
       </label>
     `).join("");
 
-    respuestasLive = {};
+    // Cargar estrictamente la carpeta/borrador de esta asignatura (o dejarla limpia si no tiene)
+    cargarEstadoAisladoAsignatura(asigObj.id, critsValidosSet);
+    poblarSelectTestsFiltradoPorMateria();
+
     renderizarPreguntas();
     renderizarLiveGrid();
     renderizarTarjetasImprimibles();
     actualizarTablaResultados();
+    if (document.getElementById("tab-live").classList.contains("active")) {
+      actualizarProyectorLive();
+    }
     if (!silencioso) emitirEstadoSalaDual(true);
   }
 
@@ -6288,9 +6482,17 @@
       const snapListas = await db.collection("listas_agrupamientos").doc(docenteActivo.id).get();
       if (snapListas.exists && snapListas.data().listas) {
         listasCustomNube = snapListas.data().listas;
-        alCambiarAsignaturaDocente(true);
       }
       await cargarListaTestsNube();
+
+      // Si la asignatura actual aún tiene el borrador vacío por defecto, cargar su último test guardado si existe
+      const asigObj = obtenerAsignaturaSeleccionada();
+      if (asigObj && preguntas.length === 1 && !preguntas[0].texto.trim()) {
+        const critsValidosSet = new Set(criteriosActualesMateria.map(c => c.id));
+        cargarEstadoAisladoAsignatura(asigObj.id, critsValidosSet);
+      }
+      alCambiarAsignaturaDocente(true);
+
       suscribirSalaDualEnTiempoReal();
       statusEl.className = "sync-status ok";
       statusEl.innerText = "☁️ Conectado · " + docenteActivo.id;
@@ -6301,7 +6503,7 @@
   }
 
   // =========================================================================
-  // 4. CUESTIONARIO (CRITERIO POR PREGUNTA + BANCO EN FIREBASE DEL DOCENTE)
+  // 4. CUESTIONARIO (FILTRADO POR MATERIA + DUPLICAR TEST + BANCO EN FIREBASE)
   // =========================================================================
   function renderizarPreguntas() {
     const cont = document.getElementById("contenedorPreguntas");
@@ -6338,12 +6540,12 @@
             ${preguntas.length > 1 ? `<button class="btn btn-danger btn-sm" onclick="eliminarPregunta(${idx})">🗑️</button>` : ""}
           </div>
         </div>
-        <input type="text" placeholder="Escribe aquí el enunciado de la pregunta..." value="${escapeHtml(q.texto)}" oninput="preguntas[${idx}].texto = this.value">
+        <input type="text" placeholder="Escribe aquí el enunciado de la pregunta..." value="${escapeHtml(q.texto)}" oninput="preguntas[${idx}].texto = this.value; programarGuardadoBorradorLocal();">
         <div class="options-grid">
           ${["A", "B", "C", "D"].map(letra => `
             <div class="opt-box ${q.correcta === letra ? "correct" : ""}">
               <span class="opt-letter opt-${letra}">${letra}</span>
-              <input type="text" style="border:none; padding:4px; background:transparent;" placeholder="Opción ${letra}" value="${escapeHtml(q.opciones[letra])}" oninput="preguntas[${idx}].opciones['${letra}'] = this.value">
+              <input type="text" style="border:none; padding:4px; background:transparent;" placeholder="Opción ${letra}" value="${escapeHtml(q.opciones[letra])}" oninput="preguntas[${idx}].opciones['${letra}'] = this.value; programarGuardadoBorradorLocal();">
             </div>
           `).join("")}
         </div>
@@ -6352,92 +6554,281 @@
   }
 
   function agregarPregunta() {
-    preguntas.push({
-      id: Date.now() + Math.random(),
-      texto: "",
-      opciones: { A: "", B: "", C: "", D: "" },
-      correcta: "A",
-      criterio: ""
-    });
+    preguntas.push(crearPreguntaVacia());
     renderizarPreguntas();
+    programarGuardadoBorradorLocal();
   }
 
   function eliminarPregunta(idx) {
     preguntas.splice(idx, 1);
     if (preguntaActualIdx >= preguntas.length) preguntaActualIdx = Math.max(0, preguntas.length - 1);
     renderizarPreguntas();
+    programarGuardadoBorradorLocal();
   }
 
   function actualizarCorrecta(idx, letra) {
     preguntas[idx].correcta = letra;
     renderizarPreguntas();
+    programarGuardadoBorradorLocal();
   }
 
   function actualizarCriterioPregunta(idx, critId) {
     preguntas[idx].criterio = critId;
+    programarGuardadoBorradorLocal();
+  }
+
+  function nuevoCuestionarioLimpio() {
+    const asigObj = obtenerAsignaturaSeleccionada();
+    if (!confirm(`¿Limpiar el cuestionario actual de ${asigObj ? asigObj.label : "esta asignatura"} para redactar uno nuevo desde cero?`)) return;
+    document.getElementById("tituloTest").value = "Test Plickers";
+    document.getElementById("selectTestsGuardados").value = "";
+    preguntas = [crearPreguntaVacia()];
+    preguntaActualIdx = 0;
+    revelarRespuesta = false;
+    respuestasLive = {};
+    renderizarPreguntas();
+    renderizarLiveGrid();
+    actualizarTablaResultados();
+    emitirEstadoSalaDual(true);
   }
 
   async function guardarCuestionarioNube() {
     const titulo = document.getElementById("tituloTest").value.trim() || "Test Plickers";
     const asigObj = obtenerAsignaturaSeleccionada();
+    const asigId = asigObj ? asigObj.id : "";
     const criterios = getCriteriosBaseSeleccionados();
     const testId = "test_" + Date.now();
     const payload = {
       id: testId,
       titulo,
-      asigId: asigObj ? asigObj.id : "",
+      asigId,
       criterios,
-      preguntas,
+      preguntas: JSON.parse(JSON.stringify(preguntas)),
       updatedAt: new Date().toISOString()
     };
+
+    if (asigId) guardarEstadoAsignaturaActualEnCache(asigId);
 
     try {
       await db.collection("plickers_tests").doc(docenteActivo.id).collection("cuestionarios").doc(testId).set(payload);
       await cargarListaTestsNube();
-      alert("✅ Cuestionario guardado en tu banco personal.");
+      alert(`✅ Cuestionario "${titulo}" guardado en la carpeta de ${asigObj ? asigObj.label : asigId}.`);
     } catch (err) {
       localStorage.setItem("plickers_backup_" + docenteActivo.id + "_" + testId, JSON.stringify(payload));
+      testsGuardadosCache.unshift(payload);
+      poblarSelectTestsFiltradoPorMateria();
       alert("💾 Guardado en caché local.");
     }
   }
 
-  async function cargarListaTestsNube() {
+  function poblarSelectTestsFiltradoPorMateria() {
     const sel = document.getElementById("selectTestsGuardados");
-    sel.innerHTML = `<option value="">📂 Cargar cuestionario guardado...</option>`;
-    try {
-      const snap = await db.collection("plickers_tests").doc(docenteActivo.id).collection("cuestionarios").orderBy("updatedAt", "desc").limit(25).get();
-      snap.forEach(doc => {
-        const d = doc.data();
-        const opt = document.createElement("option");
-        opt.value = JSON.stringify(d);
-        opt.textContent = `${d.titulo} (${d.preguntas?.length || 0} preg.)`;
-        sel.appendChild(opt);
-      });
-    } catch (e) {}
+    if (!sel) return;
+    const asigObj = obtenerAsignaturaSeleccionada();
+    const asigIdActual = asigObj ? asigObj.id : "";
+
+    const filtrados = testsGuardadosCache.filter(d => d.asigId === asigIdActual);
+    sel.innerHTML = `<option value="">📂 Cargar cuestionario de ${asigObj ? escapeHtml(asigObj.label) : "este curso"} (${filtrados.length})...</option>`;
+
+    filtrados.forEach(d => {
+      const opt = document.createElement("option");
+      opt.value = d.id;
+      opt.textContent = `${d.titulo} (${d.preguntas?.length || 0} preg.)`;
+      sel.appendChild(opt);
+    });
   }
 
-  function cargarTestGuardado(raw) {
-    if (!raw) return;
+  async function cargarListaTestsNube() {
+    const lista = [];
     try {
-      const d = JSON.parse(raw);
-      document.getElementById("tituloTest").value = d.titulo || "";
-      if (d.asigId && docenteActivo.asignaturas.some(a => a.id === d.asigId)) {
-        document.getElementById("selectAsignaturaDocente").value = d.asigId;
-        alCambiarAsignaturaDocente(true);
-      }
-      if (Array.isArray(d.criterios)) {
-        document.querySelectorAll("#listaCriterios input[type=checkbox]").forEach(chk => {
-          chk.checked = d.criterios.includes(chk.value);
-        });
-      }
-      if (Array.isArray(d.preguntas) && d.preguntas.length) {
-        preguntas = d.preguntas;
-        preguntaActualIdx = 0;
-        respuestasLive = {};
-        renderizarPreguntas();
-        emitirEstadoSalaDual(true);
+      const snap = await db.collection("plickers_tests").doc(docenteActivo.id).collection("cuestionarios").orderBy("updatedAt", "desc").limit(100).get();
+      snap.forEach(doc => {
+        const d = doc.data();
+        if (d) {
+          if (!d.id) d.id = doc.id;
+          lista.push(d);
+        }
+      });
+    } catch (e) {}
+
+    // Mezclar también backups locales del docente si existen
+    try {
+      const prefix = "plickers_backup_" + docenteActivo.id + "_";
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith(prefix)) {
+          const item = JSON.parse(localStorage.getItem(k) || "null");
+          if (item && item.id && !lista.some(x => x.id === item.id)) {
+            lista.push(item);
+          }
+        }
       }
     } catch (e) {}
+
+    testsGuardadosCache = lista;
+    poblarSelectTestsFiltradoPorMateria();
+  }
+
+  function cargarTestGuardado(testId) {
+    if (!testId) return;
+    const d = testsGuardadosCache.find(t => t.id === testId);
+    if (!d) return;
+
+    document.getElementById("tituloTest").value = d.titulo || "";
+    if (d.asigId && docenteActivo.asignaturas.some(a => a.id === d.asigId) && document.getElementById("selectAsignaturaDocente").value !== d.asigId) {
+      document.getElementById("selectAsignaturaDocente").value = d.asigId;
+      alCambiarAsignaturaDocente(true);
+    }
+    if (Array.isArray(d.criterios)) {
+      document.querySelectorAll("#listaCriterios input[type=checkbox]").forEach(chk => {
+        chk.checked = d.criterios.includes(chk.value);
+      });
+    }
+    if (Array.isArray(d.preguntas) && d.preguntas.length) {
+      preguntas = JSON.parse(JSON.stringify(d.preguntas));
+      preguntaActualIdx = 0;
+      revelarRespuesta = false;
+      respuestasLive = {};
+      renderizarPreguntas();
+      renderizarLiveGrid();
+      actualizarTablaResultados();
+      emitirEstadoSalaDual(true);
+    }
+  }
+
+  // =========================================================================
+  // 4B. DUPLICAR TEST (MISMO CURSO O ENTRE GRUPOS DEL MISMO NIVEL / OTRO GRUPO)
+  // =========================================================================
+  function abrirModalDuplicarTest() {
+    if (!docenteActivo) return;
+    const asigOrigen = obtenerAsignaturaSeleccionada();
+    if (!asigOrigen) return;
+
+    document.getElementById("dupOrigenLabel").innerText = `${asigOrigen.label} — "${document.getElementById("tituloTest").value.trim() || "Test Plickers"}"`;
+    document.getElementById("dupCountPreguntas").innerText = `${preguntas.length} pregunta(s)`;
+
+    const selDestino = document.getElementById("dupDestinoAsig");
+    selDestino.innerHTML = "";
+
+    // Ordenar poniendo primero los grupos del mismo nivel/materia (ej. 2ºA -> 2ºB, 4ºA -> 4ºB), luego el mismo curso y resto
+    const asignaturasOrdenadas = [...docenteActivo.asignaturas].sort((a, b) => {
+      const aMismoNivelOtroGrupo = (a.catCrit === asigOrigen.catCrit && a.id !== asigOrigen.id) ? 0 : (a.id === asigOrigen.id ? 1 : 2);
+      const bMismoNivelOtroGrupo = (b.catCrit === asigOrigen.catCrit && b.id !== asigOrigen.id) ? 0 : (b.id === asigOrigen.id ? 1 : 2);
+      return aMismoNivelOtroGrupo - bMismoNivelOtroGrupo;
+    });
+
+    asignaturasOrdenadas.forEach(a => {
+      const opt = document.createElement("option");
+      opt.value = a.id;
+      const tag = a.id === asigOrigen.id
+        ? " (Mismo curso)"
+        : (a.catCrit === asigOrigen.catCrit ? " ⭐ (Mismo nivel · Mismos criterios LOMLOE)" : " (Otro nivel)");
+      opt.textContent = a.label + tag;
+      selDestino.appendChild(opt);
+    });
+
+    actualizarSugerenciaTituloDuplicado();
+    document.getElementById("modalDuplicarTest").classList.add("open");
+  }
+
+  function cerrarModalDuplicarTest() {
+    document.getElementById("modalDuplicarTest").classList.remove("open");
+  }
+
+  function actualizarSugerenciaTituloDuplicado() {
+    const asigOrigen = obtenerAsignaturaSeleccionada();
+    const destId = document.getElementById("dupDestinoAsig").value;
+    const asigDest = docenteActivo.asignaturas.find(a => a.id === destId);
+    const tituloBase = (document.getElementById("tituloTest").value.trim() || "Test Plickers").replace(/\s*\(Copia(?:\s+\d+)?\)\s*$/i, "");
+    const avisoEl = document.getElementById("dupAvisoNivel");
+
+    if (!asigOrigen || !asigDest) return;
+
+    if (asigDest.id === asigOrigen.id) {
+      document.getElementById("dupNuevoTitulo").value = `${tituloBase} (Copia)`;
+      avisoEl.innerText = "Se creará una copia independiente dentro de este mismo grupo.";
+      avisoEl.style.color = "#475569";
+    } else if (asigDest.catCrit === asigOrigen.catCrit) {
+      document.getElementById("dupNuevoTitulo").value = tituloBase;
+      avisoEl.innerText = "✅ Mismo nivel curricular: se conservarán intactos todos los criterios LOMLOE de cada pregunta.";
+      avisoEl.style.color = "#15803d";
+    } else {
+      document.getElementById("dupNuevoTitulo").value = tituloBase;
+      avisoEl.innerText = "⚠️ Distinto nivel educativo: se copiarán las preguntas y opciones, reajustando los criterios al nuevo curso.";
+      avisoEl.style.color = "#b45309";
+    }
+  }
+
+  async function ejecutarDuplicarTest() {
+    if (!docenteActivo) return;
+    const asigOrigen = obtenerAsignaturaSeleccionada();
+    const destId = document.getElementById("dupDestinoAsig").value;
+    const asigDest = docenteActivo.asignaturas.find(a => a.id === destId);
+    if (!asigOrigen || !asigDest) return;
+
+    const nuevoTitulo = document.getElementById("dupNuevoTitulo").value.trim() || "Test Plickers (Copia)";
+    const cambiarAlDestino = document.getElementById("dupCambiarAlDestino").checked;
+
+    const critsDestino = BANK_CRITERIOS[asigDest.catCrit] || BANK_CRITERIOS["COMP_APOYO"] || [];
+    const setCritsDestino = new Set(critsDestino.map(c => c.id));
+
+    const preguntasClonadas = JSON.parse(JSON.stringify(preguntas)).map((q, idx) => ({
+      ...q,
+      id: Date.now() + idx + Math.random(),
+      criterio: (q.criterio && setCritsDestino.has(q.criterio)) ? q.criterio : ""
+    }));
+
+    const critsBaseClonados = getCriteriosBaseSeleccionados().filter(cId => setCritsDestino.has(cId));
+    if (critsBaseClonados.length === 0 && critsDestino.length > 0) {
+      critsBaseClonados.push(critsDestino[0].id);
+    }
+
+    const testId = "test_" + Date.now();
+    const payload = {
+      id: testId,
+      titulo: nuevoTitulo,
+      asigId: asigDest.id,
+      criterios: critsBaseClonados,
+      preguntas: preguntasClonadas,
+      updatedAt: new Date().toISOString()
+    };
+
+    // Guardar también como borrador activo de la carpeta de destino (sin respuestas previas)
+    const estadoDestino = {
+      titulo: nuevoTitulo,
+      criterios: critsBaseClonados,
+      preguntas: preguntasClonadas,
+      preguntaActualIdx: 0,
+      respuestasLive: {},
+      updatedAt: Date.now()
+    };
+    borradoresPorAsignatura[asigDest.id] = estadoDestino;
+    try {
+      localStorage.setItem(getBorradorStorageKey(asigDest.id), JSON.stringify(estadoDestino));
+    } catch (e) {}
+
+    try {
+      await db.collection("plickers_tests").doc(docenteActivo.id).collection("cuestionarios").doc(testId).set(payload);
+      await cargarListaTestsNube();
+    } catch (err) {
+      localStorage.setItem("plickers_backup_" + docenteActivo.id + "_" + testId, JSON.stringify(payload));
+      testsGuardadosCache.unshift(payload);
+    }
+
+    cerrarModalDuplicarTest();
+
+    if (cambiarAlDestino) {
+      document.getElementById("selectAsignaturaDocente").value = asigDest.id;
+      alCambiarAsignaturaDocente(false);
+    } else {
+      poblarSelectTestsFiltradoPorMateria();
+    }
+
+    alert(`✅ Cuestionario duplicado correctamente:
+
+• Destino: ${asigDest.label}
+• Título: ${nuevoTitulo}
+• Preguntas: ${preguntasClonadas.length}`);
   }
 
   function getCriteriosBaseSeleccionados() {
@@ -6945,31 +7336,19 @@
       if (!estadoPruebas[asigObj.id][evalSel]) estadoPruebas[asigObj.id][evalSel] = [];
 
       const listaPruebas = estadoPruebas[asigObj.id][evalSel];
-      const idxExistente = listaPruebas.findIndex(p => (p.nombre || "").trim().toLowerCase() === nombrePrueba.toLowerCase());
+      // Protección total: siempre crea una prueba nueva con ID único (p_plickers_...) sin sustituir ni tocar pruebas anteriores (como Prueba 1)
+      const sufijoFecha = new Date().toLocaleDateString("es-ES", { day: "2-digit", month: "2-digit" });
+      const yaExisteMismoNombre = listaPruebas.some(p => (p.nombre || "").trim().toLowerCase() === nombrePrueba.toLowerCase());
+      const nombreFinalPrueba = yaExisteMismoNombre ? `${nombrePrueba} (${sufijoFecha})` : nombrePrueba;
 
-      if (idxExistente !== -1) {
-        listaPruebas[idxExistente].criterios = criterios;
-        listaPruebas[idxExistente].preguntasConfig = preguntasConfig;
-        listaPruebas[idxExistente].notas = notasFormateadas;
-      } else {
-        const nuevaPrueba = {
-          id: "p_plickers_" + Date.now(),
-          nombre: nombrePrueba,
-          criterios: criterios,
-          preguntasConfig: preguntasConfig,
-          notas: notasFormateadas
-        };
-        if (
-          listaPruebas.length === 1 &&
-          listaPruebas[0].nombre === "Prueba 1" &&
-          (!listaPruebas[0].criterios || listaPruebas[0].criterios.length === 0) &&
-          Object.keys(listaPruebas[0].notas || {}).length === 0
-        ) {
-          estadoPruebas[asigObj.id][evalSel] = [nuevaPrueba];
-        } else {
-          listaPruebas.push(nuevaPrueba);
-        }
-      }
+      const nuevaPrueba = {
+        id: "p_plickers_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+        nombre: nombreFinalPrueba,
+        criterios: criterios,
+        preguntasConfig: preguntasConfig,
+        notas: notasFormateadas
+      };
+      listaPruebas.push(nuevaPrueba);
 
       localStorage.setItem(storageKeyED, JSON.stringify(estadoPruebas));
 
