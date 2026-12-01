@@ -5,9 +5,45 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Portal LOMLOE - Colegio La Hispanidad</title>
   <!-- Firebase SDK (App, Auth y Firestore) -->
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js">
+  function abrirModalAppsEvaluadoras() {
+    const m = document.getElementById("modalAppsEvaluadoras");
+    if (m) m.style.display = "flex";
+  }
+  function cerrarModalAppsEvaluadoras() {
+    const m = document.getElementById("modalAppsEvaluadoras");
+    if (m) m.style.display = "none";
+  }
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") cerrarModalAppsEvaluadoras();
+  });
+</script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js">
+  function abrirModalAppsEvaluadoras() {
+    const m = document.getElementById("modalAppsEvaluadoras");
+    if (m) m.style.display = "flex";
+  }
+  function cerrarModalAppsEvaluadoras() {
+    const m = document.getElementById("modalAppsEvaluadoras");
+    if (m) m.style.display = "none";
+  }
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") cerrarModalAppsEvaluadoras();
+  });
+</script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js">
+  function abrirModalAppsEvaluadoras() {
+    const m = document.getElementById("modalAppsEvaluadoras");
+    if (m) m.style.display = "flex";
+  }
+  function cerrarModalAppsEvaluadoras() {
+    const m = document.getElementById("modalAppsEvaluadoras");
+    if (m) m.style.display = "none";
+  }
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") cerrarModalAppsEvaluadoras();
+  });
+</script>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -293,6 +329,114 @@
     .tool-icon { font-size: 2.7rem; margin-bottom: 10px; }
     .tool-title { font-size: 1.12rem; font-weight: 800; margin-bottom: 7px; color: #1e293b; }
     .tool-desc { font-size: 0.85rem; color: #64748b; line-height: 1.45; }
+
+    .tool-card.apps-card {
+      border-top: 4px solid #7c3aed;
+      cursor: pointer;
+    }
+    .tool-card.apps-card:hover {
+      border-color: #6d28d9;
+      box-shadow: 0 12px 20px rgba(124, 58, 237, 0.14);
+    }
+    .apps-modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.62);
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      backdrop-filter: blur(2px);
+    }
+    .apps-modal-box {
+      background: #ffffff;
+      border-radius: 16px;
+      max-width: 560px;
+      width: 100%;
+      padding: 24px;
+      box-shadow: 0 24px 48px rgba(15, 23, 42, 0.22);
+      border: 1px solid #e2e8f0;
+      animation: popIn 0.18s ease-out;
+    }
+    @keyframes popIn {
+      from { transform: scale(0.96); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .apps-modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .apps-modal-header h3 {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .apps-close-btn {
+      background: #f1f5f9;
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: #475569;
+      cursor: pointer;
+    }
+    .apps-close-btn:hover { background: #e2e8f0; color: #0f172a; }
+    .apps-submenu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .subapp-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 22px 16px;
+      border-radius: 14px;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      text-decoration: none;
+      color: #0f172a;
+      transition: all 0.18s ease;
+    }
+    .subapp-card:hover {
+      background: #ffffff;
+      border-color: #7c3aed;
+      transform: translateY(-3px);
+      box-shadow: 0 10px 18px rgba(124, 58, 237, 0.12);
+    }
+    .subapp-card.coming-soon {
+      opacity: 0.62;
+      border-style: dashed;
+      cursor: default;
+      pointer-events: none;
+    }
+    .subapp-icon { font-size: 2.3rem; margin-bottom: 8px; }
+    .subapp-title { font-size: 1.02rem; font-weight: 800; color: #1e293b; }
+    .subapp-tag {
+      margin-top: 8px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: #ede9fe;
+      color: #6d28d9;
+    }
+    .subapp-card.coming-soon .subapp-tag {
+      background: #e2e8f0;
+      color: #475569;
+    }
   </style>
 </head>
 <body>
@@ -374,6 +518,32 @@
         <div class="tool-title">Boletines e Informes</div>
         <div class="tool-desc">Boletines individuales y grupales por trimestre, copia directa para Séneca/iPasen y planes de recuperación.</div>
       </a>
+      <div role="button" tabindex="0" onclick="abrirModalAppsEvaluadoras()" onkeydown="if(event.key==='Enter'||event.key===' ')abrirModalAppsEvaluadoras()" class="tool-card apps-card">
+        <div class="tool-icon">🎮</div>
+        <div class="tool-title">Apps Evaluadoras</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Submenú limpio de Apps Evaluadoras -->
+<div id="modalAppsEvaluadoras" class="apps-modal-overlay" onclick="if(event.target===this) cerrarModalAppsEvaluadoras()">
+  <div class="apps-modal-box" role="dialog" aria-modal="true" aria-labelledby="tituloModalApps">
+    <div class="apps-modal-header">
+      <h3 id="tituloModalApps">🎮 Apps Evaluadoras</h3>
+      <button type="button" class="apps-close-btn" onclick="cerrarModalAppsEvaluadoras()" title="Cerrar">✕</button>
+    </div>
+    <div class="apps-submenu-grid">
+      <a id="linkSubappPlickers" href="plickers.html" class="subapp-card">
+        <div class="subapp-icon">📡</div>
+        <div class="subapp-title">Plickers ArUco</div>
+        <span class="subapp-tag">Escáner + Tarjetas únicas</span>
+      </a>
+      <div class="subapp-card coming-soon">
+        <div class="subapp-icon">🎬</div>
+        <div class="subapp-title">Edpuzzle</div>
+        <span class="subapp-tag">Próximamente</span>
+      </div>
     </div>
   </div>
 </div>
@@ -736,8 +906,8 @@
       }, { merge: true }).catch(() => {});
     }
 
-    // Actualizar enlaces de los 5 módulos con el identificador de datos
-    document.querySelectorAll("#panelHerramientas a.tool-card").forEach(link => {
+    // Actualizar enlaces de los módulos (incluidas subapps) con el identificador de datos
+    document.querySelectorAll("#panelHerramientas a.tool-card, #modalAppsEvaluadoras a.subapp-card").forEach(link => {
       const baseHref = link.getAttribute("href").split("?")[0];
       link.setAttribute("href", `${baseHref}?docente=${encodeURIComponent(storageEmail)}`);
     });
@@ -880,6 +1050,18 @@
     }
 
     activarEspacioDocente(perfilActivo, resultado.esSustituto, modoSupervision);
+  });
+
+  function abrirModalAppsEvaluadoras() {
+    const m = document.getElementById("modalAppsEvaluadoras");
+    if (m) m.style.display = "flex";
+  }
+  function cerrarModalAppsEvaluadoras() {
+    const m = document.getElementById("modalAppsEvaluadoras");
+    if (m) m.style.display = "none";
+  }
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") cerrarModalAppsEvaluadoras();
   });
 </script>
 </body>
