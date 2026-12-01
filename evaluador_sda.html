@@ -6668,28 +6668,88 @@ function fusionarMapasSdA(destino, origen, docenteIdFallback) {
     } catch (e) { equiposPorAsig = {}; }
   }
 
-  function guardarTodo() {
+  window._sdasEliminadasIds = new Set();
+  window._sdaFirebaseInicializado = false;
+
+  function guardarBackupHistorialSdA(docId, estadoObj, motivo = "auto") {
+    try {
+      if (!docId || !estadoObj || typeof estadoObj !== "object") return;
+      const tieneSdAs = Object.values(estadoObj).some(arr => Array.isArray(arr) && arr.length > 0);
+      if (!tieneSdAs) return;
+      const histKey = `sda_backup_historial_${docId}`;
+      let hist = [];
+      try { hist = JSON.parse(localStorage.getItem(histKey) || "[]"); } catch (e) { hist = []; }
+      if (!Array.isArray(hist)) hist = [];
+      const serializado = JSON.stringify(estadoObj);
+      if (hist.length > 0 && hist[0].dataStr === serializado) return;
+      hist.unshift({
+        fecha: new Date().toISOString(),
+        motivo: motivo,
+        dataStr: serializado
+      });
+      if (hist.length > 5) hist = hist.slice(0, 5);
+      localStorage.setItem(histKey, JSON.stringify(hist));
+    } catch (e) {
+      console.warn("No se pudo guardar backup historial SdA:", e);
+    }
+  }
+
+  function guardarTodo(sdaIdModificada = null) {
+    if (!profActivo) return;
+    const ahoraIso = new Date().toISOString();
+    const idObjetivo = sdaIdModificada || (typeof sdaActivaId !== "undefined" ? sdaActivaId : null);
+
     for (const asigId in estadoSdAs) {
       (estadoSdAs[asigId] || []).forEach(s => {
         if (!s.docenteId) s.docenteId = profActivo.id;
         if (!s.visibilidad) s.visibilidad = "privada";
         if (!s.asigId) s.asigId = asigId;
         s.origenCuaderno = `SdA: ${s.titulo}`;
-        s.updatedAt = new Date().toISOString();
+        // Solo actualiza updatedAt en la SdA editada o si carecía de marca temporal
+        if (!s.updatedAt || (idObjetivo && String(s.id) === String(idObjetivo))) {
+          s.updatedAt = ahoraIso;
+        }
       });
     }
     const key = `sda_lomloe_v1_${profActivo.id}`;
     const keyEq = `sda_equipos_v1_${profActivo.id}`;
     localStorage.setItem(key, JSON.stringify(estadoSdAs));
     localStorage.setItem(keyEq, JSON.stringify(equiposPorAsig));
+    guardarBackupHistorialSdA(profActivo.id, estadoSdAs, "guardado_local");
+
     if (db) {
-      db.collection("sdas_docentes").doc(profActivo.id).set({
-        docenteId: profActivo.id,
-        docente: profActivo.nombre,
-        updatedAt: new Date().toISOString(),
-        sdas: estadoSdAs,
-        equipos: equiposPorAsig
-      }, { merge: true }).catch(err => console.warn("Sync Firebase SdAs:", err));
+      const docIdObjetivo = profActivo.id;
+      const refDoc = db.collection("sdas_docentes").doc(docIdObjetivo);
+      (async () => {
+        try {
+          const snap = await refDoc.get();
+          let mapaFinal = JSON.parse(JSON.stringify(estadoSdAs));
+          if (snap.exists && snap.data() && snap.data().sdas) {
+            const remoto = JSON.parse(JSON.stringify(snap.data().sdas));
+            if (window._sdasEliminadasIds && window._sdasEliminadasIds.size > 0) {
+              Object.keys(remoto).forEach(aId => {
+                if (Array.isArray(remoto[aId])) {
+                  remoto[aId] = remoto[aId].filter(s => !window._sdasEliminadasIds.has(String(s.id)));
+                }
+              });
+            }
+            fusionarMapasSdA(remoto, mapaFinal, docIdObjetivo);
+            mapaFinal = remoto;
+            estadoSdAs = remoto;
+            localStorage.setItem(key, JSON.stringify(estadoSdAs));
+          }
+          await refDoc.set({
+            docenteId: docIdObjetivo,
+            docente: profActivo.nombre,
+            updatedAt: ahoraIso,
+            sdas: mapaFinal,
+            equipos: equiposPorAsig
+          }, { merge: true });
+          guardarBackupHistorialSdA(docIdObjetivo, estadoSdAs, "sync_nube_ok");
+        } catch (err) {
+          console.warn("Sync Firebase SdAs:", err);
+        }
+      })();
     }
   }
 
@@ -6729,6 +6789,8 @@ function fusionarMapasSdA(destino, origen, docenteIdFallback) {
           }, { merge: true }).catch(err => console.warn("Respaldo inicial SdAs a Firebase:", err));
         }
 
+        window._sdaFirebaseInicializado = true;
+        guardarBackupHistorialSdA(docIdObjetivo, estadoSdAs, "sync_inicial_nube");
         if (data.equipos && Object.keys(data.equipos).length > 0) {
           equiposPorAsig = Object.assign({}, equiposPorAsig, data.equipos);
           localStorage.setItem(`sda_equipos_v1_${profActivo.id}`, JSON.stringify(equiposPorAsig));
@@ -6944,7 +7006,7 @@ function fusionarMapasSdA(destino, origen, docenteIdFallback) {
     estadoSdAs[asigId].push(nueva);
     carpetaActivaId = asigId;
     document.getElementById("nuevoNombreSdA").value = "";
-    guardarTodo();
+    guardarTodo(nueva.id);
     renderizarListaSdAs();
     mostrarToastSdA(`📂 SdA creada en la carpeta ${asigObj ? asigObj.label : ""}`);
   }
@@ -7006,6 +7068,7 @@ function fusionarMapasSdA(destino, origen, docenteIdFallback) {
     const sda = getSdAObj(asigId, sdaId);
     if (!sda) return;
     if (!confirm(`¿Seguro que deseas eliminar la SdA "${sda.titulo}" y todas sus calificaciones?`)) return;
+    if (sdaId) window._sdasEliminadasIds.add(String(sdaId));
     estadoSdAs[asigId] = (estadoSdAs[asigId] || []).filter(s => s.id !== sdaId);
     guardarTodo();
     renderizarListaSdAs();
@@ -9974,7 +10037,7 @@ Selecciona primero los alumnos en el gestor principal.`);
 
     estadoSdAs[asigId].push(nuevaSdA);
     carpetaActivaId = asigId;
-    guardarTodo();
+    guardarTodo(nuevaSdA.id);
     cerrarModalAsistenteSdA();
     abrirEvaluarSdA(asigId, nuevaSdA.id);
     mostrarToastSdA(`✨ SdA "${nuevaSdA.titulo}" creada (${sesiones} sesiones) y sincronizada`);

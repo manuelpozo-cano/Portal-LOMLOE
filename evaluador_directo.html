@@ -450,7 +450,7 @@
 
     /* === MODAL VISTA PREVIA / IMPRESIÓN FORMATO OFICIAL COLEGIO LA HISPANIDAD === */
     .exam-preview-box {
-      max-width: 960px;
+      max-width: 920px;
       width: 96%;
       height: 92vh;
       display: flex;
@@ -492,12 +492,12 @@
       background: #ffffff;
       max-width: 210mm;
       margin: 0 auto;
-      padding: 14mm 16mm;
+      padding: 16mm 18mm;
       box-shadow: 0 4px 18px rgba(0,0,0,0.18);
       font-family: "Times New Roman", Times, Georgia, serif;
       color: #000000;
-      font-size: 11pt;
-      line-height: 1.4;
+      font-size: 11.5pt;
+      line-height: 1.42;
     }
     .exam-header-box {
       border: 1.5pt solid #000000;
@@ -578,78 +578,6 @@
     .exam-question-item {
       margin-bottom: 12px;
       page-break-inside: avoid;
-      break-inside: avoid;
-    }
-    .exam-q-layout-integrada {
-      display: flex;
-      gap: 14px;
-      align-items: flex-start;
-      justify-content: space-between;
-    }
-    .exam-q-layout-integrada .exam-q-main-col {
-      flex: 1 1 auto;
-      min-width: 0;
-    }
-    .exam-q-img-wrap {
-      margin: 6px 0 8px 0;
-      page-break-inside: avoid;
-      break-inside: avoid;
-    }
-    .exam-q-img-wrap.align-left {
-      text-align: left;
-    }
-    .exam-q-img-wrap.align-center {
-      text-align: center;
-    }
-    .exam-q-img-wrap.align-right {
-      text-align: right;
-    }
-    .exam-q-img-wrap.align-integrada {
-      flex: 0 0 auto;
-      margin: 0 0 4px 0;
-      text-align: center;
-    }
-    .exam-q-img-wrap img {
-      max-width: 100%;
-      height: auto;
-      border: 1px solid #cbd5e1;
-      border-radius: 4px;
-      display: inline-block;
-    }
-    .exam-q-img-caption {
-      font-family: Arial, Helvetica, sans-serif;
-      font-size: 8.2pt;
-      color: #475569;
-      font-style: italic;
-      margin-top: 3px;
-    }
-    .exam-img-quickbar {
-      display: inline-flex;
-      flex-wrap: wrap;
-      gap: 4px;
-      align-items: center;
-      background: #f1f5f9;
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
-      padding: 3px 6px;
-      margin-top: 4px;
-      font-family: Arial, Helvetica, sans-serif;
-      font-size: 0.72rem;
-    }
-    .exam-img-quickbar button {
-      background: #ffffff;
-      border: 1px solid #cbd5e1;
-      border-radius: 4px;
-      padding: 2px 6px;
-      font-size: 0.7rem;
-      font-weight: 700;
-      color: #334155;
-      cursor: pointer;
-    }
-    .exam-img-quickbar button.active {
-      background: #0284c7;
-      border-color: #0284c7;
-      color: #ffffff;
     }
     .exam-q-enunciado {
       font-weight: 700;
@@ -686,86 +614,19 @@
       font-size: 9.5pt;
       color: #064e3b;
     }
-    @page {
-      size: A4 portrait;
-      margin: 12mm 14mm;
-    }
     @media print {
-      html, body {
-        height: auto !important;
-        min-height: 0 !important;
-        overflow: visible !important;
-        background: #ffffff !important;
-        margin: 0 !important;
-        padding: 0 !important;
-      }
-      body > *:not(#modalVistaPreviaExamen) {
-        display: none !important;
-      }
-      #modalVistaPreviaExamen {
-        display: block !important;
-        position: static !important;
-        width: 100% !important;
-        height: auto !important;
-        max-height: none !important;
-        overflow: visible !important;
-        background: transparent !important;
-        padding: 0 !important;
-        margin: 0 !important;
-        box-shadow: none !important;
-      }
-      .exam-preview-box {
-        display: block !important;
-        width: 100% !important;
-        max-width: none !important;
-        height: auto !important;
-        max-height: none !important;
-        overflow: visible !important;
-        box-shadow: none !important;
-        border: none !important;
-        margin: 0 !important;
-        padding: 0 !important;
-      }
-      .modal-lista-header,
-      .exam-tabs-bar,
-      .exam-edit-toolbar,
-      .exam-img-quickbar,
-      .no-print {
-        display: none !important;
-      }
-      .exam-sheet-scroll {
-        display: block !important;
-        overflow: visible !important;
-        height: auto !important;
-        max-height: none !important;
-        background: #ffffff !important;
-        padding: 0 !important;
-        margin: 0 !important;
-      }
+      body * { visibility: hidden !important; }
+      #examPrintArea, #examPrintArea * { visibility: visible !important; }
       #examPrintArea {
-        display: block !important;
-        position: static !important;
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
         width: 100% !important;
-        max-width: none !important;
         margin: 0 !important;
-        padding: 0 !important;
+        padding: 10mm 14mm !important;
         box-shadow: none !important;
       }
-      .exam-criterio-block-title {
-        background: #f1f5f9 !important;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-        page-break-after: avoid;
-        break-after: avoid;
-      }
-      .exam-header-box {
-        page-break-inside: avoid;
-        break-inside: avoid;
-      }
-      .exam-teacher-sol {
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-      }
+      .exam-teacher-sol { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     }
   </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -1045,10 +906,8 @@
         <button type="button" id="tabModeloAlumno" class="exam-tab-btn active" onclick="cambiarModoVistaExamen('alumno')">📝 Modelo Alumno (Limpio)</button>
         <button type="button" id="tabGuiaDocente" class="exam-tab-btn" onclick="cambiarModoVistaExamen('docente')">✅ Guía Docente / Solucionario</button>
       </div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-        <button type="button" id="btnToggleEdicionExamen" class="btn btn-outline" style="padding:6px 12px; font-size:0.82rem; border-color:#f59e0b; background:#fffbeb; color:#92400e;" onclick="toggleModoEdicionExamen()">🖊️ Editar Examen</button>
-        <button type="button" id="btnGuardarEdicionExamen" class="btn btn-success" style="display:none; padding:6px 13px; font-size:0.82rem; font-weight:700;" onclick="guardarEdicionManualExamen()">💾 Guardar Cambios</button>
-        <button type="button" class="btn btn-outline" style="padding:6px 12px; font-size:0.82rem;" onclick="abrirModalGeneradorPruebaIA()">✨ Regenerar con IA</button>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-outline" style="padding:6px 12px; font-size:0.82rem;" onclick="abrirModalGeneradorPruebaIA()">✏️ Regenerar con IA</button>
         <button type="button" class="btn btn-success" style="padding:6px 14px; font-size:0.84rem; font-weight:700;" onclick="window.print()">🖨️ Imprimir / Guardar PDF</button>
       </div>
     </div>
@@ -5905,15 +5764,117 @@
   let unsubPruebasNube = null;
   let unsubListasNube = null;
   let guardandoNubeTimer = null;
+  window._firestoreInicializado = false;
+  window._pruebasEliminadasIds = new Set();
+
+  function guardarBackupHistorialDirecto(docId, estadoObj, motivo = "auto") {
+    try {
+      if (!docId || !estadoObj || typeof estadoObj !== "object") return;
+      const tieneDatos = Object.values(estadoObj).some(evMap =>
+        evMap && typeof evMap === "object" && Object.values(evMap).some(arr =>
+          Array.isArray(arr) && arr.some(p =>
+            p && ((p.criterios && p.criterios.length > 0) || (p.notas && Object.keys(p.notas).length > 0) || (p.nombre && p.nombre !== "Prueba 1"))
+          )
+        )
+      );
+      if (!tieneDatos) return;
+      const histKey = `evaluador_directo_backup_historial_${docId}`;
+      let hist = [];
+      try { hist = JSON.parse(localStorage.getItem(histKey) || "[]"); } catch(e) { hist = []; }
+      if (!Array.isArray(hist)) hist = [];
+      const serializado = JSON.stringify(estadoObj);
+      if (hist.length > 0 && hist[0].dataStr === serializado) return;
+      hist.unshift({
+        fecha: new Date().toISOString(),
+        motivo: motivo,
+        dataStr: serializado
+      });
+      if (hist.length > 5) hist = hist.slice(0, 5);
+      localStorage.setItem(histKey, JSON.stringify(hist));
+    } catch (e) {
+      console.warn("No se pudo guardar historial backup local:", e);
+    }
+  }
+
+  function esPruebaVaciaPorDefecto(p) {
+    if (!p || typeof p !== "object") return true;
+    const sinCrit = !Array.isArray(p.criterios) || p.criterios.length === 0;
+    const sinNotas = !p.notas || Object.keys(p.notas).length === 0;
+    const sinExamen = !p.examenGenerado;
+    return (!p.nombre || p.nombre === "Prueba 1") && sinCrit && sinNotas && sinExamen;
+  }
+
+  function fusionarEstadoPruebasPorId(destino, origen, eliminadasSet = window._pruebasEliminadasIds) {
+    if (!origen || typeof origen !== "object") return false;
+    let huboCambios = false;
+    Object.entries(origen).forEach(([asigId, evalMap]) => {
+      if (!evalMap || typeof evalMap !== "object") return;
+      if (!destino[asigId]) destino[asigId] = {};
+      Object.entries(evalMap).forEach(([evalCode, lista]) => {
+        if (!Array.isArray(lista)) return;
+        if (!Array.isArray(destino[asigId][evalCode])) destino[asigId][evalCode] = [];
+        const porId = new Map();
+        destino[asigId][evalCode].forEach(p => {
+          if (p && p.id) porId.set(String(p.id), p);
+        });
+        lista.forEach(p => {
+          if (!p || typeof p !== "object") return;
+          const pCopia = JSON.parse(JSON.stringify(p));
+          if (!pCopia.id) {
+            pCopia.id = "p_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+          }
+          const idStr = String(pCopia.id);
+          if (eliminadasSet && eliminadasSet.has(idStr)) return;
+          const previa = porId.get(idStr);
+          if (!previa) {
+            porId.set(idStr, pCopia);
+            huboCambios = true;
+          } else {
+            const tPrev = previa.updatedAt || "";
+            const tNew = pCopia.updatedAt || "";
+            // Fusionar notas sin perder calificaciones de ningún alumno
+            const notasFusionadas = Object.assign({}, previa.notas || {});
+            Object.entries(pCopia.notas || {}).forEach(([alum, critMap]) => {
+              if (!notasFusionadas[alum]) notasFusionadas[alum] = {};
+              if (tNew && (!tPrev || tNew >= tPrev)) {
+                Object.assign(notasFusionadas[alum], critMap);
+              } else {
+                Object.entries(critMap || {}).forEach(([cId, val]) => {
+                  if (notasFusionadas[alum][cId] === undefined) notasFusionadas[alum][cId] = val;
+                });
+              }
+            });
+            if (tNew && (!tPrev || tNew >= tPrev)) {
+              pCopia.notas = notasFusionadas;
+              porId.set(idStr, Object.assign({}, previa, pCopia));
+              huboCambios = true;
+            } else {
+              previa.notas = notasFusionadas;
+            }
+          }
+        });
+        let resultado = Array.from(porId.values());
+        // Si conviven pruebas reales con una "Prueba 1" vacía autogenerada, limpiar solo la vacía autogenerada
+        if (resultado.length > 1) {
+          const noVacias = resultado.filter(p => !esPruebaVaciaPorDefecto(p));
+          if (noVacias.length > 0) resultado = noVacias;
+        }
+        destino[asigId][evalCode] = resultado;
+      });
+    });
+    return huboCambios;
+  }
 
   async function init() {
+    window._firestoreInicializado = false;
     obtenerDocenteSesion();
     actualizarEnlacesDocente();
     poblarDesplegableGrupos();
     cargarEstadoPruebasLocal();
     aplicarEstadoVisualEnunciados();
-    renderizarTodo();
     await conectarFirestoreDocente();
+    window._firestoreInicializado = true;
+    renderizarTodo();
   }
 
   function actualizarEnlacesDocente() {
@@ -5962,10 +5923,27 @@
         });
       }
 
-      if (snapPruebas.exists && snapPruebas.data().estadoPruebas) {
-        estadoPruebas = snapPruebas.data().estadoPruebas;
+      const datosNube = (snapPruebas.exists && snapPruebas.data().estadoPruebas) ? snapPruebas.data().estadoPruebas : null;
+      const tieneLocalReal = Object.values(estadoPruebas || {}).some(evMap =>
+        evMap && Object.values(evMap).some(arr => Array.isArray(arr) && arr.some(p => !esPruebaVaciaPorDefecto(p)))
+      );
+
+      if (datosNube) {
+        const fusionado = JSON.parse(JSON.stringify(datosNube));
+        const huboAporteLocal = fusionarEstadoPruebasPorId(fusionado, estadoPruebas);
+        estadoPruebas = fusionado;
         localStorage.setItem(getClaveStorageProfesor(), JSON.stringify(estadoPruebas));
-      } else if (Object.keys(estadoPruebas).length > 0) {
+        guardarBackupHistorialDirecto(docId, estadoPruebas, "sync_inicial_nube");
+        if (huboAporteLocal) {
+          await refPruebas.set({
+            docenteId: docId,
+            nombreDocente: docenteActivo.nombre,
+            estadoPruebas: estadoPruebas,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true });
+        }
+      } else if (tieneLocalReal) {
+        guardarBackupHistorialDirecto(docId, estadoPruebas, "respaldo_inicial_local");
         await refPruebas.set({
           docenteId: docId,
           nombreDocente: docenteActivo.nombre,
@@ -5974,6 +5952,7 @@
         }, { merge: true });
       }
 
+      window._firestoreInicializado = true;
       renderizarTodo();
       setEstadoNubeUI("☁️ Sincronizado en la nube", "ok");
 
@@ -5989,8 +5968,12 @@
           const tablaCont = document.querySelector(".table-container");
           const scrollTabla = tablaCont ? tablaCont.scrollTop : 0;
 
-          estadoPruebas = docSnap.data().estadoPruebas;
+          const remoto = docSnap.data().estadoPruebas;
+          const fusionado = JSON.parse(JSON.stringify(remoto));
+          fusionarEstadoPruebasPorId(fusionado, estadoPruebas);
+          estadoPruebas = fusionado;
           localStorage.setItem(getClaveStorageProfesor(), JSON.stringify(estadoPruebas));
+          guardarBackupHistorialDirecto(docId, estadoPruebas, "snapshot_nube");
           renderizarTodo();
 
           window.scrollTo(0, scrollY);
@@ -6078,17 +6061,48 @@
   }
 
   function cargarEstadoPruebasLocal() {
+    const docId = docenteActivo.id;
     const storageKey = getClaveStorageProfesor();
-    const raw = localStorage.getItem(storageKey);
-    if (raw) {
-      try { estadoPruebas = JSON.parse(raw); } catch(e) { estadoPruebas = {}; }
-    } else {
-      estadoPruebas = {};
+    const fusionado = {};
+    let rescatoLegacy = false;
+
+    try {
+      const raw = localStorage.getItem(storageKey);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        fusionarEstadoPruebasPorId(fusionado, parsed, null);
+      }
+    } catch (e) {}
+
+    // Rescate automático de claves previas en localStorage (v1..v8 o sin versión)
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k || k === storageKey || k.startsWith("evaluador_directo_backup_historial_")) continue;
+        if (k.startsWith("evaluador_directo_pruebas") && k.includes(docId)) {
+          const rawLeg = localStorage.getItem(k);
+          if (!rawLeg) continue;
+          const parsedLeg = JSON.parse(rawLeg);
+          if (fusionarEstadoPruebasPorId(fusionado, parsedLeg, null)) {
+            rescatoLegacy = true;
+          }
+        }
+      }
+    } catch (e) {
+      console.warn("Rescate local pruebas legacy:", e);
     }
-    asegurarEstructuraCursoEval();
+
+    estadoPruebas = fusionado;
+    if (rescatoLegacy && Object.keys(estadoPruebas).length > 0) {
+      try { localStorage.setItem(storageKey, JSON.stringify(estadoPruebas)); } catch (e) {}
+    }
+    if (window._firestoreInicializado) {
+      asegurarEstructuraCursoEval();
+    }
   }
 
   function asegurarEstructuraCursoEval() {
+    if (!window._firestoreInicializado) return;
     const asigId = document.getElementById("selectCurso").value;
     if(!asigId) return;
     const evalSel = document.getElementById("selectEval").value;
@@ -6097,7 +6111,7 @@
     if (!estadoPruebas[asigId][evalSel]) estadoPruebas[asigId][evalSel] = [];
 
     if (estadoPruebas[asigId][evalSel].length === 0) {
-      const nuevaP = { id: "p_" + Date.now(), nombre: "Prueba 1", criterios: [], preguntasConfig: {}, notas: {} };
+      const nuevaP = { id: "p_" + Date.now(), nombre: "Prueba 1", criterios: [], preguntasConfig: {}, notas: {}, updatedAt: new Date().toISOString() };
       estadoPruebas[asigId][evalSel].push(nuevaP);
       pruebaActivaId = nuevaP.id;
     } else if (!pruebaActivaId || !estadoPruebas[asigId][evalSel].find(p => p.id === pruebaActivaId)) {
@@ -6793,17 +6807,8 @@
     };
 
     const listaDestino = estadoPruebas[asigDestinoId][evalDestino];
-    // Si en el grupo destino solo existía la prueba inicial vacía por defecto ("Prueba 1" sin criterios ni notas), la sustituimos limpiamente
-    if (
-      listaDestino.length === 1 &&
-      listaDestino[0].nombre === "Prueba 1" &&
-      (!listaDestino[0].criterios || listaDestino[0].criterios.length === 0) &&
-      Object.keys(listaDestino[0].notas || {}).length === 0
-    ) {
-      estadoPruebas[asigDestinoId][evalDestino] = [pruebaClonada];
-    } else {
-      listaDestino.push(pruebaClonada);
-    }
+    pruebaClonada.updatedAt = new Date().toISOString();
+    listaDestino.push(pruebaClonada);
 
     cerrarModalDuplicarPrueba();
     guardarPruebaActual(true);
@@ -6849,7 +6854,9 @@
     }
     
     if (confirm("¿Estás seguro de eliminar esta prueba y todas sus notas?")) {
-      estadoPruebas[asigId][evalSel] = lista.filter(p => p.id !== pruebaActivaId);
+      const idEliminado = pruebaActivaId;
+      if (idEliminado) window._pruebasEliminadasIds.add(String(idEliminado));
+      estadoPruebas[asigId][evalSel] = lista.filter(p => p.id !== idEliminado);
       pruebaActivaId = estadoPruebas[asigId][evalSel][0].id;
       renderizarTodo();
       guardarPruebaActual(true);
@@ -6865,12 +6872,19 @@
   function cambiarEvalPrueba() { pruebaActivaId = null; renderizarTodo(); }
 
   function guardarPruebaActual(silencioso = false) {
+    if (!window._firestoreInicializado) return;
+    const pActiva = obtenerPruebaActiva();
+    if (pActiva) {
+      pActiva.updatedAt = new Date().toISOString();
+    }
     const storageKey = getClaveStorageProfesor();
     localStorage.setItem(storageKey, JSON.stringify(estadoPruebas));
+    guardarBackupHistorialDirecto(docenteActivo.id, estadoPruebas, "guardado_local");
     sincronizarConMatriz(silencioso);
   }
 
   function sincronizarConMatriz(silencioso = false) {
+    if (!window._firestoreInicializado) return;
     window.dispatchEvent(new Event('storage'));
     setEstadoNubeUI("☁️ Guardando en Firestore...", "sync");
 
@@ -6878,13 +6892,35 @@
     const ejecutarGuardado = async () => {
       try {
         window._ultimoGuardadoLocal = Date.now();
-        await db.collection("evaluador_directo_pruebas").doc(docenteActivo.id).set({
+        const refPruebas = db.collection("evaluador_directo_pruebas").doc(docenteActivo.id);
+        const snapActual = await refPruebas.get();
+        let estadoParaSubir = JSON.parse(JSON.stringify(estadoPruebas));
+        if (snapActual.exists && snapActual.data().estadoPruebas) {
+          const baseRemota = JSON.parse(JSON.stringify(snapActual.data().estadoPruebas));
+          // Eliminar en remoto únicamente las pruebas borradas explícitamente en esta sesión
+          if (window._pruebasEliminadasIds && window._pruebasEliminadasIds.size > 0) {
+            Object.keys(baseRemota).forEach(aId => {
+              Object.keys(baseRemota[aId] || {}).forEach(ev => {
+                if (Array.isArray(baseRemota[aId][ev])) {
+                  baseRemota[aId][ev] = baseRemota[aId][ev].filter(p => !window._pruebasEliminadasIds.has(String(p.id)));
+                }
+              });
+            });
+          }
+          fusionarEstadoPruebasPorId(baseRemota, estadoParaSubir);
+          estadoParaSubir = baseRemota;
+          estadoPruebas = baseRemota;
+          localStorage.setItem(getClaveStorageProfesor(), JSON.stringify(estadoPruebas));
+        }
+
+        await refPruebas.set({
           docenteId: docenteActivo.id,
           nombreDocente: docenteActivo.nombre,
-          estadoPruebas: estadoPruebas,
+          estadoPruebas: estadoParaSubir,
           updatedAt: firebase.firestore.FieldValue.serverTimestamp()
         }, { merge: true });
         window._ultimoGuardadoLocal = Date.now();
+        guardarBackupHistorialDirecto(docenteActivo.id, estadoPruebas, "sync_nube_ok");
         setEstadoNubeUI("☁️ Guardado en nube: " + new Date().toLocaleTimeString(), "ok");
         if (!silencioso) {
           alert("✅ Pruebas guardadas en Firestore y sincronizadas en la nube.");
@@ -7442,8 +7478,7 @@ DISTRIBUCIÓN OBLIGATORIA DE PREGUNTAS (Total: ${totalPreg} preguntas):
 - Pensamiento crítico / Reflexión: ${nCrit} preguntas (tipo: "critico")
 
 Reparte equilibradamente las ${totalPreg} preguntas entre los criterios elegidos y agrúpalas ordenadamente por criterio.
-IMPORTANTE SOBRE EL FORMATO DE RESPUESTA:
-Devuelve ÚNICAMENTE el objeto JSON encerrado obligatoriamente dentro de un bloque de código markdown \`\`\`json ... \`\`\` (sin ningún texto explicativo antes ni después del bloque) para que aparezca el botón superior de copiar código. Usa esta estructura exacta:
+Devuelve ÚNICAMENTE un objeto JSON válido (sin texto antes ni después, sin bloques markdown si no es necesario) con esta estructura exacta:
 {
   "titulo": "${tituloExamen}",
   "asignaturaCurso": "${asigObj ? asigObj.label : asigId}",
@@ -7526,11 +7561,7 @@ Notas sobre campos:
           enunciado: (q.enunciado || "").trim(),
           opciones: opciones,
           respuestaCorrecta: (q.respuestaCorrecta || q.solucion || "").trim(),
-          lineasRespuesta: lineas,
-          imagenDataUrl: (q.imagenDataUrl || q.imagenUrl || "").trim(),
-          imagenAncho: Number(q.imagenAncho) || 50,
-          imagenAlineacion: q.imagenAlineacion || "center",
-          imagenPie: (q.imagenPie || "").trim()
+          lineasRespuesta: lineas
         };
       });
 
@@ -7576,27 +7607,6 @@ Notas sobre campos:
     }
   }
 
-  let modoEdicionExamenActivo = false;
-
-  function actualizarBotonesEdicionExamen() {
-    const btnEdit = document.getElementById("btnToggleEdicionExamen");
-    const btnSave = document.getElementById("btnGuardarEdicionExamen");
-    if (!btnEdit || !btnSave) return;
-    if (modoEdicionExamenActivo) {
-      btnEdit.textContent = "✖️ Salir de Edición";
-      btnEdit.style.background = "#fee2e2";
-      btnEdit.style.borderColor = "#fca5a5";
-      btnEdit.style.color = "#b91c1c";
-      btnSave.style.display = "inline-flex";
-    } else {
-      btnEdit.textContent = "🖊️ Editar Examen";
-      btnEdit.style.background = "#fffbeb";
-      btnEdit.style.borderColor = "#f59e0b";
-      btnEdit.style.color = "#92400e";
-      btnSave.style.display = "none";
-    }
-  }
-
   function abrirVistaPreviaExamenGuardado() {
     const pActiva = obtenerPruebaActiva();
     if (!pActiva || !pActiva.examenGenerado || !Array.isArray(pActiva.examenGenerado.preguntas)) {
@@ -7604,8 +7614,6 @@ Notas sobre campos:
       return;
     }
     modoVistaExamenActual = "alumno";
-    modoEdicionExamenActivo = false;
-    actualizarBotonesEdicionExamen();
     document.getElementById("tabModeloAlumno").classList.add("active");
     document.getElementById("tabGuiaDocente").classList.remove("active");
     renderizarHojaExamenOficial(pActiva.examenGenerado, "alumno");
@@ -7613,268 +7621,16 @@ Notas sobre campos:
   }
 
   function cerrarModalVistaPreviaExamen() {
-    modoEdicionExamenActivo = false;
-    actualizarBotonesEdicionExamen();
     document.getElementById("modalVistaPreviaExamen").classList.remove("open");
   }
 
   function cambiarModoVistaExamen(modo) {
-    if (modoEdicionExamenActivo) {
-      sincronizarEdicionDesdeDOM(false);
-    }
     modoVistaExamenActual = modo;
     document.getElementById("tabModeloAlumno").classList.toggle("active", modo === "alumno");
     document.getElementById("tabGuiaDocente").classList.toggle("active", modo === "docente");
     const pActiva = obtenerPruebaActiva();
     if (pActiva && pActiva.examenGenerado) {
       renderizarHojaExamenOficial(pActiva.examenGenerado, modo);
-    }
-  }
-
-  function toggleModoEdicionExamen() {
-    const pActiva = obtenerPruebaActiva();
-    if (!pActiva || !pActiva.examenGenerado) return;
-    if (modoEdicionExamenActivo) {
-      sincronizarEdicionDesdeDOM(true);
-      modoEdicionExamenActivo = false;
-    } else {
-      modoEdicionExamenActivo = true;
-    }
-    actualizarBotonesEdicionExamen();
-    renderizarHojaExamenOficial(pActiva.examenGenerado, modoVistaExamenActual);
-  }
-
-  function sincronizarEdicionDesdeDOM(persistirEnNube) {
-    const pActiva = obtenerPruebaActiva();
-    const container = document.getElementById("examPrintArea");
-    if (!pActiva || !pActiva.examenGenerado || !container) return;
-
-    const ex = pActiva.examenGenerado;
-    const inpAsig = container.querySelector('[data-exam-field="asignaturaCurso"]');
-    const inpEval = container.querySelector('[data-exam-field="evaluacion"]');
-    const inpTit = container.querySelector('[data-exam-field="titulo"]');
-    const inpWarn = container.querySelector('[data-exam-field="instrucciones"]');
-
-    if (inpAsig) ex.asignaturaCurso = inpAsig.value.trim();
-    if (inpEval) ex.evaluacion = inpEval.value.trim();
-    if (inpTit) ex.titulo = inpTit.value.trim();
-    if (inpWarn) ex.instrucciones = inpWarn.value.trim();
-
-    const bloquesDom = container.querySelectorAll("[data-q-index]");
-    bloquesDom.forEach(b => {
-      const idx = parseInt(b.getAttribute("data-q-index"), 10);
-      const q = ex.preguntas[idx];
-      if (!q) return;
-
-      const selCrit = b.querySelector('[data-q-field="criterio"]');
-      const txtEnun = b.querySelector('[data-q-field="enunciado"]');
-      const inpLineas = b.querySelector('[data-q-field="lineasRespuesta"]');
-      const txtSol = b.querySelector('[data-q-field="respuestaCorrecta"]');
-      const inpImgUrl = b.querySelector('[data-q-field="imagenDataUrl"]');
-      const inpImgPie = b.querySelector('[data-q-field="imagenPie"]');
-
-      if (selCrit) q.criterio = selCrit.value;
-      if (txtEnun) q.enunciado = txtEnun.value.trim();
-      if (inpLineas) {
-        const valL = parseInt(inpLineas.value, 10);
-        q.lineasRespuesta = isNaN(valL) ? 0 : Math.max(0, Math.min(25, valL));
-      }
-      if (txtSol) q.respuestaCorrecta = txtSol.value.trim();
-      if (inpImgUrl) q.imagenDataUrl = inpImgUrl.value.trim();
-      if (inpImgPie) q.imagenPie = inpImgPie.value.trim();
-
-      const opsInputs = b.querySelectorAll('[data-q-option-index]');
-      if (opsInputs.length > 0 && Array.isArray(q.opciones)) {
-        opsInputs.forEach(opInp => {
-          const opIdx = parseInt(opInp.getAttribute("data-q-option-index"), 10);
-          q.opciones[opIdx] = opInp.value.trim();
-        });
-      }
-    });
-
-    if (persistirEnNube) {
-      const critsUnicos = [];
-      ex.preguntas.forEach(q => {
-        if (q.criterio && !critsUnicos.includes(q.criterio)) critsUnicos.push(q.criterio);
-      });
-      if (critsUnicos.length > 0) {
-        pActiva.criteriosSeleccionados = critsUnicos;
-        repartirPesosEquitativamente(pActiva);
-      }
-      renderizarTodo();
-      guardarPruebaActual(true);
-      mostrarToastIA("💾 Cambios del examen guardados en Firestore");
-    }
-  }
-
-  function guardarEdicionManualExamen() {
-    const pActiva = obtenerPruebaActiva();
-    if (!pActiva || !pActiva.examenGenerado) return;
-    sincronizarEdicionDesdeDOM(true);
-    modoEdicionExamenActivo = false;
-    actualizarBotonesEdicionExamen();
-    renderizarHojaExamenOficial(pActiva.examenGenerado, modoVistaExamenActual);
-  }
-
-  function editarAddPreguntaManual() {
-    const pActiva = obtenerPruebaActiva();
-    if (!pActiva || !pActiva.examenGenerado) return;
-    sincronizarEdicionDesdeDOM(false);
-    const asigId = document.getElementById("selectCurso").value;
-    const listaCrit = obtenerCriteriosDeAsignatura(asigId);
-    const critDef = (pActiva.criteriosSeleccionados && pActiva.criteriosSeleccionados[0]) || (listaCrit[0] ? listaCrit[0].id : "1.1");
-    pActiva.examenGenerado.preguntas.push({
-      criterio: critDef,
-      tipo: "desarrollo",
-      enunciado: "Nueva pregunta de desarrollo...",
-      opciones: [],
-      respuestaCorrecta: "Criterio de corrección / respuesta esperada...",
-      lineasRespuesta: 4
-    });
-    renderizarHojaExamenOficial(pActiva.examenGenerado, modoVistaExamenActual);
-  }
-
-  function editarEliminarPregunta(idx) {
-    const pActiva = obtenerPruebaActiva();
-    if (!pActiva || !pActiva.examenGenerado) return;
-    if (pActiva.examenGenerado.preguntas.length <= 1) {
-      alert("⚠️ El examen debe tener al menos una pregunta.");
-      return;
-    }
-    sincronizarEdicionDesdeDOM(false);
-    pActiva.examenGenerado.preguntas.splice(idx, 1);
-    renderizarHojaExamenOficial(pActiva.examenGenerado, modoVistaExamenActual);
-  }
-
-  function editarCambiarTipoPregunta(idx, nuevoTipo) {
-    const pActiva = obtenerPruebaActiva();
-    if (!pActiva || !pActiva.examenGenerado) return;
-    sincronizarEdicionDesdeDOM(false);
-    const q = pActiva.examenGenerado.preguntas[idx];
-    if (!q) return;
-    q.tipo = nuevoTipo;
-    if (nuevoTipo === "test") {
-      if (!Array.isArray(q.opciones) || q.opciones.length === 0) {
-        q.opciones = ["a) Opción 1", "b) Opción 2", "c) Opción 3", "d) Opción 4"];
-      }
-      q.lineasRespuesta = 0;
-    } else {
-      q.opciones = [];
-      if (!q.lineasRespuesta || q.lineasRespuesta < 1) q.lineasRespuesta = 4;
-    }
-    renderizarHojaExamenOficial(pActiva.examenGenerado, modoVistaExamenActual);
-  }
-
-
-  function procesarImagenPreguntaBlob(idx, fileOrBlob) {
-    if (!fileOrBlob) return;
-    const pActiva = obtenerPruebaActiva();
-    if (!pActiva || !pActiva.examenGenerado || !pActiva.examenGenerado.preguntas[idx]) return;
-    if (modoEdicionExamenActivo) sincronizarEdicionDesdeDOM(false);
-
-    const reader = new FileReader();
-    reader.onload = function(ev) {
-      const rawDataUrl = ev.target.result;
-      const img = new Image();
-      img.onload = function() {
-        // Redimensionar inteligentemente si excede 1100px para no saturar Firestore (límite 1MB por doc)
-        const maxSide = 1100;
-        let w = img.naturalWidth || 600;
-        let h = img.naturalHeight || 400;
-        if (w > maxSide || h > maxSide) {
-          if (w >= h) {
-            h = Math.round(h * (maxSide / w));
-            w = maxSide;
-          } else {
-            w = Math.round(w * (maxSide / h));
-            h = maxSide;
-          }
-        }
-        const canvas = document.createElement("canvas");
-        canvas.width = w;
-        canvas.height = h;
-        const ctx = canvas.getContext("2d");
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(0, 0, w, h);
-        ctx.drawImage(img, 0, 0, w, h);
-        const optimizada = canvas.toDataURL("image/jpeg", 0.84);
-
-        const q = pActiva.examenGenerado.preguntas[idx];
-        q.imagenDataUrl = optimizada;
-        // Auto-maquetación según proporción (vertical/cuadrada -> integrada a la derecha; apaisada -> centrada)
-        if (h >= w * 0.95) {
-          q.imagenAlineacion = "integrada";
-          q.imagenAncho = 35;
-        } else {
-          q.imagenAlineacion = "center";
-          q.imagenAncho = 60;
-        }
-        renderizarHojaExamenOficial(pActiva.examenGenerado, modoVistaExamenActual);
-        if (!modoEdicionExamenActivo) {
-          guardarPruebaActual(true);
-        }
-        mostrarToastIA("🖼️ Imagen añadida y auto-maquetada según su proporción");
-      };
-      img.src = rawDataUrl;
-    };
-    reader.readAsDataURL(fileOrBlob);
-  }
-
-  function editarSubirImagenPregunta(idx, inputEl) {
-    const file = inputEl && inputEl.files && inputEl.files[0];
-    if (file) procesarImagenPreguntaBlob(idx, file);
-  }
-
-  function editarPegarImagenPregunta(idx, event) {
-    const items = (event.clipboardData || (event.originalEvent && event.originalEvent.clipboardData))?.items;
-    if (!items) return;
-    for (let i = 0; i < items.length; i++) {
-      if (items[i].type.indexOf("image") !== -1) {
-        event.preventDefault();
-        const blob = items[i].getAsFile();
-        procesarImagenPreguntaBlob(idx, blob);
-        return;
-      }
-    }
-  }
-
-  function editarAplicarUrlImagenPregunta(idx) {
-    const pActiva = obtenerPruebaActiva();
-    if (!pActiva || !pActiva.examenGenerado || !pActiva.examenGenerado.preguntas[idx]) return;
-    if (modoEdicionExamenActivo) sincronizarEdicionDesdeDOM(false);
-    const q = pActiva.examenGenerado.preguntas[idx];
-    if (!q.imagenDataUrl) {
-      mostrarToastIA("⚠️ Introduce primero una URL válida de imagen");
-      return;
-    }
-    if (!q.imagenAncho) q.imagenAncho = 50;
-    if (!q.imagenAlineacion) q.imagenAlineacion = "center";
-    renderizarHojaExamenOficial(pActiva.examenGenerado, modoVistaExamenActual);
-  }
-
-  function editarConfigImagenPregunta(idx, ancho, alineacion, persistir) {
-    const pActiva = obtenerPruebaActiva();
-    if (!pActiva || !pActiva.examenGenerado || !pActiva.examenGenerado.preguntas[idx]) return;
-    if (modoEdicionExamenActivo) sincronizarEdicionDesdeDOM(false);
-    const q = pActiva.examenGenerado.preguntas[idx];
-    if (ancho !== null && ancho !== undefined) q.imagenAncho = ancho;
-    if (alineacion) q.imagenAlineacion = alineacion;
-    renderizarHojaExamenOficial(pActiva.examenGenerado, modoVistaExamenActual);
-    if (persistir && !modoEdicionExamenActivo) {
-      guardarPruebaActual(true);
-    }
-  }
-
-  function editarEliminarImagenPregunta(idx) {
-    const pActiva = obtenerPruebaActiva();
-    if (!pActiva || !pActiva.examenGenerado || !pActiva.examenGenerado.preguntas[idx]) return;
-    if (modoEdicionExamenActivo) sincronizarEdicionDesdeDOM(false);
-    const q = pActiva.examenGenerado.preguntas[idx];
-    q.imagenDataUrl = "";
-    q.imagenPie = "";
-    renderizarHojaExamenOficial(pActiva.examenGenerado, modoVistaExamenActual);
-    if (!modoEdicionExamenActivo) {
-      guardarPruebaActual(true);
     }
   }
 
@@ -7885,131 +7641,8 @@ Notas sobre campos:
     const asigId = document.getElementById("selectCurso").value;
     const listaCrit = obtenerCriteriosDeAsignatura(asigId);
     const preguntas = examenData.preguntas || [];
-    const textoAdvertencia = examenData.instrucciones || "LEE CON DETENIMIENTO Y CONTESTA EXACTAMENTE A LO QUE SE TE PREGUNTA. CUIDA LA ORTOGRAFÍA Y NO OLVIDES LA ACENTUACIÓN. HAZ UN EXAMEN LIMPIO Y ORGANIZADO Y EVITA LOS TACHONES.";
 
-    // MODO EDICIÓN MANUAL INTERACTIVO
-    if (modoEdicionExamenActivo) {
-      let editorItemsHtml = "";
-      preguntas.forEach((q, idx) => {
-        const opcionesCrit = listaCrit.map(c =>
-          `<option value="${escapeHtmlExamen(c.id)}" ${c.id === q.criterio ? "selected" : ""}>${escapeHtmlExamen(c.id)} — ${escapeHtmlExamen(c.label.substring(0, 75))}${c.label.length > 75 ? "..." : ""}</option>`
-        ).join("");
-
-        let detalleTipoHtml = "";
-        if (q.tipo === "test") {
-          const ops = Array.isArray(q.opciones) ? q.opciones : [];
-          detalleTipoHtml = `<div style="margin-top:8px; padding-left:12px; display:flex; flex-direction:column; gap:5px;">
-            <span style="font-size:0.78rem; font-weight:700; color:#475569;">Opciones tipo test:</span>
-            ${ops.map((op, opIdx) => `
-              <input type="text" data-q-option-index="${opIdx}" value="${escapeHtmlExamen(op)}" style="width:100%; padding:5px 8px; border:1px solid #cbd5e1; border-radius:6px; font-size:0.86rem; font-family:inherit;">
-            `).join("")}
-          </div>`;
-        } else {
-          detalleTipoHtml = `<div style="margin-top:8px; display:flex; align-items:center; gap:8px; font-size:0.82rem; font-family:Arial, sans-serif;">
-            <label style="font-weight:700; color:#334155;">📏 Líneas pautadas para responder:</label>
-            <input type="number" data-q-field="lineasRespuesta" min="0" max="25" value="${Number(q.lineasRespuesta) || 0}" style="width:68px; padding:4px 8px; border:1px solid #cbd5e1; border-radius:6px; font-weight:700;">
-          </div>`;
-        }
-
-        editorItemsHtml += `
-          <div data-q-index="${idx}" style="border:1.5px solid #cbd5e1; border-left:4px solid #0284c7; border-radius:8px; padding:12px; margin-bottom:12px; background:#f8fafc; font-family:Arial, Helvetica, sans-serif;">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
-              <strong style="font-size:0.9rem; color:#0f172a;">Pregunta #${idx + 1}</strong>
-              <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-                <select data-q-field="criterio" style="padding:4px 8px; border:1px solid #94a3b8; border-radius:6px; font-size:0.8rem; max-width:290px; font-weight:700;">
-                  ${opcionesCrit}
-                </select>
-                <select onchange="editarCambiarTipoPregunta(${idx}, this.value)" style="padding:4px 8px; border:1px solid #94a3b8; border-radius:6px; font-size:0.8rem; font-weight:700;">
-                  <option value="desarrollo" ${q.tipo !== "test" ? "selected" : ""}>✍️ Desarrollo / Corta</option>
-                  <option value="test" ${q.tipo === "test" ? "selected" : ""}>☑️ Tipo Test</option>
-                </select>
-                <button type="button" onclick="editarEliminarPregunta(${idx})" style="background:#fee2e2; color:#b91c1c; border:1px solid #fca5a5; border-radius:6px; padding:4px 8px; font-size:0.78rem; font-weight:700; cursor:pointer;" title="Eliminar pregunta">🗑️ Eliminar</button>
-              </div>
-            </div>
-            <label style="display:block; font-size:0.78rem; font-weight:700; color:#475569; margin-bottom:3px;">Enunciado:</label>
-            <textarea data-q-field="enunciado" rows="2" style="width:100%; padding:7px 9px; border:1px solid #94a3b8; border-radius:6px; font-size:0.92rem; font-family:'Times New Roman', serif; resize:vertical;">${escapeHtmlExamen(q.enunciado || "")}</textarea>
-
-            <div style="margin-top:8px; padding:8px 10px; background:#ffffff; border:1px dashed #94a3b8; border-radius:6px;">
-              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
-                <span style="font-size:0.78rem; font-weight:700; color:#0369a1;">🖼️ Imagen / Esquema / Circuito de la pregunta:</span>
-                <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-                  <label style="background:#e0f2fe; color:#0369a1; border:1px solid #7dd3fc; border-radius:5px; padding:3px 8px; font-size:0.76rem; font-weight:700; cursor:pointer; margin:0;">
-                    📁 Subir archivo
-                    <input type="file" accept="image/*" style="display:none;" onchange="editarSubirImagenPregunta(${idx}, this)">
-                  </label>
-                  <input type="text" placeholder="📋 Clic aquí y Ctrl+V para pegar captura" onpaste="editarPegarImagenPregunta(${idx}, event)" style="width:225px; padding:3px 7px; border:1px solid #cbd5e1; border-radius:5px; font-size:0.75rem; background:#f8fafc;">
-                  ${q.imagenDataUrl ? `<button type="button" onclick="editarEliminarImagenPregunta(${idx})" style="background:#fee2e2; color:#b91c1c; border:1px solid #fca5a5; border-radius:5px; padding:3px 7px; font-size:0.74rem; font-weight:700; cursor:pointer;">🗑️ Quitar imagen</button>` : ""}
-                </div>
-              </div>
-              <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-                <input type="text" data-q-field="imagenDataUrl" value="${escapeHtmlExamen(q.imagenDataUrl || "")}" placeholder="O pega aquí una URL de imagen (https://...)" style="flex:1 1 220px; padding:4px 7px; border:1px solid #cbd5e1; border-radius:5px; font-size:0.76rem;">
-                <button type="button" onclick="editarAplicarUrlImagenPregunta(${idx})" style="background:#f1f5f9; border:1px solid #94a3b8; border-radius:5px; padding:4px 8px; font-size:0.75rem; font-weight:700; cursor:pointer;">Aplicar URL</button>
-                <input type="text" data-q-field="imagenPie" value="${escapeHtmlExamen(q.imagenPie || "")}" placeholder="Pie de figura opcional (ej: Fig. 1. Circuito serie)" style="flex:1 1 180px; padding:4px 7px; border:1px solid #cbd5e1; border-radius:5px; font-size:0.76rem;">
-              </div>
-              ${q.imagenDataUrl ? `
-                <div style="margin-top:8px; display:flex; align-items:center; gap:12px; flex-wrap:wrap; background:#f8fafc; padding:6px; border-radius:5px;">
-                  <img src="${escapeHtmlExamen(q.imagenDataUrl)}" alt="Vista previa imagen" style="max-height:85px; max-width:150px; border:1px solid #cbd5e1; border-radius:4px;">
-                  <div style="display:flex; flex-direction:column; gap:5px; font-size:0.75rem;">
-                    <div>
-                      <strong>Ancho en hoja:</strong>
-                      ${[25, 50, 75, 100].map(pct => `<button type="button" onclick="editarConfigImagenPregunta(${idx}, ${pct}, null, false)" style="margin-left:3px; padding:2px 6px; border-radius:4px; border:1px solid #94a3b8; background:${(Number(q.imagenAncho)||50)===pct ? '#0284c7' : '#fff'}; color:${(Number(q.imagenAncho)||50)===pct ? '#fff' : '#1e293b'}; font-weight:700; cursor:pointer;">${pct}%</button>`).join("")}
-                    </div>
-                    <div>
-                      <strong>Alineación:</strong>
-                      ${[["left","⬅️ Izquierda"],["center","⏺️ Centro"],["right","➡️ Derecha"],["integrada","📐 Integrada junto al texto"]].map(([alKey, alLbl]) => `<button type="button" onclick="editarConfigImagenPregunta(${idx}, null, '${alKey}', false)" style="margin-left:3px; padding:2px 6px; border-radius:4px; border:1px solid #94a3b8; background:${(q.imagenAlineacion||'center')===alKey ? '#0284c7' : '#fff'}; color:${(q.imagenAlineacion||'center')===alKey ? '#fff' : '#1e293b'}; font-weight:700; cursor:pointer;">${alLbl}</button>`).join("")}
-                    </div>
-                  </div>
-                </div>
-              ` : ""}
-            </div>
-            ${detalleTipoHtml}
-            <div style="margin-top:8px;">
-              <label style="display:block; font-size:0.78rem; font-weight:700; color:#065f46; margin-bottom:3px;">✅ Solución / Criterio de corrección (Guía Docente):</label>
-              <textarea data-q-field="respuestaCorrecta" rows="2" style="width:100%; padding:6px 8px; border:1px solid #6ee7b7; background:#ecfdf5; border-radius:6px; font-size:0.84rem; color:#064e3b; resize:vertical;">${escapeHtmlExamen(q.respuestaCorrecta || "")}</textarea>
-            </div>
-          </div>
-        `;
-      });
-
-      container.innerHTML = `
-        <div class="exam-edit-toolbar" style="background:#fef3c7; border:1px solid #f59e0b; color:#92400e; padding:10px 14px; border-radius:8px; margin-bottom:14px; font-family:Arial, sans-serif; font-size:0.85rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-          <span><strong>🖊️ Modo Edición Activo:</strong> Modifica encabezados, enunciados, criterios o solucionario y pulsa <strong>Guardar Cambios</strong>.</span>
-          <button type="button" class="btn btn-success" style="padding:5px 12px; font-size:0.82rem;" onclick="guardarEdicionManualExamen()">💾 Guardar Cambios</button>
-        </div>
-
-        <div style="border:1.5px solid #94a3b8; border-radius:8px; padding:12px; margin-bottom:14px; background:#f8fafc; font-family:Arial, sans-serif;">
-          <div style="font-weight:800; font-size:0.88rem; color:#0f172a; margin-bottom:8px;">📋 Datos de Cabecera Oficial:</div>
-          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:8px; margin-bottom:8px;">
-            <div>
-              <label style="font-size:0.76rem; font-weight:700; color:#475569;">Asignatura y Curso:</label>
-              <input type="text" data-exam-field="asignaturaCurso" value="${escapeHtmlExamen(examenData.asignaturaCurso || "")}" style="width:100%; padding:5px 8px; border:1px solid #cbd5e1; border-radius:6px; font-size:0.86rem;">
-            </div>
-            <div>
-              <label style="font-size:0.76rem; font-weight:700; color:#475569;">Evaluación:</label>
-              <input type="text" data-exam-field="evaluacion" value="${escapeHtmlExamen(examenData.evaluacion || "")}" style="width:100%; padding:5px 8px; border:1px solid #cbd5e1; border-radius:6px; font-size:0.86rem;">
-            </div>
-            <div>
-              <label style="font-size:0.76rem; font-weight:700; color:#475569;">Título de la Prueba:</label>
-              <input type="text" data-exam-field="titulo" value="${escapeHtmlExamen(examenData.titulo || "")}" style="width:100%; padding:5px 8px; border:1px solid #cbd5e1; border-radius:6px; font-size:0.86rem;">
-            </div>
-          </div>
-          <div>
-            <label style="font-size:0.76rem; font-weight:700; color:#475569;">Instrucciones para el alumnado:</label>
-            <textarea data-exam-field="instrucciones" rows="2" style="width:100%; padding:5px 8px; border:1px solid #cbd5e1; border-radius:6px; font-size:0.82rem; resize:vertical;">${escapeHtmlExamen(textoAdvertencia)}</textarea>
-          </div>
-        </div>
-
-        ${editorItemsHtml}
-
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-top:10px; font-family:Arial, sans-serif;">
-          <button type="button" class="btn btn-outline" style="border-color:#0284c7; color:#0369a1; font-weight:700;" onclick="editarAddPreguntaManual()">➕ Añadir Pregunta</button>
-          <button type="button" class="btn btn-success" style="font-weight:700;" onclick="guardarEdicionManualExamen()">💾 Guardar Cambios y Ver Vista Previa</button>
-        </div>
-      `;
-      return;
-    }
-
-    // MODO VISTA PREVIA OFICIAL / IMPRESIÓN (ALUMNO O DOCENTE)
+    // Agrupar preguntas por criterio manteniendo orden de aparición
     const grupos = [];
     const mapaGrupos = {};
     preguntas.forEach(q => {
@@ -8039,68 +7672,32 @@ Notas sobre campos:
 
       pregsGrupo.forEach(q => {
         const num = contadorGlobal++;
-        const qIdxReal = preguntas.indexOf(q);
-        const tieneImg = Boolean(q.imagenDataUrl && q.imagenDataUrl.trim());
-        const imgAncho = Number(q.imagenAncho) || 50;
-        const imgAlign = q.imagenAlineacion || "center";
-        const esIntegrada = tieneImg && imgAlign === "integrada";
-
-        let imagenHtml = "";
-        if (tieneImg) {
-          const wrapStyle = esIntegrada ? `width:${Math.min(imgAncho, 55)}%;` : "";
-          const imgStyle = esIntegrada ? `width:100%;` : `width:${imgAncho}%;`;
-          imagenHtml = `
-            <div class="exam-q-img-wrap align-${escapeHtmlExamen(imgAlign)}" style="${wrapStyle}">
-              <img src="${escapeHtmlExamen(q.imagenDataUrl)}" alt="Figura pregunta ${num}" style="${imgStyle}">
-              ${q.imagenPie ? `<div class="exam-q-img-caption">${escapeHtmlExamen(q.imagenPie)}</div>` : ""}
-              <div class="exam-img-quickbar no-print">
-                <span>🖼️</span>
-                ${[25, 50, 75, 100].map(pct => `<button type="button" class="${imgAncho===pct ? 'active' : ''}" onclick="editarConfigImagenPregunta(${qIdxReal}, ${pct}, null, true)">${pct}%</button>`).join("")}
-                <span style="margin:0 2px; color:#94a3b8;">|</span>
-                ${[["left","Izq"],["center","Centro"],["right","Der"],["integrada","Integrada"]].map(([k, lbl]) => `<button type="button" class="${imgAlign===k ? 'active' : ''}" onclick="editarConfigImagenPregunta(${qIdxReal}, null, '${k}', true)">${lbl}</button>`).join("")}
-              </div>
-            </div>`;
-        }
-
-        let cuerpoPregHtml = `
+        bloquesHtml += `<div class="exam-question-item">
           <div class="exam-q-enunciado">
             ${num}. ${escapeHtmlExamen(q.enunciado)} <span class="exam-q-crit-tag">(Criterio ${escapeHtmlExamen(cId)})</span>
           </div>`;
 
-        if (tieneImg && !esIntegrada) {
-          cuerpoPregHtml += imagenHtml;
-        }
-
         if (q.tipo === "test" && Array.isArray(q.opciones) && q.opciones.length > 0) {
-          cuerpoPregHtml += `<ul class="exam-mc-options">`;
+          bloquesHtml += `<ul class="exam-mc-options">`;
           q.opciones.forEach(op => {
-            cuerpoPregHtml += `<li>☐ ${escapeHtmlExamen(op)}</li>`;
+            bloquesHtml += `<li>☐ ${escapeHtmlExamen(op)}</li>`;
           });
-          cuerpoPregHtml += `</ul>`;
+          bloquesHtml += `</ul>`;
         } else if (modo === "alumno" && q.lineasRespuesta > 0) {
-          cuerpoPregHtml += `<div class="exam-answer-lines">`;
+          bloquesHtml += `<div class="exam-answer-lines">`;
           for (let l = 0; l < q.lineasRespuesta; l++) {
-            cuerpoPregHtml += `<div class="exam-answer-line"></div>`;
+            bloquesHtml += `<div class="exam-answer-line"></div>`;
           }
-          cuerpoPregHtml += `</div>`;
+          bloquesHtml += `</div>`;
         }
 
         if (modo === "docente") {
-          cuerpoPregHtml += `<div class="exam-teacher-sol">
+          bloquesHtml += `<div class="exam-teacher-sol">
             <strong>✅ Solución / Criterio de corrección (${escapeHtmlExamen(cId)}):</strong> ${escapeHtmlExamen(q.respuestaCorrecta || "Respuesta abierta según rúbrica del criterio.")}
           </div>`;
         }
 
-        if (esIntegrada) {
-          bloquesHtml += `<div class="exam-question-item">
-            <div class="exam-q-layout-integrada">
-              <div class="exam-q-main-col">${cuerpoPregHtml}</div>
-              ${imagenHtml}
-            </div>
-          </div>`;
-        } else {
-          bloquesHtml += `<div class="exam-question-item">${cuerpoPregHtml}</div>`;
-        }
+        bloquesHtml += `</div>`;
       });
 
       bloquesHtml += `</div>`;
@@ -8122,7 +7719,7 @@ Notas sobre campos:
       </div>
 
       <div class="exam-warning-box">
-        ${escapeHtmlExamen(textoAdvertencia)}
+        LEE CON DETENIMIENTO Y CONTESTA EXACTAMENTE A LO QUE SE TE PREGUNTA. CUIDA LA ORTOGRAFÍA Y NO OLVIDES LA ACENTUACIÓN. HAZ UN EXAMEN LIMPIO Y ORGANIZADO Y EVITA LOS TACHONES.
       </div>
 
       <div class="exam-criterios-bar">
