@@ -7439,6 +7439,7 @@ REQUISITOS OBLIGATORIOS DE LAS PREGUNTAS (Total: exactamente ${num} preguntas ti
 - Todas las preguntas deben ser EXCLUSIVAMENTE tipo test de 4 opciones (A, B, C, D) con una única respuesta correcta.
 - Nivel de dificultad: ${dif}.
 - Enunciados claros, directos y legibles para proyectar en pantalla digital en el aula (sin texto superfluo), y opciones A, B, C, D concisas y equilibradas.
+- Distribuye de forma aleatoria y equilibrada la posición de la respuesta correcta entre las letras A, B, C y D a lo largo del cuestionario (evita repetir siempre la misma letra, como la A).
 - Reparte equilibradamente las ${num} preguntas entre los criterios elegidos y agrúpalas ordenadamente por criterio.
 
 DEVUELVE ÚNICAMENTE UN ARRAY JSON VÁLIDO (sin texto antes ni después) con esta estructura exacta:
@@ -7534,7 +7535,26 @@ DEVUELVE ÚNICAMENTE UN ARRAY JSON VÁLIDO (sin texto antes ni después) con est
 
         const corrRaw = String(item.correcta || item.respuestaCorrecta || "A").trim().toUpperCase();
         const letraMatch = corrRaw.match(/^([ABCD])/);
-        const letraOk = letraMatch ? letraMatch[1] : "A";
+        const letraInicial = letraMatch ? letraMatch[1] : "A";
+
+        // Barajar aleatoriamente las 4 opciones (A, B, C, D) manteniendo el seguimiento de la correcta
+        const letrasBase = ["A", "B", "C", "D"];
+        const entradasBarajadas = letrasBase.map(l => ({
+          texto: opsObj[l],
+          esCorrecta: l === letraInicial
+        }));
+        for (let i = entradasBarajadas.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [entradasBarajadas[i], entradasBarajadas[j]] = [entradasBarajadas[j], entradasBarajadas[i]];
+        }
+        const opsBarajadas = {};
+        let letraOk = "A";
+        letrasBase.forEach((letraDestino, pos) => {
+          opsBarajadas[letraDestino] = entradasBarajadas[pos].texto;
+          if (entradasBarajadas[pos].esCorrecta) {
+            letraOk = letraDestino;
+          }
+        });
 
         const critRaw = String(item.criterio || item.critId || "").trim();
         const critOk = validCrits.has(critRaw) ? critRaw : fallbackCrit;
@@ -7542,7 +7562,7 @@ DEVUELVE ÚNICAMENTE UN ARRAY JSON VÁLIDO (sin texto antes ni después) con est
         return {
           id: Date.now() + idx + Math.random(),
           texto: String(item.texto || item.enunciado || item.pregunta || `Pregunta ${idx + 1}`).trim(),
-          opciones: opsObj,
+          opciones: opsBarajadas,
           correcta: letraOk,
           criterio: critOk
         };
