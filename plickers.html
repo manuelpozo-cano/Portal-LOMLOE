@@ -77,9 +77,10 @@
       color: #94a3b8;
     }
     .sync-status.ok { background: rgba(22, 163, 74, 0.2); color: #4ade80; border: 1px solid rgba(74, 222, 128, 0.3); }
+    .sync-status.live-dual { background: rgba(124, 58, 237, 0.28); color: #ddd6fe; border: 1px solid rgba(167, 139, 250, 0.45); }
     .sync-status.err { background: rgba(220, 38, 38, 0.2); color: #fca5a5; }
 
-    .container { max-width: 1260px; margin: 20px auto; padding: 0 16px; }
+    .container { max-width: 1280px; margin: 20px auto; padding: 0 16px; }
 
     .nav-tabs {
       display: flex;
@@ -167,6 +168,8 @@
     .btn-success:hover { background: #15803d; }
     .btn-warning { background: var(--warning); color: #fff; }
     .btn-danger { background: var(--danger); color: #fff; }
+    .btn-purple { background: var(--purple); color: #fff; }
+    .btn-purple:hover { background: #6d28d9; }
     .btn-outline { background: #fff; color: #334155; border: 1.5px solid #cbd5e1; }
     .btn-outline:hover { background: #f8fafc; border-color: var(--primary); }
     .btn-sm { padding: 6px 10px; font-size: 0.8rem; }
@@ -200,7 +203,7 @@
       padding: 15px;
       margin-bottom: 12px;
     }
-    .q-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
+    .q-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; flex-wrap: wrap; }
     .q-num { background: #0f172a; color: #fff; font-weight: 800; font-size: 0.8rem; padding: 3px 10px; border-radius: 999px; }
     .options-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 10px; }
     .opt-box {
@@ -230,15 +233,84 @@
     .opt-C { background: #f59e0b; }
     .opt-D { background: #10b981; }
 
+    /* BARRA DE MODO DUAL (PANTALLA DIGITAL <-> MÓVIL) */
+    .dual-mode-bar {
+      background: linear-gradient(135deg, #1e1b4b, #312e81);
+      color: #fff;
+      border-radius: 14px;
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: 0 4px 14px rgba(49, 46, 129, 0.22);
+    }
+    .mode-switcher {
+      display: inline-flex;
+      background: rgba(15, 23, 42, 0.55);
+      padding: 4px;
+      border-radius: 10px;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: #cbd5e1;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .mode-btn:hover { color: #fff; background: rgba(255,255,255,0.08); }
+    .mode-btn.active { background: #7c3aed; color: #fff; box-shadow: 0 2px 6px rgba(124,58,237,0.4); }
+
     /* MODO EN VIVO */
     .live-layout {
       display: grid;
       grid-template-columns: 1.25fr 1fr;
       gap: 18px;
     }
+    .live-layout.mode-projector {
+      grid-template-columns: 1fr;
+    }
+    .live-layout.mode-projector .live-scanner-col {
+      display: none;
+    }
+    .live-layout.mode-projector .projector-box {
+      min-height: 540px;
+      padding: 34px;
+    }
+    .live-layout.mode-projector .proj-question {
+      font-size: 2rem;
+      margin: 26px 0;
+    }
+    .live-layout.mode-projector .proj-opt {
+      font-size: 1.35rem;
+      padding: 20px;
+    }
+    .live-layout.mode-mobile {
+      grid-template-columns: 1fr;
+    }
+    .live-layout.mode-mobile .proj-options {
+      display: none;
+    }
+    .live-layout.mode-mobile .projector-box {
+      min-height: auto;
+      padding: 16px;
+    }
+    .live-layout.mode-mobile .proj-question {
+      font-size: 1.08rem;
+      margin: 10px 0;
+    }
     @media (max-width: 960px) {
       .live-layout { grid-template-columns: 1fr; }
     }
+
     .projector-box {
       background: #0f172a;
       color: #f8fafc;
@@ -250,7 +322,8 @@
       min-height: 430px;
       box-shadow: 0 10px 25px rgba(15,23,42,0.18);
     }
-    .proj-meta { display: flex; justify-content: space-between; align-items: center; color: #94a3b8; font-size: 0.85rem; font-weight: 700; }
+    .proj-meta { display: flex; justify-content: space-between; align-items: center; color: #94a3b8; font-size: 0.85rem; font-weight: 700; flex-wrap: wrap; gap: 8px; }
+    .proj-crit-pill { background: rgba(56, 189, 248, 0.16); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.35); padding: 2px 9px; border-radius: 999px; font-size: 0.76rem; font-weight: 800; }
     .proj-question { font-size: 1.45rem; font-weight: 800; margin: 18px 0; line-height: 1.35; color: #fff; }
     .proj-options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     @media (max-width: 600px) { .proj-options { grid-template-columns: 1fr; } }
@@ -331,16 +404,36 @@
     .st-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
     .st-ans { font-weight: 800; font-size: 0.82rem; }
 
-    /* TARJETAS ARUCO IMPRIMIBLES */
-    .aruco-print-grid {
+    /* TARJETAS ARUCO A4 (2 O 4 POR FOLIO - ESTILO TARJETAS_3.HTML) */
+    .aruco-sheets-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+    .a4-sheet {
+      width: 210mm;
+      height: 297mm;
+      background: #fff;
+      box-shadow: 0 10px 25px rgba(15,23,42,0.08);
+      padding: 10mm;
       display: grid;
+      gap: 6mm;
+      page-break-after: always;
+      break-after: page;
+    }
+    .a4-sheet.grid-2 {
+      grid-template-columns: 1fr;
+      grid-template-rows: repeat(2, 1fr);
+    }
+    .a4-sheet.grid-4 {
       grid-template-columns: repeat(2, 1fr);
-      gap: 14px;
+      grid-template-rows: repeat(2, 1fr);
     }
     .aruco-card-item {
       border: 2px dashed #94a3b8;
       border-radius: 12px;
-      padding: 16px 26px;
+      padding: 8mm;
       background: #fff;
       display: flex;
       flex-direction: column;
@@ -349,35 +442,64 @@
       position: relative;
       page-break-inside: avoid;
       break-inside: avoid;
-      min-height: 255px;
     }
     .corner-tag {
       position: absolute;
-      font-size: 0.78rem;
+      font-size: 11pt;
       font-weight: 800;
       color: #475569;
       background: #f8fafc;
       border: 1px solid #cbd5e1;
-      padding: 1px 6px;
+      padding: 2px 6px;
       border-radius: 4px;
     }
-    .ct-tl { top: 8px; left: 8px; }
-    .ct-tr { top: 8px; right: 8px; transform: rotate(90deg); }
-    .ct-br { bottom: 8px; right: 8px; transform: rotate(180deg); }
-    .ct-bl { bottom: 8px; left: 8px; transform: rotate(-90deg); }
+    .ct-tl { top: 4mm; left: 4mm; }
+    .ct-tr { top: 4mm; right: 4mm; transform: rotate(90deg); }
+    .ct-br { bottom: 4mm; right: 4mm; transform: rotate(180deg); }
+    .ct-bl { bottom: 4mm; left: 4mm; transform: rotate(-90deg); }
 
-    .aruco-label-top { font-weight: 900; font-size: 1.55rem; color: #0f172a; line-height: 1; }
-    .aruco-label-bottom { font-weight: 900; font-size: 1.55rem; color: #0f172a; line-height: 1; transform: rotate(180deg); }
+    .card-side-label {
+      font-weight: 900;
+      color: #0f172a;
+      line-height: 1;
+      user-select: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .grid-2 .card-side-label { font-size: 28pt; }
+    .grid-4 .card-side-label { font-size: 20pt; }
+    .aruco-label-top { width: 100%; }
+    .aruco-label-bottom { width: 100%; transform: rotate(180deg); }
     .aruco-middle-row {
       width: 100%;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin: 6px 0;
+      flex: 1;
     }
-    .aruco-label-left { font-weight: 900; font-size: 1.55rem; color: #0f172a; transform: rotate(-90deg); }
-    .aruco-label-right { font-weight: 900; font-size: 1.55rem; color: #0f172a; transform: rotate(90deg); }
-    .aruco-student-footer { margin-top: 6px; font-size: 0.82rem; font-weight: 800; color: #1e293b; text-align: center; }
+    .aruco-label-left { transform: rotate(-90deg); }
+    .aruco-label-right { transform: rotate(90deg); }
+    .marker-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .marker-svg {
+      display: block;
+      shape-rendering: crispEdges;
+    }
+    .grid-2 .marker-svg { width: 68mm; height: 68mm; }
+    .grid-4 .marker-svg { width: 46mm; height: 46mm; }
+    .aruco-student-footer {
+      margin-top: 3mm;
+      font-size: 9.5pt;
+      font-weight: 800;
+      color: #1e293b;
+      letter-spacing: 0.4px;
+      text-align: center;
+    }
 
     table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
     th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; }
@@ -387,9 +509,20 @@
       border-radius: 999px;
       font-weight: 800;
       font-size: 0.8rem;
+      display: inline-block;
     }
     .nota-aprob { background: #dcfce7; color: #15803d; }
     .nota-susp { background: #fee2e2; color: #b91c1c; }
+    .crit-pill-mini {
+      display: inline-block;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 2px 6px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      margin: 2px 3px 2px 0;
+    }
 
     .security-banner {
       background: #eff6ff;
@@ -406,12 +539,18 @@
       gap: 8px;
     }
 
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
     @media print {
       .topbar, .nav-tabs, .no-print, .security-banner { display: none !important; }
       body { background: #fff; padding: 0; }
       .container { max-width: 100%; margin: 0; padding: 0; }
       .card { border: none; box-shadow: none; padding: 0; }
-      .aruco-print-grid { grid-template-columns: repeat(2, 1fr); gap: 10mm; }
+      .aruco-sheets-container { gap: 0; }
+      .a4-sheet { box-shadow: none; margin: 0; padding: 8mm; }
+      .a4-sheet:last-child { page-break-after: auto; break-after: auto; }
     }
   </style>
 </head>
@@ -439,7 +578,7 @@
     <button class="tab-btn active" onclick="switchTab('tab-config', this)">⚙️ 1. Asignatura, Criterios y Preguntas</button>
     <button class="tab-btn" onclick="switchTab('tab-live', this)">📷 2. Proyector y Escáner en Vivo</button>
     <button class="tab-btn" onclick="switchTab('tab-results', this)">📊 3. Calificaciones y Volcado LOMLOE</button>
-    <button class="tab-btn" onclick="switchTab('tab-cards', this)">🪪 4. Tarjetas ArUco Únicas</button>
+    <button class="tab-btn" onclick="switchTab('tab-cards', this)">🪪 4. Tarjetas ArUco A4</button>
   </div>
 
   <!-- PANEL 1: CONFIGURACIÓN -->
@@ -472,14 +611,14 @@
       <!-- Configuración de la Prueba y Criterios LOMLOE -->
       <div class="card">
         <div class="card-header">
-          <div class="card-title">🎯 Prueba y Criterios Oficiales LOMLOE</div>
+          <div class="card-title">🎯 Prueba y Criterios Generales LOMLOE</div>
         </div>
         <div style="margin-bottom:10px;">
           <label>Título de la Prueba (así aparecerá en tu Evaluador Directo / Seguimiento)</label>
           <input type="text" id="tituloTest" placeholder="Ej: Test Rápido Tema 2" value="Test Plickers">
         </div>
         <div>
-          <label>Criterios de Evaluación de <span id="lblMateriaCrit" style="color:var(--primary-dark);">la materia</span> (marca uno o varios)</label>
+          <label>Criterios Base de <span id="lblMateriaCrit" style="color:var(--primary-dark);">la materia</span> (usados si una pregunta no tiene criterio propio)</label>
           <div id="listaCriterios" class="criterios-box"></div>
         </div>
       </div>
@@ -509,13 +648,29 @@
 
   <!-- PANEL 2: PROYECTOR Y ESCÁNER EN VIVO -->
   <div id="tab-live" class="panel">
-    <div class="live-layout">
-      <div>
+    <!-- Barra de sincronización dual en tiempo real (Pantalla Digital <-> Móvil) -->
+    <div class="dual-mode-bar no-print">
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <span style="font-weight:800; font-size:0.92rem;">🔄 Sala Dual en Vivo:</span>
+        <span id="dualRoomBadge" style="background:rgba(255,255,255,0.14); padding:4px 10px; border-radius:999px; font-size:0.78rem; font-weight:700;">Sincronizando sala...</span>
+      </div>
+      <div class="mode-switcher">
+        <button class="mode-btn active" id="btnModeFull" onclick="cambiarModoVistaLive('full', this)">💻 Vista Completa</button>
+        <button class="mode-btn" id="btnModeProjector" onclick="cambiarModoVistaLive('projector', this)">🖥️ Pantalla Digital (Solo Proyector)</button>
+        <button class="mode-btn" id="btnModeMobile" onclick="cambiarModoVistaLive('mobile', this)">📱 Móvil (Escáner y Mando)</button>
+      </div>
+    </div>
+
+    <div id="liveLayoutContainer" class="live-layout">
+      <div class="live-projector-col">
         <div class="projector-box">
           <div>
             <div class="proj-meta">
               <span id="projTestTitle">Test Plickers</span>
-              <span id="projCounter">Pregunta 1 de 1</span>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span id="projCritBadge" class="proj-crit-pill">Criterio Base</span>
+                <span id="projCounter">Pregunta 1 de 1</span>
+              </div>
             </div>
             <div id="projQuestionText" class="proj-question">Añade preguntas en la pestaña 1 para proyectarlas aquí.</div>
             <div id="projOptionsGrid" class="proj-options"></div>
@@ -542,7 +697,7 @@
         </div>
       </div>
 
-      <div>
+      <div class="live-scanner-col">
         <div class="card">
           <div class="card-header">
             <div class="card-title">📷 Escáner ArUco (Cámara)</div>
@@ -568,7 +723,7 @@
 
           <div style="margin-top:12px; font-size:0.8rem; color:#475569; background:#f8fafc; padding:10px; border-radius:8px; border:1px solid #e2e8f0;">
             <strong>💡 Cómo responde el alumno:</strong><br>
-            Coloca en el <strong>borde superior</strong> la letra que elige: <strong>A</strong> (arriba), <strong>B</strong> (derecha), <strong>C</strong> (abajo) o <strong>D</strong> (izquierda). Cada tarjeta tiene su matriz ArUco única (ID 1 a 35).
+            Coloca en el <strong>borde superior</strong> la letra que elige: <strong>A</strong> (arriba), <strong>B</strong> (derecha), <strong>C</strong> (abajo) o <strong>D</strong> (izquierda). Cada tarjeta tiene su matriz ArUco única de alto contraste (ID 1 a 35).
           </div>
         </div>
 
@@ -586,7 +741,7 @@
   <div id="tab-results" class="panel">
     <div class="card">
       <div class="card-header">
-        <div class="card-title">📊 Calificaciones Obtenidas (0–10)</div>
+        <div class="card-title">📊 Calificaciones Obtenidas por Criterio LOMLOE (0–10)</div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button class="btn btn-outline btn-sm" onclick="exportarCSV()">📥 Descargar CSV</button>
           <button class="btn btn-success" onclick="volcarNotasEnMiEvaluadorDirecto()">☁️ Volcar Notas en mi Evaluador Directo / Seguimiento</button>
@@ -594,7 +749,7 @@
       </div>
 
       <p style="font-size:0.85rem; color:#475569; margin-bottom:14px;">
-        Las notas se registrarán <strong>exclusivamente en tu espacio docente</strong> (<strong id="resDocenteNombre"></strong>) para la asignatura <strong id="resAsignaturaLabel"></strong> en los criterios LOMLOE marcados, sin afectar ni cruzarse con ningún otro compañero.
+        Las notas se calculan <strong>de forma exacta por cada criterio LOMLOE</strong> según las preguntas asociadas a él (o los criterios base seleccionados) y se registrarán <strong>exclusivamente en tu espacio docente</strong> (<strong id="resDocenteNombre"></strong>) para <strong id="resAsignaturaLabel"></strong>.
       </p>
 
       <div style="overflow-x:auto;">
@@ -604,8 +759,8 @@
               <th>Tarjeta</th>
               <th>Alumno/a (Listado Real)</th>
               <th>Aciertos</th>
-              <th>Detalle</th>
-              <th>Nota (0–10)</th>
+              <th>Desglose por Criterio LOMLOE</th>
+              <th>Nota Global</th>
             </tr>
           </thead>
           <tbody id="tablaResultadosBody"></tbody>
@@ -614,29 +769,33 @@
     </div>
   </div>
 
-  <!-- PANEL 4: TARJETAS ARUCO ÚNICAS IMPRIMIBLES -->
+  <!-- PANEL 4: TARJETAS ARUCO A4 (2 O 4 POR FOLIO) -->
   <div id="tab-cards" class="panel">
     <div class="card no-print">
       <div class="card-header">
-        <div class="card-title">🪪 Tarjetas ArUco Únicas por Alumno/a</div>
+        <div class="card-title">🪪 Tarjetas ArUco A4 de Alto Contraste</div>
         <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+          <select id="selectCardsPerPage" onchange="renderizarTarjetasImprimibles()" style="width:auto;">
+            <option value="2" selected>📄 2 tarjetas por folio A4 (Tamaño Grande)</option>
+            <option value="4">📄 4 tarjetas por folio A4 (Compacto)</option>
+          </select>
           <label style="display:inline-flex; align-items:center; gap:6px; margin:0; cursor:pointer;">
             <input type="checkbox" id="chkNombresTarjetas" checked onchange="renderizarTarjetasImprimibles()">
             Imprimir nombre real del alumno/a
           </label>
           <select id="selectRangoTarjetas" onchange="renderizarTarjetasImprimibles()" style="width:auto;">
             <option value="grupo" selected>Solo alumnos de este grupo</option>
-            <option value="35">Juego completo universal (1 a 35)</option>
+            <option value="35">Juego universal numerado (1 a 35)</option>
           </select>
-          <button class="btn btn-primary" onclick="window.print()">🖨️ Imprimir Tarjetas (PDF)</button>
+          <button class="btn btn-primary" onclick="window.print()">🖨️ Imprimir Tarjetas A4 (PDF)</button>
         </div>
       </div>
       <p style="font-size:0.84rem; color:#475569;">
-        Cada tarjeta genera una <strong>matriz ArUco única</strong> vinculada al número de orden real del alumno en la lista de tu asignatura, con las 4 opciones (<strong>A, B, C, D</strong>) rotadas en sus 4 lados.
+        Cada tarjeta incluye matriz <strong>7×7</strong> de alto contraste (borde negro exterior + código único de 5×5 / 36h12), número de identificación en las <strong>4 esquinas</strong>, letras rotadas (<strong>A, B, C, D</strong>) en sus 4 lados y opción de imprimirlas numeradas universalmente o con el nombre real del alumno.
       </p>
     </div>
 
-    <div id="arucoPrintGrid" class="aruco-print-grid"></div>
+    <div id="arucoPrintGrid" class="aruco-sheets-container"></div>
   </div>
 </div>
 
@@ -5391,6 +5550,7 @@
   ]
 };
 
+
   // Resolver correo del docente activo (o supervisado por admin)
   const urlParams = new URLSearchParams(window.location.search);
   const paramDocente = urlParams.get("docente");
@@ -5429,27 +5589,141 @@
   }
 
   // =========================================================================
-  // 2. ESTADO GLOBAL DE LA APLICACIÓN
+  // 2. ESTADO GLOBAL Y SINCRONIZACIÓN DUAL EN TIEMPO REAL (plickers_live_rooms)
   // =========================================================================
   let listasCustomNube = {};
-  let alumnosActivos = []; // [ { id: 1, nombre: "Apellidos, Nombre" }, ... ]
+  let alumnosActivos = [];
+  let criteriosActualesMateria = [];
   let preguntas = [
     {
       id: Date.now(),
       texto: "",
       opciones: { A: "", B: "", C: "", D: "" },
-      correcta: "A"
+      correcta: "A",
+      criterio: "" // "" = usa los criterios base marcados arriba
     }
   ];
   let preguntaActualIdx = 0;
   let revelarRespuesta = false;
   let respuestasLive = {};
+  let modoVistaLive = "full"; // "full" | "projector" | "mobile"
+
+  let unsubscribeLiveRoom = null;
+  let ignorarProximoSnapshot = false;
+  let syncTimeoutId = null;
 
   let videoStream = null;
   let scanningLoopId = null;
   let arucoDetector = null;
   const offscreenCanvas = document.createElement("canvas");
   const offscreenCtx = offscreenCanvas.getContext("2d", { willReadFrequently: true });
+
+  function getLiveRoomRef() {
+    if (!docenteActivo) return null;
+    return db.collection("plickers_live_rooms").doc(docenteActivo.id);
+  }
+
+  function suscribirSalaDualEnTiempoReal() {
+    const ref = getLiveRoomRef();
+    if (!ref) return;
+    if (unsubscribeLiveRoom) unsubscribeLiveRoom();
+
+    document.getElementById("dualRoomBadge").innerText = `Sala: ${docenteActivo.id} · En vivo`;
+
+    unsubscribeLiveRoom = ref.onSnapshot((docSnap) => {
+      if (!docSnap.exists) return;
+      if (ignorarProximoSnapshot) {
+        ignorarProximoSnapshot = false;
+        return;
+      }
+      const data = docSnap.data();
+      if (!data) return;
+
+      // Sincronizar asignatura si cambió desde el otro dispositivo
+      if (data.asigId && document.getElementById("selectAsignaturaDocente").value !== data.asigId) {
+        if (docenteActivo.asignaturas.some(a => a.id === data.asigId)) {
+          document.getElementById("selectAsignaturaDocente").value = data.asigId;
+          alCambiarAsignaturaDocente(true);
+        }
+      }
+
+      if (typeof data.tituloTest === "string") {
+        document.getElementById("tituloTest").value = data.tituloTest;
+      }
+      if (Array.isArray(data.preguntas) && data.preguntas.length > 0) {
+        preguntas = data.preguntas;
+        renderizarPreguntas();
+      }
+      if (typeof data.preguntaActualIdx === "number") {
+        preguntaActualIdx = Math.min(Math.max(0, data.preguntaActualIdx), preguntas.length - 1);
+      }
+      if (typeof data.revelarRespuesta === "boolean") {
+        revelarRespuesta = data.revelarRespuesta;
+      }
+      if (data.respuestasLive && typeof data.respuestasLive === "object") {
+        respuestasLive = data.respuestasLive;
+      }
+
+      const statusEl = document.getElementById("syncStatus");
+      statusEl.className = "sync-status live-dual";
+      statusEl.innerText = "🔄 Dual Live Sincronizado";
+
+      if (document.getElementById("tab-live").classList.contains("active")) {
+        actualizarProyectorLive();
+      }
+      if (document.getElementById("tab-results").classList.contains("active")) {
+        actualizarTablaResultados();
+      }
+    }, (err) => {
+      console.warn("Error listener plickers_live_rooms:", err);
+    });
+  }
+
+  function emitirEstadoSalaDual(inmediato = false) {
+    const ref = getLiveRoomRef();
+    if (!ref) return;
+
+    const ejecutar = async () => {
+      try {
+        const asigObj = obtenerAsignaturaSeleccionada();
+        ignorarProximoSnapshot = true;
+        await ref.set({
+          docenteId: docenteActivo.id,
+          asigId: asigObj ? asigObj.id : "",
+          tituloTest: document.getElementById("tituloTest").value || "Test Plickers",
+          preguntas: preguntas,
+          preguntaActualIdx: preguntaActualIdx,
+          revelarRespuesta: revelarRespuesta,
+          respuestasLive: respuestasLive,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+      } catch (e) {
+        ignorarProximoSnapshot = false;
+      }
+    };
+
+    if (syncTimeoutId) clearTimeout(syncTimeoutId);
+    if (inmediato) {
+      ejecutar();
+    } else {
+      syncTimeoutId = setTimeout(ejecutar, 220);
+    }
+  }
+
+  function cambiarModoVistaLive(modo, btn) {
+    modoVistaLive = modo;
+    document.querySelectorAll(".mode-btn").forEach(b => b.classList.remove("active"));
+    if (btn) btn.classList.add("active");
+
+    const layout = document.getElementById("liveLayoutContainer");
+    layout.classList.remove("mode-projector", "mode-mobile");
+    if (modo === "projector") {
+      layout.classList.add("mode-projector");
+      detenerCamara();
+    } else if (modo === "mobile") {
+      layout.classList.add("mode-mobile");
+    }
+  }
 
   // =========================================================================
   // 3. INICIALIZACIÓN ESTRICTA DE ASIGNATURAS Y ALUMNADO DEL DOCENTE
@@ -5464,7 +5738,7 @@
       opt.textContent = a.label;
       sel.appendChild(opt);
     });
-    alCambiarAsignaturaDocente();
+    alCambiarAsignaturaDocente(true);
   }
 
   function obtenerAsignaturaSeleccionada() {
@@ -5475,7 +5749,6 @@
 
   function obtenerAlumnosRealesAsignatura(asigObj) {
     if (!asigObj) return [];
-    // 1. Si el docente tiene agrupamiento personalizado guardado en nube o localStorage (optativas / desdobles)
     if (listasCustomNube[asigObj.id] && Array.isArray(listasCustomNube[asigObj.id]) && listasCustomNube[asigObj.id].length > 0) {
       return listasCustomNube[asigObj.id].slice().sort((a, b) => a.localeCompare(b, "es"));
     }
@@ -5490,7 +5763,6 @@
       } catch (e) {}
     }
 
-    // 2. Listado oficial de Séneca (ALUMNOS_OFICIALES) para los baseGrupos de la asignatura
     let result = [];
     (asigObj.baseGrupos || []).forEach(g => {
       if (ALUMNOS_OFICIALES[g]) {
@@ -5500,14 +5772,13 @@
     return Array.from(new Set(result)).sort((a, b) => a.localeCompare(b, "es"));
   }
 
-  function alCambiarAsignaturaDocente() {
+  function alCambiarAsignaturaDocente(silencioso = false) {
     const asigObj = obtenerAsignaturaSeleccionada();
     if (!asigObj) return;
 
     document.getElementById("resAsignaturaLabel").innerText = asigObj.label;
     document.getElementById("lblMateriaCrit").innerText = asigObj.label;
 
-    // Cargar listado real del alumnado
     const nombresReales = obtenerAlumnosRealesAsignatura(asigObj);
     alumnosActivos = nombresReales.map((nombre, idx) => ({
       id: idx + 1,
@@ -5522,35 +5793,35 @@
       </span>
     `;
 
-    // Cargar criterios oficiales LOMLOE de esa materia
     const catCrit = asigObj.catCrit || "COMP_APOYO";
-    const criterios = BANK_CRITERIOS[catCrit] || BANK_CRITERIOS["COMP_APOYO"] || [];
+    criteriosActualesMateria = BANK_CRITERIOS[catCrit] || BANK_CRITERIOS["COMP_APOYO"] || [];
     const box = document.getElementById("listaCriterios");
-    box.innerHTML = criterios.map((c, idx) => `
+    box.innerHTML = criteriosActualesMateria.map((c, idx) => `
       <label class="crit-item">
         <input type="checkbox" value="${c.id}" ${idx === 0 ? "checked" : ""}>
         <span><span class="crit-code">${c.id}</span> · ${escapeHtml(c.label)}</span>
       </label>
     `).join("");
 
-    // Reiniciar respuestas de sesión al cambiar de grupo
     respuestasLive = {};
+    renderizarPreguntas();
     renderizarLiveGrid();
     renderizarTarjetasImprimibles();
     actualizarTablaResultados();
+    if (!silencioso) emitirEstadoSalaDual(true);
   }
 
   async function conectarFirebaseYSincronizar() {
     if (!docenteActivo) return;
     const statusEl = document.getElementById("syncStatus");
     try {
-      // Leer listas personalizadas del docente (si tiene optativas/desdobles editados en Evaluador Directo)
       const snapListas = await db.collection("listas_agrupamientos").doc(docenteActivo.id).get();
       if (snapListas.exists && snapListas.data().listas) {
         listasCustomNube = snapListas.data().listas;
-        alCambiarAsignaturaDocente();
+        alCambiarAsignaturaDocente(true);
       }
       await cargarListaTestsNube();
+      suscribirSalaDualEnTiempoReal();
       statusEl.className = "sync-status ok";
       statusEl.innerText = "☁️ Conectado · " + docenteActivo.id;
     } catch (err) {
@@ -5560,15 +5831,32 @@
   }
 
   // =========================================================================
-  // 4. CUESTIONARIO (PREGUNTAS Y BANCO EN FIREBASE DEL DOCENTE)
+  // 4. CUESTIONARIO (CRITERIO POR PREGUNTA + BANCO EN FIREBASE DEL DOCENTE)
   // =========================================================================
   function renderizarPreguntas() {
     const cont = document.getElementById("contenedorPreguntas");
     document.getElementById("countPreguntas").innerText = preguntas.length;
+
+    const opcionesCriterioHtml = (seleccionado) => {
+      let opts = `<option value="">🎯 Usar criterio(s) base marcados arriba</option>`;
+      criteriosActualesMateria.forEach(c => {
+        const corto = c.label.length > 52 ? c.label.slice(0, 52) + "…" : c.label;
+        opts += `<option value="${c.id}" ${seleccionado === c.id ? "selected" : ""}>${c.id} · ${escapeHtml(corto)}</option>`;
+      });
+      return opts;
+    };
+
     cont.innerHTML = preguntas.map((q, idx) => `
       <div class="question-card">
         <div class="q-header">
-          <span class="q-num">Pregunta ${idx + 1}</span>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span class="q-num">Pregunta ${idx + 1}</span>
+            <select style="width:auto; max-width:340px; padding:4px 8px; font-size:0.8rem; font-weight:700; border-color:#93c5fd; background:#eff6ff; color:#1e40af;"
+                    onchange="actualizarCriterioPregunta(${idx}, this.value)"
+                    title="Criterio LOMLOE específico de esta pregunta">
+              ${opcionesCriterioHtml(q.criterio || "")}
+            </select>
+          </div>
           <div style="display:flex; gap:8px; align-items:center;">
             <label style="margin:0; font-size:0.78rem;">Correcta:</label>
             <select style="width:auto; padding:4px 8px; font-weight:800;" onchange="actualizarCorrecta(${idx}, this.value)">
@@ -5598,7 +5886,8 @@
       id: Date.now() + Math.random(),
       texto: "",
       opciones: { A: "", B: "", C: "", D: "" },
-      correcta: "A"
+      correcta: "A",
+      criterio: ""
     });
     renderizarPreguntas();
   }
@@ -5614,10 +5903,14 @@
     renderizarPreguntas();
   }
 
+  function actualizarCriterioPregunta(idx, critId) {
+    preguntas[idx].criterio = critId;
+  }
+
   async function guardarCuestionarioNube() {
     const titulo = document.getElementById("tituloTest").value.trim() || "Test Plickers";
     const asigObj = obtenerAsignaturaSeleccionada();
-    const criterios = getCriteriosSeleccionados();
+    const criterios = getCriteriosBaseSeleccionados();
     const testId = "test_" + Date.now();
     const payload = {
       id: testId,
@@ -5660,7 +5953,7 @@
       document.getElementById("tituloTest").value = d.titulo || "";
       if (d.asigId && docenteActivo.asignaturas.some(a => a.id === d.asigId)) {
         document.getElementById("selectAsignaturaDocente").value = d.asigId;
-        alCambiarAsignaturaDocente();
+        alCambiarAsignaturaDocente(true);
       }
       if (Array.isArray(d.criterios)) {
         document.querySelectorAll("#listaCriterios input[type=checkbox]").forEach(chk => {
@@ -5672,16 +5965,22 @@
         preguntaActualIdx = 0;
         respuestasLive = {};
         renderizarPreguntas();
+        emitirEstadoSalaDual(true);
       }
     } catch (e) {}
   }
 
-  function getCriteriosSeleccionados() {
+  function getCriteriosBaseSeleccionados() {
     return Array.from(document.querySelectorAll("#listaCriterios input[type=checkbox]:checked")).map(c => c.value);
   }
 
+  function getCriteriosEfectivosPregunta(q) {
+    if (q && q.criterio) return [q.criterio];
+    return getCriteriosBaseSeleccionados();
+  }
+
   // =========================================================================
-  // 5. PROYECTOR EN VIVO Y CONTROL DE RESPUESTAS
+  // 5. PROYECTOR EN VIVO Y CONTROL DE RESPUESTAS (DUAL SYNC)
   // =========================================================================
   function switchTab(tabId, btn) {
     document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
@@ -5697,6 +5996,7 @@
   function iniciarSesionEnVivo() {
     preguntaActualIdx = 0;
     revelarRespuesta = false;
+    emitirEstadoSalaDual(true);
     const tabBtn = document.querySelectorAll(".tab-btn")[1];
     switchTab("tab-live", tabBtn);
   }
@@ -5707,18 +6007,21 @@
       preguntaActualIdx = next;
       revelarRespuesta = false;
       actualizarProyectorLive();
+      emitirEstadoSalaDual(true);
     }
   }
 
   function toggleRevelarRespuesta() {
     revelarRespuesta = !revelarRespuesta;
     actualizarProyectorLive();
+    emitirEstadoSalaDual(true);
   }
 
   function limpiarRespuestasPreguntaActual() {
     respuestasLive[preguntaActualIdx] = {};
     revelarRespuesta = false;
     actualizarProyectorLive();
+    emitirEstadoSalaDual(true);
   }
 
   function actualizarProyectorLive() {
@@ -5727,6 +6030,12 @@
     document.getElementById("projTestTitle").innerText = `${asigObj ? asigObj.label : ""} · ${document.getElementById("tituloTest").value || "Test Plickers"}`;
     document.getElementById("projCounter").innerText = `Pregunta ${preguntaActualIdx + 1} de ${preguntas.length}`;
     document.getElementById("btnRevelar").innerText = revelarRespuesta ? "🙈 Ocultar Respuesta" : "👁️ Mostrar Respuesta";
+
+    const critBadge = document.getElementById("projCritBadge");
+    if (q) {
+      const critsQ = getCriteriosEfectivosPregunta(q);
+      critBadge.innerText = critsQ.length ? `🎯 ${critsQ.join(", ")}` : "Sin criterio";
+    }
 
     if (!q) {
       document.getElementById("projQuestionText").innerText = "No hay preguntas configuradas.";
@@ -5796,6 +6105,7 @@
     }
     renderizarLiveGrid();
     actualizarEstadisticasLive();
+    emitirEstadoSalaDual(false);
   }
 
   function actualizarEstadisticasLive() {
@@ -5955,6 +6265,7 @@
         if (huboCambios) {
           renderizarLiveGrid();
           actualizarEstadisticasLive();
+          emitirEstadoSalaDual(false);
         }
       }
     }
@@ -5963,17 +6274,47 @@
   }
 
   // =========================================================================
-  // 7. CÁLCULO DE NOTAS Y VOLCADO DIRECTO AL EVALUADOR DIRECTO DEL DOCENTE
+  // 7. CÁLCULO DE NOTAS POR CRITERIO LOMLOE Y VOLCADO AL EVALUADOR DIRECTO
   // =========================================================================
+  function obtenerCriteriosEvaluadosEnTest() {
+    const setCrits = new Set();
+    preguntas.forEach(q => {
+      getCriteriosEfectivosPregunta(q).forEach(cId => setCrits.add(cId));
+    });
+    return Array.from(setCrits);
+  }
+
   function calcularResultadosAlumnos() {
+    const criteriosEvaluados = obtenerCriteriosEvaluadosEnTest();
+
     return alumnosActivos.map(al => {
       let aciertos = 0;
+      const statsPorCriterio = {};
+      criteriosEvaluados.forEach(cId => {
+        statsPorCriterio[cId] = { aciertos: 0, total: 0 };
+      });
+
       const detalle = preguntas.map((q, qIdx) => {
         const ans = (respuestasLive[qIdx] && respuestasLive[qIdx][al.id]) || "—";
         const ok = ans === q.correcta;
         if (ok) aciertos++;
+
+        const critsQ = getCriteriosEfectivosPregunta(q);
+        critsQ.forEach(cId => {
+          if (!statsPorCriterio[cId]) statsPorCriterio[cId] = { aciertos: 0, total: 0 };
+          statsPorCriterio[cId].total += 1;
+          if (ok) statsPorCriterio[cId].aciertos += 1;
+        });
+
         return `${qIdx + 1}:${ans}${ok ? "✓" : ""}`;
       });
+
+      const notasPorCriterio = {};
+      Object.keys(statsPorCriterio).forEach(cId => {
+        const st = statsPorCriterio[cId];
+        notasPorCriterio[cId] = st.total > 0 ? Number(((st.aciertos / st.total) * 10).toFixed(2)) : 0;
+      });
+
       const nota = preguntas.length > 0 ? Number(((aciertos / preguntas.length) * 10).toFixed(2)) : 0;
       return {
         id: al.id,
@@ -5981,6 +6322,7 @@
         aciertos,
         total: preguntas.length,
         detalleStr: detalle.join(" · "),
+        notasPorCriterio,
         nota
       };
     });
@@ -5989,26 +6331,36 @@
   function actualizarTablaResultados() {
     const rows = calcularResultadosAlumnos();
     const tbody = document.getElementById("tablaResultadosBody");
-    tbody.innerHTML = rows.map(r => `
-      <tr>
-        <td><strong>#${r.id}</strong></td>
-        <td><strong>${escapeHtml(r.nombre)}</strong></td>
-        <td>${r.aciertos} / ${r.total}</td>
-        <td style="font-size:0.8rem; color:#475569;">${r.detalleStr}</td>
-        <td><span class="badge-nota ${r.nota >= 5 ? "nota-aprob" : "nota-susp"}">${r.nota.toFixed(2)}</span></td>
-      </tr>
-    `).join("");
+    tbody.innerHTML = rows.map(r => {
+      const badgesCrit = Object.entries(r.notasPorCriterio).map(([cId, n]) =>
+        `<span class="crit-pill-mini">${cId}: <strong style="color:${n >= 5 ? "#15803d" : "#b91c1c"};">${n.toFixed(2)}</strong></span>`
+      ).join("") || `<span style="color:#94a3b8; font-size:0.78rem;">Sin criterio asociado</span>`;
+
+      return `
+        <tr>
+          <td><strong>#${r.id}</strong></td>
+          <td><strong>${escapeHtml(r.nombre)}</strong></td>
+          <td>${r.aciertos} / ${r.total}</td>
+          <td>${badgesCrit}</td>
+          <td><span class="badge-nota ${r.nota >= 5 ? "nota-aprob" : "nota-susp"}">${r.nota.toFixed(2)}</span></td>
+        </tr>
+      `;
+    }).join("");
   }
 
   function exportarCSV() {
     const rows = calcularResultadosAlumnos();
+    const crits = obtenerCriteriosEvaluadosEnTest();
     const asigObj = obtenerAsignaturaSeleccionada();
     const titulo = document.getElementById("tituloTest").value || "Test_Plickers";
-    let csv = "Tarjeta;Alumno;Aciertos;Total_Preguntas;Nota_0_10;Detalle\n";
+    let csv = `Tarjeta;Alumno;Aciertos;Total_Preguntas;Nota_Global;${crits.join(";")};Detalle
+`;
     rows.forEach(r => {
-      csv += `${r.id};"${r.nombre}";${r.aciertos};${r.total};${String(r.nota).replace(".", ",")};"${r.detalleStr}"\n`;
+      const notasCritCols = crits.map(cId => String(r.notasPorCriterio[cId] ?? "").replace(".", ",")).join(";");
+      csv += `${r.id};"${r.nombre}";${r.aciertos};${r.total};${String(r.nota).replace(".", ",")};${notasCritCols};"${r.detalleStr}"
+`;
     });
-    const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+    const blob = new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -6021,15 +6373,14 @@
     const asigObj = obtenerAsignaturaSeleccionada();
     if (!asigObj) return alert("⚠️ No hay asignatura seleccionada.");
 
-    // Validación estricta de pertenencia: verificar que asigObj.id pertenece realmente a docenteActivo
     const pertenece = docenteActivo.asignaturas.some(a => a.id === asigObj.id);
     if (!pertenece) {
       return alert("⛔ Acceso denegado: Esta asignatura no pertenece a tu perfil docente.");
     }
 
-    const criterios = getCriteriosSeleccionados();
+    const criterios = obtenerCriteriosEvaluadosEnTest();
     if (!criterios.length) {
-      return alert("⚠️ Selecciona al menos un criterio oficial LOMLOE en la pestaña 1 antes de volcar las notas.");
+      return alert("⚠️ Asocia al menos un criterio LOMLOE (en cada pregunta o en los criterios base de la pestaña 1) antes de volcar las notas.");
     }
 
     const titulo = document.getElementById("tituloTest").value.trim() || "Test Plickers";
@@ -6037,16 +6388,17 @@
     const evalSel = document.getElementById("selectTrimestre").value;
     const resultados = calcularResultadosAlumnos();
 
-    // Construir objeto notas con el formato nativo exacto de evaluador_directo.html:
-    // notas[alumnoNombre][critId] = nota
     const notasFormateadas = {};
     const preguntasConfig = {};
-    criterios.forEach(cId => { preguntasConfig[cId] = 1; });
+    criterios.forEach(cId => {
+      const numPregsCrit = preguntas.filter(q => getCriteriosEfectivosPregunta(q).includes(cId)).length || 1;
+      preguntasConfig[cId] = numPregsCrit;
+    });
 
     resultados.forEach(r => {
       notasFormateadas[r.nombre] = {};
       criterios.forEach(cId => {
-        notasFormateadas[r.nombre][cId] = r.nota;
+        notasFormateadas[r.nombre][cId] = r.notasPorCriterio[cId] ?? r.nota;
       });
     });
 
@@ -6057,7 +6409,6 @@
     } catch (e) { estadoPruebas = {}; }
 
     try {
-      // Sincronizar primero con Firestore del propio docente para no pisar otras pruebas suyas
       const refPruebas = db.collection("evaluador_directo_pruebas").doc(docenteActivo.id);
       const snap = await refPruebas.get();
       if (snap.exists && snap.data().estadoPruebas) {
@@ -6071,7 +6422,6 @@
       const idxExistente = listaPruebas.findIndex(p => (p.nombre || "").trim().toLowerCase() === nombrePrueba.toLowerCase());
 
       if (idxExistente !== -1) {
-        // Actualizar prueba existente sin duplicar
         listaPruebas[idxExistente].criterios = criterios;
         listaPruebas[idxExistente].preguntasConfig = preguntasConfig;
         listaPruebas[idxExistente].notas = notasFormateadas;
@@ -6083,7 +6433,6 @@
           preguntasConfig: preguntasConfig,
           notas: notasFormateadas
         };
-        // Si solo existía la prueba vacía por defecto, reemplazarla limpiamente
         if (
           listaPruebas.length === 1 &&
           listaPruebas[0].nombre === "Prueba 1" &&
@@ -6096,7 +6445,6 @@
         }
       }
 
-      // Guardar en localStorage y Firestore EXCLUSIVAMENTE bajo docenteActivo.id
       localStorage.setItem(storageKey, JSON.stringify(estadoPruebas));
       await refPruebas.set({
         docenteId: docenteActivo.id,
@@ -6105,7 +6453,13 @@
         updatedAt: firebase.firestore.FieldValue.serverTimestamp()
       }, { merge: true });
 
-      alert(`✅ ¡Notas volcadas con éxito en tu Evaluador Directo!\n\n• Docente: ${docenteActivo.nombre}\n• Asignatura: ${asigObj.label} (${evalSel})\n• Prueba: ${nombrePrueba}\n• Criterios: ${criterios.join(", ")}\n• Alumnos calificados: ${resultados.length}`);
+      alert(`✅ ¡Notas volcadas por criterio LOMLOE en tu Evaluador Directo!
+
+• Docente: ${docenteActivo.nombre}
+• Asignatura: ${asigObj.label} (${evalSel})
+• Prueba: ${nombrePrueba}
+• Criterios evaluados: ${criterios.join(", ")}
+• Alumnos calificados: ${resultados.length}`);
     } catch (err) {
       localStorage.setItem(storageKey, JSON.stringify(estadoPruebas));
       alert("💾 Guardado localmente en tu navegador (error de red con Firestore): " + err.message);
@@ -6113,10 +6467,10 @@
   }
 
   // =========================================================================
-  // 8. GENERADOR DE TARJETAS ARUCO ÚNICAS (DIC. ARUCO_MIP_36h12)
+  // 8. GENERADOR DE TARJETAS ARUCO A4 (2 O 4 POR FOLIO · COMPATIBLE ESCÁNER)
   // =========================================================================
-  function obtenerMatrizUnicaArUco(id) {
-    // Extrae el código binario único exacto de js-aruco2 para ARUCO_MIP_36h12 (IDs distintos)
+  function crearSVGTarjetaArUco(id) {
+    // Usa el diccionario ARUCO_MIP_36h12 de js-aruco2 (mismo diccionario que el escáner en vivo)
     if (typeof AR !== "undefined" && AR.DICTIONARIES && AR.DICTIONARIES["ARUCO_MIP_36h12"]) {
       const dict = AR.DICTIONARIES["ARUCO_MIP_36h12"];
       const codeHex = dict.codes[id % dict.codes.length];
@@ -6125,82 +6479,86 @@
       for (let i = 35; i >= 0; i--) {
         bits.push(Number((num >> BigInt(i)) & 1n));
       }
-      // Matriz 8x8 (borde negro exterior + 6x6 datos únicos)
-      const grid = Array.from({ length: 8 }, () => Array(8).fill(0));
+      // Matriz 8x8 con borde negro exterior de 1 celda + 6x6 bits de datos
+      let rects = `<rect x="0" y="0" width="8" height="8" fill="#000000"/>`;
       let k = 0;
-      for (let r = 1; r <= 6; r++) {
-        for (let c = 1; c <= 6; c++) {
-          grid[r][c] = bits[k++];
+      for (let r = 0; r < 6; r++) {
+        for (let c = 0; c < 6; c++) {
+          if (bits[k++] === 1) {
+            rects += `<rect x="${c + 1}" y="${r + 1}" width="1" height="1" fill="#ffffff"/>`;
+          }
         }
       }
-      return grid;
+      return `<svg class="marker-svg" viewBox="0 0 8 8" xmlns="http://www.w3.org/2000/svg">${rects}</svg>`;
     }
 
-    // Fallback determinista 7x7 único por ID
-    const grid = Array.from({ length: 7 }, () => Array(7).fill(0));
+    // Fallback 7x7 de alto contraste (borde negro + 5x5 único determinista)
+    let rects = `<rect x="0" y="0" width="7" height="7" fill="#000000"/>`;
     let seed = (id * 2654435761) >>> 0;
     for (let r = 1; r <= 5; r++) {
       for (let c = 1; c <= 5; c++) {
         seed = (seed ^ (seed << 13)) >>> 0;
         seed = (seed ^ (seed >>> 17)) >>> 0;
         seed = (seed ^ (seed << 5)) >>> 0;
-        grid[r][c] = seed & 1;
+        if ((seed & 1) === 1) {
+          rects += `<rect x="${c}" y="${r}" width="1" height="1" fill="#ffffff"/>`;
+        }
       }
     }
-    return grid;
+    return `<svg class="marker-svg" viewBox="0 0 7 7" xmlns="http://www.w3.org/2000/svg">${rects}</svg>`;
   }
 
   function renderizarTarjetasImprimibles() {
-    const gridCont = document.getElementById("arucoPrintGrid");
+    const container = document.getElementById("arucoPrintGrid");
+    const perPage = parseInt(document.getElementById("selectCardsPerPage").value) || 2;
     const incluirNombres = document.getElementById("chkNombresTarjetas").checked;
     const modoRango = document.getElementById("selectRangoTarjetas").value;
     const asigObj = obtenerAsignaturaSeleccionada();
     const totalTarjetas = modoRango === "35" ? 35 : Math.max(alumnosActivos.length, 1);
 
-    let html = "";
-    for (let i = 1; i <= totalTarjetas; i++) {
-      const padId = String(i).padStart(2, "0");
-      const alumno = alumnosActivos.find(a => a.id === i);
-      const matriz = obtenerMatrizUnicaArUco(i);
-      const size = matriz.length;
-      const cellSize = 18;
-      const svgSize = size * cellSize;
+    container.innerHTML = "";
 
-      let rects = "";
-      for (let r = 0; r < size; r++) {
-        for (let c = 0; c < size; c++) {
-          if (matriz[r][c] === 0) {
-            rects += `<rect x="${c * cellSize}" y="${r * cellSize}" width="${cellSize}" height="${cellSize}" fill="#000"/>`;
-          }
-        }
-      }
+    const ids = [];
+    for (let i = 1; i <= totalTarjetas; i++) ids.push(i);
 
-      const etiquetaAlumno = (incluirNombres && alumno)
-        ? `#${padId} · ${escapeHtml(alumno.nombre)}`
-        : `TARJETA Nº ${padId}${asigObj ? " · " + escapeHtml(asigObj.label) : ""}`;
+    for (let i = 0; i < ids.length; i += perPage) {
+      const pageIds = ids.slice(i, i + perPage);
+      const pageDiv = document.createElement("div");
+      pageDiv.className = `a4-sheet grid-${perPage}`;
 
-      html += `
-        <div class="aruco-card-item">
+      pageIds.forEach(id => {
+        const padId = String(id).padStart(2, "0");
+        const alumno = alumnosActivos.find(a => a.id === id);
+        const etiquetaAlumno = (incluirNombres && alumno)
+          ? `TARJETA Nº ${padId} · ${escapeHtml(alumno.nombre)}`
+          : `TARJETA Nº ${padId} · ${asigObj ? escapeHtml(asigObj.label) : "LA HISPANIDAD"}`;
+
+        const cardDiv = document.createElement("div");
+        cardDiv.className = "aruco-card-item";
+        cardDiv.innerHTML = `
           <span class="corner-tag ct-tl">#${padId}</span>
           <span class="corner-tag ct-tr">#${padId}</span>
           <span class="corner-tag ct-br">#${padId}</span>
           <span class="corner-tag ct-bl">#${padId}</span>
 
-          <div class="aruco-label-top">A</div>
+          <div class="card-side-label aruco-label-top">A</div>
+
           <div class="aruco-middle-row">
-            <div class="aruco-label-left">D</div>
-            <svg width="${svgSize}" height="${svgSize}" viewBox="0 0 ${svgSize} ${svgSize}" style="display:block; shape-rendering:crispEdges;">
-              <rect width="${svgSize}" height="${svgSize}" fill="#fff"/>
-              ${rects}
-            </svg>
-            <div class="aruco-label-right">B</div>
+            <div class="card-side-label aruco-label-left">D</div>
+            <div class="marker-wrapper">
+              ${crearSVGTarjetaArUco(id)}
+              <div class="aruco-student-footer">${etiquetaAlumno}</div>
+            </div>
+            <div class="card-side-label aruco-label-right">B</div>
           </div>
-          <div class="aruco-label-bottom">C</div>
-          <div class="aruco-student-footer">${etiquetaAlumno}</div>
-        </div>
-      `;
+
+          <div class="card-side-label aruco-label-bottom">C</div>
+        `;
+        pageDiv.appendChild(cardDiv);
+      });
+
+      container.appendChild(pageDiv);
     }
-    gridCont.innerHTML = html;
   }
 
   function escapeHtml(str) {
