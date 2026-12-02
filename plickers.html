@@ -11,6 +11,8 @@
   <!-- js-aruco2 (Detección rápida de marcadores ArUco en tiempo real) -->
   <script src="https://cdn.jsdelivr.net/npm/js-aruco2@1.0.4/src/cv.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/js-aruco2@1.0.4/src/aruco.js"></script>
+  <!-- QRCode.js para conexión rápida móvil <-> pizarra -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -292,6 +294,21 @@
     .live-layout.mode-projector .proj-opt {
       font-size: 1.35rem;
       padding: 20px;
+    }
+    .live-layout.mode-projector #projCritBadge {
+      display: none !important;
+    }
+    #tab-live.clean-fullscreen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: #f1f5f9;
+      padding: 16px 24px;
+      overflow-y: auto;
+    }
+    #tab-live.clean-fullscreen .dual-mode-bar {
+      margin-bottom: 10px;
+      padding: 8px 14px;
     }
     .live-layout.mode-mobile {
       grid-template-columns: 1fr;
@@ -796,6 +813,91 @@
       font-size: 0.83rem;
     }
 
+
+    /* QR CONEXIÓN RÁPIDA Y MANDO MÓVIL */
+    .qr-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 10500;
+      padding: 16px;
+    }
+    .qr-modal-backdrop.open { display: flex; }
+    .qr-modal-card {
+      background: #fff;
+      color: #0f172a;
+      border-radius: 18px;
+      padding: 24px;
+      max-width: 420px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.35);
+    }
+    #qrCodeContainer {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 16px auto;
+      padding: 14px;
+      background: #fff;
+      border: 2px solid #e2e8f0;
+      border-radius: 14px;
+      width: fit-content;
+    }
+    .mobile-remote-bar {
+      display: none;
+      background: #1e293b;
+      color: #f8fafc;
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 12px;
+      border: 1px solid #334155;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .live-layout.mode-mobile .mobile-remote-bar {
+      display: flex;
+    }
+    .live-layout.mode-mobile .live-scanner-col {
+      order: -1;
+    }
+    .mobile-remote-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .mobile-remote-grid .btn {
+      justify-content: center;
+      padding: 11px 10px;
+      font-size: 0.88rem;
+    }
+    .proj-final-results {
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 14px;
+      padding: 18px;
+      margin-top: 12px;
+      overflow-x: auto;
+    }
+    .proj-final-results table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+    }
+    .proj-final-results th, .proj-final-results td {
+      padding: 9px 10px;
+      border-bottom: 1px solid #e2e8f0;
+      text-align: left;
+    }
+    .proj-final-results th {
+      background: #f1f5f9;
+      font-weight: 800;
+      color: #334155;
+    }
+
   </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
@@ -914,13 +1016,15 @@
         <button class="mode-btn active" id="btnModeFull" onclick="cambiarModoVistaLive('full', this)">💻 Vista Completa</button>
         <button class="mode-btn" id="btnModeProjector" onclick="cambiarModoVistaLive('projector', this)">🖥️ Pantalla Digital (Solo Proyector)</button>
         <button class="mode-btn" id="btnModeMobile" onclick="cambiarModoVistaLive('mobile', this)">📱 Móvil (Escáner y Mando)</button>
+        <button class="mode-btn" style="background:#0284c7; color:#fff;" onclick="abrirModalQRMobil()" title="Generar código QR para conectar el móvil directamente a este grupo">📲 Conectar Móvil (QR)</button>
+        <button class="mode-btn" id="btnFullscreenLive" onclick="togglePantallaCompletaLive()" title="Alternar pantalla completa limpia">⛶ Pantalla Completa</button>
       </div>
     </div>
 
     <div id="liveLayoutContainer" class="live-layout">
       <div class="live-projector-col">
         <div class="projector-box">
-          <div>
+          <div id="projActiveQuestionArea">
             <div class="proj-meta">
               <span id="projTestTitle">Test Plickers</span>
               <div style="display:flex; align-items:center; gap:8px;">
@@ -932,14 +1036,26 @@
             <div id="projOptionsGrid" class="proj-options"></div>
           </div>
 
+          <div id="projFinalSummaryArea" style="display:none;">
+            <div class="proj-meta" style="margin-bottom:10px;">
+              <span id="projFinalTitle" style="color:#38bdf8; font-size:1.05rem;">🏁 Resultados Finales del Test</span>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="btn btn-outline btn-sm" onclick="reabrirTestEnVivo()">🔙 Volver a Preguntas</button>
+                <button class="btn btn-success btn-sm" onclick="volcarNotasEnMiEvaluadorDirecto()">☁️ Volcar a Cuaderno LOMLOE</button>
+              </div>
+            </div>
+            <div id="projFinalTableWrap" class="proj-final-results"></div>
+          </div>
+
           <div style="margin-top:22px; padding-top:14px; border-top:1px solid #334155; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
             <div style="display:flex; gap:8px;">
               <button class="btn btn-outline btn-sm" onclick="cambiarPreguntaLive(-1)">⬅️ Anterior</button>
               <button class="btn btn-outline btn-sm" onclick="cambiarPreguntaLive(1)">Siguiente ➡️</button>
             </div>
-            <div style="display:flex; gap:8px;">
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
               <button id="btnRevelar" class="btn btn-warning btn-sm" onclick="toggleRevelarRespuesta()">👁️ Mostrar Respuesta</button>
               <button class="btn btn-danger btn-sm" onclick="limpiarRespuestasPreguntaActual()">🔄 Reiniciar Pregunta</button>
+              <button id="btnFinalizarTestProj" class="btn btn-success btn-sm" onclick="finalizarTestEnVivo()">🏁 Finalizar Test y Ver Notas</button>
             </div>
           </div>
         </div>
@@ -954,6 +1070,25 @@
       </div>
 
       <div class="live-scanner-col">
+        <!-- MANDO COMPLETO EN MÓVIL + BANCO DE TESTS -->
+        <div class="mobile-remote-bar no-print">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span style="font-weight:800; font-size:0.9rem; color:#38bdf8;">📱 Mando Remoto Plickers</span>
+            <span id="mobileRemoteCounter" style="font-size:0.8rem; font-weight:700; color:#cbd5e1;">Pregunta 1/1</span>
+          </div>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <select id="selectTestsGuardadosMobile" onchange="cargarTestGuardado(this.value)" style="flex:1; background:#0f172a; color:#f8fafc; border:1px solid #475569; padding:8px; border-radius:8px; font-size:0.84rem;">
+              <option value="">📂 Lanzar test guardado...</option>
+            </select>
+          </div>
+          <div class="mobile-remote-grid">
+            <button class="btn btn-outline" style="color:#fff; border-color:#475569;" onclick="cambiarPreguntaLive(-1)">⬅️ Anterior</button>
+            <button class="btn btn-primary" onclick="cambiarPreguntaLive(1)">Siguiente ➡️</button>
+            <button id="btnRevelarMobile" class="btn btn-warning" onclick="toggleRevelarRespuesta()">👁️ Mostrar Respuesta</button>
+            <button id="btnFinalizarMobile" class="btn btn-success" onclick="finalizarTestEnVivo()">🏁 Finalizar Test</button>
+          </div>
+        </div>
+
         <div class="card">
           <div class="card-header">
             <div class="card-title">📷 Escáner ArUco (Cámara)</div>
@@ -6004,9 +6139,15 @@
 };
 
 
-  // Resolver correo del docente activo (o supervisado por admin)
+  // Resolver correo del docente activo (o supervisado por admin) y parámetros de sala QR
   const urlParams = new URLSearchParams(window.location.search);
   const paramDocente = urlParams.get("docente");
+  const paramAsig = urlParams.get("asig");
+  const paramModo = urlParams.get("modo");
+  if (paramDocente) {
+    localStorage.setItem("sesion_docente_activa", paramDocente.toLowerCase().trim());
+    localStorage.setItem("docente_email_lomloe", paramDocente.toLowerCase().trim());
+  }
   let perfilSession = null;
   try {
     perfilSession = JSON.parse(localStorage.getItem("sesion_docente_perfil_v1") || "null");
@@ -6125,6 +6266,7 @@
   let preguntas = [crearPreguntaVacia()];
   let preguntaActualIdx = 0;
   let revelarRespuesta = false;
+  let testFinalizado = false;
   let respuestasLive = {};
   let modoVistaLive = "full"; // "full" | "projector" | "mobile"
 
@@ -6285,6 +6427,11 @@
         } else if (typeof data.revelarRespuesta === "boolean") {
           revelarRespuesta = data.revelarRespuesta;
         }
+        if (typeof carpetaRoom.testFinalizado === "boolean") {
+          testFinalizado = carpetaRoom.testFinalizado;
+        } else if (typeof data.testFinalizado === "boolean") {
+          testFinalizado = data.testFinalizado;
+        }
         if (carpetaRoom.respuestasLive && typeof carpetaRoom.respuestasLive === "object") {
           respuestasLive = carpetaRoom.respuestasLive;
         }
@@ -6295,7 +6442,10 @@
       statusEl.className = "sync-status live-dual";
       statusEl.innerText = "🔄 Dual Live Sincronizado";
 
-      if (document.getElementById("tab-live").classList.contains("active")) {
+      if (data.activarProyector && !document.getElementById("tab-live").classList.contains("active")) {
+        const tabBtn = document.querySelectorAll(".tab-btn")[1];
+        switchTab("tab-live", tabBtn);
+      } else if (document.getElementById("tab-live").classList.contains("active")) {
         actualizarProyectorLive();
       }
       if (document.getElementById("tab-results").classList.contains("active")) {
@@ -6320,6 +6470,7 @@
         const critsBase = getCriteriosBaseSeleccionados();
 
         ignorarProximoSnapshot = true;
+        const enTabLive = document.getElementById("tab-live").classList.contains("active");
         const payload = {
           docenteId: docenteActivo.id,
           asigId: asigId,
@@ -6327,7 +6478,9 @@
           preguntas: preguntas,
           preguntaActualIdx: preguntaActualIdx,
           revelarRespuesta: revelarRespuesta,
+          testFinalizado: testFinalizado,
           respuestasLive: respuestasLive,
+          activarProyector: enTabLive,
           updatedAt: firebase.firestore.FieldValue.serverTimestamp()
         };
         if (asigId) {
@@ -6338,6 +6491,7 @@
               preguntas: preguntas,
               preguntaActualIdx: preguntaActualIdx,
               revelarRespuesta: revelarRespuesta,
+              testFinalizado: testFinalizado,
               respuestasLive: respuestasLive,
               updatedAt: Date.now()
             }
@@ -6372,6 +6526,21 @@
     }
   }
 
+  function togglePantallaCompletaLive() {
+    const tabLive = document.getElementById("tab-live");
+    const btn = document.getElementById("btnFullscreenLive");
+    const activo = tabLive.classList.toggle("clean-fullscreen");
+    if (btn) {
+      btn.classList.toggle("active", activo);
+      btn.innerText = activo ? "🗗 Salir Pantalla Completa" : "⛶ Pantalla Completa";
+    }
+    if (activo && document.documentElement.requestFullscreen && !document.fullscreenElement) {
+      document.documentElement.requestFullscreen().catch(() => {});
+    } else if (!activo && document.fullscreenElement && document.exitFullscreen) {
+      document.exitFullscreen().catch(() => {});
+    }
+  }
+
   // =========================================================================
   // 3. INICIALIZACIÓN ESTRICTA DE ASIGNATURAS Y ALUMNADO DEL DOCENTE
   // =========================================================================
@@ -6389,6 +6558,9 @@
       opt.textContent = a.label;
       sel.appendChild(opt);
     });
+    if (paramAsig && docenteActivo.asignaturas.some(a => a.id === paramAsig)) {
+      sel.value = paramAsig;
+    }
     alCambiarAsignaturaDocente(true);
   }
 
@@ -6622,19 +6794,21 @@
   }
 
   function poblarSelectTestsFiltradoPorMateria() {
-    const sel = document.getElementById("selectTestsGuardados");
-    if (!sel) return;
     const asigObj = obtenerAsignaturaSeleccionada();
     const asigIdActual = asigObj ? asigObj.id : "";
-
     const filtrados = testsGuardadosCache.filter(d => d.asigId === asigIdActual);
-    sel.innerHTML = `<option value="">📂 Cargar cuestionario de ${asigObj ? escapeHtml(asigObj.label) : "este curso"} (${filtrados.length})...</option>`;
 
-    filtrados.forEach(d => {
-      const opt = document.createElement("option");
-      opt.value = d.id;
-      opt.textContent = `${d.titulo} (${d.preguntas?.length || 0} preg.)`;
-      sel.appendChild(opt);
+    ["selectTestsGuardados", "selectTestsGuardadosMobile"].forEach(selId => {
+      const sel = document.getElementById(selId);
+      if (!sel) return;
+      const prefix = selId === "selectTestsGuardadosMobile" ? "📂 Lanzar test de " : "📂 Cargar cuestionario de ";
+      sel.innerHTML = `<option value="">${prefix}${asigObj ? escapeHtml(asigObj.label) : "este curso"} (${filtrados.length})...</option>`;
+      filtrados.forEach(d => {
+        const opt = document.createElement("option");
+        opt.value = d.id;
+        opt.textContent = `${d.titulo} (${d.preguntas?.length || 0} preg.)`;
+        sel.appendChild(opt);
+      });
     });
   }
 
@@ -6688,10 +6862,14 @@
       preguntas = JSON.parse(JSON.stringify(d.preguntas));
       preguntaActualIdx = 0;
       revelarRespuesta = false;
+      testFinalizado = false;
       respuestasLive = {};
       renderizarPreguntas();
       renderizarLiveGrid();
       actualizarTablaResultados();
+      if (document.getElementById("tab-live").classList.contains("active")) {
+        actualizarProyectorLive();
+      }
       emitirEstadoSalaDual(true);
     }
   }
@@ -6854,12 +7032,113 @@
     if (tabId === "tab-cards") renderizarTarjetasImprimibles();
   }
 
+  function construirEnlaceConexionMovil() {
+    if (!docenteActivo) return window.location.href;
+    const asigObj = obtenerAsignaturaSeleccionada();
+    const emailDoc = Object.keys(PROFESORADO_ESTRUCTURA).find(
+      k => PROFESORADO_ESTRUCTURA[k].id === docenteActivo.id
+    ) || rawEmail || "";
+    const url = new URL(window.location.href);
+    url.searchParams.set("docente", emailDoc);
+    if (asigObj) url.searchParams.set("asig", asigObj.id);
+    url.searchParams.set("modo", "mobile");
+    return url.toString();
+  }
+
+  function abrirModalQRMobil() {
+    if (!docenteActivo) return;
+    const asigObj = obtenerAsignaturaSeleccionada();
+    const enlace = construirEnlaceConexionMovil();
+    document.getElementById("qrGrupoInfo").innerHTML = `Escanea este código QR con tu móvil para entrar directamente como <strong>Mando + Escáner ArUco</strong> en <strong>${asigObj ? escapeHtml(asigObj.label) : docenteActivo.nombre}</strong>:`;
+    document.getElementById("qrUrlPreview").innerText = enlace;
+
+    const cont = document.getElementById("qrCodeContainer");
+    cont.innerHTML = "";
+    if (typeof QRCode !== "undefined") {
+      new QRCode(cont, {
+        text: enlace,
+        width: 220,
+        height: 220,
+        colorDark: "#0f172a",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.M
+      });
+    } else {
+      cont.innerHTML = `<div style="padding:16px; color:#dc2626; font-weight:700;">Copia el enlace inferior para abrirlo en el móvil</div>`;
+    }
+    document.getElementById("modalQRConexion").classList.add("open");
+  }
+
+  function cerrarModalQRMobil() {
+    document.getElementById("modalQRConexion").classList.remove("open");
+  }
+
+  function copiarEnlaceQRMobil() {
+    const enlace = construirEnlaceConexionMovil();
+    navigator.clipboard?.writeText(enlace).then(() => {
+      alert("✅ Enlace directo copiado al portapapeles.");
+    }).catch(() => {
+      prompt("Copia este enlace:", enlace);
+    });
+  }
+
+  function finalizarTestEnVivo() {
+    testFinalizado = true;
+    revelarRespuesta = true;
+    actualizarProyectorLive();
+    actualizarTablaResultados();
+    emitirEstadoSalaDual(true);
+  }
+
+  function reabrirTestEnVivo() {
+    testFinalizado = false;
+    actualizarProyectorLive();
+    emitirEstadoSalaDual(true);
+  }
+
+  function renderizarTablaFinalEnProyector() {
+    const asigObj = obtenerAsignaturaSeleccionada();
+    const titulo = document.getElementById("tituloTest").value || "Test Plickers";
+    document.getElementById("projFinalTitle").innerText = `🏁 Calificaciones Finales · ${asigObj ? asigObj.label : ""} — ${titulo}`;
+    const rows = calcularResultadosAlumnos();
+    const wrap = document.getElementById("projFinalTableWrap");
+    if (!wrap) return;
+    wrap.innerHTML = `
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Alumno/a</th>
+            <th>Aciertos</th>
+            <th>Fallos / Sin resp.</th>
+            <th>Nota (0–10)</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rows.map(r => {
+            const fallos = Math.max(0, r.total - r.aciertos);
+            return `
+              <tr>
+                <td><strong>#${r.id}</strong></td>
+                <td><strong>${escapeHtml(r.nombre)}</strong></td>
+                <td style="color:#15803d; font-weight:700;">${r.aciertos} / ${r.total}</td>
+                <td style="color:#64748b;">${fallos}</td>
+                <td><span class="badge-nota ${r.nota >= 5 ? "nota-aprob" : "nota-susp"}">${r.nota.toFixed(2)}</span></td>
+              </tr>
+            `;
+          }).join("")}
+        </tbody>
+      </table>
+    `;
+  }
+
   function iniciarSesionEnVivo() {
     preguntaActualIdx = 0;
     revelarRespuesta = false;
-    emitirEstadoSalaDual(true);
+    testFinalizado = false;
     const tabBtn = document.querySelectorAll(".tab-btn")[1];
     switchTab("tab-live", tabBtn);
+    emitirEstadoSalaDual(true);
   }
 
   function cambiarPreguntaLive(delta) {
@@ -6867,6 +7146,7 @@
     if (next >= 0 && next < preguntas.length) {
       preguntaActualIdx = next;
       revelarRespuesta = false;
+      testFinalizado = false;
       actualizarProyectorLive();
       emitirEstadoSalaDual(true);
     }
@@ -6881,6 +7161,7 @@
   function limpiarRespuestasPreguntaActual() {
     respuestasLive[preguntaActualIdx] = {};
     revelarRespuesta = false;
+    testFinalizado = false;
     actualizarProyectorLive();
     emitirEstadoSalaDual(true);
   }
@@ -6890,7 +7171,29 @@
     const asigObj = obtenerAsignaturaSeleccionada();
     document.getElementById("projTestTitle").innerText = `${asigObj ? asigObj.label : ""} · ${document.getElementById("tituloTest").value || "Test Plickers"}`;
     document.getElementById("projCounter").innerText = `Pregunta ${preguntaActualIdx + 1} de ${preguntas.length}`;
-    document.getElementById("btnRevelar").innerText = revelarRespuesta ? "🙈 Ocultar Respuesta" : "👁️ Mostrar Respuesta";
+    const mobCounter = document.getElementById("mobileRemoteCounter");
+    if (mobCounter) mobCounter.innerText = `Pregunta ${preguntaActualIdx + 1} de ${preguntas.length}`;
+
+    const textoRev = revelarRespuesta ? "🙈 Ocultar Respuesta" : "👁️ Mostrar Respuesta";
+    document.getElementById("btnRevelar").innerText = textoRev;
+    const btnRevMob = document.getElementById("btnRevelarMobile");
+    if (btnRevMob) btnRevMob.innerText = textoRev;
+
+    const activeArea = document.getElementById("projActiveQuestionArea");
+    const finalArea = document.getElementById("projFinalSummaryArea");
+    if (activeArea && finalArea) {
+      if (testFinalizado) {
+        activeArea.style.display = "none";
+        finalArea.style.display = "block";
+        renderizarTablaFinalEnProyector();
+        renderizarLiveGrid();
+        actualizarEstadisticasLive();
+        return;
+      } else {
+        activeArea.style.display = "block";
+        finalArea.style.display = "none";
+      }
+    }
 
     const critBadge = document.getElementById("projCritBadge");
     if (q) {
@@ -6940,13 +7243,23 @@
           cls += " answered";
         }
       }
+      let textoEstado = "·";
+      if (ans) {
+        if (revelarRespuesta) {
+          textoEstado = ans;
+        } else if (modoVistaLive === "mobile") {
+          textoEstado = `✓ (${ans})`;
+        } else {
+          textoEstado = "✓";
+        }
+      }
       return `
         <div class="${cls}" onclick="ciclarRespuestaManual(${al.id})" title="Clic para marcar o corregir respuesta">
           <div style="display:flex; align-items:center; gap:6px; overflow:hidden;">
             <span class="st-id">#${al.id}</span>
             <span class="st-name">${escapeHtml(al.nombre)}</span>
           </div>
-          <span class="st-ans">${ans || "·"}</span>
+          <span class="st-ans">${textoEstado}</span>
         </div>
       `;
     }).join("");
@@ -6979,6 +7292,26 @@
         total++;
       }
     });
+
+    if (!revelarRespuesta && modoVistaLive !== "mobile") {
+      const totalClase = alumnosActivos.length || 0;
+      const pctPart = totalClase > 0 ? Math.round((total / totalClase) * 100) : 0;
+      document.getElementById("liveStatsBars").innerHTML = `
+        <div>
+          <div style="display:flex; justify-content:space-between; font-weight:700; margin-bottom:4px;">
+            <span>Participación del grupo</span>
+            <span>${total} de ${totalClase} (${pctPart}%)</span>
+          </div>
+          <div style="background:#e2e8f0; height:12px; border-radius:999px; overflow:hidden;">
+            <div style="background:#0284c7; width:${pctPart}%; height:100%; transition:width 0.2s;"></div>
+          </div>
+          <div style="font-size:0.76rem; color:#64748b; margin-top:6px;">
+            El desglose por opciones (A, B, C, D) se mostrará al pulsar <strong>Mostrar Respuesta</strong>.
+          </div>
+        </div>
+      `;
+      return;
+    }
 
     const colors = { A: "#ef4444", B: "#3b82f6", C: "#f59e0b", D: "#10b981" };
     document.getElementById("liveStatsBars").innerHTML = ["A", "B", "C", "D"].map(letra => {
@@ -8082,6 +8415,33 @@ DEVUELVE ÚNICAMENTE UN ARRAY JSON VÁLIDO (sin texto antes ni después) con est
   renderizarPreguntas();
   conectarFirebaseYSincronizar();
   listarCamaras();
+
+  if (paramModo === "mobile" || paramModo === "projector") {
+    const tabBtnLive = document.querySelectorAll(".tab-btn")[1];
+    switchTab("tab-live", tabBtnLive);
+    const btnModo = document.getElementById(paramModo === "mobile" ? "btnModeMobile" : "btnModeProjector");
+    cambiarModoVistaLive(paramModo, btnModo);
+  }
 </script>
+
+<!-- MODAL CÓDIGO QR PARA CONEXIÓN RÁPIDA DESDE EL MÓVIL -->
+<div id="modalQRConexion" class="qr-modal-backdrop no-print" onclick="if(event.target===this) cerrarModalQRMobil()">
+  <div class="qr-modal-card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+      <h3 style="font-size:1.15rem; font-weight:800; color:#0f172a;">📲 Conectar Móvil como Mando</h3>
+      <button class="btn btn-outline btn-sm" onclick="cerrarModalQRMobil()">✖</button>
+    </div>
+    <p id="qrGrupoInfo" style="font-size:0.86rem; color:#475569; margin-bottom:8px;">
+      Escanea este código con la cámara de tu móvil para abrir directamente la sala de este grupo sin iniciar sesión.
+    </p>
+    <div id="qrCodeContainer"></div>
+    <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:8px 10px; font-size:0.75rem; color:#64748b; word-break:break-all; margin-bottom:12px;" id="qrUrlPreview"></div>
+    <div style="display:flex; gap:8px; justify-content:center;">
+      <button class="btn btn-primary btn-sm" onclick="copiarEnlaceQRMobil()">📋 Copiar enlace directo</button>
+      <button class="btn btn-outline btn-sm" onclick="cerrarModalQRMobil()">Cerrar</button>
+    </div>
+  </div>
+</div>
+
 </body>
 </html>
