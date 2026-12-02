@@ -5,45 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Portal LOMLOE - Colegio La Hispanidad</title>
   <!-- Firebase SDK (App, Auth y Firestore) -->
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js">
-  function abrirModalAppsEvaluadoras() {
-    const m = document.getElementById("modalAppsEvaluadoras");
-    if (m) m.style.display = "flex";
-  }
-  function cerrarModalAppsEvaluadoras() {
-    const m = document.getElementById("modalAppsEvaluadoras");
-    if (m) m.style.display = "none";
-  }
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") cerrarModalAppsEvaluadoras();
-  });
-</script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js">
-  function abrirModalAppsEvaluadoras() {
-    const m = document.getElementById("modalAppsEvaluadoras");
-    if (m) m.style.display = "flex";
-  }
-  function cerrarModalAppsEvaluadoras() {
-    const m = document.getElementById("modalAppsEvaluadoras");
-    if (m) m.style.display = "none";
-  }
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") cerrarModalAppsEvaluadoras();
-  });
-</script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js">
-  function abrirModalAppsEvaluadoras() {
-    const m = document.getElementById("modalAppsEvaluadoras");
-    if (m) m.style.display = "flex";
-  }
-  function cerrarModalAppsEvaluadoras() {
-    const m = document.getElementById("modalAppsEvaluadoras");
-    if (m) m.style.display = "none";
-  }
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") cerrarModalAppsEvaluadoras();
-  });
-</script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -416,12 +380,6 @@
       transform: translateY(-3px);
       box-shadow: 0 10px 18px rgba(124, 58, 237, 0.12);
     }
-    .subapp-card.coming-soon {
-      opacity: 0.62;
-      border-style: dashed;
-      cursor: default;
-      pointer-events: none;
-    }
     .subapp-icon { font-size: 2.3rem; margin-bottom: 8px; }
     .subapp-title { font-size: 1.02rem; font-weight: 800; color: #1e293b; }
     .subapp-tag {
@@ -433,9 +391,9 @@
       background: #ede9fe;
       color: #6d28d9;
     }
-    .subapp-card.coming-soon .subapp-tag {
-      background: #e2e8f0;
-      color: #475569;
+    .subapp-tag.edpuzzle-tag {
+      background: #dbeafe;
+      color: #1d4ed8;
     }
   </style>
 </head>
@@ -539,11 +497,11 @@
         <div class="subapp-title">Plickers ArUco</div>
         <span class="subapp-tag">Escáner + Tarjetas únicas</span>
       </a>
-      <div class="subapp-card coming-soon">
+      <a id="linkSubappEdpuzzle" href="edpuzzle.html" class="subapp-card">
         <div class="subapp-icon">🎬</div>
         <div class="subapp-title">Edpuzzle</div>
-        <span class="subapp-tag">Próximamente</span>
-      </div>
+        <span class="subapp-tag edpuzzle-tag">Vídeos interactivos + IA</span>
+      </a>
     </div>
   </div>
 </div>
