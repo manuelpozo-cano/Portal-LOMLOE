@@ -880,15 +880,16 @@
       width: 100%;
       height: 100%;
     }
-    /* Escudo superior invisible para evitar clic en título/logo de YouTube sin bloquear barra inferior (Play, Pausa, Volumen, CC, Pantalla completa) */
+    /* Escudo superior invisible para evitar clic en título/logo de YouTube sin bloquear el botón central ni la barra inferior */
     .yt-top-shield {
       position: absolute;
       top: 0;
       left: 0;
       right: 0;
-      height: 58px;
+      height: 48px;
       z-index: 15;
       background: transparent;
+      pointer-events: auto;
     }
     .question-overlay-modal {
       position: absolute;
@@ -1253,7 +1254,11 @@
     </div>
 
     <div class="anti-cheat-bar">
-      <span>🛡️ Avance bloqueado · Velocidad 1x · Subtítulos (CC) disponibles en el reproductor</span>
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <button type="button" id="btnStPlayPause" class="btn btn-primary btn-sm" style="padding:5px 12px; font-size:0.82rem;" onclick="togglePlayPauseAlumno()">▶️ Reproducir / Pausar</button>
+        <button type="button" class="btn btn-outline btn-sm" style="padding:5px 10px; font-size:0.8rem; background:#0f172a; color:#e2e8f0; border-color:#475569;" onclick="retroceder10SegundosAlumno()">⏪ -10s</button>
+        <span>🛡️ Avance bloqueado · Velocidad 1x · Subtítulos (CC) en el vídeo</span>
+      </div>
       <span id="stTimeStatus">⏱️ 00:00 / 00:00</span>
     </div>
 
@@ -8171,25 +8176,60 @@ REGLAS ESTRICTAS DE FORMATO Y TIEMPO:
     `;
   }
 
+  let stPlayerReady = false;
+  let stLastTickTimestamp = 0;
+
+  function togglePlayPauseAlumno() {
+    if (!studentPlayer || !stPlayerReady) {
+      alert("⏳ El reproductor de YouTube aún está terminando de cargar. Espera un segundo y vuelve a pulsar.");
+      return;
+    }
+    if (stPreguntaActiva) return;
+    const state = typeof studentPlayer.getPlayerState === "function" ? studentPlayer.getPlayerState() : -1;
+    if (state === YT.PlayerState.PLAYING) {
+      studentPlayer.pauseVideo();
+    } else {
+      studentPlayer.playVideo();
+    }
+  }
+
+  function retroceder10SegundosAlumno() {
+    if (!studentPlayer || !stPlayerReady || stPreguntaActiva) return;
+    const curr = studentPlayer.getCurrentTime() || 0;
+    const target = Math.max(0, curr - 10);
+    studentPlayer.seekTo(target, true);
+    stLastTickTimestamp = Date.now();
+  }
+
   function inicializarReproductorAlumno(youtubeId) {
     const cleanId = extraerYoutubeId(youtubeId);
     if (!cleanId) {
       mostrarErrorReproductorAlumno("El identificador del vídeo de YouTube no es válido.");
       return;
     }
+    stPlayerReady = false;
+    stLastTickTimestamp = Date.now();
     if (studentPlayer && typeof studentPlayer.destroy === "function") {
       try { studentPlayer.destroy(); } catch (e) {}
       studentPlayer = null;
     }
+    const hostEl = document.getElementById("studentYtPlayer");
+    if (hostEl) hostEl.innerHTML = "";
+
     studentPlayer = new YT.Player("studentYtPlayer", {
+      width: "100%",
+      height: "100%",
       videoId: cleanId,
       playerVars: obtenerYoutubePlayerVars({
+        controls: 1,
         disablekb: 1,
         iv_load_policy: 3
       }),
       events: {
         onReady: (e) => {
-          e.target.setPlaybackRate(1);
+          stPlayerReady = true;
+          stLastTickTimestamp = Date.now();
+          try { e.target.setPlaybackRate(1); } catch (err) {}
           iniciarVigilanciaAntiTrampa();
         },
         onError: (e) => {
@@ -8197,12 +8237,17 @@ REGLAS ESTRICTAS DE FORMATO Y TIEMPO:
         },
         onPlaybackRateChange: (e) => {
           if (e.data !== 1) {
-            e.target.setPlaybackRate(1);
+            try { e.target.setPlaybackRate(1); } catch (err) {}
           }
         },
         onStateChange: (e) => {
+          const btnPP = document.getElementById("btnStPlayPause");
           if (e.data === YT.PlayerState.PLAYING) {
-            studentPlayer.setPlaybackRate(1);
+            stLastTickTimestamp = Date.now();
+            try { studentPlayer.setPlaybackRate(1); } catch (err) {}
+            if (btnPP) btnPP.innerText = "⏸️ Pausar Vídeo";
+          } else if (e.data === YT.PlayerState.PAUSED || e.data === YT.PlayerState.ENDED) {
+            if (btnPP) btnPP.innerText = "▶️ Reproducir Vídeo";
           }
           if (e.data === YT.PlayerState.ENDED) {
             const pendienteFinal = stPreguntasOrdenadas.find(q => !stPreguntasRespondidas[q.id]);
@@ -8219,8 +8264,13 @@ REGLAS ESTRICTAS DE FORMATO Y TIEMPO:
 
   function iniciarVigilanciaAntiTrampa() {
     if (studentMonitorInterval) clearInterval(studentMonitorInterval);
+    stLastTickTimestamp = Date.now();
     studentMonitorInterval = setInterval(() => {
-      if (!studentPlayer || typeof studentPlayer.getCurrentTime !== "function") return;
+      if (!studentPlayer || !stPlayerReady || typeof studentPlayer.getCurrentTime !== "function") return;
+      const now = Date.now();
+      const elapsedSec = Math.max(0.3, (now - stLastTickTimestamp) / 1000);
+      stLastTickTimestamp = now;
+
       if (stPreguntaActiva) {
         if (studentPlayer.getPlayerState && studentPlayer.getPlayerState() === YT.PlayerState.PLAYING) {
           studentPlayer.pauseVideo();
@@ -8228,9 +8278,11 @@ REGLAS ESTRICTAS DE FORMATO Y TIEMPO:
         return;
       }
 
+      const state = typeof studentPlayer.getPlayerState === "function" ? studentPlayer.getPlayerState() : -1;
+
       // Forzar velocidad 1x siempre
       if (typeof studentPlayer.getPlaybackRate === "function" && studentPlayer.getPlaybackRate() !== 1) {
-        studentPlayer.setPlaybackRate(1);
+        try { studentPlayer.setPlaybackRate(1); } catch (err) {}
       }
 
       const curr = studentPlayer.getCurrentTime() || 0;
@@ -8238,8 +8290,13 @@ REGLAS ESTRICTAS DE FORMATO Y TIEMPO:
       const timeBadge = document.getElementById("stTimeStatus");
       if (timeBadge) timeBadge.innerText = `⏱️ ${formatearSegundos(curr)} / ${formatearSegundos(dur)}`;
 
-      // Bloqueo de adelanto (tolerancia 1.6s para reproducción normal)
-      if (curr > stMaxTimeWatched + 1.6) {
+      // Si está reproduciendo normalmente, actualizar margen permitido acorde al tiempo real transcurrido
+      if (state === YT.PlayerState.PLAYING && curr <= stMaxTimeWatched + elapsedSec + 1.5) {
+        if (curr > stMaxTimeWatched) {
+          stMaxTimeWatched = curr;
+        }
+      } else if (curr > stMaxTimeWatched + 2.2) {
+        // Bloqueo de adelanto manual en la barra de progreso
         studentPlayer.seekTo(stMaxTimeWatched, true);
         return;
       }
