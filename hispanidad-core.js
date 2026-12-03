@@ -439,6 +439,81 @@
     };
   }
 
+  // Helper unificado para módulos hijos: resuelve perfil de titular o sustituto/cotitular desde sesión o claustro
+  function resolverPerfilModuloHijo(titulares, sustituciones) {
+    const info = getPerfilActivo();
+    const params = new URLSearchParams(window.location.search);
+    const urlDocente = (params.get("docente") || "").toLowerCase().trim();
+    const meta = info.perfil || {};
+    const emailBusqueda = (urlDocente || meta.googleEmail || meta.email || info.storageEmail || "").toLowerCase().trim();
+
+    if (meta && meta.esSustituto && (!urlDocente || urlDocente === (meta.email || "").toLowerCase() || urlDocente === (meta.googleEmail || "").toLowerCase())) {
+      return {
+        storageEmail: (meta.email || info.storageEmail || "").toLowerCase().trim(),
+        googleEmail: (meta.googleEmail || meta.email || "").toLowerCase().trim(),
+        nombre: meta.nombre || "Docente Sustituto/a",
+        etiqueta: meta.etiqueta || meta.nombre || "Docente Sustituto/a",
+        departamento: meta.departamento || "",
+        areasBase: Array.isArray(meta.areasBase) ? meta.areasBase : [],
+        tutoria: meta.tutoria || null,
+        rolPT: Boolean(meta.rolPT),
+        esSustituto: true,
+        titularNombre: meta.titularNombre || null
+      };
+    }
+
+    if (emailBusqueda && Array.isArray(titulares)) {
+      const accesos = resolverAccesoDocente(emailBusqueda, titulares, sustituciones || []);
+      if (accesos.length > 0) {
+        const elegido = accesos[0];
+        const p = elegido.prof;
+        return {
+          storageEmail: (p.legacyEmail || p.titularEmail || p.email).toLowerCase().trim(),
+          googleEmail: emailBusqueda,
+          nombre: p.nombre,
+          etiqueta: p.etiqueta || p.nombre,
+          departamento: p.departamento || "",
+          areasBase: Array.isArray(p.areasBase) ? p.areasBase : [],
+          tutoria: p.tutoria || null,
+          rolPT: Boolean(p.rolPT),
+          esSustituto: Boolean(elegido.esSustituto),
+          titularNombre: elegido.sustitucionInfo ? elegido.sustitucionInfo.titularNombre : null
+        };
+      }
+      const porLegacy = titulares.find(t => (t.legacyEmail || "").toLowerCase().trim() === emailBusqueda);
+      if (porLegacy) {
+        return {
+          storageEmail: (porLegacy.legacyEmail || porLegacy.email).toLowerCase().trim(),
+          googleEmail: porLegacy.email.toLowerCase().trim(),
+          nombre: porLegacy.nombre,
+          etiqueta: porLegacy.etiqueta || porLegacy.nombre,
+          departamento: porLegacy.departamento || "",
+          areasBase: Array.isArray(porLegacy.areasBase) ? porLegacy.areasBase : [],
+          tutoria: porLegacy.tutoria || null,
+          rolPT: Boolean(porLegacy.rolPT),
+          esSustituto: false,
+          titularNombre: null
+        };
+      }
+    }
+
+    if (meta && (meta.nombre || meta.email)) {
+      return {
+        storageEmail: (meta.email || info.storageEmail || "").toLowerCase().trim(),
+        googleEmail: (meta.googleEmail || meta.email || "").toLowerCase().trim(),
+        nombre: meta.nombre || "",
+        etiqueta: meta.etiqueta || meta.nombre || "",
+        departamento: meta.departamento || "",
+        areasBase: Array.isArray(meta.areasBase) ? meta.areasBase : [],
+        tutoria: meta.tutoria || null,
+        rolPT: Boolean(meta.rolPT),
+        esSustituto: Boolean(meta.esSustituto),
+        titularNombre: meta.titularNombre || null
+      };
+    }
+    return null;
+  }
+
   // Protección automática contra cierres accidentales o sesión abierta en sala de profesores
   function activarSeguridadSesion(onTimeoutCallback, minutosInactividad = 60) {
     let timer = null;
@@ -512,6 +587,7 @@
     resolverAccesoDocente,
     sincronizarSesionLocal,
     getPerfilActivo,
+    resolverPerfilModuloHijo,
     activarSeguridadSesion,
     exportarCopiaSeguridad
   };
