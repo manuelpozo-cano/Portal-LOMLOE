@@ -8,6 +8,8 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <!-- Núcleo compartido del Centro -->
+  <script src="hispanidad-core.js"></script>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -152,19 +154,19 @@
     }
     .admin-select-row {
       display: flex;
-      gap: 10px;
+      gap: 8px;
       align-items: center;
       flex-wrap: wrap;
     }
     .admin-select-row select {
       flex: 1;
-      min-width: 240px;
+      min-width: 220px;
       padding: 9px 12px;
       border-radius: 8px;
       border: 1px solid #475569;
       background: #0f172a;
       color: #f8fafc;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 600;
       outline: none;
       cursor: pointer;
@@ -174,14 +176,54 @@
       background: #38bdf8;
       color: #0f172a;
       border: none;
-      padding: 9px 13px;
+      padding: 9px 12px;
       border-radius: 8px;
       font-weight: 800;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       cursor: pointer;
       transition: filter 0.15s;
     }
     .btn-admin-mine:hover { filter: brightness(1.08); }
+    .btn-admin-claustro {
+      background: #10b981;
+      color: #052e16;
+      border: none;
+      padding: 9px 13px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: filter 0.15s;
+    }
+    .btn-admin-claustro:hover { filter: brightness(1.08); }
+
+    /* Selector de plaza si un sustituto tiene varias asignaciones */
+    .plaza-switcher {
+      display: none;
+      background: #ecfdf5;
+      border: 1.5px solid #6ee7b7;
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .plaza-switcher label {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: #065f46;
+    }
+    .plaza-switcher select {
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid #34d399;
+      background: #ffffff;
+      color: #0f172a;
+      font-weight: 700;
+      font-size: 0.86rem;
+    }
 
     #panelHerramientas { display: none; max-width: 820px; margin: 0 auto; }
     .user-welcome {
@@ -222,11 +264,11 @@
       background: #ef4444;
       color: #ffffff;
       border: none;
-      padding: 8px 15px;
+      padding: 8px 14px;
       border-radius: 8px;
       cursor: pointer;
       font-weight: 700;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       transition: background 0.2s;
     }
     .btn-logout:hover { background: #dc2626; }
@@ -234,14 +276,26 @@
       background: #fee2e2;
       color: #b91c1c;
       border: 1px solid #fca5a5;
-      padding: 8px 12px;
+      padding: 8px 11px;
       border-radius: 8px;
       font-weight: 700;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       cursor: pointer;
       transition: all 0.2s;
     }
     .btn-reset:hover { background: #dc2626; color: #ffffff; }
+    .btn-backup {
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid #bae6fd;
+      padding: 8px 11px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-backup:hover { background: #0284c7; color: #ffffff; }
 
     .grid-cards {
       display: grid;
@@ -302,16 +356,19 @@
       border-color: #6d28d9;
       box-shadow: 0 12px 20px rgba(124, 58, 237, 0.14);
     }
+
+    /* Modales (Apps Evaluadoras + Gestor Claustro/Sustituciones) */
     .apps-modal-overlay {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.62);
+      background: rgba(15, 23, 42, 0.65);
       z-index: 999;
       align-items: center;
       justify-content: center;
       padding: 16px;
       backdrop-filter: blur(2px);
+      overflow-y: auto;
     }
     .apps-modal-box {
       background: #ffffff;
@@ -322,6 +379,11 @@
       box-shadow: 0 24px 48px rgba(15, 23, 42, 0.22);
       border: 1px solid #e2e8f0;
       animation: popIn 0.18s ease-out;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .apps-modal-box.wide {
+      max-width: 720px;
     }
     @keyframes popIn {
       from { transform: scale(0.96); opacity: 0; }
@@ -336,7 +398,7 @@
       border-bottom: 1px solid #e2e8f0;
     }
     .apps-modal-header h3 {
-      font-size: 1.2rem;
+      font-size: 1.18rem;
       font-weight: 800;
       color: #0f172a;
       display: flex;
@@ -395,6 +457,100 @@
       background: #dbeafe;
       color: #1d4ed8;
     }
+
+    /* Estilos formulario Gestor de Sustituciones */
+    .sub-form-card {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+    .sub-form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 600px) {
+      .sub-form-grid { grid-template-columns: 1fr; }
+    }
+    .form-group label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #334155;
+      margin-bottom: 4px;
+    }
+    .form-group input[type="text"],
+    .form-group input[type="email"],
+    .form-group select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      font-size: 0.88rem;
+      background: #ffffff;
+    }
+    .areas-check-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+      margin-bottom: 12px;
+    }
+    .area-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+    }
+    .area-chip input { accent-color: #0284c7; }
+    .btn-save-sub {
+      background: #0284c7;
+      color: #ffffff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+      width: 100%;
+    }
+    .btn-save-sub:hover { background: #0369a1; }
+    .sub-list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      background: #ffffff;
+      flex-wrap: wrap;
+    }
+    .sub-list-item.inactiva {
+      opacity: 0.6;
+      background: #f8fafc;
+    }
+    .btn-mini {
+      padding: 5px 9px;
+      border-radius: 6px;
+      border: none;
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-mini.toggle { background: #fef3c7; color: #b45309; }
+    .btn-mini.del { background: #fee2e2; color: #b91c1c; }
   </style>
 </head>
 <body>
@@ -433,8 +589,15 @@
       </div>
       <div class="admin-select-row">
         <select id="adminTeacherSelect" onchange="cambiarPerfilSupervisado(this.value)"></select>
-        <button onclick="volverAMiPerfilAdmin()" class="btn-admin-mine">👤 Volver a mi perfil</button>
+        <button onclick="volverAMiPerfilAdmin()" class="btn-admin-mine">👤 Mi perfil</button>
+        <button onclick="abrirModalClaustro()" class="btn-admin-claustro">👥 Gestionar Claustro y Sustituciones</button>
       </div>
+    </div>
+
+    <!-- Selector si un docente sustituto cubre materias de varios titulares -->
+    <div id="plazaSwitcher" class="plaza-switcher">
+      <label for="selectPlazaActiva">🔄 Tienes varias sustituciones activas. Elige el cuaderno a abrir:</label>
+      <select id="selectPlazaActiva" onchange="cambiarPlazaSustituto(this.value)"></select>
     </div>
 
     <div class="user-welcome">
@@ -444,6 +607,7 @@
         <div id="badgesRolProfe" class="role-badges"></div>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button onclick="descargarCopiaSeguridad()" class="btn-backup" title="Descargar copia local y nube en JSON">💾 Copia de Seguridad</button>
         <button onclick="limpiarEntornoVirgen()" class="btn-reset">🧹 Reset Caché</button>
         <button onclick="cerrarSesion()" class="btn-logout">🚪 Cerrar Sesión</button>
       </div>
@@ -507,238 +671,68 @@
   </div>
 </div>
 
+<!-- Modal Administrador: Gestión de Claustro y Sustituciones -->
+<div id="modalClaustroAdmin" class="apps-modal-overlay" onclick="if(event.target===this) cerrarModalClaustro()">
+  <div class="apps-modal-box wide" role="dialog" aria-modal="true" aria-labelledby="tituloModalClaustro">
+    <div class="apps-modal-header">
+      <h3 id="tituloModalClaustro">👥 Gestionar Claustro y Sustituciones</h3>
+      <button type="button" class="apps-close-btn" onclick="cerrarModalClaustro()" title="Cerrar">✕</button>
+    </div>
+
+    <div class="sub-form-card">
+      <h4 style="font-size:0.95rem; font-weight:800; color:#0f172a; margin-bottom:10px;">➕ Alta de Docente Sustituto / Cotitular</h4>
+      <div class="sub-form-grid">
+        <div class="form-group">
+          <label for="inputSubNombre">Nombre y apellidos del sustituto/a</label>
+          <input type="text" id="inputSubNombre" placeholder="Ej. Laura Pérez Gómez">
+        </div>
+        <div class="form-group">
+          <label for="inputSubEmail">Correo corporativo (@colegiolahispanidad.es)</label>
+          <input type="email" id="inputSubEmail" placeholder="laura.perez@colegiolahispanidad.es">
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-bottom:10px;">
+        <label for="selectTitularSustituido">Docente titular al que sustituye o apoya</label>
+        <select id="selectTitularSustituido" onchange="renderizarCheckboxesMateriasTitular()"></select>
+      </div>
+
+      <div class="form-group">
+        <label>Asignaturas que va a impartir (marca las correspondientes):</label>
+        <div id="contenedorAreasSustituto" class="areas-check-grid"></div>
+      </div>
+
+      <div id="bloqueTutoriaSustituto" style="margin-bottom:12px; display:none;">
+        <label style="display:inline-flex; align-items:center; gap:7px; font-size:0.83rem; font-weight:700; color:#92400e; cursor:pointer;">
+          <input type="checkbox" id="checkAsumeTutoria" checked>
+          <span id="textoCheckTutoria">Asume también la tutoría (acceso a pendientes del grupo tutoría)</span>
+        </label>
+      </div>
+
+      <button type="button" id="btnGuardarSustitucion" onclick="guardarNuevaSustitucion()" class="btn-save-sub">
+        ✅ Guardar y Activar Sustitución en Firestore
+      </button>
+    </div>
+
+    <div>
+      <h4 style="font-size:0.92rem; font-weight:800; color:#1e293b; margin-bottom:8px;">📋 Sustituciones y Cotitularidades Registradas</h4>
+      <div id="listaSustitucionesActivas">
+        <p style="font-size:0.84rem; color:#64748b;">Cargando registros...</p>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script>
-  // Configuración oficial Firebase - Proyecto: evaluador-eso-lomloe
-  const firebaseConfig = {
-    apiKey: "AIzaSyAFolcRjd3OxgvSYPvgpZD67lIxaIwRjK4",
-    authDomain: "evaluador-eso-lomloe.firebaseapp.com",
-    projectId: "evaluador-eso-lomloe",
-    storageBucket: "evaluador-eso-lomloe.firebasestorage.app",
-    messagingSenderId: "557691770692",
-    appId: "1:557691770692:web:4ef51e8c851b039dca2911"
-  };
+  const { auth, db } = HispanidadCore.initFirebase();
+  const ADMIN_EMAILS = HispanidadCore.ADMIN_EMAILS;
+  const PENDIENTES_STORAGE_KEY = HispanidadCore.PENDIENTES_STORAGE_KEY;
+  const ADMIN_TARGET_KEY = HispanidadCore.ADMIN_TARGET_KEY;
 
-  firebase.initializeApp(firebaseConfig);
-  const auth = firebase.auth();
-  const db = firebase.firestore();
-
-  // Correos de Administradores con acceso a todo el claustro
-  const ADMIN_EMAILS = [
-    "manuel.pozo@colegiolahispanidad.es"
-  ];
-
-  // Listado oficial de profesorado con puente (legacyEmail) para conservar datos previos en Firestore
-  const PROFESORADO_INDEX = [
-    {
-      email: "manuel.pozo@colegiolahispanidad.es",
-      legacyEmail: "mpozo@colegiolahispanidad.es",
-      sustitutoEmail: null,
-      nombre: "Manuel Pozo Cano",
-      etiqueta: "Manuel Pozo Cano (Tecnología / Digitalización)",
-      icono: "🧑‍🏫",
-      departamento: "Tecnología y Digitalización",
-      areasBase: ["TYD", "DIG", "CYR"],
-      tutoria: "4ºB",
-      rolPT: false
-    },
-    {
-      email: "leandro.flores@colegiolahispanidad.es",
-      legacyEmail: "leandro_flores@colegiolahispanidad.es",
-      sustitutoEmail: null,
-      nombre: "Leandro Joaquín Flores Pérez",
-      etiqueta: "Leandro Joaquín Flores Pérez (Educación Física)",
-      icono: "🏃",
-      departamento: "Educación Física",
-      areasBase: ["EFI"],
-      tutoria: "1ºA",
-      rolPT: false
-    },
-    {
-      email: "carmen.gomez@colegiolahispanidad.es",
-      legacyEmail: "carmen_gomez@colegiolahispanidad.es",
-      sustitutoEmail: null,
-      nombre: "Mª del Carmen Gómez Rodríguez",
-      etiqueta: "Mª del Carmen Gómez Rodríguez (Geo e Hist / Economía)",
-      icono: "🌍",
-      departamento: "Geografía e Historia / Economía",
-      areasBase: ["GEH", "ECE", "IAE", "ACC", "VCE"],
-      tutoria: "4ºA",
-      rolPT: false
-    },
-    {
-      email: "cristina.baez@colegiolahispanidad.es",
-      legacyEmail: "cristina_baez@colegiolahispanidad.es",
-      sustitutoEmail: null,
-      nombre: "Cristina Báez Garrido",
-      etiqueta: "Cristina Báez Garrido (PT / Orientación y Apoyo)",
-      icono: "🤝",
-      departamento: "PT / Orientación y Apoyo",
-      areasBase: ["LCL","MAT","MAA","MAB","BYG","FYQ","GEH","ING","FRA2","TYD","CYR","DIG","EFI","EPV","MUS","REL","VCE","OYD","IAE","ECE","ACC","ATEDU"],
-      tutoria: null,
-      rolPT: true
-    },
-    {
-      email: "ramon.calles@colegiolahispanidad.es",
-      legacyEmail: "ramon_calles@colegiolahispanidad.es",
-      sustitutoEmail: null,
-      nombre: "Ramón Calles Rodríguez",
-      etiqueta: "Ramón Calles Rodríguez (Matemáticas)",
-      icono: "📐",
-      departamento: "Matemáticas",
-      areasBase: ["MAT", "MAA", "MAB"],
-      tutoria: "2ºA",
-      rolPT: false
-    },
-    {
-      email: "ana.palma@colegiolahispanidad.es",
-      legacyEmail: "ana_palma@colegiolahispanidad.es",
-      sustitutoEmail: null,
-      nombre: "Ana Mª Palma Morgado",
-      etiqueta: "Ana Mª Palma Morgado (Matemáticas)",
-      icono: "📊",
-      departamento: "Matemáticas",
-      areasBase: ["MAT", "MAA", "MAB"],
-      tutoria: "3ºB",
-      rolPT: false
-    },
-    {
-      email: "rocio.arias@colegiolahispanidad.es",
-      legacyEmail: "rocio_arias@colegiolahispanidad.es",
-      sustitutoEmail: null,
-      nombre: "Rocío Arias Márquez",
-      etiqueta: "Rocío Arias Márquez (Lengua Castellana / Francés)",
-      icono: "📚",
-      departamento: "Lengua Castellana / Francés",
-      areasBase: ["LCL", "OYD", "FRA2"],
-      tutoria: "1ºB",
-      rolPT: false
-    },
-    {
-      email: "marta.garcia@colegiolahispanidad.es",
-      legacyEmail: "marta_garcia@colegiolahispanidad.es",
-      sustitutoEmail: null,
-      nombre: "Marta García Valle",
-      etiqueta: "Marta García Valle (Lengua / Valores / Oratoria)",
-      icono: "📖",
-      departamento: "Lengua / Valores / Economía",
-      areasBase: ["LCL", "OYD", "VCE", "IAE", "ECE"],
-      tutoria: null,
-      rolPT: false
-    },
-    {
-      email: "isabel.riquelme@colegiolahispanidad.es",
-      legacyEmail: "isabel_riquelme@colegiolahispanidad.es",
-      sustitutoEmail: null,
-      nombre: "Isabel Riquelme Llompart",
-      etiqueta: "Isabel Riquelme Llompart (Lengua / Atención Educativa)",
-      icono: "✍️",
-      departamento: "Lengua Castellana / At. Educativa",
-      areasBase: ["LCL", "OYD", "ATEDU"],
-      tutoria: "3ºA",
-      rolPT: false
-    },
-    {
-      email: "mariaeugenia.beltran@colegiolahispanidad.es",
-      legacyEmail: "eugenia_beltran@colegiolahispanidad.es",
-      sustitutoEmail: null,
-      nombre: "Mª Eugenia Beltrán Becerril",
-      etiqueta: "Mª Eugenia Beltrán Becerril (Biología / FyQ / Lengua)",
-      icono: "🧬",
-      departamento: "Biología / FyQ / Lengua",
-      areasBase: ["BYG", "FYQ", "LCL", "OYD"],
-      tutoria: "2ºB",
-      rolPT: false
-    },
-    {
-      email: "pedro.oliveira@colegiolahispanidad.es",
-      legacyEmail: "pedro_oliveira@colegiolahispanidad.es",
-      sustitutoEmail: null,
-      nombre: "Pedro Oliveira Asensi",
-      etiqueta: "Pedro Oliveira Asensi (Física y Química / Biología)",
-      icono: "⚗️",
-      departamento: "Biología y Geología / Física y Química",
-      areasBase: ["BYG", "FYQ"],
-      tutoria: null,
-      rolPT: false
-    },
-    {
-      email: "paco.marquez@colegiolahispanidad.es",
-      legacyEmail: "francisco_marquez@colegiolahispanidad.es",
-      sustitutoEmail: null,
-      nombre: "Francisco Márquez Arroyo",
-      etiqueta: "Francisco Márquez Arroyo (Inglés / Atención Educativa)",
-      icono: "🇬🇧",
-      departamento: "Inglés / Atención Educativa",
-      areasBase: ["ING", "ATEDU"],
-      tutoria: null,
-      rolPT: false
-    },
-    {
-      email: "isabelmaria.manga@colegiolahispanidad.es",
-      legacyEmail: "isabel_manga@colegiolahispanidad.es",
-      sustitutoEmail: null,
-      nombre: "Isabel Mª Manga Gómez",
-      etiqueta: "Isabel Mª Manga Gómez (Inglés 2º y 4º ESO)",
-      icono: "🗣️",
-      departamento: "Inglés",
-      areasBase: ["ING"],
-      tutoria: null,
-      rolPT: false
-    },
-    {
-      email: "lidia_calvo@colegiolahispanidad.es",
-      legacyEmail: "lidia_calvo@colegiolahispanidad.es",
-      sustitutoEmail: null,
-      nombre: "Lidia Calvo Lagares",
-      etiqueta: "Lidia Calvo Lagares (Ed. Plástica, Visual y Audiovisual)",
-      icono: "🎨",
-      departamento: "Ed. Plástica, Visual y Audiovisual",
-      areasBase: ["EPV"],
-      tutoria: null,
-      rolPT: false
-    },
-    {
-      email: "lorena.quintero@colegiolahispanidad.es",
-      legacyEmail: "lorena_quintero@colegiolahispanidad.es",
-      sustitutoEmail: null,
-      nombre: "Lorena Quintero Domínguez",
-      etiqueta: "Lorena Quintero Domínguez (Música 1º y 2º ESO)",
-      icono: "🎵",
-      departamento: "Música",
-      areasBase: ["MUS"],
-      tutoria: null,
-      rolPT: false
-    },
-    {
-      email: "anagarrido@colegiolahispanidad.es",
-      legacyEmail: "ana_garrido@colegiolahispanidad.es",
-      sustitutoEmail: null,
-      nombre: "Ana Garrido Fargas",
-      etiqueta: "Ana Garrido Fargas (Religión 1º a 4º ESO)",
-      icono: "🕊️",
-      departamento: "Religión Católica",
-      areasBase: ["REL"],
-      tutoria: null,
-      rolPT: false
-    },
-    {
-      email: "chrary.dominguez@colegiolahispanidad.es",
-      legacyEmail: "rosario_dominguez@colegiolahispanidad.es",
-      sustitutoEmail: null,
-      nombre: "Rosario del Pilar Domínguez Díaz",
-      etiqueta: "Rosario del Pilar Domínguez Díaz (Geo e Hist / Cultura Clásica)",
-      icono: "📜",
-      departamento: "Geografía e Historia / Cultura Clásica",
-      areasBase: ["GEH", "ACC", "VCE"],
-      tutoria: null,
-      rolPT: false
-    }
-  ];
-
-  const PERFIL_DOCENTE_KEY = "sesion_docente_perfil_v1";
-  const PENDIENTES_STORAGE_KEY = "lomloe_pendientes_centro_v1";
-  const ADMIN_TARGET_KEY = "lomloe_admin_target_email";
-
+  let titularesClaustro = JSON.parse(JSON.stringify(HispanidadCore.PROFESORADO_BASE));
+  let sustitucionesClaustro = [];
+  let accesosUsuarioActual = [];
+  let storageEmailActivo = "";
   let usuarioGoogleActual = null;
   let esAdministrador = false;
 
@@ -779,27 +773,13 @@
     }
   }
 
-  // Busca el perfil asociado al correo de Google (titular o sustituto)
-  function resolverPerfilPorEmailGoogle(emailGoogle) {
-    const norm = emailGoogle.toLowerCase().trim();
-    // 1. Buscar como titular
-    const titular = PROFESORADO_INDEX.find(p => p.email.toLowerCase() === norm);
-    if (titular) return { prof: titular, esSustituto: false };
-
-    // 2. Buscar como sustituto asignado
-    const sustituido = PROFESORADO_INDEX.find(p => p.sustitutoEmail && p.sustitutoEmail.toLowerCase() === norm);
-    if (sustituido) return { prof: sustituido, esSustituto: true };
-
-    return null;
-  }
-
   function inicializarSelectorAdmin(perfilSeleccionado) {
     const adminBar = document.getElementById("adminBar");
     const select = document.getElementById("adminTeacherSelect");
     adminBar.style.display = "block";
     select.innerHTML = "";
 
-    PROFESORADO_INDEX.forEach(p => {
+    titularesClaustro.forEach(p => {
       const opt = document.createElement("option");
       opt.value = p.email;
       const esMio = p.email.toLowerCase() === usuarioGoogleActual.email.toLowerCase();
@@ -813,46 +793,41 @@
 
   function cambiarPerfilSupervisado(emailDestino) {
     if (!esAdministrador) return;
-    const prof = PROFESORADO_INDEX.find(p => p.email.toLowerCase() === emailDestino.toLowerCase());
+    const prof = titularesClaustro.find(p => p.email.toLowerCase() === emailDestino.toLowerCase());
     if (!prof) return;
 
     sessionStorage.setItem(ADMIN_TARGET_KEY, prof.email.toLowerCase());
-    activarEspacioDocente(prof, false, true);
+    activarEspacioDocente(prof, false, true, null);
   }
 
   function volverAMiPerfilAdmin() {
     if (!esAdministrador || !usuarioGoogleActual) return;
     sessionStorage.removeItem(ADMIN_TARGET_KEY);
-    const miPerfil = PROFESORADO_INDEX.find(p => p.email.toLowerCase() === usuarioGoogleActual.email.toLowerCase());
+    const miPerfil = titularesClaustro.find(p => p.email.toLowerCase() === usuarioGoogleActual.email.toLowerCase());
     if (miPerfil) {
       document.getElementById("adminTeacherSelect").value = miPerfil.email;
-      activarEspacioDocente(miPerfil, false, false);
+      activarEspacioDocente(miPerfil, false, false, null);
     }
   }
 
-  function activarEspacioDocente(prof, esSustituto, modoSupervisionAdmin) {
-    // Clave interna de almacenamiento: usa legacyEmail para conservar intactos los datos ya subidos a Firestore
-    const storageEmail = (prof.legacyEmail || prof.email).toLowerCase().trim();
+  function cambiarPlazaSustituto(idAcceso) {
+    const elegido = accesosUsuarioActual.find(a => a.idAcceso === idAcceso);
+    if (!elegido) return;
+    activarEspacioDocente(elegido.prof, elegido.esSustituto, false, elegido.sustitucionInfo);
+  }
 
-    localStorage.setItem("sesion_docente_activa", storageEmail);
-    localStorage.setItem("sesion_docente_nombre", prof.nombre);
-    localStorage.setItem("docente_email_lomloe", storageEmail);
-    localStorage.setItem("teacherEmail", storageEmail);
+  function activarEspacioDocente(prof, esSustituto, modoSupervisionAdmin, sustitucionInfo) {
+    const googleMail = usuarioGoogleActual ? usuarioGoogleActual.email : prof.email;
+    const { storageEmail, payload } = HispanidadCore.sincronizarSesionLocal(
+      prof,
+      googleMail,
+      esSustituto,
+      sustitucionInfo
+    );
+    storageEmailActivo = storageEmail;
 
-    const payload = {
-      email: storageEmail,
-      googleEmail: prof.email.toLowerCase(),
-      nombre: prof.nombre,
-      etiqueta: prof.etiqueta,
-      departamento: prof.departamento,
-      areasBase: prof.areasBase || [],
-      tutoria: prof.tutoria || null,
-      rolPT: Boolean(prof.rolPT)
-    };
-    localStorage.setItem(PERFIL_DOCENTE_KEY, JSON.stringify(payload));
-
-    // Sincronizar metadatos en Firestore sin borrar nada
-    if (db) {
+    // Sincronizar metadatos en Firestore solo si entra como titular o admin (evita pisar nombre titular con sustituto)
+    if (db && !esSustituto) {
       db.collection("perfiles_docentes").doc(storageEmail).set({
         email: storageEmail,
         googleEmail: prof.email.toLowerCase(),
@@ -892,6 +867,9 @@
     if (prof.departamento) {
       badgesBox.innerHTML += `<span class="role-badge role-dept">🏢 Dpto. ${prof.departamento}</span>`;
     }
+    if (Array.isArray(prof.areasBase) && prof.areasBase.length) {
+      badgesBox.innerHTML += `<span class="role-badge role-dept">📚 Materias: ${prof.areasBase.join(", ")}</span>`;
+    }
     if (prof.tutoria) {
       badgesBox.innerHTML += `<span class="role-badge role-tutor">🎓 Tutoría: ${prof.tutoria} ESO</span>`;
     }
@@ -899,7 +877,8 @@
       badgesBox.innerHTML += `<span class="role-badge role-pt">🤝 Rol PT / Orientación (Acceso Global)</span>`;
     }
     if (esSustituto) {
-      badgesBox.innerHTML += `<span class="role-badge role-sub">🔄 Acceso como Docente Sustituto/a</span>`;
+      const titularTxt = sustitucionInfo && sustitucionInfo.titularNombre ? ` de ${sustitucionInfo.titularNombre}` : "";
+      badgesBox.innerHTML += `<span class="role-badge role-sub">🔄 Sustitución / Cotitularidad${titularTxt}</span>`;
     }
 
     actualizarContadorPendientesCard(prof);
@@ -944,13 +923,18 @@
     pill.innerText = `${visibles.length} materias visibles · ${sinSuperar} por superar`;
   }
 
+  async function descargarCopiaSeguridad() {
+    if (!storageEmailActivo) return;
+    await HispanidadCore.exportarCopiaSeguridad(db, storageEmailActivo);
+  }
+
   async function cerrarSesion() {
     sessionStorage.removeItem(ADMIN_TARGET_KEY);
     localStorage.removeItem("sesion_docente_activa");
     localStorage.removeItem("sesion_docente_nombre");
     localStorage.removeItem("docente_email_lomloe");
     localStorage.removeItem("teacherEmail");
-    localStorage.removeItem(PERFIL_DOCENTE_KEY);
+    localStorage.removeItem(HispanidadCore.PERFIL_DOCENTE_KEY);
     await auth.signOut();
   }
 
@@ -964,12 +948,20 @@
     }
   }
 
+  // Cierre automático por inactividad (60 minutos) para seguridad en ordenadores compartidos
+  HispanidadCore.activarSeguridadSesion(() => {
+    if (usuarioGoogleActual) {
+      cerrarSesion();
+    }
+  }, 60);
+
   // Observador principal de sesión de Firebase Auth
   auth.onAuthStateChanged(async (user) => {
     if (!user) {
       usuarioGoogleActual = null;
       esAdministrador = false;
       document.getElementById("adminBar").style.display = "none";
+      document.getElementById("plazaSwitcher").style.display = "none";
       document.getElementById("panelHerramientas").style.display = "none";
       document.getElementById("panelLogin").style.display = "block";
       actualizarBadgeNube("warn", "🔒 Inicia sesión con tu cuenta del centro");
@@ -977,9 +969,19 @@
     }
 
     const emailGoogle = (user.email || "").toLowerCase().trim();
-    const resultado = resolverPerfilPorEmailGoogle(emailGoogle);
+    actualizarBadgeNube("", "⏳ Cargando claustro y permisos...");
 
-    if (!resultado) {
+    const claustroData = await HispanidadCore.cargarClaustroDinamico(db);
+    titularesClaustro = claustroData.titulares;
+    sustitucionesClaustro = claustroData.sustituciones;
+
+    accesosUsuarioActual = HispanidadCore.resolverAccesoDocente(
+      emailGoogle,
+      titularesClaustro,
+      sustitucionesClaustro
+    );
+
+    if (!accesosUsuarioActual.length) {
       await auth.signOut();
       document.getElementById("panelHerramientas").style.display = "none";
       document.getElementById("panelLogin").style.display = "block";
@@ -992,25 +994,219 @@
     esAdministrador = ADMIN_EMAILS.includes(emailGoogle);
     actualizarBadgeNube("ok", `☁️ Conectado como ${emailGoogle}`);
 
-    // Si es administrador y había elegido supervisar a un compañero, mantenerlo
-    let perfilActivo = resultado.prof;
+    // Si tiene más de una plaza asignada (ej. sustituto en dos departamentos), mostrar selector
+    const switcher = document.getElementById("plazaSwitcher");
+    const selectPlaza = document.getElementById("selectPlazaActiva");
+    if (accesosUsuarioActual.length > 1) {
+      switcher.style.display = "flex";
+      selectPlaza.innerHTML = "";
+      accesosUsuarioActual.forEach(acc => {
+        const opt = document.createElement("option");
+        opt.value = acc.idAcceso;
+        opt.textContent = acc.prof.etiqueta;
+        selectPlaza.appendChild(opt);
+      });
+    } else {
+      switcher.style.display = "none";
+    }
+
+    const primerAcceso = accesosUsuarioActual[0];
+    let perfilActivo = primerAcceso.prof;
+    let esSustituto = primerAcceso.esSustituto;
+    let subInfo = primerAcceso.sustitucionInfo;
     let modoSupervision = false;
 
     if (esAdministrador) {
       const targetEmail = sessionStorage.getItem(ADMIN_TARGET_KEY);
       if (targetEmail) {
-        const encontrado = PROFESORADO_INDEX.find(p => p.email.toLowerCase() === targetEmail.toLowerCase());
+        const encontrado = titularesClaustro.find(p => p.email.toLowerCase() === targetEmail.toLowerCase());
         if (encontrado) {
           perfilActivo = encontrado;
+          esSustituto = false;
+          subInfo = null;
           modoSupervision = encontrado.email.toLowerCase() !== emailGoogle;
         }
       }
       inicializarSelectorAdmin(perfilActivo);
     }
 
-    activarEspacioDocente(perfilActivo, resultado.esSustituto, modoSupervision);
+    activarEspacioDocente(perfilActivo, esSustituto, modoSupervision, subInfo);
   });
 
+  // ==========================================
+  // GESTIÓN DE CLAUSTRO Y SUSTITUCIONES (ADMIN)
+  // ==========================================
+  function abrirModalClaustro() {
+    if (!esAdministrador) return;
+    const selectTitular = document.getElementById("selectTitularSustituido");
+    selectTitular.innerHTML = "";
+    titularesClaustro.forEach(t => {
+      const opt = document.createElement("option");
+      opt.value = t.email;
+      opt.textContent = `${t.nombre} — ${t.departamento}`;
+      selectTitular.appendChild(opt);
+    });
+    renderizarCheckboxesMateriasTitular();
+    renderizarListaSustituciones();
+    document.getElementById("modalClaustroAdmin").style.display = "flex";
+  }
+
+  function cerrarModalClaustro() {
+    const m = document.getElementById("modalClaustroAdmin");
+    if (m) m.style.display = "none";
+  }
+
+  function renderizarCheckboxesMateriasTitular() {
+    const emailTitular = document.getElementById("selectTitularSustituido").value;
+    const titular = titularesClaustro.find(t => t.email === emailTitular);
+    const cont = document.getElementById("contenedorAreasSustituto");
+    const bloqueTut = document.getElementById("bloqueTutoriaSustituto");
+    const textoTut = document.getElementById("textoCheckTutoria");
+    cont.innerHTML = "";
+
+    if (!titular) return;
+
+    (titular.areasBase || []).forEach(code => {
+      const nombreArea = HispanidadCore.NOMBRES_AREAS[code] || code;
+      const label = document.createElement("label");
+      label.className = "area-chip";
+      label.innerHTML = `<input type="checkbox" name="areaSustituto" value="${code}" checked> <span><strong>${code}</strong> · ${nombreArea}</span>`;
+      cont.appendChild(label);
+    });
+
+    if (titular.tutoria) {
+      bloqueTut.style.display = "block";
+      textoTut.innerText = `Asume también la tutoría de ${titular.tutoria} ESO (acceso a pendientes de su tutoría)`;
+      document.getElementById("checkAsumeTutoria").checked = true;
+    } else {
+      bloqueTut.style.display = "none";
+      document.getElementById("checkAsumeTutoria").checked = false;
+    }
+  }
+
+  async function guardarNuevaSustitucion() {
+    if (!esAdministrador || !db) return;
+    const nombreSub = document.getElementById("inputSubNombre").value.trim();
+    const emailSub = document.getElementById("inputSubEmail").value.trim().toLowerCase();
+    const emailTitular = document.getElementById("selectTitularSustituido").value;
+    const checks = Array.from(document.querySelectorAll('input[name="areaSustituto"]:checked')).map(c => c.value);
+    const asumeTutoria = document.getElementById("checkAsumeTutoria").checked;
+
+    if (!nombreSub || !emailSub || !emailSub.endsWith("@colegiolahispanidad.es")) {
+      alert("⚠️ Introduce el nombre del sustituto y un correo válido @colegiolahispanidad.es.");
+      return;
+    }
+    if (!checks.length) {
+      alert("⚠️ Marca al menos una asignatura que vaya a impartir.");
+      return;
+    }
+
+    const titular = titularesClaustro.find(t => t.email === emailTitular);
+    const btn = document.getElementById("btnGuardarSustitucion");
+    btn.disabled = true;
+    btn.innerText = "⏳ Guardando en Firestore...";
+
+    try {
+      const nuevaSub = {
+        id: "sub_" + Date.now(),
+        sustitutoNombre: nombreSub,
+        sustitutoEmail: emailSub,
+        titularEmail: emailTitular,
+        titularNombre: titular ? titular.nombre : emailTitular,
+        areasAsignadas: checks,
+        asumeTutoria: Boolean(titular && titular.tutoria && asumeTutoria),
+        asumeRolPT: Boolean(titular && titular.rolPT),
+        activa: true,
+        creadaEn: new Date().toISOString()
+      };
+
+      sustitucionesClaustro.push(nuevaSub);
+      await db.collection("config_centro").doc("claustro").set({
+        titulares: titularesClaustro,
+        sustituciones: sustitucionesClaustro,
+        actualizadoEn: new Date().toISOString()
+      }, { merge: true });
+
+      localStorage.setItem(HispanidadCore.CLAUSTRO_CACHE_KEY, JSON.stringify({
+        titulares: titularesClaustro,
+        sustituciones: sustitucionesClaustro
+      }));
+
+      document.getElementById("inputSubNombre").value = "";
+      document.getElementById("inputSubEmail").value = "";
+      renderizarListaSustituciones();
+      alert(`✅ Sustitución activada. ${nombreSub} (${emailSub}) ya puede entrar con su cuenta Google.`);
+    } catch (e) {
+      alert("❌ Error guardando en Firestore: " + e.message);
+    } finally {
+      btn.disabled = false;
+      btn.innerText = "✅ Guardar y Activar Sustitución en Firestore";
+    }
+  }
+
+  function renderizarListaSustituciones() {
+    const cont = document.getElementById("listaSustitucionesActivas");
+    if (!sustitucionesClaustro.length) {
+      cont.innerHTML = `<p style="font-size:0.84rem; color:#64748b; padding:10px; background:#f8fafc; border-radius:8px;">No hay sustituciones registradas todavía.</p>`;
+      return;
+    }
+
+    cont.innerHTML = "";
+    sustitucionesClaustro.forEach((s, idx) => {
+      const div = document.createElement("div");
+      div.className = "sub-list-item" + (s.activa === false ? " inactiva" : "");
+      const estadoBadge = s.activa === false
+        ? `<span style="color:#b91c1c; font-weight:800; font-size:0.75rem;">[PAUSADA]</span>`
+        : `<span style="color:#15803d; font-weight:800; font-size:0.75rem;">[ACTIVA]</span>`;
+
+      div.innerHTML = `
+        <div>
+          <div style="font-weight:800; font-size:0.9rem; color:#0f172a;">
+            ${s.sustitutoNombre} <span style="font-weight:600; color:#475569;">(${s.sustitutoEmail})</span> ${estadoBadge}
+          </div>
+          <div style="font-size:0.8rem; color:#64748b; margin-top:2px;">
+            Sustituye a <strong>${s.titularNombre}</strong> · Materias: <strong>${(s.areasAsignadas || []).join(", ")}</strong>
+            ${s.asumeTutoria ? " · 🎓 Con tutoría" : ""}
+          </div>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn-mini toggle" onclick="alternarEstadoSustitucion(${idx})">
+            ${s.activa === false ? "▶️ Reactivar" : "⏸️ Pausar"}
+          </button>
+          <button type="button" class="btn-mini del" onclick="eliminarSustitucion(${idx})">🗑️ Quitar</button>
+        </div>
+      `;
+      cont.appendChild(div);
+    });
+  }
+
+  async function alternarEstadoSustitucion(idx) {
+    if (!esAdministrador || !db || !sustitucionesClaustro[idx]) return;
+    sustitucionesClaustro[idx].activa = sustitucionesClaustro[idx].activa === false ? true : false;
+    await db.collection("config_centro").doc("claustro").set({
+      titulares: titularesClaustro,
+      sustituciones: sustitucionesClaustro,
+      actualizadoEn: new Date().toISOString()
+    }, { merge: true });
+    renderizarListaSustituciones();
+  }
+
+  async function eliminarSustitucion(idx) {
+    if (!esAdministrador || !db || !sustitucionesClaustro[idx]) return;
+    const item = sustitucionesClaustro[idx];
+    if (!confirm(`¿Quitar el acceso de sustitución de ${item.sustitutoNombre} (${item.sustitutoEmail})? Las notas guardadas en el cuaderno del titular permanecerán intactas.`)) {
+      return;
+    }
+    sustitucionesClaustro.splice(idx, 1);
+    await db.collection("config_centro").doc("claustro").set({
+      titulares: titularesClaustro,
+      sustituciones: sustitucionesClaustro,
+      actualizadoEn: new Date().toISOString()
+    }, { merge: true });
+    renderizarListaSustituciones();
+  }
+
+  // Modal Apps Evaluadoras
   function abrirModalAppsEvaluadoras() {
     const m = document.getElementById("modalAppsEvaluadoras");
     if (m) m.style.display = "flex";
@@ -1020,7 +1216,10 @@
     if (m) m.style.display = "none";
   }
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") cerrarModalAppsEvaluadoras();
+    if (e.key === "Escape") {
+      cerrarModalAppsEvaluadoras();
+      cerrarModalClaustro();
+    }
   });
 </script>
 </body>
