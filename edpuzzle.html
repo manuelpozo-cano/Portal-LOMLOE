@@ -7752,11 +7752,10 @@ REGLAS ESTRICTAS DE FORMATO Y TIEMPO:
     });
   }
 
-  function importarPreguntasDesdeJSON() {
-    let raw = (document.getElementById("iaJsonInput")?.value || "").trim();
-    if (!raw) return alert("⚠️ Pega primero la respuesta JSON devuelta por Gemini o ChatGPT.");
+  function repararYParsearJSON_IA(textoBruto) {
+    let raw = String(textoBruto || "").trim();
+    raw = raw.replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/i, "").trim();
 
-    raw = raw.replace(/^```json\s*/i, "").replace(/^```\s*/i, "").replace(/```\s*$/i, "").trim();
     const firstBracket = raw.indexOf("[");
     const firstBrace = raw.indexOf("{");
     if (firstBracket !== -1 && (firstBrace === -1 || firstBracket < firstBrace)) {
@@ -7767,8 +7766,75 @@ REGLAS ESTRICTAS DE FORMATO Y TIEMPO:
       if (lastBrace !== -1) raw = raw.slice(firstBrace, lastBrace + 1);
     }
 
+    // 1. Intento directo
     try {
-      const parsed = JSON.parse(raw);
+      return JSON.parse(raw);
+    } catch (e1) {}
+
+    // 2. Limpieza de comillas tipográficas, saltos de línea literales y comas colgantes
+    let limpio = raw
+      .replace(/[\u201C\u201D\u00AB\u00BB]/g, '"')
+      .replace(/[\u2018\u2019]/g, "'")
+      .replace(/,\s*([}\]])/g, "$1");
+
+    try {
+      return JSON.parse(limpio);
+    } catch (e2) {}
+
+    // 3. Reparación carácter a carácter: escapa comillas dobles internas sin escapar
+    //    y saltos de línea reales dentro de cadenas JSON
+    let out = "";
+    let inString = false;
+    let escaped = false;
+
+    for (let i = 0; i < limpio.length; i++) {
+      const ch = limpio[i];
+      if (escaped) {
+        out += ch;
+        escaped = false;
+        continue;
+      }
+      if (ch === "\\") {
+        out += ch;
+        escaped = true;
+        continue;
+      }
+      if (ch === '"') {
+        if (!inString) {
+          inString = true;
+          out += ch;
+        } else {
+          // Mirar el siguiente carácter no blanco para saber si cierra realmente la propiedad/valor JSON
+          let j = i + 1;
+          while (j < limpio.length && /\s/.test(limpio[j])) j++;
+          const next = limpio[j] || "";
+          if (next === ":" || next === "," || next === "}" || next === "]" || next === "") {
+            inString = false;
+            out += ch;
+          } else {
+            // Comilla interna dentro de un enunciado u opción -> escaparla
+            out += '\\"';
+          }
+        }
+        continue;
+      }
+      if (inString && (ch === "\n" || ch === "\r")) {
+        out += ch === "\n" ? "\\n" : "";
+        continue;
+      }
+      out += ch;
+    }
+
+    out = out.replace(/,\s*([}\]])/g, "$1");
+    return JSON.parse(out);
+  }
+
+  function importarPreguntasDesdeJSON() {
+    let raw = (document.getElementById("iaJsonInput")?.value || "").trim();
+    if (!raw) return alert("⚠️ Pega primero la respuesta JSON devuelta por Gemini o ChatGPT.");
+
+    try {
+      const parsed = repararYParsearJSON_IA(raw);
       const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.preguntas) ? parsed.preguntas : null);
       if (!arr || !arr.length) {
         return alert("⚠️ No se encontró ninguna lista de preguntas en el JSON.");
