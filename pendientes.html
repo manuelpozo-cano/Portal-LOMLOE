@@ -6,6 +6,7 @@
   <title>Gestión de Materias Pendientes - Colegio La Hispanidad</title>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="hispanidad-core.js"></script>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -1094,9 +1095,10 @@
     window._toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
   }
 
-  function detectarDocenteActivo() {
+  async function detectarDocenteActivo() {
     const params = new URLSearchParams(window.location.search);
     const emailParam = (params.get("docente") || "").toLowerCase().trim();
+    const titularParam = (params.get("titular") || "").toLowerCase().trim();
     const emailStorage = (
       localStorage.getItem("sesion_docente_activa") ||
       localStorage.getItem("docente_email_lomloe") ||
@@ -1105,15 +1107,42 @@
     ).toLowerCase().trim();
 
     const emailFinal = emailParam || emailStorage;
+    let claustroCompleto = PROFESORADO_PERFILES;
+
+    if (window.HispanidadCore) {
+      try {
+        await window.HispanidadCore.cargarConfigClaustro(db);
+        claustroCompleto = window.HispanidadCore.obtenerClaustroCompleto();
+      } catch (e) {
+        console.warn("No se pudo cargar config dinámica de claustro:", e);
+      }
+    }
+
     if (emailFinal) {
-      const encontrado = PROFESORADO_PERFILES.find(p => p.email.toLowerCase() === emailFinal);
-      if (encontrado) {
-        perfilActivo = encontrado;
-        localStorage.setItem("sesion_docente_activa", encontrado.email.toLowerCase());
-        localStorage.setItem("sesion_docente_nombre", encontrado.nombre);
-        localStorage.setItem("docente_email_lomloe", encontrado.email.toLowerCase());
-        localStorage.setItem("teacherEmail", encontrado.email.toLowerCase());
-        localStorage.setItem(PERFIL_DOCENTE_KEY, JSON.stringify(encontrado));
+      if (window.HispanidadCore) {
+        const res = window.HispanidadCore.resolverIdentidadDocente(emailFinal, titularParam);
+        if (res && res.perfilEfectivo) {
+          perfilActivo = Object.assign({}, res.perfilEfectivo);
+          if (res.esSustituto) {
+            perfilActivo._esSustituto = true;
+            perfilActivo._nombreReal = res.usuarioReal.nombre;
+            perfilActivo._emailReal = res.usuarioReal.email;
+            perfilActivo._titularEmail = res.perfilEfectivo.email;
+          }
+        }
+      }
+      if (!perfilActivo) {
+        const encontrado = claustroCompleto.find(p => p.email.toLowerCase() === emailFinal);
+        if (encontrado) perfilActivo = encontrado;
+      }
+
+      if (perfilActivo) {
+        const emailGuardar = (perfilActivo._emailReal || perfilActivo.email).toLowerCase();
+        localStorage.setItem("sesion_docente_activa", emailGuardar);
+        localStorage.setItem("sesion_docente_nombre", perfilActivo._nombreReal || perfilActivo.nombre);
+        localStorage.setItem("docente_email_lomloe", emailGuardar);
+        localStorage.setItem("teacherEmail", emailGuardar);
+        localStorage.setItem(PERFIL_DOCENTE_KEY, JSON.stringify(perfilActivo));
       }
     }
 
@@ -1121,10 +1150,12 @@
       document.getElementById("authBanner").style.display = "flex";
       const sel = document.getElementById("selectDocenteFallback");
       sel.innerHTML = `<option value="">-- Elige tu perfil docente --</option>` +
-        PROFESORADO_PERFILES.map(p => `<option value="${p.email}">${p.nombre} (${p.departamento}${p.tutoria ? ' · Tutor/a ' + p.tutoria : ''}${p.rolPT ? ' · PT' : ''})</option>`).join("");
+        claustroCompleto.map(p => `<option value="${p.email}">${p.nombre} (${p.departamento}${p.tutoria ? ' · Tutor/a ' + p.tutoria : ''}${p.rolPT ? ' · PT' : ''})</option>`).join("");
     } else {
       document.getElementById("authBanner").style.display = "none";
-      const q = "?docente=" + encodeURIComponent(perfilActivo.email.toLowerCase());
+      const emailLink = encodeURIComponent((perfilActivo._emailReal || perfilActivo.email).toLowerCase());
+      const titLink = perfilActivo._titularEmail ? "&titular=" + encodeURIComponent(perfilActivo._titularEmail.toLowerCase()) : "";
+      const q = "?docente=" + emailLink + titLink;
       document.getElementById("linkInicio").href = "index.html" + q;
       document.getElementById("linkCuaderno").href = "seguimiento.html" + q;
       document.getElementById("linkEvaluador").href = "evaluador_directo.html" + q;
@@ -1143,7 +1174,11 @@
     box.innerHTML = "";
 
     if (perfilActivo) {
-      box.innerHTML += `<span class="badge badge-user">${perfilActivo.icono} ${perfilActivo.nombre}</span>`;
+      if (perfilActivo._esSustituto) {
+        box.innerHTML += `<span class="badge badge-user">${perfilActivo.icono} ${perfilActivo._nombreReal} <span style="font-weight:500; opacity:0.85;">(Sustituyendo a ${perfilActivo.nombre})</span></span>`;
+      } else {
+        box.innerHTML += `<span class="badge badge-user">${perfilActivo.icono} ${perfilActivo.nombre}</span>`;
+      }
       box.innerHTML += `<span class="badge badge-dept">🏢 Dpto. ${perfilActivo.departamento}</span>`;
       if (perfilActivo.tutoria) {
         box.innerHTML += `<span class="badge badge-tutor">🎓 Tutoría: ${perfilActivo.tutoria} ESO</span>`;
@@ -1788,8 +1823,8 @@
     renderizarLista();
   }
 
-  window.onload = () => {
-    detectarDocenteActivo();
+  window.onload = async () => {
+    await detectarDocenteActivo();
     cargarDatosLocales();
     aplicarParametrosUrlAlumno();
     actualizarOpcionesFiltroMateria();
