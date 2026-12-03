@@ -1058,6 +1058,7 @@
 
   </style>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="hispanidad-core.js"></script>
 </head>
@@ -5388,1004 +5389,903 @@ const ALUMNOS_OFICIALES = {
   ]
 };
 
-  const USUARIOS_CENTRO = {
-  "ana_garrido@colegiolahispanidad.es": {
-    "id": "ana_garrido",
-    "nombre": "Ana Garrido Fargas",
-    "tutoria": null,
-    "asignaturas": [
-      {
-        "id": "1ESO_AB_REL",
-        "label": "Religión 1º A-B",
-        "editable": true,
-        "baseGrupos": [
-          "1ESO_A",
-          "1ESO_B"
-        ],
-        "catCrit": "REL_1"
-      },
-      {
-        "id": "2ESO_AB_REL",
-        "label": "Religión 2º A-B",
-        "editable": true,
-        "baseGrupos": [
-          "2ESO_A",
-          "2ESO_B"
-        ],
-        "catCrit": "REL_2"
-      },
-      {
-        "id": "3ESO_AB_REL",
-        "label": "Religión 3º A-B",
-        "editable": true,
-        "baseGrupos": [
-          "3ESO_A",
-          "3ESO_B"
-        ],
-        "catCrit": "REL_3"
-      },
-      {
-        "id": "4ESO_AB_REL",
-        "label": "Religión 4º A-B",
-        "editable": true,
-        "baseGrupos": [
-          "4ESO_A",
-          "4ESO_B"
-        ],
-        "catCrit": "REL_4"
-      }
-    ]
-  },
-  "ana_palma@colegiolahispanidad.es": {
-    "id": "ana_palma",
-    "nombre": "Ana Mª Palma Morgado",
-    "tutoria": "3ºB",
-    "asignaturas": [
-      {
-        "id": "3ESO_A_MAT",
-        "label": "Matemáticas 3ºA",
-        "editable": false,
-        "baseGrupos": [
-          "3ESO_A"
-        ],
-        "catCrit": "MAT_3"
-      },
-      {
-        "id": "3ESO_B_MAT",
-        "label": "Matemáticas 3ºB",
-        "editable": false,
-        "baseGrupos": [
-          "3ESO_B"
-        ],
-        "catCrit": "MAT_3"
-      },
-      {
-        "id": "4ESO_A_MATB",
-        "label": "Matemáticas B 4ºA",
-        "editable": false,
-        "baseGrupos": [
-          "4ESO_A"
-        ],
-        "catCrit": "MATB_4"
-      },
-      {
-        "id": "4ESO_B_MATA",
-        "label": "Matemáticas A 4ºB",
-        "editable": false,
-        "baseGrupos": [
-          "4ESO_B"
-        ],
-        "catCrit": "MATA_4"
-      }
-    ]
-  },
-  "carmen_gomez@colegiolahispanidad.es": {
-    "id": "carmen_gomez",
-    "nombre": "Carmen Gómez Rodríguez",
-    "tutoria": "4ºA",
-    "asignaturas": [
-      {
-        "id": "3ESO_A_GH",
-        "label": "Geografía e Historia 3ºA",
-        "editable": false,
-        "baseGrupos": [
-          "3ESO_A"
-        ],
-        "catCrit": "GH_3"
-      },
-      {
-        "id": "3ESO_B_GH",
-        "label": "Geografía e Historia 3ºB",
-        "editable": false,
-        "baseGrupos": [
-          "3ESO_B"
-        ],
-        "catCrit": "GH_3"
-      },
-      {
-        "id": "4ESO_A_GH",
-        "label": "Geografía e Historia 4ºA",
-        "editable": false,
-        "baseGrupos": [
-          "4ESO_A"
-        ],
-        "catCrit": "GH_4"
-      },
-      {
-        "id": "4ESO_B_GH",
-        "label": "Geografía e Historia 4ºB",
-        "editable": false,
-        "baseGrupos": [
-          "4ESO_B"
-        ],
-        "catCrit": "GH_4"
-      },
-      {
-        "id": "4ESO_AB_ECO",
-        "label": "Economía 4º A-B",
-        "editable": true,
-        "baseGrupos": [
-          "4ESO_A",
-          "4ESO_B"
-        ],
-        "catCrit": "ECO_4"
-      }
-    ]
-  },
-  "cristina_baez@colegiolahispanidad.es": {
-    "id": "cristina_baez",
-    "nombre": "Cristina Báez Garrido",
-    "tutoria": null,
-    "asignaturas": [
-      {
-        "id": "3ESO_AB_LCL_APOYO",
-        "label": "Lengua 3º A-B (Apoyo)",
-        "editable": true,
-        "baseGrupos": [
-          "3ESO_A",
-          "3ESO_B"
-        ],
-        "catCrit": "LCL_3"
-      },
-      {
-        "id": "3ESO_AB_MAT_APOYO",
-        "label": "Matemáticas 3º A-B (Apoyo)",
-        "editable": true,
-        "baseGrupos": [
-          "3ESO_A",
-          "3ESO_B"
-        ],
-        "catCrit": "MAT_3"
-      },
-      {
-        "id": "4ESO_B_LCL_APOYO",
-        "label": "Lengua 4ºB (Apoyo)",
-        "editable": true,
-        "baseGrupos": [
-          "4ESO_B"
-        ],
-        "catCrit": "LCL_4"
-      },
-      {
-        "id": "4ESO_B_MATA_APOYO",
-        "label": "Matemáticas A 4ºB (Apoyo)",
-        "editable": true,
-        "baseGrupos": [
-          "4ESO_B"
-        ],
-        "catCrit": "MATA_4"
-      }
-    ]
-  },
-  "francisco_marquez@colegiolahispanidad.es": {
-    "id": "francisco_marquez",
-    "nombre": "Francisco Márquez Arroyo",
-    "tutoria": null,
-    "asignaturas": [
-      {
-        "id": "1ESO_A_ING",
-        "label": "Inglés 1ºA",
-        "editable": false,
-        "baseGrupos": [
-          "1ESO_A"
-        ],
-        "catCrit": "ING_1"
-      },
-      {
-        "id": "1ESO_B_ING",
-        "label": "Inglés 1ºB",
-        "editable": false,
-        "baseGrupos": [
-          "1ESO_B"
-        ],
-        "catCrit": "ING_1"
-      },
-      {
-        "id": "3ESO_A_ING",
-        "label": "Inglés 3ºA",
-        "editable": false,
-        "baseGrupos": [
-          "3ESO_A"
-        ],
-        "catCrit": "ING_3"
-      },
-      {
-        "id": "3ESO_B_ING",
-        "label": "Inglés 3ºB",
-        "editable": false,
-        "baseGrupos": [
-          "3ESO_B"
-        ],
-        "catCrit": "ING_3"
-      },
-      {
-        "id": "1ESO_AB_ATEDU",
-        "label": "Atención Educativa 1º A-B",
-        "editable": true,
-        "baseGrupos": [
-          "1ESO_A",
-          "1ESO_B"
-        ],
-        "catCrit": "ATEDU_1"
-      },
-      {
-        "id": "2ESO_AB_ATEDU",
-        "label": "Atención Educativa 2º A-B",
-        "editable": true,
-        "baseGrupos": [
-          "2ESO_A",
-          "2ESO_B"
-        ],
-        "catCrit": "ATEDU_2"
-      }
-    ]
-  },
-  "isabel_manga@colegiolahispanidad.es": {
-    "id": "isabel_manga",
-    "nombre": "Isabel Manga Gómez",
-    "tutoria": null,
-    "asignaturas": [
-      {
-        "id": "2ESO_A_ING",
-        "label": "Inglés 2ºA",
-        "editable": false,
-        "baseGrupos": [
-          "2ESO_A"
-        ],
-        "catCrit": "ING_2"
-      },
-      {
-        "id": "2ESO_B_ING",
-        "label": "Inglés 2ºB",
-        "editable": false,
-        "baseGrupos": [
-          "2ESO_B"
-        ],
-        "catCrit": "ING_2"
-      },
-      {
-        "id": "4ESO_A_ING",
-        "label": "Inglés 4ºA",
-        "editable": false,
-        "baseGrupos": [
-          "4ESO_A"
-        ],
-        "catCrit": "ING_4"
-      },
-      {
-        "id": "4ESO_B_ING",
-        "label": "Inglés 4ºB",
-        "editable": false,
-        "baseGrupos": [
-          "4ESO_B"
-        ],
-        "catCrit": "ING_4"
-      }
-    ]
-  },
-  "isabel_riquelme@colegiolahispanidad.es": {
-    "id": "isabel_riquelme",
-    "nombre": "Isabel Riquelme Llompart",
-    "tutoria": "3ºA",
-    "asignaturas": [
-      {
-        "id": "3ESO_A_LCL",
-        "label": "Lengua 3ºA",
-        "editable": false,
-        "baseGrupos": [
-          "3ESO_A"
-        ],
-        "catCrit": "LCL_3"
-      },
-      {
-        "id": "3ESO_B_LCL",
-        "label": "Lengua 3ºB",
-        "editable": false,
-        "baseGrupos": [
-          "3ESO_B"
-        ],
-        "catCrit": "LCL_3"
-      },
-      {
-        "id": "4ESO_A_LCL",
-        "label": "Lengua 4ºA",
-        "editable": false,
-        "baseGrupos": [
-          "4ESO_A"
-        ],
-        "catCrit": "LCL_4"
-      },
-      {
-        "id": "4ESO_B_LCL",
-        "label": "Lengua 4ºB",
-        "editable": false,
-        "baseGrupos": [
-          "4ESO_B"
-        ],
-        "catCrit": "LCL_4"
-      },
-      {
-        "id": "3ESO_AB_ATEDU",
-        "label": "Atención Educativa 3º A-B",
-        "editable": true,
-        "baseGrupos": [
-          "3ESO_A",
-          "3ESO_B"
-        ],
-        "catCrit": "ATEDU_3"
-      },
-      {
-        "id": "4ESO_AB_ATEDU",
-        "label": "Atención Educativa 4º A-B",
-        "editable": true,
-        "baseGrupos": [
-          "4ESO_A",
-          "4ESO_B"
-        ],
-        "catCrit": "ATEDU_4"
-      }
-    ]
-  },
-  "leandro_flores@colegiolahispanidad.es": {
-    "id": "leandro_flores",
-    "nombre": "Leandro Flores Pérez",
-    "tutoria": "1ºA",
-    "asignaturas": [
-      {
-        "id": "1ESO_A_EF",
-        "label": "Educación Física 1ºA",
-        "editable": false,
-        "baseGrupos": [
-          "1ESO_A"
-        ],
-        "catCrit": "EF_1"
-      },
-      {
-        "id": "1ESO_B_EF",
-        "label": "Educación Física 1ºB",
-        "editable": false,
-        "baseGrupos": [
-          "1ESO_B"
-        ],
-        "catCrit": "EF_1"
-      },
-      {
-        "id": "2ESO_A_EF",
-        "label": "Educación Física 2ºA",
-        "editable": false,
-        "baseGrupos": [
-          "2ESO_A"
-        ],
-        "catCrit": "EF_2"
-      },
-      {
-        "id": "2ESO_B_EF",
-        "label": "Educación Física 2ºB",
-        "editable": false,
-        "baseGrupos": [
-          "2ESO_B"
-        ],
-        "catCrit": "EF_2"
-      },
-      {
-        "id": "3ESO_A_EF",
-        "label": "Educación Física 3ºA",
-        "editable": false,
-        "baseGrupos": [
-          "3ESO_A"
-        ],
-        "catCrit": "EF_3"
-      },
-      {
-        "id": "3ESO_B_EF",
-        "label": "Educación Física 3ºB",
-        "editable": false,
-        "baseGrupos": [
-          "3ESO_B"
-        ],
-        "catCrit": "EF_3"
-      },
-      {
-        "id": "4ESO_A_EF",
-        "label": "Educación Física 4ºA",
-        "editable": false,
-        "baseGrupos": [
-          "4ESO_A"
-        ],
-        "catCrit": "EF_4"
-      },
-      {
-        "id": "4ESO_B_EF",
-        "label": "Educación Física 4ºB",
-        "editable": false,
-        "baseGrupos": [
-          "4ESO_B"
-        ],
-        "catCrit": "EF_4"
-      }
-    ]
-  },
-  "lidia_calvo@colegiolahispanidad.es": {
-    "id": "lidia_calvo",
-    "nombre": "Lidia Calvo Lagares",
-    "tutoria": null,
-    "asignaturas": [
-      {
-        "id": "1ESO_A_EPVA",
-        "label": "Plástica 1ºA",
-        "editable": false,
-        "baseGrupos": [
-          "1ESO_A"
-        ],
-        "catCrit": "EPVA_1"
-      },
-      {
-        "id": "1ESO_B_EPVA",
-        "label": "Plástica 1ºB",
-        "editable": false,
-        "baseGrupos": [
-          "1ESO_B"
-        ],
-        "catCrit": "EPVA_1"
-      },
-      {
-        "id": "3ESO_A_EPVA",
-        "label": "Plástica 3ºA",
-        "editable": false,
-        "baseGrupos": [
-          "3ESO_A"
-        ],
-        "catCrit": "EPVA_3"
-      },
-      {
-        "id": "3ESO_B_EPVA",
-        "label": "Plástica 3ºB",
-        "editable": false,
-        "baseGrupos": [
-          "3ESO_B"
-        ],
-        "catCrit": "EPVA_3"
-      }
-    ]
-  },
-  "lorena_quintero@colegiolahispanidad.es": {
-    "id": "lorena_quintero",
-    "nombre": "Lorena Quintero Domínguez",
-    "tutoria": null,
-    "asignaturas": [
-      {
-        "id": "1ESO_A_MUS",
-        "label": "Música 1ºA",
-        "editable": false,
-        "baseGrupos": [
-          "1ESO_A"
-        ],
-        "catCrit": "MUS_1"
-      },
-      {
-        "id": "1ESO_B_MUS",
-        "label": "Música 1ºB",
-        "editable": false,
-        "baseGrupos": [
-          "1ESO_B"
-        ],
-        "catCrit": "MUS_1"
-      },
-      {
-        "id": "2ESO_A_MUS",
-        "label": "Música 2ºA",
-        "editable": false,
-        "baseGrupos": [
-          "2ESO_A"
-        ],
-        "catCrit": "MUS_2"
-      },
-      {
-        "id": "2ESO_B_MUS",
-        "label": "Música 2ºB",
-        "editable": false,
-        "baseGrupos": [
-          "2ESO_B"
-        ],
-        "catCrit": "MUS_2"
-      }
-    ]
-  },
-  "mpozo@colegiolahispanidad.es": {
-    "id": "manuel_pozo",
-    "nombre": "Manuel Pozo Cano",
-    "tutoria": "4ºB",
-    "asignaturas": [
-      {
-        "id": "2ESO_A_TYD",
-        "label": "Tecnología y Digitalización 2ºA",
-        "editable": false,
-        "baseGrupos": [
-          "2ESO_A"
-        ],
-        "catCrit": "TYD_2"
-      },
-      {
-        "id": "2ESO_B_TYD",
-        "label": "Tecnología y Digitalización 2ºB",
-        "editable": false,
-        "baseGrupos": [
-          "2ESO_B"
-        ],
-        "catCrit": "TYD_2"
-      },
-      {
-        "id": "3ESO_A_TYD",
-        "label": "Tecnología y Digitalización 3ºA",
-        "editable": false,
-        "baseGrupos": [
-          "3ESO_A"
-        ],
-        "catCrit": "TYD_3"
-      },
-      {
-        "id": "3ESO_B_TYD",
-        "label": "Tecnología y Digitalización 3ºB",
-        "editable": false,
-        "baseGrupos": [
-          "3ESO_B"
-        ],
-        "catCrit": "TYD_3"
-      },
-      {
-        "id": "4ESO_A_DIG",
-        "label": "Digitalización 4ºA",
-        "editable": false,
-        "baseGrupos": [
-          "4ESO_A"
-        ],
-        "catCrit": "DIG_4"
-      },
-      {
-        "id": "4ESO_B_DIG",
-        "label": "Digitalización 4ºB",
-        "editable": false,
-        "baseGrupos": [
-          "4ESO_B"
-        ],
-        "catCrit": "DIG_4"
-      }
-    ]
-  },
-  "marta_garcia@colegiolahispanidad.es": {
-    "id": "marta_garcia",
-    "nombre": "Marta García Valle",
-    "tutoria": null,
-    "asignaturas": [
-      {
-        "id": "1ESO_A_ORA",
-        "label": "Oratoria 1ºA",
-        "editable": false,
-        "baseGrupos": [
-          "1ESO_A"
-        ],
-        "catCrit": "ORA_1"
-      },
-      {
-        "id": "1ESO_B_ORA",
-        "label": "Oratoria 1ºB",
-        "editable": false,
-        "baseGrupos": [
-          "1ESO_B"
-        ],
-        "catCrit": "ORA_1"
-      },
-      {
-        "id": "2ESO_A_LCL",
-        "label": "Lengua 2ºA",
-        "editable": false,
-        "baseGrupos": [
-          "2ESO_A"
-        ],
-        "catCrit": "LCL_2"
-      },
-      {
-        "id": "2ESO_A_VAL",
-        "label": "Valores 2ºA",
-        "editable": false,
-        "baseGrupos": [
-          "2ESO_A"
-        ],
-        "catCrit": "VAL_2"
-      },
-      {
-        "id": "2ESO_A_ORA",
-        "label": "Oratoria 2ºA",
-        "editable": false,
-        "baseGrupos": [
-          "2ESO_A"
-        ],
-        "catCrit": "ORA_2"
-      },
-      {
-        "id": "2ESO_B_VAL",
-        "label": "Valores 2ºB",
-        "editable": false,
-        "baseGrupos": [
-          "2ESO_B"
-        ],
-        "catCrit": "VAL_2"
-      },
-      {
-        "id": "2ESO_B_ORA",
-        "label": "Oratoria 2ºB",
-        "editable": false,
-        "baseGrupos": [
-          "2ESO_B"
-        ],
-        "catCrit": "ORA_2"
-      },
-      {
-        "id": "3ESO_A_IAE",
-        "label": "Iniciación Act. Emp. 3ºA",
-        "editable": false,
-        "baseGrupos": [
-          "3ESO_A"
-        ],
-        "catCrit": "IAE_3"
-      },
-      {
-        "id": "3ESO_B_IAE",
-        "label": "Iniciación Act. Emp. 3ºB",
-        "editable": false,
-        "baseGrupos": [
-          "3ESO_B"
-        ],
-        "catCrit": "IAE_3"
-      }
-    ]
-  },
-  "eugenia_beltran@colegiolahispanidad.es": {
-    "id": "eugenia_beltran",
-    "nombre": "Mª Eugenia Beltrán Becerril",
-    "tutoria": "2ºB",
-    "asignaturas": [
-      {
-        "id": "1ESO_A_BG",
-        "label": "Biología y Geología 1ºA",
-        "editable": false,
-        "baseGrupos": [
-          "1ESO_A"
-        ],
-        "catCrit": "BG_1"
-      },
-      {
-        "id": "1ESO_B_BG",
-        "label": "Biología y Geología 1ºB",
-        "editable": false,
-        "baseGrupos": [
-          "1ESO_B"
-        ],
-        "catCrit": "BG_1"
-      },
-      {
-        "id": "2ESO_A_FQ",
-        "label": "Física y Química 2ºA",
-        "editable": false,
-        "baseGrupos": [
-          "2ESO_A"
-        ],
-        "catCrit": "FQ_2"
-      },
-      {
-        "id": "2ESO_B_FQ",
-        "label": "Física y Química 2ºB",
-        "editable": false,
-        "baseGrupos": [
-          "2ESO_B"
-        ],
-        "catCrit": "FQ_2"
-      },
-      {
-        "id": "2ESO_B_LCL",
-        "label": "Lengua 2ºB",
-        "editable": false,
-        "baseGrupos": [
-          "2ESO_B"
-        ],
-        "catCrit": "LCL_2"
-      },
-      {
-        "id": "3ESO_A_BG",
-        "label": "Biología y Geología 3ºA",
-        "editable": false,
-        "baseGrupos": [
-          "3ESO_A"
-        ],
-        "catCrit": "BG_3"
-      },
-      {
-        "id": "3ESO_B_BG",
-        "label": "Biología y Geología 3ºB",
-        "editable": false,
-        "baseGrupos": [
-          "3ESO_B"
-        ],
-        "catCrit": "BG_3"
-      }
-    ]
-  },
-  "pedro_oliveira@colegiolahispanidad.es": {
-    "id": "pedro_oliveira",
-    "nombre": "Pedro Oliveira Asensi",
-    "tutoria": null,
-    "asignaturas": [
-      {
-        "id": "3ESO_A_FQ",
-        "label": "Física y Química 3ºA",
-        "editable": false,
-        "baseGrupos": [
-          "3ESO_A"
-        ],
-        "catCrit": "FQ_3"
-      },
-      {
-        "id": "3ESO_B_FQ",
-        "label": "Física y Química 3ºB",
-        "editable": false,
-        "baseGrupos": [
-          "3ESO_B"
-        ],
-        "catCrit": "FQ_3"
-      },
-      {
-        "id": "4ESO_A_BG",
-        "label": "Biología y Geología 4ºA",
-        "editable": false,
-        "baseGrupos": [
-          "4ESO_A"
-        ],
-        "catCrit": "BG_4"
-      },
-      {
-        "id": "4ESO_B_BG",
-        "label": "Biología y Geología 4ºB",
-        "editable": false,
-        "baseGrupos": [
-          "4ESO_B"
-        ],
-        "catCrit": "BG_4"
-      },
-      {
-        "id": "4ESO_AB_FQ",
-        "label": "Física y Química 4º A-B",
-        "editable": true,
-        "baseGrupos": [
-          "4ESO_A",
-          "4ESO_B"
-        ],
-        "catCrit": "FQ_4"
-      }
-    ]
-  },
-  "ramon_calles@colegiolahispanidad.es": {
-    "id": "ramon_calles",
-    "nombre": "Ramón Calles Rodríguez",
-    "tutoria": "2ºA",
-    "asignaturas": [
-      {
-        "id": "1ESO_A_MAT",
-        "label": "Matemáticas 1ºA",
-        "editable": false,
-        "baseGrupos": [
-          "1ESO_A"
-        ],
-        "catCrit": "MAT_1"
-      },
-      {
-        "id": "1ESO_B_MAT",
-        "label": "Matemáticas 1ºB",
-        "editable": false,
-        "baseGrupos": [
-          "1ESO_B"
-        ],
-        "catCrit": "MAT_1"
-      },
-      {
-        "id": "2ESO_A_MAT",
-        "label": "Matemáticas 2ºA",
-        "editable": false,
-        "baseGrupos": [
-          "2ESO_A"
-        ],
-        "catCrit": "MAT_2"
-      },
-      {
-        "id": "2ESO_B_MAT",
-        "label": "Matemáticas 2ºB",
-        "editable": false,
-        "baseGrupos": [
-          "2ESO_B"
-        ],
-        "catCrit": "MAT_2"
-      }
-    ]
-  },
-  "rocio_arias@colegiolahispanidad.es": {
-    "id": "rocio_arias",
-    "nombre": "Rocío Arias Márquez",
-    "tutoria": "1ºB",
-    "asignaturas": [
-      {
-        "id": "1ESO_A_LCL",
-        "label": "Lengua 1ºA",
-        "editable": false,
-        "baseGrupos": [
-          "1ESO_A"
-        ],
-        "catCrit": "LCL_1"
-      },
-      {
-        "id": "1ESO_A_FRA",
-        "label": "Francés 1ºA",
-        "editable": false,
-        "baseGrupos": [
-          "1ESO_A"
-        ],
-        "catCrit": "FRA_1"
-      },
-      {
-        "id": "1ESO_B_LCL",
-        "label": "Lengua 1ºB",
-        "editable": false,
-        "baseGrupos": [
-          "1ESO_B"
-        ],
-        "catCrit": "LCL_1"
-      },
-      {
-        "id": "1ESO_B_FRA",
-        "label": "Francés 1ºB",
-        "editable": false,
-        "baseGrupos": [
-          "1ESO_B"
-        ],
-        "catCrit": "FRA_1"
-      },
-      {
-        "id": "2ESO_B_LCL",
-        "label": "Lengua 2ºB",
-        "editable": false,
-        "baseGrupos": [
-          "2ESO_B"
-        ],
-        "catCrit": "LCL_2"
-      }
-    ]
-  },
-  "rosario_dominguez@colegiolahispanidad.es": {
-    "id": "rosario_dominguez",
-    "nombre": "Rosario Domínguez Díaz",
-    "tutoria": null,
-    "asignaturas": [
-      {
-        "id": "1ESO_A_GH",
-        "label": "Geografía e Historia 1ºA",
-        "editable": false,
-        "baseGrupos": [
-          "1ESO_A"
-        ],
-        "catCrit": "GH_1"
-      },
-      {
-        "id": "1ESO_B_GH",
-        "label": "Geografía e Historia 1ºB",
-        "editable": false,
-        "baseGrupos": [
-          "1ESO_B"
-        ],
-        "catCrit": "GH_1"
-      },
-      {
-        "id": "2ESO_A_GH",
-        "label": "Geografía e Historia 2ºA",
-        "editable": false,
-        "baseGrupos": [
-          "2ESO_A"
-        ],
-        "catCrit": "GH_2"
-      },
-      {
-        "id": "2ESO_B_GH",
-        "label": "Geografía e Historia 2ºB",
-        "editable": false,
-        "baseGrupos": [
-          "2ESO_B"
-        ],
-        "catCrit": "GH_2"
-      },
-      {
-        "id": "4ESO_AB_ACC",
-        "label": "Cultura Clásica 4º A-B",
-        "editable": true,
-        "baseGrupos": [
-          "4ESO_A",
-          "4ESO_B"
-        ],
-        "catCrit": "ACC_4"
-      }
-    ]
-  },
-  "veronica_moreno@colegiolahispanidad.es": {
-    "id": "veronica_moreno",
-    "nombre": "Verónica Moreno Rodríguez",
-    "tutoria": null,
-    "asignaturas": [
-      {
-        "id": "APOYO_1_2_ESO",
-        "label": "Apoyo 1º y 2º ESO",
-        "editable": true,
-        "baseGrupos": [
-          "1ESO_A",
-          "1ESO_B",
-          "2ESO_A",
-          "2ESO_B"
-        ],
-        "catCrit": "COMP_APOYO"
-      },
-      {
-        "id": "APOYO_3_4_ESO",
-        "label": "Apoyo 3º y 4º ESO",
-        "editable": true,
-        "baseGrupos": [
-          "3ESO_A",
-          "3ESO_B",
-          "4ESO_A",
-          "4ESO_B"
-        ],
-        "catCrit": "COMP_APOYO"
-      }
-    ]
-  }
+  const ASIGNATURAS_DOCENTES_CENTRO = {
+  "ana_garrido@colegiolahispanidad.es": [
+    {
+      "id": "1ESO_AB_REL",
+      "label": "Religión 1º A-B",
+      "editable": true,
+      "baseGrupos": [
+        "1ESO_A",
+        "1ESO_B"
+      ],
+      "catCrit": "REL_1"
+    },
+    {
+      "id": "2ESO_AB_REL",
+      "label": "Religión 2º A-B",
+      "editable": true,
+      "baseGrupos": [
+        "2ESO_A",
+        "2ESO_B"
+      ],
+      "catCrit": "REL_2"
+    },
+    {
+      "id": "3ESO_AB_REL",
+      "label": "Religión 3º A-B",
+      "editable": true,
+      "baseGrupos": [
+        "3ESO_A",
+        "3ESO_B"
+      ],
+      "catCrit": "REL_3"
+    },
+    {
+      "id": "4ESO_AB_REL",
+      "label": "Religión 4º A-B",
+      "editable": true,
+      "baseGrupos": [
+        "4ESO_A",
+        "4ESO_B"
+      ],
+      "catCrit": "REL_4"
+    }
+  ],
+  "ana_palma@colegiolahispanidad.es": [
+    {
+      "id": "3ESO_A_MAT",
+      "label": "Matemáticas 3ºA",
+      "editable": false,
+      "baseGrupos": [
+        "3ESO_A"
+      ],
+      "catCrit": "MAT_3"
+    },
+    {
+      "id": "3ESO_B_MAT",
+      "label": "Matemáticas 3ºB",
+      "editable": false,
+      "baseGrupos": [
+        "3ESO_B"
+      ],
+      "catCrit": "MAT_3"
+    },
+    {
+      "id": "4ESO_A_MATB",
+      "label": "Matemáticas B 4ºA",
+      "editable": false,
+      "baseGrupos": [
+        "4ESO_A"
+      ],
+      "catCrit": "MATB_4"
+    },
+    {
+      "id": "4ESO_B_MATA",
+      "label": "Matemáticas A 4ºB",
+      "editable": false,
+      "baseGrupos": [
+        "4ESO_B"
+      ],
+      "catCrit": "MATA_4"
+    }
+  ],
+  "carmen_gomez@colegiolahispanidad.es": [
+    {
+      "id": "3ESO_A_GH",
+      "label": "Geografía e Historia 3ºA",
+      "editable": false,
+      "baseGrupos": [
+        "3ESO_A"
+      ],
+      "catCrit": "GH_3"
+    },
+    {
+      "id": "3ESO_B_GH",
+      "label": "Geografía e Historia 3ºB",
+      "editable": false,
+      "baseGrupos": [
+        "3ESO_B"
+      ],
+      "catCrit": "GH_3"
+    },
+    {
+      "id": "4ESO_A_GH",
+      "label": "Geografía e Historia 4ºA",
+      "editable": false,
+      "baseGrupos": [
+        "4ESO_A"
+      ],
+      "catCrit": "GH_4"
+    },
+    {
+      "id": "4ESO_B_GH",
+      "label": "Geografía e Historia 4ºB",
+      "editable": false,
+      "baseGrupos": [
+        "4ESO_B"
+      ],
+      "catCrit": "GH_4"
+    },
+    {
+      "id": "4ESO_AB_ECO",
+      "label": "Economía 4º A-B",
+      "editable": true,
+      "baseGrupos": [
+        "4ESO_A",
+        "4ESO_B"
+      ],
+      "catCrit": "ECO_4"
+    }
+  ],
+  "cristina_baez@colegiolahispanidad.es": [
+    {
+      "id": "3ESO_AB_LCL_APOYO",
+      "label": "Lengua 3º A-B (Apoyo)",
+      "editable": true,
+      "baseGrupos": [
+        "3ESO_A",
+        "3ESO_B"
+      ],
+      "catCrit": "LCL_3"
+    },
+    {
+      "id": "3ESO_AB_MAT_APOYO",
+      "label": "Matemáticas 3º A-B (Apoyo)",
+      "editable": true,
+      "baseGrupos": [
+        "3ESO_A",
+        "3ESO_B"
+      ],
+      "catCrit": "MAT_3"
+    },
+    {
+      "id": "4ESO_B_LCL_APOYO",
+      "label": "Lengua 4ºB (Apoyo)",
+      "editable": true,
+      "baseGrupos": [
+        "4ESO_B"
+      ],
+      "catCrit": "LCL_4"
+    },
+    {
+      "id": "4ESO_B_MATA_APOYO",
+      "label": "Matemáticas A 4ºB (Apoyo)",
+      "editable": true,
+      "baseGrupos": [
+        "4ESO_B"
+      ],
+      "catCrit": "MATA_4"
+    }
+  ],
+  "francisco_marquez@colegiolahispanidad.es": [
+    {
+      "id": "1ESO_A_ING",
+      "label": "Inglés 1ºA",
+      "editable": false,
+      "baseGrupos": [
+        "1ESO_A"
+      ],
+      "catCrit": "ING_1"
+    },
+    {
+      "id": "1ESO_B_ING",
+      "label": "Inglés 1ºB",
+      "editable": false,
+      "baseGrupos": [
+        "1ESO_B"
+      ],
+      "catCrit": "ING_1"
+    },
+    {
+      "id": "3ESO_A_ING",
+      "label": "Inglés 3ºA",
+      "editable": false,
+      "baseGrupos": [
+        "3ESO_A"
+      ],
+      "catCrit": "ING_3"
+    },
+    {
+      "id": "3ESO_B_ING",
+      "label": "Inglés 3ºB",
+      "editable": false,
+      "baseGrupos": [
+        "3ESO_B"
+      ],
+      "catCrit": "ING_3"
+    },
+    {
+      "id": "1ESO_AB_ATEDU",
+      "label": "Atención Educativa 1º A-B",
+      "editable": true,
+      "baseGrupos": [
+        "1ESO_A",
+        "1ESO_B"
+      ],
+      "catCrit": "ATEDU_1"
+    },
+    {
+      "id": "2ESO_AB_ATEDU",
+      "label": "Atención Educativa 2º A-B",
+      "editable": true,
+      "baseGrupos": [
+        "2ESO_A",
+        "2ESO_B"
+      ],
+      "catCrit": "ATEDU_2"
+    }
+  ],
+  "isabel_manga@colegiolahispanidad.es": [
+    {
+      "id": "2ESO_A_ING",
+      "label": "Inglés 2ºA",
+      "editable": false,
+      "baseGrupos": [
+        "2ESO_A"
+      ],
+      "catCrit": "ING_2"
+    },
+    {
+      "id": "2ESO_B_ING",
+      "label": "Inglés 2ºB",
+      "editable": false,
+      "baseGrupos": [
+        "2ESO_B"
+      ],
+      "catCrit": "ING_2"
+    },
+    {
+      "id": "4ESO_A_ING",
+      "label": "Inglés 4ºA",
+      "editable": false,
+      "baseGrupos": [
+        "4ESO_A"
+      ],
+      "catCrit": "ING_4"
+    },
+    {
+      "id": "4ESO_B_ING",
+      "label": "Inglés 4ºB",
+      "editable": false,
+      "baseGrupos": [
+        "4ESO_B"
+      ],
+      "catCrit": "ING_4"
+    }
+  ],
+  "isabel_riquelme@colegiolahispanidad.es": [
+    {
+      "id": "3ESO_A_LCL",
+      "label": "Lengua 3ºA",
+      "editable": false,
+      "baseGrupos": [
+        "3ESO_A"
+      ],
+      "catCrit": "LCL_3"
+    },
+    {
+      "id": "3ESO_B_LCL",
+      "label": "Lengua 3ºB",
+      "editable": false,
+      "baseGrupos": [
+        "3ESO_B"
+      ],
+      "catCrit": "LCL_3"
+    },
+    {
+      "id": "4ESO_A_LCL",
+      "label": "Lengua 4ºA",
+      "editable": false,
+      "baseGrupos": [
+        "4ESO_A"
+      ],
+      "catCrit": "LCL_4"
+    },
+    {
+      "id": "4ESO_B_LCL",
+      "label": "Lengua 4ºB",
+      "editable": false,
+      "baseGrupos": [
+        "4ESO_B"
+      ],
+      "catCrit": "LCL_4"
+    },
+    {
+      "id": "3ESO_AB_ATEDU",
+      "label": "Atención Educativa 3º A-B",
+      "editable": true,
+      "baseGrupos": [
+        "3ESO_A",
+        "3ESO_B"
+      ],
+      "catCrit": "ATEDU_3"
+    },
+    {
+      "id": "4ESO_AB_ATEDU",
+      "label": "Atención Educativa 4º A-B",
+      "editable": true,
+      "baseGrupos": [
+        "4ESO_A",
+        "4ESO_B"
+      ],
+      "catCrit": "ATEDU_4"
+    }
+  ],
+  "leandro_flores@colegiolahispanidad.es": [
+    {
+      "id": "1ESO_A_EF",
+      "label": "Educación Física 1ºA",
+      "editable": false,
+      "baseGrupos": [
+        "1ESO_A"
+      ],
+      "catCrit": "EF_1"
+    },
+    {
+      "id": "1ESO_B_EF",
+      "label": "Educación Física 1ºB",
+      "editable": false,
+      "baseGrupos": [
+        "1ESO_B"
+      ],
+      "catCrit": "EF_1"
+    },
+    {
+      "id": "2ESO_A_EF",
+      "label": "Educación Física 2ºA",
+      "editable": false,
+      "baseGrupos": [
+        "2ESO_A"
+      ],
+      "catCrit": "EF_2"
+    },
+    {
+      "id": "2ESO_B_EF",
+      "label": "Educación Física 2ºB",
+      "editable": false,
+      "baseGrupos": [
+        "2ESO_B"
+      ],
+      "catCrit": "EF_2"
+    },
+    {
+      "id": "3ESO_A_EF",
+      "label": "Educación Física 3ºA",
+      "editable": false,
+      "baseGrupos": [
+        "3ESO_A"
+      ],
+      "catCrit": "EF_3"
+    },
+    {
+      "id": "3ESO_B_EF",
+      "label": "Educación Física 3ºB",
+      "editable": false,
+      "baseGrupos": [
+        "3ESO_B"
+      ],
+      "catCrit": "EF_3"
+    },
+    {
+      "id": "4ESO_A_EF",
+      "label": "Educación Física 4ºA",
+      "editable": false,
+      "baseGrupos": [
+        "4ESO_A"
+      ],
+      "catCrit": "EF_4"
+    },
+    {
+      "id": "4ESO_B_EF",
+      "label": "Educación Física 4ºB",
+      "editable": false,
+      "baseGrupos": [
+        "4ESO_B"
+      ],
+      "catCrit": "EF_4"
+    }
+  ],
+  "lidia_calvo@colegiolahispanidad.es": [
+    {
+      "id": "1ESO_A_EPVA",
+      "label": "Plástica 1ºA",
+      "editable": false,
+      "baseGrupos": [
+        "1ESO_A"
+      ],
+      "catCrit": "EPVA_1"
+    },
+    {
+      "id": "1ESO_B_EPVA",
+      "label": "Plástica 1ºB",
+      "editable": false,
+      "baseGrupos": [
+        "1ESO_B"
+      ],
+      "catCrit": "EPVA_1"
+    },
+    {
+      "id": "3ESO_A_EPVA",
+      "label": "Plástica 3ºA",
+      "editable": false,
+      "baseGrupos": [
+        "3ESO_A"
+      ],
+      "catCrit": "EPVA_3"
+    },
+    {
+      "id": "3ESO_B_EPVA",
+      "label": "Plástica 3ºB",
+      "editable": false,
+      "baseGrupos": [
+        "3ESO_B"
+      ],
+      "catCrit": "EPVA_3"
+    }
+  ],
+  "lorena_quintero@colegiolahispanidad.es": [
+    {
+      "id": "1ESO_A_MUS",
+      "label": "Música 1ºA",
+      "editable": false,
+      "baseGrupos": [
+        "1ESO_A"
+      ],
+      "catCrit": "MUS_1"
+    },
+    {
+      "id": "1ESO_B_MUS",
+      "label": "Música 1ºB",
+      "editable": false,
+      "baseGrupos": [
+        "1ESO_B"
+      ],
+      "catCrit": "MUS_1"
+    },
+    {
+      "id": "2ESO_A_MUS",
+      "label": "Música 2ºA",
+      "editable": false,
+      "baseGrupos": [
+        "2ESO_A"
+      ],
+      "catCrit": "MUS_2"
+    },
+    {
+      "id": "2ESO_B_MUS",
+      "label": "Música 2ºB",
+      "editable": false,
+      "baseGrupos": [
+        "2ESO_B"
+      ],
+      "catCrit": "MUS_2"
+    }
+  ],
+  "mpozo@colegiolahispanidad.es": [
+    {
+      "id": "2ESO_A_TYD",
+      "label": "Tecnología y Digitalización 2ºA",
+      "editable": false,
+      "baseGrupos": [
+        "2ESO_A"
+      ],
+      "catCrit": "TYD_2"
+    },
+    {
+      "id": "2ESO_B_TYD",
+      "label": "Tecnología y Digitalización 2ºB",
+      "editable": false,
+      "baseGrupos": [
+        "2ESO_B"
+      ],
+      "catCrit": "TYD_2"
+    },
+    {
+      "id": "3ESO_A_TYD",
+      "label": "Tecnología y Digitalización 3ºA",
+      "editable": false,
+      "baseGrupos": [
+        "3ESO_A"
+      ],
+      "catCrit": "TYD_3"
+    },
+    {
+      "id": "3ESO_B_TYD",
+      "label": "Tecnología y Digitalización 3ºB",
+      "editable": false,
+      "baseGrupos": [
+        "3ESO_B"
+      ],
+      "catCrit": "TYD_3"
+    },
+    {
+      "id": "4ESO_A_DIG",
+      "label": "Digitalización 4ºA",
+      "editable": false,
+      "baseGrupos": [
+        "4ESO_A"
+      ],
+      "catCrit": "DIG_4"
+    },
+    {
+      "id": "4ESO_B_DIG",
+      "label": "Digitalización 4ºB",
+      "editable": false,
+      "baseGrupos": [
+        "4ESO_B"
+      ],
+      "catCrit": "DIG_4"
+    }
+  ],
+  "marta_garcia@colegiolahispanidad.es": [
+    {
+      "id": "1ESO_A_ORA",
+      "label": "Oratoria 1ºA",
+      "editable": false,
+      "baseGrupos": [
+        "1ESO_A"
+      ],
+      "catCrit": "ORA_1"
+    },
+    {
+      "id": "1ESO_B_ORA",
+      "label": "Oratoria 1ºB",
+      "editable": false,
+      "baseGrupos": [
+        "1ESO_B"
+      ],
+      "catCrit": "ORA_1"
+    },
+    {
+      "id": "2ESO_A_LCL",
+      "label": "Lengua 2ºA",
+      "editable": false,
+      "baseGrupos": [
+        "2ESO_A"
+      ],
+      "catCrit": "LCL_2"
+    },
+    {
+      "id": "2ESO_A_VAL",
+      "label": "Valores 2ºA",
+      "editable": false,
+      "baseGrupos": [
+        "2ESO_A"
+      ],
+      "catCrit": "VAL_2"
+    },
+    {
+      "id": "2ESO_A_ORA",
+      "label": "Oratoria 2ºA",
+      "editable": false,
+      "baseGrupos": [
+        "2ESO_A"
+      ],
+      "catCrit": "ORA_2"
+    },
+    {
+      "id": "2ESO_B_VAL",
+      "label": "Valores 2ºB",
+      "editable": false,
+      "baseGrupos": [
+        "2ESO_B"
+      ],
+      "catCrit": "VAL_2"
+    },
+    {
+      "id": "2ESO_B_ORA",
+      "label": "Oratoria 2ºB",
+      "editable": false,
+      "baseGrupos": [
+        "2ESO_B"
+      ],
+      "catCrit": "ORA_2"
+    },
+    {
+      "id": "3ESO_A_IAE",
+      "label": "Iniciación Act. Emp. 3ºA",
+      "editable": false,
+      "baseGrupos": [
+        "3ESO_A"
+      ],
+      "catCrit": "IAE_3"
+    },
+    {
+      "id": "3ESO_B_IAE",
+      "label": "Iniciación Act. Emp. 3ºB",
+      "editable": false,
+      "baseGrupos": [
+        "3ESO_B"
+      ],
+      "catCrit": "IAE_3"
+    }
+  ],
+  "eugenia_beltran@colegiolahispanidad.es": [
+    {
+      "id": "1ESO_A_BG",
+      "label": "Biología y Geología 1ºA",
+      "editable": false,
+      "baseGrupos": [
+        "1ESO_A"
+      ],
+      "catCrit": "BG_1"
+    },
+    {
+      "id": "1ESO_B_BG",
+      "label": "Biología y Geología 1ºB",
+      "editable": false,
+      "baseGrupos": [
+        "1ESO_B"
+      ],
+      "catCrit": "BG_1"
+    },
+    {
+      "id": "2ESO_A_FQ",
+      "label": "Física y Química 2ºA",
+      "editable": false,
+      "baseGrupos": [
+        "2ESO_A"
+      ],
+      "catCrit": "FQ_2"
+    },
+    {
+      "id": "2ESO_B_FQ",
+      "label": "Física y Química 2ºB",
+      "editable": false,
+      "baseGrupos": [
+        "2ESO_B"
+      ],
+      "catCrit": "FQ_2"
+    },
+    {
+      "id": "2ESO_B_LCL",
+      "label": "Lengua 2ºB",
+      "editable": false,
+      "baseGrupos": [
+        "2ESO_B"
+      ],
+      "catCrit": "LCL_2"
+    },
+    {
+      "id": "3ESO_A_BG",
+      "label": "Biología y Geología 3ºA",
+      "editable": false,
+      "baseGrupos": [
+        "3ESO_A"
+      ],
+      "catCrit": "BG_3"
+    },
+    {
+      "id": "3ESO_B_BG",
+      "label": "Biología y Geología 3ºB",
+      "editable": false,
+      "baseGrupos": [
+        "3ESO_B"
+      ],
+      "catCrit": "BG_3"
+    }
+  ],
+  "pedro_oliveira@colegiolahispanidad.es": [
+    {
+      "id": "3ESO_A_FQ",
+      "label": "Física y Química 3ºA",
+      "editable": false,
+      "baseGrupos": [
+        "3ESO_A"
+      ],
+      "catCrit": "FQ_3"
+    },
+    {
+      "id": "3ESO_B_FQ",
+      "label": "Física y Química 3ºB",
+      "editable": false,
+      "baseGrupos": [
+        "3ESO_B"
+      ],
+      "catCrit": "FQ_3"
+    },
+    {
+      "id": "4ESO_A_BG",
+      "label": "Biología y Geología 4ºA",
+      "editable": false,
+      "baseGrupos": [
+        "4ESO_A"
+      ],
+      "catCrit": "BG_4"
+    },
+    {
+      "id": "4ESO_B_BG",
+      "label": "Biología y Geología 4ºB",
+      "editable": false,
+      "baseGrupos": [
+        "4ESO_B"
+      ],
+      "catCrit": "BG_4"
+    },
+    {
+      "id": "4ESO_AB_FQ",
+      "label": "Física y Química 4º A-B",
+      "editable": true,
+      "baseGrupos": [
+        "4ESO_A",
+        "4ESO_B"
+      ],
+      "catCrit": "FQ_4"
+    }
+  ],
+  "ramon_calles@colegiolahispanidad.es": [
+    {
+      "id": "1ESO_A_MAT",
+      "label": "Matemáticas 1ºA",
+      "editable": false,
+      "baseGrupos": [
+        "1ESO_A"
+      ],
+      "catCrit": "MAT_1"
+    },
+    {
+      "id": "1ESO_B_MAT",
+      "label": "Matemáticas 1ºB",
+      "editable": false,
+      "baseGrupos": [
+        "1ESO_B"
+      ],
+      "catCrit": "MAT_1"
+    },
+    {
+      "id": "2ESO_A_MAT",
+      "label": "Matemáticas 2ºA",
+      "editable": false,
+      "baseGrupos": [
+        "2ESO_A"
+      ],
+      "catCrit": "MAT_2"
+    },
+    {
+      "id": "2ESO_B_MAT",
+      "label": "Matemáticas 2ºB",
+      "editable": false,
+      "baseGrupos": [
+        "2ESO_B"
+      ],
+      "catCrit": "MAT_2"
+    }
+  ],
+  "rocio_arias@colegiolahispanidad.es": [
+    {
+      "id": "1ESO_A_LCL",
+      "label": "Lengua 1ºA",
+      "editable": false,
+      "baseGrupos": [
+        "1ESO_A"
+      ],
+      "catCrit": "LCL_1"
+    },
+    {
+      "id": "1ESO_A_FRA",
+      "label": "Francés 1ºA",
+      "editable": false,
+      "baseGrupos": [
+        "1ESO_A"
+      ],
+      "catCrit": "FRA_1"
+    },
+    {
+      "id": "1ESO_B_LCL",
+      "label": "Lengua 1ºB",
+      "editable": false,
+      "baseGrupos": [
+        "1ESO_B"
+      ],
+      "catCrit": "LCL_1"
+    },
+    {
+      "id": "1ESO_B_FRA",
+      "label": "Francés 1ºB",
+      "editable": false,
+      "baseGrupos": [
+        "1ESO_B"
+      ],
+      "catCrit": "FRA_1"
+    },
+    {
+      "id": "2ESO_B_LCL",
+      "label": "Lengua 2ºB",
+      "editable": false,
+      "baseGrupos": [
+        "2ESO_B"
+      ],
+      "catCrit": "LCL_2"
+    }
+  ],
+  "rosario_dominguez@colegiolahispanidad.es": [
+    {
+      "id": "1ESO_A_GH",
+      "label": "Geografía e Historia 1ºA",
+      "editable": false,
+      "baseGrupos": [
+        "1ESO_A"
+      ],
+      "catCrit": "GH_1"
+    },
+    {
+      "id": "1ESO_B_GH",
+      "label": "Geografía e Historia 1ºB",
+      "editable": false,
+      "baseGrupos": [
+        "1ESO_B"
+      ],
+      "catCrit": "GH_1"
+    },
+    {
+      "id": "2ESO_A_GH",
+      "label": "Geografía e Historia 2ºA",
+      "editable": false,
+      "baseGrupos": [
+        "2ESO_A"
+      ],
+      "catCrit": "GH_2"
+    },
+    {
+      "id": "2ESO_B_GH",
+      "label": "Geografía e Historia 2ºB",
+      "editable": false,
+      "baseGrupos": [
+        "2ESO_B"
+      ],
+      "catCrit": "GH_2"
+    },
+    {
+      "id": "4ESO_AB_ACC",
+      "label": "Cultura Clásica 4º A-B",
+      "editable": true,
+      "baseGrupos": [
+        "4ESO_A",
+        "4ESO_B"
+      ],
+      "catCrit": "ACC_4"
+    }
+  ],
+  "veronica_moreno@colegiolahispanidad.es": [
+    {
+      "id": "APOYO_1_2_ESO",
+      "label": "Apoyo 1º y 2º ESO",
+      "editable": true,
+      "baseGrupos": [
+        "1ESO_A",
+        "1ESO_B",
+        "2ESO_A",
+        "2ESO_B"
+      ],
+      "catCrit": "COMP_APOYO"
+    },
+    {
+      "id": "APOYO_3_4_ESO",
+      "label": "Apoyo 3º y 4º ESO",
+      "editable": true,
+      "baseGrupos": [
+        "3ESO_A",
+        "3ESO_B",
+        "4ESO_A",
+        "4ESO_B"
+      ],
+      "catCrit": "COMP_APOYO"
+    }
+  ]
 };
 
   // =========================================================
   // CONFIGURACIÓN FIREBASE & ESTADO GLOBAL
   // =========================================================
-  const firebaseConfig = {
-    apiKey: "AIzaSyA2r_hU6m2lB_exampleKeyForHispanidad",
-    authDomain: "evaluador-eso-lomloe.firebaseapp.com",
-    projectId: "evaluador-eso-lomloe",
-    storageBucket: "evaluador-eso-lomloe.appspot.com",
-    messagingSenderId: "847291038472",
-    appId: "1:847291038472:web:9a8b7c6d5e4f3a2b1c0d"
-  };
-
-  let db = null;
-  try {
-    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-    db = firebase.firestore();
-  } catch (e) {
-    console.warn("Firebase offline:", e);
-  }
+  const firebaseBundle = (window.HispanidadCore && typeof window.HispanidadCore.initFirebase === "function")
+    ? window.HispanidadCore.initFirebase()
+    : { app: null, auth: null, db: null };
+  const db = firebaseBundle.db;
 
   let profActivo = null;
   let profActivoEmail = "mpozo@colegiolahispanidad.es";
+  let claustroDinamicoCache = { titulares: [], sustituciones: [] };
   let docentesCustomMap = {};
   let rubricasPrivadasDocente = [];
   let estadoSdAs = {}; // { [asigId]: [ { id, titulo, trimestre, criterios, rubrica, evaluaciones, notas } ] }
@@ -6455,7 +6355,7 @@ const ALUMNOS_OFICIALES = {
   ];
 
   // =========================================================
-  // INICIALIZACIÓN DE SESIÓN Y DATOS (CON AISLAMIENTO DOCENTE)
+  // INICIALIZACIÓN DE SESIÓN Y DATOS (CON CLAUSTRO DINÁMICO)
   // =========================================================
   function cargarDocentesCustomLocal() {
     try {
@@ -6466,8 +6366,99 @@ const ALUMNOS_OFICIALES = {
     }
   }
 
+  function generarAsignaturasDesdeAreasCore(areasBase) {
+    const areas = Array.isArray(areasBase) && areasBase.length ? areasBase : ["TYD"];
+    const catMap = {
+      TYD: [{ c: "TYD_2", n: "Tecnología y Digitalización 2º" }, { c: "TYD_3", n: "Tecnología y Digitalización 3º" }],
+      DIG: [{ c: "DIG_4", n: "Digitalización 4º" }],
+      CYR: [{ c: "TYD_2", n: "Computación y Robótica 2º" }, { c: "TYD_3", n: "Computación y Robótica 3º" }],
+      EFI: [{ c: "EF_1", n: "Educación Física 1º" }, { c: "EF_2", n: "Educación Física 2º" }, { c: "EF_3", n: "Educación Física 3º" }, { c: "EF_4", n: "Educación Física 4º" }],
+      GEH: [{ c: "GH_1", n: "Geografía e Historia 1º" }, { c: "GH_2", n: "Geografía e Historia 2º" }, { c: "GH_3", n: "Geografía e Historia 3º" }, { c: "GH_4", n: "Geografía e Historia 4º" }],
+      ECE: [{ c: "ECO_4", n: "Economía 4º" }],
+      IAE: [{ c: "IAE_3", n: "Iniciación Act. Emp. 3º" }],
+      ACC: [{ c: "ACC_4", n: "Cultura Clásica 4º" }],
+      VCE: [{ c: "VAL_2", n: "Valores 2º" }],
+      LCL: [{ c: "LCL_1", n: "Lengua 1º" }, { c: "LCL_2", n: "Lengua 2º" }, { c: "LCL_3", n: "Lengua 3º" }, { c: "LCL_4", n: "Lengua 4º" }],
+      OYD: [{ c: "ORA_1", n: "Oratoria 1º" }, { c: "ORA_2", n: "Oratoria 2º" }],
+      MAT: [{ c: "MAT_1", n: "Matemáticas 1º" }, { c: "MAT_2", n: "Matemáticas 2º" }, { c: "MAT_3", n: "Matemáticas 3º" }],
+      MAA: [{ c: "MATA_4", n: "Matemáticas A 4º" }],
+      MAB: [{ c: "MATB_4", n: "Matemáticas B 4º" }],
+      BYG: [{ c: "BG_1", n: "Biología y Geología 1º" }, { c: "BG_3", n: "Biología y Geología 3º" }, { c: "BG_4", n: "Biología y Geología 4º" }],
+      FYQ: [{ c: "FQ_2", n: "Física y Química 2º" }, { c: "FQ_3", n: "Física y Química 3º" }, { c: "FQ_4", n: "Física y Química 4º" }],
+      ING: [{ c: "ING_1", n: "Inglés 1º" }, { c: "ING_2", n: "Inglés 2º" }, { c: "ING_3", n: "Inglés 3º" }, { c: "ING_4", n: "Inglés 4º" }],
+      FRA2: [{ c: "FRA_1", n: "Francés 1º" }],
+      EPV: [{ c: "EPVA_1", n: "Plástica 1º" }, { c: "EPVA_3", n: "Plástica 3º" }],
+      MUS: [{ c: "MUS_1", n: "Música 1º" }, { c: "MUS_2", n: "Música 2º" }],
+      REL: [{ c: "REL_1", n: "Religión 1º" }, { c: "REL_2", n: "Religión 2º" }, { c: "REL_3", n: "Religión 3º" }, { c: "REL_4", n: "Religión 4º" }],
+      ATEDU: [{ c: "ATEDU_1", n: "Atención Educativa 1º" }, { c: "ATEDU_2", n: "Atención Educativa 2º" }, { c: "ATEDU_3", n: "Atención Educativa 3º" }, { c: "ATEDU_4", n: "Atención Educativa 4º" }]
+    };
+    const res = [];
+    areas.forEach(area => {
+      const items = catMap[String(area).toUpperCase().trim()] || [];
+      items.forEach(it => {
+        const curso = it.c.split("_")[1] || "1";
+        ["A", "B"].forEach(letra => {
+          const grupo = `${curso}ESO_${letra}`;
+          const suf = it.c.split("_")[0];
+          res.push({
+            id: `${grupo}_${suf}`,
+            label: `${it.n}${letra}`,
+            editable: false,
+            baseGrupos: [grupo],
+            catCrit: it.c
+          });
+        });
+      });
+    });
+    return res;
+  }
+
+  function construirPerfilDocenteDesdeClaustro(titularObj, perfilActivoCore) {
+    const storageEmail = ((perfilActivoCore && perfilActivoCore.storageEmail) || titularObj.legacyEmail || titularObj.email || "").toLowerCase().trim();
+    const googleEmail = ((perfilActivoCore && perfilActivoCore.googleEmail) || titularObj.email || storageEmail).toLowerCase().trim();
+    const baseId = storageEmail.split("@")[0].replace(/[^a-z0-9_]/gi, "_");
+
+    let asignaturas = ASIGNATURAS_DOCENTES_CENTRO[storageEmail]
+      || ASIGNATURAS_DOCENTES_CENTRO[googleEmail]
+      || (docentesCustomMap[storageEmail] && docentesCustomMap[storageEmail].asignaturas)
+      || (docentesCustomMap[googleEmail] && docentesCustomMap[googleEmail].asignaturas);
+
+    if (!Array.isArray(asignaturas) || !asignaturas.length) {
+      const areas = (perfilActivoCore && Array.isArray(perfilActivoCore.areasBase) && perfilActivoCore.areasBase.length)
+        ? perfilActivoCore.areasBase
+        : (titularObj.areasBase || []);
+      asignaturas = generarAsignaturasDesdeAreasCore(areas);
+    } else {
+      asignaturas = asignaturas.map(a => Object.assign({}, a));
+    }
+
+    const base = {
+      id: baseId,
+      email: storageEmail,
+      googleEmail: googleEmail,
+      nombre: (perfilActivoCore && perfilActivoCore.nombre) || titularObj.nombre || storageEmail,
+      tutoria: (perfilActivoCore && perfilActivoCore.tutoria !== undefined) ? perfilActivoCore.tutoria : (titularObj.tutoria || null),
+      asignaturas: asignaturas
+    };
+    return aplicarFiltroSustitucionAsignaturas(base, perfilActivoCore);
+  }
+
   function obtenerCatalogoDocentes() {
-    return Object.assign({}, USUARIOS_CENTRO, docentesCustomMap);
+    const cat = {};
+    const titulares = (claustroDinamicoCache && Array.isArray(claustroDinamicoCache.titulares) && claustroDinamicoCache.titulares.length)
+      ? claustroDinamicoCache.titulares
+      : ((window.HispanidadCore && Array.isArray(window.HispanidadCore.PROFESORADO_BASE)) ? window.HispanidadCore.PROFESORADO_BASE : []);
+
+    titulares.forEach(t => {
+      const stEmail = (t.legacyEmail || t.email || "").toLowerCase().trim();
+      if (!stEmail) return;
+      cat[stEmail] = construirPerfilDocenteDesdeClaustro(t, null);
+    });
+
+    for (const k in docentesCustomMap) {
+      if (!cat[k]) cat[k] = docentesCustomMap[k];
+    }
+    return cat;
   }
 
   function obtenerAreaCoreDesdeCatCrit(catCrit) {
@@ -6517,17 +6508,61 @@ const ALUMNOS_OFICIALES = {
     return clon;
   }
 
-  function detectarProfesor() {
+  function detectarProfesor(claustroData) {
     cargarDocentesCustomLocal();
-    const catalogo = obtenerCatalogoDocentes();
-    const coreInfo = (window.HispanidadCore && typeof window.HispanidadCore.getPerfilActivo === "function")
-      ? window.HispanidadCore.getPerfilActivo()
-      : { storageEmail: "", perfil: null };
+    if (claustroData && Array.isArray(claustroData.titulares)) {
+      claustroDinamicoCache = claustroData;
+    }
+    const titulares = (claustroDinamicoCache && claustroDinamicoCache.titulares) || [];
+    const sustituciones = (claustroDinamicoCache && claustroDinamicoCache.sustituciones) || [];
 
+    const perfilResuelto = (window.HispanidadCore && typeof window.HispanidadCore.resolverPerfilModuloHijo === "function")
+      ? window.HispanidadCore.resolverPerfilModuloHijo(titulares, sustituciones)
+      : null;
+
+    if (perfilResuelto && perfilResuelto.storageEmail) {
+      const stEmail = perfilResuelto.storageEmail.toLowerCase().trim();
+      profActivoEmail = stEmail;
+      if (window.HispanidadCore && typeof window.HispanidadCore.sincronizarSesionLocal === "function") {
+        window.HispanidadCore.sincronizarSesionLocal(
+          {
+            email: perfilResuelto.googleEmail || stEmail,
+            legacyEmail: stEmail,
+            nombre: perfilResuelto.nombre,
+            etiqueta: perfilResuelto.etiqueta,
+            departamento: perfilResuelto.departamento,
+            areasBase: perfilResuelto.areasBase,
+            tutoria: perfilResuelto.tutoria,
+            rolPT: perfilResuelto.rolPT
+          },
+          perfilResuelto.googleEmail || stEmail,
+          perfilResuelto.esSustituto,
+          perfilResuelto.esSustituto ? { titularNombre: perfilResuelto.titularNombre } : null
+        );
+      } else {
+        localStorage.setItem("sesion_docente_activa", stEmail);
+        localStorage.setItem("docente_email_lomloe", stEmail);
+        localStorage.setItem("teacherEmail", stEmail);
+      }
+
+      const titularMatch = titulares.find(t =>
+        (t.legacyEmail || "").toLowerCase().trim() === stEmail ||
+        (t.email || "").toLowerCase().trim() === stEmail
+      ) || {
+        email: perfilResuelto.googleEmail || stEmail,
+        legacyEmail: stEmail,
+        nombre: perfilResuelto.nombre,
+        areasBase: perfilResuelto.areasBase,
+        tutoria: perfilResuelto.tutoria
+      };
+
+      return construirPerfilDocenteDesdeClaustro(titularMatch, perfilResuelto);
+    }
+
+    const catalogo = obtenerCatalogoDocentes();
     const params = new URLSearchParams(window.location.search);
     const paramDoc = params.get("docente");
     const sesion =
-      coreInfo.storageEmail ||
       localStorage.getItem("sesion_docente_activa") ||
       localStorage.getItem("docente_email_lomloe") ||
       localStorage.getItem("teacherEmail");
@@ -6539,7 +6574,7 @@ const ALUMNOS_OFICIALES = {
         localStorage.setItem("sesion_docente_activa", clave);
         localStorage.setItem("docente_email_lomloe", clave);
         localStorage.setItem("teacherEmail", clave);
-        return aplicarFiltroSustitucionAsignaturas(catalogo[clave], coreInfo.perfil);
+        return catalogo[clave];
       }
       for (const email in catalogo) {
         if (catalogo[email].id === clave) {
@@ -6547,7 +6582,7 @@ const ALUMNOS_OFICIALES = {
           localStorage.setItem("sesion_docente_activa", email);
           localStorage.setItem("docente_email_lomloe", email);
           localStorage.setItem("teacherEmail", email);
-          return aplicarFiltroSustitucionAsignaturas(catalogo[email], coreInfo.perfil);
+          return catalogo[email];
         }
       }
     }
@@ -6896,7 +6931,8 @@ function fusionarMapasSdA(destino, origen, docenteIdFallback) {
         let huboNuevos = false;
         snapDocentes.forEach(d => {
           const info = d.data();
-          if (info && info.email && !USUARIOS_CENTRO[info.email] && !docentesCustomMap[info.email]) {
+          const catActual = obtenerCatalogoDocentes();
+          if (info && info.email && !catActual[info.email] && !docentesCustomMap[info.email]) {
             docentesCustomMap[info.email] = info.perfil;
             huboNuevos = true;
           }
@@ -9514,7 +9550,10 @@ function fusionarMapasSdA(destino, origen, docenteIdFallback) {
   // ARRANQUE
   // =========================================================
   window.addEventListener("DOMContentLoaded", async () => {
-    profActivo = detectarProfesor();
+    const claustroData = (window.HispanidadCore && typeof window.HispanidadCore.cargarClaustroDinamico === "function")
+      ? await window.HispanidadCore.cargarClaustroDinamico(db)
+      : { titulares: (window.HispanidadCore && window.HispanidadCore.PROFESORADO_BASE) || [], sustituciones: [] };
+    profActivo = detectarProfesor(claustroData);
     if (!profActivo) return;
     if (window.HispanidadCore && typeof window.HispanidadCore.activarSeguridadSesion === "function") {
       window.HispanidadCore.activarSeguridadSesion(() => {
