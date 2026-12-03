@@ -6659,9 +6659,7 @@
     const pActiva = obtenerPruebaActiva();
     if (!pActiva) return;
     if (!pActiva.examenGenerado || !Array.isArray(pActiva.examenGenerado.preguntas) || pActiva.examenGenerado.preguntas.length === 0) {
-      if (confirm("ℹ️ Esta prueba aún no tiene preguntas redactadas.
-
-¿Quieres abrir el Asistente IA para crear el examen ordinario y generar automáticamente sus versiones ACNS y ACS?")) {
+      if (confirm("ℹ️ Esta prueba aún no tiene preguntas redactadas.\n\n¿Quieres abrir el Asistente IA para crear el examen ordinario y generar automáticamente sus versiones ACNS y ACS?")) {
         abrirModalGeneradorPruebaIA();
       }
       return;
