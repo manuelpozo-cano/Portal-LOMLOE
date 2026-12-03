@@ -8,8 +8,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <!-- YouTube IFrame Player API -->
-  <script src="https://www.youtube.com/iframe_api"></script>
+  <!-- YouTube IFrame Player API (carga diferida tras registrar callback) -->
 
   <style>
     :root {
@@ -6337,9 +6336,60 @@
     const raw = String(input || "").trim();
     if (!raw) return "";
     if (/^[a-zA-Z0-9_-]{11}$/.test(raw)) return raw;
-    const regExp = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?|shorts)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/;
+    const regExp = /(?:youtube(?:-nocookie)?\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?|shorts|live)\/|.*[?&]v=)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
     const match = raw.match(regExp);
-    return match ? match[1] : "";
+    if (match && match[1]) return match[1];
+    try {
+      const urlObj = new URL(raw.startsWith("http") ? raw : "https://" + raw);
+      const vParam = urlObj.searchParams.get("v");
+      if (vParam && /^[a-zA-Z0-9_-]{11}$/.test(vParam)) return vParam;
+    } catch (e) {}
+    return "";
+  }
+
+  function asegurarYoutubeApiCargada() {
+    if (typeof YT !== "undefined" && typeof YT.Player === "function") {
+      ytApiReady = true;
+      return;
+    }
+    if (!document.getElementById("yt-iframe-api-script")) {
+      const tag = document.createElement("script");
+      tag.id = "yt-iframe-api-script";
+      tag.src = "https://www.youtube.com/iframe_api";
+      tag.async = true;
+      document.head.appendChild(tag);
+    }
+  }
+
+  function obtenerYoutubePlayerVars(extraVars = {}) {
+    const vars = {
+      rel: 0,
+      modestbranding: 1,
+      cc_load_policy: 1,
+      hl: "es",
+      playsinline: 1,
+      ...extraVars
+    };
+    if (window.location && /^https?:$/i.test(window.location.protocol) && window.location.origin) {
+      vars.origin = window.location.origin;
+    }
+    return vars;
+  }
+
+  function describirErrorYoutube(code) {
+    switch (Number(code)) {
+      case 2:
+        return "El identificador del vídeo de YouTube no es válido (revisa que tenga 11 caracteres).";
+      case 5:
+        return "Error del reproductor HTML5 de YouTube en este navegador. Prueba a desactivar bloqueadores de anuncios/rastreadores o recargar la página.";
+      case 100:
+        return "El vídeo no existe, ha sido eliminado o está configurado como Privado en YouTube.";
+      case 101:
+      case 150:
+        return "El propietario de este vídeo en YouTube ha desactivado su reproducción insertada fuera de YouTube. El docente debe elegir otro vídeo que permita inserción.";
+      default:
+        return "No se pudo cargar el reproductor de YouTube (código " + code + "). Comprueba tu conexión o desactiva el escudo/bloqueador del navegador para esta página.";
+    }
   }
 
   function formatearSegundos(sec) {
@@ -6402,7 +6452,9 @@
     if (!esModoAlumno) {
       cargarPreviewYoutube(false);
     } else if (window._pendingStudentVideoId) {
-      inicializarReproductorAlumno(window._pendingStudentVideoId);
+      const pendingId = window._pendingStudentVideoId;
+      window._pendingStudentVideoId = "";
+      inicializarReproductorAlumno(pendingId);
     }
   };
 
@@ -6413,9 +6465,14 @@
       if (mostrarAviso) alert("⚠️ Introduce un enlace o ID válido de YouTube.");
       return;
     }
-    if (!ytApiReady || typeof YT === "undefined" || !YT.Player) return;
+    asegurarYoutubeApiCargada();
+    if ((!ytApiReady && !(typeof YT !== "undefined" && typeof YT.Player === "function")) || typeof YT === "undefined" || !YT.Player) {
+      setTimeout(() => cargarPreviewYoutube(false), 300);
+      return;
+    }
+    ytApiReady = true;
 
-    if (docentePlayer && typeof docentePlayer.loadVideoById === "function") {
+    if (docentePlayer && typeof docentePlayer.cueVideoById === "function") {
       if (docenteVideoIdLoaded !== vid) {
         docenteVideoIdLoaded = vid;
         docentePlayer.cueVideoById(vid);
@@ -6426,12 +6483,7 @@
     docenteVideoIdLoaded = vid;
     docentePlayer = new YT.Player("docenteYtPlayer", {
       videoId: vid,
-      playerVars: {
-        rel: 0,
-        modestbranding: 1,
-        cc_load_policy: 1,
-        hl: "es"
-      },
+      playerVars: obtenerYoutubePlayerVars(),
       events: {
         onReady: () => {
           if (docenteTimerInterval) clearInterval(docenteTimerInterval);
@@ -6442,6 +6494,9 @@
               if (badge) badge.innerText = formatearSegundos(t);
             }
           }, 400);
+        },
+        onError: (e) => {
+          alert("⚠️ Aviso de YouTube: " + describirErrorYoutube(e?.data));
         }
       }
     });
@@ -8067,28 +8122,78 @@ REGLAS ESTRICTAS DE FORMATO Y TIEMPO:
     renderizarMarcadoresTimelineAlumno();
     actualizarProgresoAlumnoUI();
 
-    if (ytApiReady && typeof YT !== "undefined" && YT.Player) {
-      inicializarReproductorAlumno(stActividadData.youtubeId);
+    const cleanVideoId = extraerYoutubeId(stActividadData.youtubeId) || extraerYoutubeId(stActividadData.youtubeUrl);
+    if (!cleanVideoId) {
+      mostrarErrorReproductorAlumno("No se encontró un ID de vídeo de YouTube válido en esta actividad. Avisa a tu profesor/a para que revise el enlace del vídeo.");
+      return;
+    }
+
+    asegurarYoutubeApiCargada();
+    if ((ytApiReady || (typeof YT !== "undefined" && typeof YT.Player === "function")) && typeof YT !== "undefined" && YT.Player) {
+      ytApiReady = true;
+      inicializarReproductorAlumno(cleanVideoId);
     } else {
-      window._pendingStudentVideoId = stActividadData.youtubeId;
+      window._pendingStudentVideoId = cleanVideoId;
+      let intentosApi = 0;
+      const esperaApiTimer = setInterval(() => {
+        intentosApi++;
+        if (typeof YT !== "undefined" && typeof YT.Player === "function") {
+          clearInterval(esperaApiTimer);
+          ytApiReady = true;
+          if (window._pendingStudentVideoId) {
+            const pid = window._pendingStudentVideoId;
+            window._pendingStudentVideoId = "";
+            inicializarReproductorAlumno(pid);
+          }
+        } else if (intentosApi >= 25) {
+          clearInterval(esperaApiTimer);
+          mostrarErrorReproductorAlumno("El navegador o una extensión bloqueadora (escudo/adblock) ha impedido cargar el reproductor de YouTube. Desactiva el escudo para este sitio y recarga la página.");
+        }
+      }, 300);
     }
   }
 
+  function mostrarErrorReproductorAlumno(mensaje) {
+    const wrap = document.querySelector(".student-player-wrap");
+    if (!wrap) return;
+    let errBox = document.getElementById("stPlayerErrorOverlay");
+    if (!errBox) {
+      errBox = document.createElement("div");
+      errBox.id = "stPlayerErrorOverlay";
+      errBox.style.cssText = "position:absolute;inset:0;z-index:30;background:rgba(15,23,42,0.95);color:#f8fafc;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;";
+      wrap.appendChild(errBox);
+    }
+    errBox.innerHTML = `
+      <div style="font-size:2.2rem;margin-bottom:10px;">⚠️</div>
+      <div style="font-size:1.05rem;font-weight:800;margin-bottom:8px;color:#fecaca;">No se puede reproducir el vídeo</div>
+      <div style="font-size:0.88rem;max-width:480px;line-height:1.5;color:#e2e8f0;margin-bottom:16px;">${escapeHtml(mensaje)}</div>
+      <button type="button" class="btn btn-primary btn-sm" onclick="window.location.reload()">🔄 Recargar página</button>
+    `;
+  }
+
   function inicializarReproductorAlumno(youtubeId) {
+    const cleanId = extraerYoutubeId(youtubeId);
+    if (!cleanId) {
+      mostrarErrorReproductorAlumno("El identificador del vídeo de YouTube no es válido.");
+      return;
+    }
+    if (studentPlayer && typeof studentPlayer.destroy === "function") {
+      try { studentPlayer.destroy(); } catch (e) {}
+      studentPlayer = null;
+    }
     studentPlayer = new YT.Player("studentYtPlayer", {
-      videoId: youtubeId,
-      playerVars: {
-        rel: 0,
-        modestbranding: 1,
+      videoId: cleanId,
+      playerVars: obtenerYoutubePlayerVars({
         disablekb: 1,
-        iv_load_policy: 3,
-        cc_load_policy: 1,
-        hl: "es"
-      },
+        iv_load_policy: 3
+      }),
       events: {
         onReady: (e) => {
           e.target.setPlaybackRate(1);
           iniciarVigilanciaAntiTrampa();
+        },
+        onError: (e) => {
+          mostrarErrorReproductorAlumno(describirErrorYoutube(e?.data));
         },
         onPlaybackRateChange: (e) => {
           if (e.data !== 1) {
@@ -8333,6 +8438,7 @@ REGLAS ESTRICTAS DE FORMATO Y TIEMPO:
   // =========================================================================
   // ARRANQUE INICIAL
   // =========================================================================
+  asegurarYoutubeApiCargada();
   if (esModoAlumno) {
     inicializarModoAlumno();
   } else {
