@@ -1059,6 +1059,7 @@
   </style>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="hispanidad-core.js"></script>
 </head>
 <body>
 <div class="container">
@@ -6469,12 +6470,64 @@ const ALUMNOS_OFICIALES = {
     return Object.assign({}, USUARIOS_CENTRO, docentesCustomMap);
   }
 
+  function obtenerAreaCoreDesdeCatCrit(catCrit) {
+    const raw = (catCrit || "").toUpperCase().trim();
+    if (!raw || raw === "COMP_APOYO") return null;
+    const pref = raw.split("_")[0];
+    const map = {
+      EF: "EFI",
+      GH: "GEH",
+      ECO: "ECE",
+      VAL: "VCE",
+      ORA: "OYD",
+      MATA: "MAA",
+      MATB: "MAB",
+      BG: "BYG",
+      FQ: "FYQ",
+      FRA: "FRA2",
+      EPVA: "EPV"
+    };
+    return map[pref] || pref;
+  }
+
+  function aplicarFiltroSustitucionAsignaturas(profBase, perfilCore) {
+    if (!profBase || !perfilCore) return profBase;
+    const clon = Object.assign({}, profBase, {
+      asignaturas: Array.isArray(profBase.asignaturas) ? profBase.asignaturas.map(a => Object.assign({}, a)) : []
+    });
+
+    if (perfilCore.nombre) {
+      clon.nombre = perfilCore.nombre;
+    }
+    clon.esSustituto = Boolean(perfilCore.esSustituto);
+    clon.titularNombre = perfilCore.titularNombre || null;
+    clon.tutoria = perfilCore.tutoria !== undefined ? perfilCore.tutoria : clon.tutoria;
+
+    if (perfilCore.esSustituto && Array.isArray(perfilCore.areasBase) && perfilCore.areasBase.length > 0 && !perfilCore.rolPT) {
+      const permitidas = new Set(perfilCore.areasBase.map(a => String(a).toUpperCase().trim()));
+      const filtradas = clon.asignaturas.filter(asig => {
+        const areaCode = obtenerAreaCoreDesdeCatCrit(asig.catCrit);
+        if (!areaCode) return true;
+        return permitidas.has(areaCode);
+      });
+      if (filtradas.length > 0) {
+        clon.asignaturas = filtradas;
+      }
+    }
+    return clon;
+  }
+
   function detectarProfesor() {
     cargarDocentesCustomLocal();
     const catalogo = obtenerCatalogoDocentes();
+    const coreInfo = (window.HispanidadCore && typeof window.HispanidadCore.getPerfilActivo === "function")
+      ? window.HispanidadCore.getPerfilActivo()
+      : { storageEmail: "", perfil: null };
+
     const params = new URLSearchParams(window.location.search);
     const paramDoc = params.get("docente");
     const sesion =
+      coreInfo.storageEmail ||
       localStorage.getItem("sesion_docente_activa") ||
       localStorage.getItem("docente_email_lomloe") ||
       localStorage.getItem("teacherEmail");
@@ -6486,7 +6539,7 @@ const ALUMNOS_OFICIALES = {
         localStorage.setItem("sesion_docente_activa", clave);
         localStorage.setItem("docente_email_lomloe", clave);
         localStorage.setItem("teacherEmail", clave);
-        return catalogo[clave];
+        return aplicarFiltroSustitucionAsignaturas(catalogo[clave], coreInfo.perfil);
       }
       for (const email in catalogo) {
         if (catalogo[email].id === clave) {
@@ -6494,7 +6547,7 @@ const ALUMNOS_OFICIALES = {
           localStorage.setItem("sesion_docente_activa", email);
           localStorage.setItem("docente_email_lomloe", email);
           localStorage.setItem("teacherEmail", email);
-          return catalogo[email];
+          return aplicarFiltroSustitucionAsignaturas(catalogo[email], coreInfo.perfil);
         }
       }
     }
@@ -6946,7 +6999,10 @@ function fusionarMapasSdA(destino, origen, docenteIdFallback) {
     document.getElementById("vistaEvaluar").style.display = "none";
 
     document.getElementById("bannerTitulo").innerHTML = "📁 Gestor de Situaciones de Aprendizaje (SdAs)";
-    document.getElementById("bannerSubtitulo").textContent = `${profActivo.nombre} · Colegio La Hispanidad`;
+    const sufijoSust = (profActivo.esSustituto && profActivo.titularNombre)
+      ? ` · 🔄 Sustitución de ${profActivo.titularNombre}`
+      : "";
+    document.getElementById("bannerSubtitulo").textContent = `${profActivo.nombre}${sufijoSust} · Colegio La Hispanidad`;
     actualizarEnlacesCabecera();
 
     if (asigActivaId && profActivo.asignaturas.some(a => a.id === asigActivaId)) {
@@ -9460,6 +9516,11 @@ function fusionarMapasSdA(destino, origen, docenteIdFallback) {
   window.addEventListener("DOMContentLoaded", async () => {
     profActivo = detectarProfesor();
     if (!profActivo) return;
+    if (window.HispanidadCore && typeof window.HispanidadCore.activarSeguridadSesion === "function") {
+      window.HispanidadCore.activarSeguridadSesion(() => {
+        window.location.replace("index.html");
+      }, 60);
+    }
     cargarListasPersonalizadasLocal();
     cargarEstadoLocal();
     cargarRubricasPrivadasLocal();

@@ -6,6 +6,7 @@
   <title>Evaluador Directo LOMLOE - Colegio La Hispanidad</title>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+  <script src="hispanidad-core.js"></script>
   <style>
     :root {
       --primary: #0284c7;
@@ -5865,8 +5866,17 @@
     return huboCambios;
   }
 
+  let identidadCoreActual = null;
+
   async function init() {
     window._firestoreInicializado = false;
+    if (window.HispanidadCore && typeof db !== "undefined") {
+      try {
+        await window.HispanidadCore.cargarClaustroDesdeFirestore(db);
+      } catch (e) {
+        console.warn("No se pudo sincronizar claustro dinámico en evaluador_directo:", e);
+      }
+    }
     obtenerDocenteSesion();
     actualizarEnlacesDocente();
     poblarDesplegableGrupos();
@@ -5878,12 +5888,19 @@
   }
 
   function actualizarEnlacesDocente() {
+    if (window.HispanidadCore && identidadCoreActual) {
+      window.HispanidadCore.propagarParametrosEnlaces(identidadCoreActual.emailEfectivo, identidadCoreActual.titularEmail);
+      return;
+    }
     const params = new URLSearchParams(window.location.search);
     const emailParam = params.get("docente") || localStorage.getItem("sesion_docente_activa");
+    const titularParam = params.get("titular") || sessionStorage.getItem("lomloe_titular_sustituido") || "";
     if (emailParam) {
       document.querySelectorAll('a[href$=".html"], a[href*=".html?"]').forEach(a => {
         const base = a.getAttribute("href").split("?")[0];
-        a.setAttribute("href", base + "?docente=" + encodeURIComponent(emailParam));
+        let url = base + "?docente=" + encodeURIComponent(emailParam);
+        if (titularParam) url += "&titular=" + encodeURIComponent(titularParam);
+        a.setAttribute("href", url);
       });
     }
   }
@@ -6001,17 +6018,52 @@
   function obtenerDocenteSesion() {
     const params = new URLSearchParams(window.location.search);
     const sesionEmail = params.get("docente") || localStorage.getItem("sesion_docente_activa") || "mpozo@colegiolahispanidad.es";
-    const profKey = Object.keys(PROFESORADO_ESTRUCTURA).find(k => k.toLowerCase() === sesionEmail.toLowerCase()) || "mpozo@colegiolahispanidad.es";
-    localStorage.setItem("sesion_docente_activa", profKey);
-    localStorage.setItem("docente_email_lomloe", profKey);
-    docenteActivo = PROFESORADO_ESTRUCTURA[profKey];
+    const titularParam = params.get("titular") || sessionStorage.getItem("lomloe_titular_sustituido") || "";
 
-    document.getElementById("teacherNameDisplay").textContent = docenteActivo.nombre;
+    if (window.HispanidadCore) {
+      identidadCoreActual = window.HispanidadCore.resolverIdentidadDocente(sesionEmail, titularParam);
+    }
+
+    const emailBaseLookup = (identidadCoreActual && identidadCoreActual.titularEmail)
+      ? identidadCoreActual.titularEmail
+      : ((identidadCoreActual && identidadCoreActual.emailEfectivo) ? identidadCoreActual.emailEfectivo : sesionEmail);
+
+    const profKey = Object.keys(PROFESORADO_ESTRUCTURA).find(k => k.toLowerCase() === emailBaseLookup.toLowerCase()) || "mpozo@colegiolahispanidad.es";
+    const baseProf = PROFESORADO_ESTRUCTURA[profKey];
+
+    // Clonar estructura para no mutar el catálogo global y filtrar asignaturas si es sustituto
+    let asignaturasFiltradas = Array.isArray(baseProf.asignaturas) ? [...baseProf.asignaturas] : [];
+    if (identidadCoreActual && identidadCoreActual.esSustituto && Array.isArray(identidadCoreActual.asignaturasPermitidas) && identidadCoreActual.asignaturasPermitidas.length > 0) {
+      const permitidas = new Set(identidadCoreActual.asignaturasPermitidas.map(x => String(x).toUpperCase().trim()));
+      const filtradas = asignaturasFiltradas.filter(a => permitidas.has(String(a.id).toUpperCase().trim()));
+      if (filtradas.length > 0) {
+        asignaturasFiltradas = filtradas;
+      }
+    }
+
+    docenteActivo = Object.assign({}, baseProf, {
+      asignaturas: asignaturasFiltradas
+    });
+
+    const emailGuardar = (identidadCoreActual && identidadCoreActual.emailEfectivo) ? identidadCoreActual.emailEfectivo : profKey;
+    localStorage.setItem("sesion_docente_activa", emailGuardar);
+    localStorage.setItem("docente_email_lomloe", emailGuardar);
+    if (identidadCoreActual && identidadCoreActual.esSustituto && identidadCoreActual.titularEmail) {
+      sessionStorage.setItem("lomloe_titular_sustituido", identidadCoreActual.titularEmail);
+    }
+
+    const nameEl = document.getElementById("teacherNameDisplay");
+    if (identidadCoreActual && identidadCoreActual.esSustituto) {
+      nameEl.innerHTML = `${identidadCoreActual.nombreSustituto} <span style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#fef3c7;color:#92400e;font-size:0.78rem;font-weight:700;border:1px solid #fcd34d;">🔄 Sustitución de ${identidadCoreActual.nombreTitular || baseProf.nombre}</span>`;
+    } else {
+      nameEl.textContent = docenteActivo.nombre;
+    }
+
     const asigText = docenteActivo.asignaturas.map(a => a.label).join(", ");
     document.getElementById("teacherSubjectDisplay").textContent = asigText;
     
     const tutBadge = document.getElementById("tutoriaBadge");
-    if (docenteActivo.tutoria) {
+    if (docenteActivo.tutoria && (!identidadCoreActual || !identidadCoreActual.esSustituto)) {
       tutBadge.textContent = "⭐ Tutor/a " + docenteActivo.tutoria;
       tutBadge.style.display = "inline-block";
     } else {
