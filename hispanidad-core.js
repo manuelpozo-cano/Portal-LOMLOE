@@ -252,7 +252,93 @@
     }
   ];
 
-  // Inicializa Firebase una sola vez aunque se cargue en múltiples módulos
+  let _authReadyPromise = null;
+
+  function asegurarAuthSDK() {
+    if (window.firebase && typeof firebase.auth === "function") {
+      return Promise.resolve();
+    }
+    return new Promise((resolve) => {
+      const existing = document.querySelector('script[src*="firebase-auth-compat"]');
+      if (existing) {
+        existing.addEventListener("load", () => resolve());
+        setTimeout(resolve, 1500);
+        return;
+      }
+      const s = document.createElement("script");
+      s.src = "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js";
+      s.async = false;
+      s.onload = () => resolve();
+      s.onerror = () => resolve();
+      document.head.appendChild(s);
+    });
+  }
+
+  function esperarSesionAuth(app) {
+    if (_authReadyPromise) return _authReadyPromise;
+    _authReadyPromise = asegurarAuthSDK().then(() => {
+      if (!window.firebase || typeof firebase.auth !== "function") return null;
+      const auth = firebase.auth(app);
+      if (auth.currentUser) return auth.currentUser;
+      return new Promise((resolve) => {
+        let resuelto = false;
+        const unsub = auth.onAuthStateChanged((user) => {
+          if (!resuelto) {
+            resuelto = true;
+            try { unsub(); } catch (e) {}
+            resolve(user);
+          }
+        });
+        setTimeout(() => {
+          if (!resuelto) {
+            resuelto = true;
+            try { unsub(); } catch (e) {}
+            resolve(auth.currentUser || null);
+          }
+        }, 3500);
+      });
+    });
+    return _authReadyPromise;
+  }
+
+  function envolverConEsperaAuth(target, getReady) {
+    const metodosAsync = ["get", "set", "update", "delete", "add"];
+    return new Proxy(target, {
+      get(obj, prop) {
+        const val = obj[prop];
+        if (typeof val !== "function") return val;
+        if (metodosAsync.includes(prop)) {
+          return function(...args) {
+            return getReady().then(() => val.apply(obj, args));
+          };
+        }
+        if (prop === "onSnapshot") {
+          return function(...args) {
+            let unsubReal = null;
+            let cancelado = false;
+            getReady().then(() => {
+              if (!cancelado) {
+                unsubReal = val.apply(obj, args);
+              }
+            });
+            return function() {
+              cancelado = true;
+              if (typeof unsubReal === "function") unsubReal();
+            };
+          };
+        }
+        return function(...args) {
+          const res = val.apply(obj, args);
+          if (res && typeof res === "object") {
+            return envolverConEsperaAuth(res, getReady);
+          }
+          return res;
+        };
+      }
+    });
+  }
+
+  // Inicializa Firebase una sola vez y espera automáticamente a Firebase Auth antes de consultar Firestore
   function initFirebase() {
     if (!window.firebase) {
       console.error("Firebase SDK no cargado antes de hispanidad-core.js");
@@ -261,10 +347,19 @@
     const app = firebase.apps && firebase.apps.length
       ? firebase.app()
       : firebase.initializeApp(FIREBASE_CONFIG);
+
+    const readyFn = () => esperarSesionAuth(app);
+    readyFn();
+
+    const rawDb = firebase.firestore(app);
+    const db = (typeof Proxy !== "undefined") ? envolverConEsperaAuth(rawDb, readyFn) : rawDb;
+    const auth = (typeof firebase.auth === "function") ? firebase.auth(app) : null;
+
     return {
       app,
-      auth: firebase.auth(),
-      db: firebase.firestore()
+      auth,
+      db,
+      ready: readyFn
     };
   }
 
@@ -295,7 +390,6 @@
             sustituciones = data.sustituciones;
           }
         } else {
-          // Semilla inicial automática para no perder nada
           await docRef.set({
             titulares,
             sustituciones: [],
@@ -318,7 +412,6 @@
 
     const accesos = [];
 
-    // 1. Verificar si es docente titular
     const titular = (titulares || PROFESORADO_BASE).find(p => p.email.toLowerCase() === norm);
     if (titular) {
       accesos.push({
@@ -329,7 +422,6 @@
       });
     }
 
-    // 2. Verificar sustituciones activas asignadas a este correo
     const subsActivas = (sustituciones || []).filter(
       s => s.activa !== false && (s.sustitutoEmail || "").toLowerCase().trim() === norm
     );
@@ -367,7 +459,6 @@
       });
     });
 
-    // Compatibilidad con campo legacy sustitutoEmail en objeto titular
     if (!accesos.length) {
       const legacySub = (titulares || PROFESORADO_BASE).find(
         p => p.sustitutoEmail && p.sustitutoEmail.toLowerCase().trim() === norm
@@ -583,6 +674,7 @@
     NOMBRES_AREAS,
     PROFESORADO_BASE,
     initFirebase,
+    esperarSesionAuth,
     cargarClaustroDinamico,
     resolverAccesoDocente,
     sincronizarSesionLocal,
