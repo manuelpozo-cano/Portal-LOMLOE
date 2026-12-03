@@ -5,7 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Cuaderno de Seguimiento LOMLOE - Colegio La Hispanidad</title>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+  <script src="hispanidad-core.js"></script>
   <style>
     :root {
       --primary: #0284c7;
@@ -788,18 +790,21 @@
 </div>
 
 <script>
-  // Inicialización segura de Firebase
-  const firebaseConfig = {
-    apiKey: "AIzaSyAFolcRjd3OxgvSYPvgpZD67lIxaIwRjK4",
-    authDomain: "evaluador-eso-lomloe.firebaseapp.com",
-    projectId: "evaluador-eso-lomloe",
-    storageBucket: "evaluador-eso-lomloe.firebasestorage.app",
-    messagingSenderId: "557691770692",
-    appId: "1:557691770692:web:4ef51e8c851b039dca2911"
-  };
+  // Inicialización segura de Firebase vía HispanidadCore (con espera automática de Auth)
   let db = null;
   try {
-    if (typeof firebase !== "undefined") {
+    if (typeof HispanidadCore !== "undefined") {
+      const fb = HispanidadCore.initFirebase();
+      db = fb.db;
+    } else if (typeof firebase !== "undefined") {
+      const firebaseConfig = {
+        apiKey: "AIzaSyAFolcRjd3OxgvSYPvgpZD67lIxaIwRjK4",
+        authDomain: "evaluador-eso-lomloe.firebaseapp.com",
+        projectId: "evaluador-eso-lomloe",
+        storageBucket: "evaluador-eso-lomloe.firebasestorage.app",
+        messagingSenderId: "557691770692",
+        appId: "1:557691770692:web:4ef51e8c851b039dca2911"
+      };
       if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
       db = firebase.firestore();
     }
@@ -4557,10 +4562,72 @@
     }
   }
 
-  function inicializarDocente() {
+  function construirDocenteEfectivoDesdePerfil(perfilCore) {
+    if (!perfilCore) return null;
+    const candidatos = [
+      (perfilCore.storageEmail || "").toLowerCase().trim(),
+      (perfilCore.googleEmail || "").toLowerCase().trim()
+    ].filter(Boolean);
+
+    let baseStruct = null;
+    let claveStruct = "";
+    for (const c of candidatos) {
+      if (PROFESORADO_ESTRUCTURA[c]) {
+        baseStruct = PROFESORADO_ESTRUCTURA[c];
+        claveStruct = c;
+        break;
+      }
+    }
+    if (!baseStruct) return null;
+
+    if (!perfilCore.esSustituto) {
+      return { emailClave: claveStruct, perfil: baseStruct };
+    }
+
+    const areasSet = new Set((perfilCore.areasBase || []).map(a => a.toUpperCase()));
+    const MAP_AREA_CAT = {
+      TYD: ["TYD"], DIG: ["DIG"], CYR: ["CYR"], EFI: ["EF"],
+      GEH: ["GH"], ECE: ["ECO"], IAE: ["IAE"], ACC: ["ACC"], VCE: ["VAL"],
+      LCL: ["LCL"], OYD: ["ORA"], MAT: ["MAT"], MAA: ["MATA"], MAB: ["MATB"],
+      BYG: ["BG"], FYQ: ["FQ"], ING: ["ING"], FRA2: ["FRA"],
+      EPV: ["EPVA"], MUS: ["MUS"], REL: ["REL"], ATEDU: ["ATEDU"]
+    };
+    const catsPermitidas = new Set();
+    areasSet.forEach(ar => (MAP_AREA_CAT[ar] || [ar]).forEach(c => catsPermitidas.add(c)));
+
+    const asigsFiltradas = areasSet.size > 0
+      ? (baseStruct.asignaturas || []).filter(a => {
+          const pref = (a.catCrit || "").split("_")[0].toUpperCase();
+          return catsPermitidas.has(pref);
+        })
+      : (baseStruct.asignaturas || []);
+
+    return {
+      emailClave: claveStruct,
+      perfil: {
+        ...baseStruct,
+        nombre: perfilCore.nombre || baseStruct.nombre,
+        tutoria: perfilCore.tutoria !== undefined ? perfilCore.tutoria : null,
+        asignaturas: asigsFiltradas
+      }
+    };
+  }
+
+  async function inicializarDocente() {
+    let perfilCore = null;
+    if (typeof HispanidadCore !== "undefined") {
+      try {
+        const { titulares, sustituciones } = await HispanidadCore.cargarClaustroDinamico(db);
+        perfilCore = HispanidadCore.resolverPerfilModuloHijo(titulares, sustituciones);
+      } catch (e) {
+        console.warn("Error cargando claustro dinámico:", e);
+      }
+    }
+
     const params = new URLSearchParams(window.location.search);
     const paramDocente = (params.get("docente") || "").toLowerCase().trim();
     const sesionGuardada = (
+      (perfilCore && perfilCore.storageEmail) ||
       paramDocente ||
       localStorage.getItem("sesion_docente_activa") ||
       localStorage.getItem("docente_email_lomloe") ||
@@ -4568,26 +4635,37 @@
       ""
     ).toLowerCase().trim();
 
-    if (!sesionGuardada || !PROFESORADO_ESTRUCTURA[sesionGuardada]) {
+    const efectivo = construirDocenteEfectivoDesdePerfil(perfilCore);
+
+    if (efectivo) {
+      emailDocenteActivo = efectivo.emailClave;
+      docenteActivo = efectivo.perfil;
+    } else if (sesionGuardada && PROFESORADO_ESTRUCTURA[sesionGuardada]) {
+      emailDocenteActivo = sesionGuardada;
+      docenteActivo = PROFESORADO_ESTRUCTURA[emailDocenteActivo];
+    } else {
       window.location.replace("index.html");
       return false;
     }
-
-    emailDocenteActivo = sesionGuardada;
-    docenteActivo = PROFESORADO_ESTRUCTURA[emailDocenteActivo];
 
     localStorage.setItem("sesion_docente_activa", emailDocenteActivo);
     localStorage.setItem("docente_email_lomloe", emailDocenteActivo);
     localStorage.setItem("teacherEmail", emailDocenteActivo);
 
+    const paramEnlace = (perfilCore && perfilCore.esSustituto && perfilCore.googleEmail)
+      ? perfilCore.googleEmail
+      : emailDocenteActivo;
+
     document.querySelectorAll(".nav-buttons a.btn-nav").forEach(link => {
       const baseHref = link.getAttribute("href").split("?")[0];
-      link.setAttribute("href", `${baseHref}?docente=${encodeURIComponent(emailDocenteActivo)}`);
+      link.setAttribute("href", `${baseHref}?docente=${encodeURIComponent(paramEnlace)}`);
     });
 
     document.getElementById("mainAppContainer").style.display = "block";
     document.getElementById("teacherNameDisplay").textContent = docenteActivo.nombre;
-    document.getElementById("teacherRoleDisplay").textContent = emailDocenteActivo;
+    document.getElementById("teacherRoleDisplay").textContent = (perfilCore && perfilCore.esSustituto && perfilCore.googleEmail)
+      ? `${perfilCore.googleEmail} · Sustitución de ${perfilCore.titularNombre || emailDocenteActivo}`
+      : emailDocenteActivo;
 
     const tutoriaBadge = document.getElementById("tutoriaBadge");
     if (docenteActivo.tutoria) {
@@ -4598,7 +4676,7 @@
         document.getElementById("sabanaGrupo").value = grpTut;
         document.getElementById("perfilGrupo").value = grpTut;
       }
-    } else if (esCristinaBaez()) {
+    } else if (esCristinaBaez() && !(perfilCore && perfilCore.esSustituto && !perfilCore.rolPT)) {
       tutoriaBadge.style.display = "inline-block";
       tutoriaBadge.style.background = "#f3e8ff";
       tutoriaBadge.style.borderColor = "#d8b4fe";
@@ -4618,6 +4696,7 @@
   function cerrarSesionDocente() {
     localStorage.removeItem("sesion_docente_activa");
     localStorage.removeItem("sesion_docente_nombre");
+    localStorage.removeItem("sesion_docente_perfil_v1");
     localStorage.removeItem("docente_email_lomloe");
     localStorage.removeItem("teacherEmail");
     window.location.href = "index.html?cambiar=1";
@@ -4632,7 +4711,7 @@
   });
 
   window.addEventListener("DOMContentLoaded", async () => {
-    if (!inicializarDocente()) return;
+    if (!(await inicializarDocente())) return;
     cargarPendientesLocal();
     consolidarNotasGlobales();
     renderVistaActual();
