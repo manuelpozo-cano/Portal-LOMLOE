@@ -1074,6 +1074,7 @@
       <a href="index.html" class="btn-banner">🏠 Inicio</a>
       <a href="evaluador_directo.html" class="btn-banner">📝 Evaluador Directo</a>
       <a href="seguimiento.html" class="btn-banner">📊 Seguimiento</a>
+      <button type="button" class="btn-banner" onclick="ejecutarRescateCompletoSdAs(true)" title="Buscar y recuperar SdAs guardadas en la nube o copias locales">🛟 Rescatar SdAs</button>
     </div>
   </div>
 
@@ -6841,6 +6842,174 @@ function fusionarMapasSdA(destino, origen, docenteIdFallback) {
     }
   }
 
+  async function ejecutarRescateCompletoSdAs(mostrarInforme = false) {
+    if (!profActivo) return 0;
+    const docIdObjetivo = profActivo.id;
+    const idsCandidatos = new Set([docIdObjetivo]);
+    if (profActivo.email) {
+      idsCandidatos.add(profActivo.email.split("@")[0].replace(/[^a-z0-9_]/gi, "_"));
+    }
+    if (profActivo.googleEmail) {
+      idsCandidatos.add(profActivo.googleEmail.split("@")[0].replace(/[^a-z0-9_]/gi, "_"));
+    }
+    if (docIdObjetivo === "manuel_pozo" || docIdObjetivo === "mpozo" ||
+        (profActivo.email && profActivo.email.includes("pozo")) ||
+        (profActivo.googleEmail && profActivo.googleEmail.includes("pozo"))) {
+      idsCandidatos.add("mpozo");
+      idsCandidatos.add("manuel_pozo");
+    }
+
+    const resumenFuentes = [];
+    let recuperadasTotal = 0;
+
+    // A. Escanear TODO localStorage (claves actuales, legacy y copias de historial sda_backup_historial_*)
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k) continue;
+        const raw = localStorage.getItem(k);
+        if (!raw || raw.length < 5) continue;
+
+        if (k.startsWith("sda_backup_historial_")) {
+          const hist = JSON.parse(raw);
+          if (Array.isArray(hist)) {
+            hist.forEach((snapItem, idxSnap) => {
+              if (!snapItem || !snapItem.dataStr) return;
+              const parsedSnap = JSON.parse(snapItem.dataStr);
+              const filtrado = {};
+              let cnt = 0;
+              Object.entries(parsedSnap || {}).forEach(([asigId, lista]) => {
+                if (!Array.isArray(lista)) return;
+                const propias = lista.filter(s => s && (!s.docenteId || idsCandidatos.has(s.docenteId) || s.docenteId === docIdObjetivo));
+                if (propias.length > 0) {
+                  filtrado[asigId] = propias;
+                  cnt += propias.length;
+                }
+              });
+              if (cnt > 0 && fusionarMapasSdA(estadoSdAs, filtrado, docIdObjetivo)) {
+                recuperadasTotal += cnt;
+                resumenFuentes.push(`Backup local (${k} #${idxSnap + 1}): ${cnt} SdA(s)`);
+              }
+            });
+          }
+        } else if (
+          k === "sda_lomloe_v1" ||
+          k.startsWith("sda_lomloe_v1_") ||
+          k.startsWith("sdas_docente_") ||
+          k.startsWith("sda_docente_")
+        ) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            const filtrado = {};
+            let cnt = 0;
+            Object.entries(parsed).forEach(([asigId, lista]) => {
+              if (!Array.isArray(lista)) return;
+              const propias = lista.filter(s => s && (!s.docenteId || idsCandidatos.has(s.docenteId) || s.docenteId === docIdObjetivo));
+              if (propias.length > 0) {
+                filtrado[asigId] = propias;
+                cnt += propias.length;
+              }
+            });
+            if (cnt > 0 && fusionarMapasSdA(estadoSdAs, filtrado, docIdObjetivo)) {
+              recuperadasTotal += cnt;
+              resumenFuentes.push(`Memoria local (${k}): ${cnt} SdA(s)`);
+            }
+          }
+        }
+      }
+    } catch (e) {
+      console.warn("Error escaneando localStorage en rescate:", e);
+    }
+
+    // B. Escanear Firestore en todos los documentos candidatos + colección completa sdas_docentes
+    if (db) {
+      try {
+        const docsFirebaseRevisados = new Set();
+        const procesarDocFirebase = (docSnap) => {
+          if (!docSnap || !docSnap.exists || docsFirebaseRevisados.has(docSnap.id)) return;
+          docsFirebaseRevisados.add(docSnap.id);
+          const data = docSnap.data() || {};
+          if (!data.sdas || typeof data.sdas !== "object") return;
+
+          const esCandidatoDirecto = idsCandidatos.has(docSnap.id) || (data.docenteId && idsCandidatos.has(data.docenteId));
+          const filtrado = {};
+          let cnt = 0;
+          Object.entries(data.sdas).forEach(([asigId, lista]) => {
+            if (!Array.isArray(lista)) return;
+            const propias = lista.filter(s => {
+              if (!s) return false;
+              if (esCandidatoDirecto) return true;
+              return s.docenteId && idsCandidatos.has(s.docenteId);
+            });
+            if (propias.length > 0) {
+              filtrado[asigId] = propias;
+              cnt += propias.length;
+            }
+          });
+          if (cnt > 0) {
+            const huboNuevas = fusionarMapasSdA(estadoSdAs, filtrado, docIdObjetivo);
+            if (huboNuevas) recuperadasTotal += cnt;
+            resumenFuentes.push(`Firebase (sdas_docentes/${docSnap.id}): ${cnt} SdA(s)`);
+          }
+        };
+
+        for (const candId of idsCandidatos) {
+          const d = await db.collection("sdas_docentes").doc(candId).get().catch(() => null);
+          if (d) procesarDocFirebase(d);
+        }
+
+        const snapTodos = await db.collection("sdas_docentes").get().catch(() => null);
+        if (snapTodos) {
+          snapTodos.forEach(d => procesarDocFirebase(d));
+        }
+
+        // Rescatar también rúbricas privadas asociadas a cualquiera de los IDs candidatos
+        for (const candId of idsCandidatos) {
+          const snapRub = await db.collection("rubricas_sda").where("docenteId", "==", candId).get().catch(() => null);
+          if (snapRub && !snapRub.empty) {
+            const mapById = new Map();
+            rubricasPrivadasDocente.forEach(r => mapById.set(r.id, r));
+            snapRub.forEach(d => {
+              const item = d.data();
+              if (item && item.id) {
+                const copia = Object.assign({}, item, { docenteId: docIdObjetivo });
+                mapById.set(copia.id, copia);
+              }
+            });
+            rubricasPrivadasDocente = Array.from(mapById.values());
+            localStorage.setItem(`rubricas_sda_privadas_${docIdObjetivo}`, JSON.stringify(rubricasPrivadasDocente));
+          }
+        }
+      } catch (e) {
+        console.warn("Error escaneando Firebase en rescate:", e);
+      }
+    }
+
+    const totalActual = Object.values(estadoSdAs || {}).reduce((acc, arr) => acc + (Array.isArray(arr) ? arr.length : 0), 0);
+    if (totalActual > 0) {
+      localStorage.setItem(`sda_lomloe_v1_${docIdObjetivo}`, JSON.stringify(estadoSdAs));
+      guardarTodo();
+      if (typeof renderizarListaSdAs === "function") {
+        actualizarSelectorAlumnadoGestor();
+        renderizarListaSdAs();
+      }
+    }
+
+    if (mostrarInforme) {
+      const detalle = resumenFuentes.length > 0
+        ? "\n\nFuentes detectadas:\n• " + resumenFuentes.join("\n• ")
+        : "\n\nNo se encontraron documentos con SdAs en este navegador ni en sdas_docentes de Firebase para los IDs: " + Array.from(idsCandidatos).join(", ");
+      alert(
+        totalActual > 0
+          ? `✅ Tienes ${totalActual} SdA(s) cargadas en tu perfil (${docIdObjetivo}).${detalle}`
+          : `⚠️ 0 SdA(s) encontradas.${detalle}
+
+Si tienes un archivo JSON exportado o copia de seguridad, puedes importarlo o revisar la consola de Firebase (colección sdas_docentes).`
+      );
+    }
+    return totalActual;
+  }
+
   async function sincronizarDesdeFirebase() {
     if (!db || !profActivo) return;
     const docIdObjetivo = profActivo.id;
@@ -6926,6 +7095,7 @@ function fusionarMapasSdA(destino, origen, docenteIdFallback) {
           localStorage.setItem(`rubricas_sda_privadas_${docIdObjetivo}`, JSON.stringify(rubricasPrivadasDocente));
         }
       }
+      await ejecutarRescateCompletoSdAs(false);
       const snapDocentes = await db.collection("docentes_custom").get().catch(() => null);
       if (snapDocentes) {
         let huboNuevos = false;
