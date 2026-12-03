@@ -980,6 +980,116 @@
       font-size: 0.8rem;
       margin-top: 10px;
     }
+  
+    .event-type-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .event-type-badge.type-multiple { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
+    .event-type-badge.type-vf { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+    .event-type-badge.type-corta { background: #ede9fe; color: #5b21b6; border: 1px solid #ddd6fe; }
+    .event-type-badge.type-nota { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .question-card.is-nota-card {
+      background: #f0fdf4;
+      border-color: #86efac;
+    }
+    .vf-choice-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .vf-choice-btn {
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 2px solid #cbd5e1;
+      background: #f8fafc;
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: #0f172a;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-align: center;
+    }
+    .vf-choice-btn:hover { border-color: #0284c7; background: #e0f2fe; }
+    .vf-choice-btn.selected { border-color: #0284c7; background: #bae6fd; }
+    .vf-choice-btn.correct-fb { border-color: #16a34a; background: #dcfce7; color: #14532d; }
+    .vf-choice-btn.wrong-fb { border-color: #dc2626; background: #fee2e2; color: #7f1d1d; }
+    .short-answer-input {
+      width: 100%;
+      padding: 11px 14px;
+      border: 2px solid #94a3b8;
+      border-radius: 10px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: #0f172a;
+      background: #ffffff;
+    }
+    .short-answer-input:focus {
+      outline: none;
+      border-color: #0284c7;
+      box-shadow: 0 0 0 3px rgba(2,132,199,0.18);
+    }
+    .strict-ortho-warning {
+      background: #fffbeb;
+      border: 1.5px solid #f59e0b;
+      color: #92400e;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .teacher-note-callout {
+      background: #f0fdf4;
+      border: 1.5px solid #4ade80;
+      border-left: 5px solid #16a34a;
+      border-radius: 10px;
+      padding: 14px 16px;
+      color: #14532d;
+      font-size: 0.94rem;
+      line-height: 1.55;
+      white-space: pre-wrap;
+    }
+    .student-instructions-box {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-top: 14px;
+    }
+    .student-instructions-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      margin: 12px 0;
+    }
+    .st-info-tile {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 9px;
+      padding: 10px 12px;
+    }
+    .st-info-tile .tile-lbl {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #64748b;
+      text-transform: uppercase;
+    }
+    .st-info-tile .tile-val {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin-top: 2px;
+    }
+
   </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
@@ -1091,7 +1201,12 @@
               <span style="font-size:0.8rem; color:#475569; font-weight:700;">⏱️ Minuto actual del reproductor:</span>
               <span id="docenteCurrentTimeBadge" class="time-badge">00:00</span>
             </div>
-            <button type="button" class="btn btn-warning btn-sm" onclick="agregarPreguntaEnMinutoActual()">⏱️ + Añadir pregunta en este minuto</button>
+            <div style="display:flex; gap:5px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary btn-sm" style="padding:4px 8px; font-size:0.76rem;" onclick="agregarPreguntaEnMinutoActual('multiple')">⏱️ + Opción Múltiple</button>
+              <button type="button" class="btn btn-warning btn-sm" style="padding:4px 8px; font-size:0.76rem;" onclick="agregarPreguntaEnMinutoActual('vf')">⏱️ + V/F</button>
+              <button type="button" class="btn btn-purple btn-sm" style="padding:4px 8px; font-size:0.76rem;" onclick="agregarPreguntaEnMinutoActual('corta')">⏱️ + Resp. Corta</button>
+              <button type="button" class="btn btn-success btn-sm" style="padding:4px 8px; font-size:0.76rem;" onclick="agregarPreguntaEnMinutoActual('nota')">⏱️ + Nota Docente</button>
+            </div>
           </div>
         </div>
 
@@ -1130,16 +1245,24 @@
     <div class="card">
       <div class="card-header">
         <div class="card-title">❓ Preguntas Insertadas en el Vídeo (<span id="countPreguntas">0</span>)</div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-          <button class="btn btn-ia btn-sm" onclick="abrirModalIA()">✨ Generar preguntas con IA</button>
-          <button class="btn btn-primary btn-sm" onclick="agregarPregunta()">➕ Añadir Pregunta</button>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+          <button class="btn btn-ia btn-sm" onclick="abrirModalIA()">✨ Generar con IA</button>
+          <button class="btn btn-primary btn-sm" onclick="agregarPregunta('multiple')">➕ Opción Múltiple</button>
+          <button class="btn btn-warning btn-sm" onclick="agregarPregunta('vf')">➕ Verdadero/Falso</button>
+          <button class="btn btn-purple btn-sm" onclick="agregarPregunta('corta')">➕ Resp. Corta</button>
+          <button class="btn btn-success btn-sm" onclick="agregarPregunta('nota')">📝 Nota Aclaratoria</button>
         </div>
       </div>
 
       <div id="contenedorPreguntas"></div>
 
       <div style="margin-top:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-        <button class="btn btn-outline" onclick="agregarPregunta()">➕ Añadir otra pregunta</button>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn btn-outline btn-sm" onclick="agregarPregunta('multiple')">➕ Opción Múltiple</button>
+          <button class="btn btn-outline btn-sm" onclick="agregarPregunta('vf')">➕ Verdadero/Falso</button>
+          <button class="btn btn-outline btn-sm" onclick="agregarPregunta('corta')">➕ Resp. Corta</button>
+          <button class="btn btn-outline btn-sm" onclick="agregarPregunta('nota')">📝 Nota Docente</button>
+        </div>
         <button class="btn btn-success" onclick="publicarYGuardarActividad()">☁️ Guardar Actividad y Actualizar Enlace Classroom</button>
       </div>
     </div>
@@ -1202,7 +1325,7 @@
       <span id="stActMeta" style="font-size:0.8rem; font-weight:700; color:#0369a1; background:#e0f2fe; padding:4px 10px; border-radius:999px;"></span>
     </div>
     <p style="font-size:0.88rem; color:#475569; margin-bottom:14px;">
-      Selecciona tu nombre del listado oficial de clase para comenzar. Recuerda que solo dispones de <strong>1 único intento</strong> y no podrás adelantar el vídeo.
+      Selecciona tu nombre del listado oficial de clase para revisar las instrucciones de la actividad antes de empezar.
     </p>
     <div style="max-width:480px; display:flex; flex-direction:column; gap:12px;">
       <div>
@@ -1211,9 +1334,32 @@
           <option value="">-- Elige tu nombre de la lista --</option>
         </select>
       </div>
-      <button type="button" class="btn btn-primary" onclick="iniciarIntentoAlumno()">▶️ Comenzar Vídeo-Actividad</button>
+      <button type="button" class="btn btn-primary" onclick="prepararInstruccionesAlumno()">📋 Continuar a las Instrucciones</button>
     </div>
     <div id="studentBlockedMsg" style="display:none; margin-top:14px; background:#fef2f2; border:1.5px solid #fca5a5; color:#991b1b; padding:12px 14px; border-radius:10px; font-size:0.86rem; font-weight:600;"></div>
+  </div>
+
+  <!-- Paso 1B: Pantalla de Instrucciones Previas al Vídeo -->
+  <div id="studentInstructionsCard" class="card" style="display:none;">
+    <div class="card-header">
+      <div>
+        <div class="card-title">📋 Instrucciones antes de comenzar</div>
+        <div style="font-size:0.82rem; color:#475569;" id="stInstrStudentLabel"></div>
+      </div>
+      <span style="font-size:0.78rem; font-weight:800; color:#991b1b; background:#fee2e2; padding:4px 10px; border-radius:999px;">🔒 1 Único Intento</span>
+    </div>
+
+    <div class="student-instructions-grid" id="stInstrTilesGrid"></div>
+
+    <div class="student-instructions-box">
+      <div style="font-size:0.9rem; font-weight:800; color:#0f172a; margin-bottom:8px;">⚠️ Normas obligatorias de realización:</div>
+      <ul id="stInstrRulesList" style="margin:0 0 0 18px; font-size:0.86rem; color:#334155; line-height:1.6;"></ul>
+    </div>
+
+    <div style="margin-top:16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+      <button type="button" class="btn btn-outline btn-sm" onclick="volverASeleccionAlumno()">⬅️ Cambiar alumno/a</button>
+      <button type="button" class="btn btn-success" style="font-size:0.95rem; padding:10px 20px;" onclick="lanzarReproductorAlumnoConfirmado()">▶️ He leído las normas · Iniciar Vídeo</button>
+    </div>
   </div>
 
   <!-- Paso 2: Reproductor Anti-Trampa y Preguntas Emergentes -->
@@ -1232,20 +1378,25 @@
       <div id="studentYtPlayer"></div>
       <div class="yt-top-shield" title="Reproducción controlada"></div>
 
-      <!-- Modal superpuesto de pregunta en su minuto exacto -->
+      <!-- Modal superpuesto de pregunta o píldora aclaratoria en su minuto exacto -->
       <div id="studentQuestionOverlay" class="question-overlay-modal">
         <div class="question-overlay-card">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-            <span id="stQBadge" style="font-size:0.78rem; font-weight:800; color:#0369a1; background:#e0f2fe; padding:4px 10px; border-radius:999px;">Pregunta 1</span>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <span id="stQBadge" style="font-size:0.78rem; font-weight:800; color:#0369a1; background:#e0f2fe; padding:4px 10px; border-radius:999px;">Pregunta 1</span>
+              <span id="stQTypePill" class="event-type-badge type-multiple">Opción Múltiple</span>
+            </div>
             <span id="stQTimeBadge" class="time-badge">00:00</span>
           </div>
-          <div id="stQText" style="font-size:1.05rem; font-weight:800; color:#0f172a; margin-bottom:14px; line-height:1.4;"></div>
-          <div id="stQOptions" style="display:flex; flex-direction:column; gap:8px;"></div>
+          <div id="stQText" style="font-size:1.05rem; font-weight:800; color:#0f172a; margin-bottom:12px; line-height:1.4;"></div>
+          <div id="stQSubHint" style="display:none; font-size:0.8rem; color:#475569; margin-bottom:10px; font-weight:600;"></div>
+          <div id="stQBodyArea"></div>
           <div id="stQFeedback" style="display:none; margin-top:12px; padding:10px 12px; border-radius:8px; font-size:0.85rem; font-weight:700;"></div>
           <div style="margin-top:16px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
             <button type="button" id="btnStRewatch" class="btn btn-outline btn-sm" onclick="repasarSegmentoAnterior()">⏪ Repasar fragmento anterior</button>
             <div style="display:flex; gap:8px;">
               <button type="button" id="btnStSubmitAns" class="btn btn-primary" onclick="confirmarRespuestaAlumno()">✅ Responder</button>
+              <button type="button" id="btnStAckNote" class="btn btn-success" style="display:none;" onclick="confirmarNotaDocenteAlumno()">👍 Entendido, continuar vídeo</button>
               <button type="button" id="btnStContinueVideo" class="btn btn-success" style="display:none;" onclick="continuarVideoTrasPregunta()">▶️ Continuar Vídeo</button>
             </div>
           </div>
@@ -6430,15 +6581,110 @@
   let actividadPublicadaIdActual = null;
   let respuestasActividadActual = {};
 
-  function crearPreguntaVacia(tiempoSec = 15) {
+  function crearPreguntaVacia(tiempoSec = 15, tipo = "multiple") {
     return {
       id: "q_" + Date.now() + "_" + Math.floor(Math.random() * 10000),
+      tipo: tipo,
       tiempoSec: Math.max(0, Math.floor(tiempoSec)),
       texto: "",
       opciones: { A: "", B: "", C: "", D: "" },
+      numOpciones: 4,
+      multiRespuesta: false,
+      correctas: ["A"],
       correcta: "A",
+      correctaVF: "V",
+      respuestasCortas: "",
+      estricto: false,
       criterio: ""
     };
+  }
+
+  function normalizarEventoPregunta(q) {
+    const tipo = ["multiple", "vf", "corta", "nota"].includes(q.tipo) ? q.tipo : "multiple";
+    const base = {
+      ...q,
+      tipo,
+      tiempoSec: Math.max(0, Number(q.tiempoSec) || 0),
+      texto: String(q.texto || ""),
+      criterio: String(q.criterio || "")
+    };
+    if (tipo === "multiple") {
+      const ops = {
+        A: String(q.opciones?.A || ""),
+        B: String(q.opciones?.B || ""),
+        C: String(q.opciones?.C || ""),
+        D: String(q.opciones?.D || "")
+      };
+      let numOp = Number(q.numOpciones);
+      if (![2, 3, 4].includes(numOp)) {
+        if (ops.D.trim() !== "") numOp = 4;
+        else if (ops.C.trim() !== "") numOp = 3;
+        else numOp = 4;
+      }
+      const letrasActivas = ["A", "B", "C", "D"].slice(0, numOp);
+      let corrArr = Array.isArray(q.correctas) && q.correctas.length > 0
+        ? q.correctas.filter(l => letrasActivas.includes(l))
+        : (q.correcta && letrasActivas.includes(q.correcta) ? [q.correcta] : ["A"]);
+      if (corrArr.length === 0) corrArr = ["A"];
+      const multi = Boolean(q.multiRespuesta) || corrArr.length > 1;
+      if (!multi && corrArr.length > 1) corrArr = [corrArr[0]];
+      base.opciones = ops;
+      base.numOpciones = numOp;
+      base.multiRespuesta = multi;
+      base.correctas = corrArr;
+      base.correcta = corrArr[0];
+    } else if (tipo === "vf") {
+      base.correctaVF = (String(q.correctaVF || q.correcta || "V").toUpperCase() === "F") ? "F" : "V";
+    } else if (tipo === "corta") {
+      base.respuestasCortas = String(q.respuestasCortas || q.respuestaCorta || "");
+      base.estricto = Boolean(q.estricto);
+    }
+    return base;
+  }
+
+  function esEventoEvaluable(q) {
+    return (q && q.tipo) !== "nota";
+  }
+
+  function normalizarCadenaComparacion(str, estricto = false) {
+    let s = String(str || "").trim().replace(/\s+/g, " ");
+    if (estricto) return s;
+    return s
+      .toLowerCase()
+      .normalize("NFD").replace(/[̀-ͯ]/g, "")
+      .replace(/[.,;:¡!¿?"'()\[\]{}]/g, "")
+      .trim();
+  }
+
+  function evaluarRespuestaEvento(qRaw, respuestaAlumno) {
+    const q = normalizarEventoPregunta(qRaw);
+    if (q.tipo === "nota") return true;
+    if (respuestaAlumno === undefined || respuestaAlumno === null || respuestaAlumno === "") return false;
+
+    if (q.tipo === "multiple") {
+      const esperadas = [...q.correctas].sort();
+      const dadas = Array.isArray(respuestaAlumno)
+        ? Array.from(new Set(respuestaAlumno.map(x => String(x).toUpperCase()))).sort()
+        : [String(respuestaAlumno).toUpperCase()];
+      if (esperadas.length !== dadas.length) return false;
+      return esperadas.every((val, i) => val === dadas[i]);
+    }
+
+    if (q.tipo === "vf") {
+      return String(respuestaAlumno).toUpperCase() === q.correctaVF;
+    }
+
+    if (q.tipo === "corta") {
+      const variantes = q.respuestasCortas
+        .split("|")
+        .map(v => normalizarCadenaComparacion(v, q.estricto))
+        .filter(v => v !== "");
+      if (!variantes.length) return false;
+      const respNorm = normalizarCadenaComparacion(respuestaAlumno, q.estricto);
+      return variantes.includes(respNorm);
+    }
+
+    return false;
   }
 
   let preguntas = [crearPreguntaVacia(15)];
@@ -6538,13 +6784,13 @@
     }
   }
 
-  function agregarPreguntaEnMinutoActual() {
+  function agregarPreguntaEnMinutoActual(tipo = "multiple") {
     let sec = 15;
     if (docentePlayer && typeof docentePlayer.getCurrentTime === "function") {
       sec = Math.floor(docentePlayer.getCurrentTime() || 0);
       docentePlayer.pauseVideo();
     }
-    preguntas.push(crearPreguntaVacia(sec));
+    preguntas.push(crearPreguntaVacia(sec, tipo));
     ordenarPreguntasPorTiempo();
     renderizarPreguntas();
     programarGuardadoBorradorLocal();
@@ -6657,7 +6903,7 @@
       document.getElementById("youtubeUrlInput").value = estado.youtubeUrl || "";
       actualizarCajaEnlaceClassroom(estado.actividadId || null);
 
-      preguntas = estado.preguntas.map(q => ({
+      preguntas = estado.preguntas.map(q => normalizarEventoPregunta({
         ...q,
         tiempoSec: Number(q.tiempoSec) || 0,
         criterio: (q.criterio && critsValidosSet.has(q.criterio)) ? q.criterio : ""
@@ -6808,20 +7054,96 @@
   }
 
   // =========================================================================
-  // 6. EDITOR DE PREGUNTAS CON MARCA DE TIEMPO (mm:ss)
+  // 6. EDITOR DE EVENTOS EN EL VÍDEO (OPCIÓN MÚLTIPLE, V/F, RESP. CORTA Y NOTA)
   // =========================================================================
   function getCriteriosBaseSeleccionados() {
     return Array.from(document.querySelectorAll("#listaCriterios input[type=checkbox]:checked")).map(el => el.value);
   }
 
   function getCriteriosEfectivosPregunta(q) {
+    if (!esEventoEvaluable(q)) return [];
     if (q && q.criterio) return [q.criterio];
     return getCriteriosBaseSeleccionados();
   }
 
+  function cambiarTipoEvento(idx, nuevoTipo) {
+    if (!preguntas[idx]) return;
+    const prev = preguntas[idx];
+    const base = crearPreguntaVacia(prev.tiempoSec || 0, nuevoTipo);
+    base.id = prev.id;
+    base.texto = prev.texto || "";
+    base.criterio = nuevoTipo === "nota" ? "" : (prev.criterio || "");
+    if (prev.opciones) base.opciones = { ...prev.opciones };
+    if (prev.numOpciones) base.numOpciones = prev.numOpciones;
+    if (prev.correctas) base.correctas = [...prev.correctas];
+    if (prev.correcta) base.correcta = prev.correcta;
+    if (prev.multiRespuesta !== undefined) base.multiRespuesta = prev.multiRespuesta;
+    if (prev.correctaVF) base.correctaVF = prev.correctaVF;
+    if (prev.respuestasCortas) base.respuestasCortas = prev.respuestasCortas;
+    if (prev.estricto !== undefined) base.estricto = prev.estricto;
+    preguntas[idx] = normalizarEventoPregunta(base);
+    renderizarPreguntas();
+    programarGuardadoBorradorLocal();
+  }
+
+  function cambiarNumOpcionesMultiple(idx, numOp) {
+    if (!preguntas[idx]) return;
+    const n = Math.max(2, Math.min(4, Number(numOp) || 4));
+    preguntas[idx].numOpciones = n;
+    preguntas[idx] = normalizarEventoPregunta(preguntas[idx]);
+    renderizarPreguntas();
+    programarGuardadoBorradorLocal();
+  }
+
+  function toggleMultiRespuestaMultiple(idx, activo) {
+    if (!preguntas[idx]) return;
+    preguntas[idx].multiRespuesta = Boolean(activo);
+    if (!activo && Array.isArray(preguntas[idx].correctas) && preguntas[idx].correctas.length > 1) {
+      preguntas[idx].correctas = [preguntas[idx].correctas[0]];
+      preguntas[idx].correcta = preguntas[idx].correctas[0];
+    }
+    preguntas[idx] = normalizarEventoPregunta(preguntas[idx]);
+    renderizarPreguntas();
+    programarGuardadoBorradorLocal();
+  }
+
+  function toggleCorrectaMultiple(idx, letra, checked) {
+    if (!preguntas[idx]) return;
+    const q = normalizarEventoPregunta(preguntas[idx]);
+    if (!q.multiRespuesta) {
+      q.correctas = [letra];
+      q.correcta = letra;
+    } else {
+      let arr = Array.isArray(q.correctas) ? [...q.correctas] : [];
+      if (checked) {
+        if (!arr.includes(letra)) arr.push(letra);
+      } else {
+        if (arr.length <= 1) {
+          alert("⚠️ Debe haber al menos una respuesta correcta marcada.");
+          renderizarPreguntas();
+          return;
+        }
+        arr = arr.filter(x => x !== letra);
+      }
+      arr.sort();
+      q.correctas = arr;
+      q.correcta = arr[0];
+    }
+    preguntas[idx] = q;
+    renderizarPreguntas();
+    programarGuardadoBorradorLocal();
+  }
+
   function renderizarPreguntas() {
     const cont = document.getElementById("contenedorPreguntas");
-    document.getElementById("countPreguntas").innerText = preguntas.length;
+    const evalCount = preguntas.filter(esEventoEvaluable).length;
+    const notaCount = preguntas.length - evalCount;
+    const countEl = document.getElementById("countPreguntas");
+    if (countEl) {
+      countEl.innerText = notaCount > 0
+        ? `${evalCount} evaluables + ${notaCount} nota(s)`
+        : `${preguntas.length}`;
+    }
     cont.innerHTML = "";
 
     const opcionesCriterioHtml = (seleccionado) => {
@@ -6833,14 +7155,104 @@
       return opts;
     };
 
-    preguntas.forEach((q, idx) => {
+    let numPreguntaVisible = 0;
+
+    preguntas.forEach((rawQ, idx) => {
+      const q = normalizarEventoPregunta(rawQ);
+      preguntas[idx] = q;
       const tiempoStr = formatearSegundos(q.tiempoSec || 0);
+      const esNota = q.tipo === "nota";
+      if (!esNota) numPreguntaVisible++;
+
+      const etiquetaOrden = esNota ? `📝 Nota / Aclaración` : `Pregunta ${numPreguntaVisible}`;
       const card = document.createElement("div");
-      card.className = "question-card";
+      card.className = `question-card ${esNota ? "is-nota-card" : ""}`;
+
+      let cuerpoEspecificoHtml = "";
+
+      if (q.tipo === "multiple") {
+        const letras = ["A", "B", "C", "D"].slice(0, q.numOpciones || 4);
+        const inputType = q.multiRespuesta ? "checkbox" : "radio";
+        cuerpoEspecificoHtml = `
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:10px; background:#f8fafc; padding:7px 10px; border-radius:8px; border:1px solid #e2e8f0;">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span style="font-size:0.79rem; font-weight:700; color:#334155;">Nº de opciones:</span>
+              <select style="width:auto; padding:3px 8px; font-size:0.8rem;" onchange="cambiarNumOpcionesMultiple(${idx}, this.value)">
+                <option value="2" ${q.numOpciones === 2 ? "selected" : ""}>2 opciones (A-B)</option>
+                <option value="3" ${q.numOpciones === 3 ? "selected" : ""}>3 opciones (A-C)</option>
+                <option value="4" ${q.numOpciones === 4 ? "selected" : ""}>4 opciones (A-D)</option>
+              </select>
+            </div>
+            <label style="display:inline-flex; align-items:center; gap:6px; margin:0; font-size:0.8rem; font-weight:700; color:#0369a1; cursor:pointer;">
+              <input type="checkbox" style="width:auto; accent-color:#0284c7;" ${q.multiRespuesta ? "checked" : ""} onchange="toggleMultiRespuestaMultiple(${idx}, this.checked)">
+              Permitir varias respuestas correctas (multirrespuesta)
+            </label>
+          </div>
+          <div class="options-grid">
+            ${letras.map(letra => {
+              const isCorr = q.correctas.includes(letra);
+              return `
+                <div class="opt-row ${isCorr ? "correct" : ""}">
+                  <input type="${inputType}" name="corr_${q.id}" ${isCorr ? "checked" : ""} onchange="toggleCorrectaMultiple(${idx}, '${letra}', this.checked)" title="Marcar como correcta">
+                  <strong style="width:18px;">${letra})</strong>
+                  <input type="text" placeholder="Opción ${letra}" value="${escapeHtml(q.opciones[letra])}" oninput="preguntas[${idx}].opciones['${letra}'] = this.value; programarGuardadoBorradorLocal();">
+                </div>
+              `;
+            }).join("")}
+          </div>
+        `;
+      } else if (q.tipo === "vf") {
+        cuerpoEspecificoHtml = `
+          <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap; background:#fffbeb; border:1px solid #fde68a; padding:10px 12px; border-radius:9px;">
+            <span style="font-size:0.83rem; font-weight:800; color:#92400e;">Respuesta correcta:</span>
+            <label style="display:inline-flex; align-items:center; gap:6px; margin:0; padding:6px 14px; border-radius:8px; border:1.5px solid ${q.correctaVF === "V" ? "#16a34a" : "#cbd5e1"}; background:${q.correctaVF === "V" ? "#dcfce7" : "#ffffff"}; font-weight:800; color:#14532d; cursor:pointer;">
+              <input type="radio" name="vf_${q.id}" ${q.correctaVF === "V" ? "checked" : ""} onchange="preguntas[${idx}].correctaVF='V'; renderizarPreguntas(); programarGuardadoBorradorLocal();" style="width:auto;">
+              ✅ Verdadero
+            </label>
+            <label style="display:inline-flex; align-items:center; gap:6px; margin:0; padding:6px 14px; border-radius:8px; border:1.5px solid ${q.correctaVF === "F" ? "#dc2626" : "#cbd5e1"}; background:${q.correctaVF === "F" ? "#fee2e2" : "#ffffff"}; font-weight:800; color:#7f1d1d; cursor:pointer;">
+              <input type="radio" name="vf_${q.id}" ${q.correctaVF === "F" ? "checked" : ""} onchange="preguntas[${idx}].correctaVF='F'; renderizarPreguntas(); programarGuardadoBorradorLocal();" style="width:auto;">
+              ❌ Falso
+            </label>
+          </div>
+        `;
+      } else if (q.tipo === "corta") {
+        cuerpoEspecificoHtml = `
+          <div style="background:#f5f3ff; border:1px solid #ddd6fe; padding:11px 12px; border-radius:9px; display:flex; flex-direction:column; gap:9px;">
+            <div>
+              <label style="font-size:0.8rem; font-weight:800; color:#5b21b6; margin-bottom:4px;">✍️ Respuesta(s) válida(s) para autocorrección (separa variantes con <code>|</code>):</label>
+              <input type="text" placeholder="Ej: ohmio | ohmios | Ω" value="${escapeHtml(q.respuestasCortas)}" oninput="preguntas[${idx}].respuestasCortas = this.value; programarGuardadoBorradorLocal();">
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+              <label style="display:inline-flex; align-items:center; gap:6px; margin:0; font-size:0.81rem; font-weight:700; color:#4c1d95; cursor:pointer;">
+                <input type="checkbox" style="width:auto; accent-color:#7c3aed;" ${q.estricto ? "checked" : ""} onchange="preguntas[${idx}].estricto = this.checked; renderizarPreguntas(); programarGuardadoBorradorLocal();">
+                Sensible a tildes y mayúsculas (modo ortográfico estricto)
+              </label>
+              <span style="font-size:0.76rem; color:#6d28d9; font-weight:600;">
+                ${q.estricto
+                  ? "⚠️ Se avisará al alumno de que debe respetar tildes y mayúsculas."
+                  : "🪄 Por defecto ignora mayúsculas, tildes y signos de puntuación."}
+              </span>
+            </div>
+          </div>
+        `;
+      } else if (q.tipo === "nota") {
+        cuerpoEspecificoHtml = `
+          <div style="background:#dcfce7; border:1px solid #86efac; padding:9px 12px; border-radius:8px; font-size:0.81rem; color:#14532d; font-weight:600;">
+            ℹ️ <strong>Píldora aclaratoria (no evaluable):</strong> Pausará el vídeo en <strong>${tiempoStr}</strong> para mostrar esta explicación al alumno con el botón <em>«Entendido, continuar vídeo»</em>. No puntúa ni afecta a la nota LOMLOE.
+          </div>
+        `;
+      }
+
       card.innerHTML = `
         <div class="question-card-header" style="flex-wrap:wrap; gap:8px;">
           <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-            <span class="q-badge">Pregunta ${idx + 1}</span>
+            <span class="q-badge" style="${esNota ? "background:#16a34a;" : ""}">${etiquetaOrden}</span>
+            <select style="width:auto; font-size:0.8rem; font-weight:700; padding:4px 8px;" onchange="cambiarTipoEvento(${idx}, this.value)">
+              <option value="multiple" ${q.tipo === "multiple" ? "selected" : ""}>🔘 Opción Múltiple (2-4)</option>
+              <option value="vf" ${q.tipo === "vf" ? "selected" : ""}>⚖️ Verdadero / Falso</option>
+              <option value="corta" ${q.tipo === "corta" ? "selected" : ""}>✍️ Respuesta Corta</option>
+              <option value="nota" ${q.tipo === "nota" ? "selected" : ""}>📝 Nota Docente (No evaluable)</option>
+            </select>
             <div style="display:inline-flex; align-items:center; gap:5px; background:#eff6ff; border:1px solid #bfdbfe; padding:3px 8px; border-radius:7px;">
               <span style="font-size:0.78rem; font-weight:700; color:#1e40af;">⏱️ Minuto:</span>
               <input type="text" value="${tiempoStr}" style="width:62px; text-align:center; font-family:monospace; font-weight:800; padding:3px 5px; font-size:0.84rem;"
@@ -6851,25 +7263,22 @@
           </div>
 
           <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; flex:1; justify-content:flex-end;">
-            <select style="max-width:310px; font-size:0.8rem; padding:5px 8px;" onchange="actualizarCriterioPregunta(${idx}, this.value)">
-              ${opcionesCriterioHtml(q.criterio || "")}
-            </select>
+            ${!esNota ? `
+              <select style="max-width:300px; font-size:0.8rem; padding:5px 8px;" onchange="actualizarCriterioPregunta(${idx}, this.value)">
+                ${opcionesCriterioHtml(q.criterio || "")}
+              </select>
+            ` : ""}
             ${preguntas.length > 1 ? `<button class="btn btn-danger btn-sm" onclick="eliminarPregunta(${idx})">🗑️ Eliminar</button>` : ""}
           </div>
         </div>
 
         <div style="margin-bottom:10px;">
-          <input type="text" placeholder="Escribe la pregunta que aparecerá pausando el vídeo en ${tiempoStr}..." value="${escapeHtml(q.texto)}" oninput="preguntas[${idx}].texto = this.value; programarGuardadoBorradorLocal();">
+          ${esNota
+            ? `<textarea rows="3" style="width:100%; resize:vertical; font-size:0.9rem; padding:9px 11px; border:1px solid #86efac; border-radius:8px;" placeholder="Escribe aquí la nota aclaratoria, resumen o pista que leerá el alumno en ${tiempoStr}..." oninput="preguntas[${idx}].texto = this.value; programarGuardadoBorradorLocal();">${escapeHtml(q.texto)}</textarea>`
+            : `<input type="text" placeholder="Escribe la pregunta que aparecerá pausando el vídeo en ${tiempoStr}..." value="${escapeHtml(q.texto)}" oninput="preguntas[${idx}].texto = this.value; programarGuardadoBorradorLocal();">`
+          }
         </div>
-        <div class="options-grid">
-          ${["A", "B", "C", "D"].map(letra => `
-            <div class="opt-row ${q.correcta === letra ? "correct" : ""}">
-              <input type="radio" name="corr_${q.id}" ${q.correcta === letra ? "checked" : ""} onchange="actualizarCorrecta(${idx}, '${letra}')" title="Marcar como correcta">
-              <strong style="width:18px;">${letra})</strong>
-              <input type="text" placeholder="Opción ${letra}" value="${escapeHtml(q.opciones[letra])}" oninput="preguntas[${idx}].opciones['${letra}'] = this.value; programarGuardadoBorradorLocal();">
-            </div>
-          `).join("")}
-        </div>
+        ${cuerpoEspecificoHtml}
       `;
       cont.appendChild(card);
     });
@@ -6883,9 +7292,9 @@
     programarGuardadoBorradorLocal();
   }
 
-  function agregarPregunta() {
+  function agregarPregunta(tipo = "multiple") {
     const ultimoSec = preguntas.length > 0 ? (preguntas[preguntas.length - 1].tiempoSec || 0) + 20 : 15;
-    preguntas.push(crearPreguntaVacia(ultimoSec));
+    preguntas.push(crearPreguntaVacia(ultimoSec, tipo));
     ordenarPreguntasPorTiempo();
     renderizarPreguntas();
     programarGuardadoBorradorLocal();
@@ -6893,12 +7302,6 @@
 
   function eliminarPregunta(idx) {
     preguntas.splice(idx, 1);
-    renderizarPreguntas();
-    programarGuardadoBorradorLocal();
-  }
-
-  function actualizarCorrecta(idx, letra) {
-    preguntas[idx].correcta = letra;
     renderizarPreguntas();
     programarGuardadoBorradorLocal();
   }
@@ -6914,14 +7317,13 @@
     document.getElementById("tituloActividad").value = "Vídeo Interactivo";
     document.getElementById("youtubeUrlInput").value = "";
     actualizarCajaEnlaceClassroom(null);
-    preguntas = [crearPreguntaVacia(15)];
+    preguntas = [crearPreguntaVacia(15, "multiple")];
     respuestasActividadActual = {};
     renderizarPreguntas();
     actualizarTablaResultados();
     if (asigObj) guardarEstadoAsignaturaActualEnCache(asigObj.id);
   }
 
-  // =========================================================================
   // 7. GUARDAR Y PUBLICAR ACTIVIDAD EN FIRESTORE (edpuzzle_actividades)
   // =========================================================================
   async function publicarYGuardarActividad() {
@@ -6935,9 +7337,9 @@
       return alert("⚠️ Introduce un enlace válido de YouTube antes de guardar y generar el enlace de Classroom.");
     }
 
-    const preguntasValidas = preguntas.filter(q => q.texto.trim() !== "");
-    if (!preguntasValidas.length) {
-      return alert("⚠️ Añade al menos una pregunta con enunciado.");
+    const preguntasEvaluables = preguntas.filter(q => esEventoEvaluable(q) && q.texto.trim() !== "");
+    if (!preguntasEvaluables.length) {
+      return alert("⚠️ Añade al menos una pregunta evaluable con enunciado antes de guardar y generar el enlace.");
     }
 
     const titulo = document.getElementById("tituloActividad").value.trim() || "Vídeo Interactivo";
@@ -7054,7 +7456,7 @@
       });
     }
 
-    preguntas = (d.preguntas || [crearPreguntaVacia(15)]).map(q => ({
+    preguntas = (d.preguntas || [crearPreguntaVacia(15)]).map(q => normalizarEventoPregunta({
       ...q,
       tiempoSec: Number(q.tiempoSec) || 0,
       criterio: (q.criterio && critsValidosSet.has(q.criterio)) ? q.criterio : ""
@@ -7230,6 +7632,7 @@
 
   function calcularResultadosAlumnos() {
     const criteriosEvaluados = obtenerCriteriosEvaluadosEnActividad();
+    const preguntasEvaluables = preguntas.filter(esEventoEvaluable);
     return alumnosActivos.map(al => {
       const entrega = respuestasActividadActual[al.nombre] || null;
       if (!entrega) {
@@ -7238,7 +7641,7 @@
           nombre: al.nombre,
           entregado: false,
           aciertos: 0,
-          total: preguntas.length,
+          total: preguntasEvaluables.length,
           nota: null,
           notasPorCriterio: {}
         };
@@ -7251,9 +7654,9 @@
         statsPorCriterio[cId] = { ok: 0, total: 0 };
       });
 
-      preguntas.forEach(q => {
-        const ans = respMap[q.id] || "";
-        const ok = ans === q.correcta;
+      preguntasEvaluables.forEach(q => {
+        const ans = respMap[q.id];
+        const ok = evaluarRespuestaEvento(q, ans);
         if (ok) aciertos++;
         const critsQ = getCriteriosEfectivosPregunta(q);
         critsQ.forEach(cId => {
@@ -7267,14 +7670,16 @@
       Object.entries(statsPorCriterio).forEach(([cId, st]) => {
         notasPorCriterio[cId] = st.total > 0 ? Number(((st.ok / st.total) * 10).toFixed(2)) : 0;
       });
-      const notaGlobal = preguntas.length > 0 ? Number(((aciertos / preguntas.length) * 10).toFixed(2)) : 0;
+      const notaGlobal = preguntasEvaluables.length > 0
+        ? Number(((aciertos / preguntasEvaluables.length) * 10).toFixed(2))
+        : 0;
 
       return {
         id: al.id,
         nombre: al.nombre,
         entregado: true,
         aciertos,
-        total: preguntas.length,
+        total: preguntasEvaluables.length,
         nota: notaGlobal,
         notasPorCriterio
       };
@@ -7371,7 +7776,7 @@
     const notasFormateadas = {};
     const preguntasConfig = {};
     criterios.forEach(cId => {
-      const numPregsCrit = preguntas.filter(q => getCriteriosEfectivosPregunta(q).includes(cId)).length || 1;
+      const numPregsCrit = preguntas.filter(q => esEventoEvaluable(q) && getCriteriosEfectivosPregunta(q).includes(cId)).length || 1;
       preguntasConfig[cId] = numPregsCrit;
     });
 
@@ -7740,7 +8145,7 @@
     const ejemploCrit = (iaModalCriteriosSel[0] || criteriosActualesMateria[0]?.id || "1.1");
 
     const instruccionCriterios = modoAutoCriterios
-      ? `CRITERIOS DE EVALUACIÓN OFICIALES DE LA MATERIA (Orden 30/05/2023 - Junta de Andalucía):\nSelecciona AUTOMÁTICAMENTE los 2 a 4 criterios oficiales de esta lista que mejor encajen con el vídeo y asígnalos en cada pregunta:\n${criteriosDetalle}`
+      ? `CRITERIOS DE EVALUACIÓN OFICIALES DE LA MATERIA (Orden 30/05/2023 - Junta de Andalucía):\nSelecciona AUTOMÁTICAMENTE los 2 a 4 criterios oficiales de esta lista que mejor encajen con el vídeo y asígnalos en cada pregunta evaluable:\n${criteriosDetalle}`
       : `CRITERIOS DE EVALUACIÓN LOMLOE SELECCIONADOS POR EL DOCENTE:\n${criteriosDetalle}`;
 
     let bloqueTranscripcion = "";
@@ -7755,7 +8160,7 @@
     }
 
     return `Actúa como docente especialista de Secundaria en Andalucía (LOMLOE - Orden 30/05/2023, Colegio La Hispanidad).
-Crea un cuestionario interactivo tipo Edpuzzle (vídeo con pausas y preguntas tipo test de 4 opciones A/B/C/D) con exactamente ${num} preguntas.
+Crea una vídeo-actividad interactiva tipo Edpuzzle con ${num} preguntas evaluables (y opcionalmente 1 o 2 notas aclaratorias no evaluables si ayudan a fijar un concepto clave).
 
 DATOS DE LA VÍDEO-ACTIVIDAD:
 - Materia y grupo: ${materiaLabel}
@@ -7766,25 +8171,47 @@ ${instrucciones ? `- Instrucciones específicas del docente: ${instrucciones}` :
 
 ${instruccionCriterios}
 ${bloqueTranscripcion}
+TIPOS DE EVENTOS SOPORTADOS EN EL JSON:
+1. "multiple": Opción múltiple (de 2 a 4 opciones en "opciones" y array "correctas", ej. ["A"] o ["A", "C"] si es multirrespuesta).
+2. "vf": Verdadero o Falso ("correctaVF": "V" o "F").
+3. "corta": Respuesta corta autocorregible ("respuestasCortas": "respuesta1 | sinonimo2", "estricto": false).
+4. "nota": Nota aclaratoria / píldora del docente (NO evaluable, sin criterio, pausa el vídeo para explicar algo importante).
+
 REGLAS ESTRICTAS DE FORMATO Y TIEMPO:
-1. Cada pregunta debe llevar su marca de tiempo exacta en formato "mm:ss" en el campo "tiempo" (por ejemplo "01:15"), ordenada cronológicamente de menor a mayor según el momento del vídeo donde se explica ese concepto.
-2. Cada pregunta debe tener 4 opciones plausibles ("A", "B", "C", "D") con una única correcta ("A", "B", "C" o "D") y el código exacto del criterio LOMLOE en "criterio".
+1. Combina de forma pedagógica preguntas de opción múltiple, verdadero/falso y respuesta corta según convenga a cada fragmento del vídeo.
+2. Cada elemento debe llevar su marca de tiempo exacta en formato "mm:ss" en el campo "tiempo" (por ejemplo "01:15"), ordenada cronológicamente de menor a mayor.
 3. Responde ÚNICAMENTE con un bloque JSON válido (sin texto antes ni después) siguiendo esta estructura exacta:
 
 \`\`\`json
 {
-  "titulo": "${tituloAct.replace(/"/g, '\\"')}",
+  "titulo": "${tituloAct.replace(/"/g, '\"')}",
   "preguntas": [
     {
+      "tipo": "multiple",
       "tiempo": "00:45",
-      "texto": "Enunciado claro de la pregunta sobre el fragmento visto...",
-      "opciones": {
-        "A": "Primera opción",
-        "B": "Segunda opción",
-        "C": "Tercera opción",
-        "D": "Cuarta opción"
-      },
-      "correcta": "A",
+      "texto": "Enunciado de opción múltiple...",
+      "opciones": { "A": "Opción 1", "B": "Opción 2", "C": "Opción 3", "D": "Opción 4" },
+      "correctas": ["A"],
+      "criterio": "${ejemploCrit}"
+    },
+    {
+      "tipo": "vf",
+      "tiempo": "01:30",
+      "texto": "Afirmación para valorar como Verdadera o Falsa...",
+      "correctaVF": "V",
+      "criterio": "${ejemploCrit}"
+    },
+    {
+      "tipo": "nota",
+      "tiempo": "02:10",
+      "texto": "Recuerda que este concepto es fundamental porque..."
+    },
+    {
+      "tipo": "corta",
+      "tiempo": "03:05",
+      "texto": "¿Cómo se denomina el fenómeno explicado en este tramo?",
+      "respuestasCortas": "respuesta principal | variante aceptada",
+      "estricto": false,
       "criterio": "${ejemploCrit}"
     }
   ]
@@ -7908,6 +8335,52 @@ REGLAS ESTRICTAS DE FORMATO Y TIEMPO:
       const fallbackCrit = iaModalCriteriosSel[0] || autoSugeridos[0] || "";
 
       const importadas = arr.map((item, idx) => {
+        const tipoRaw = String(item.tipo || "multiple").trim().toLowerCase();
+        const tipo = ["multiple", "vf", "corta", "nota"].includes(tipoRaw) ? tipoRaw : "multiple";
+        const critRaw = String(item.criterio || item.critId || "").trim();
+        const critOk = tipo === "nota" ? "" : (validCrits.has(critRaw) ? critRaw : fallbackCrit);
+        const tiempoSec = item.tiempoSec !== undefined
+          ? parsearTiempoASegundos(item.tiempoSec)
+          : parsearTiempoASegundos(item.tiempo || item.minuto || (idx + 1) * 30);
+
+        if (tipo === "vf") {
+          const vfVal = String(item.correctaVF || item.correcta || "V").trim().toUpperCase().startsWith("F") ? "F" : "V";
+          return normalizarEventoPregunta({
+            id: "q_" + Date.now() + "_" + idx + "_" + Math.floor(Math.random() * 1000),
+            tipo: "vf",
+            tiempoSec,
+            texto: String(item.texto || item.pregunta || `Afirmación ${idx + 1}`).trim(),
+            correctaVF: vfVal,
+            criterio: critOk
+          });
+        }
+
+        if (tipo === "corta") {
+          const respStr = Array.isArray(item.respuestasCortas)
+            ? item.respuestasCortas.join(" | ")
+            : String(item.respuestasCortas || item.respuestaCorta || item.correcta || "").trim();
+          return normalizarEventoPregunta({
+            id: "q_" + Date.now() + "_" + idx + "_" + Math.floor(Math.random() * 1000),
+            tipo: "corta",
+            tiempoSec,
+            texto: String(item.texto || item.pregunta || `Pregunta ${idx + 1}`).trim(),
+            respuestasCortas: respStr,
+            estricto: Boolean(item.estricto),
+            criterio: critOk
+          });
+        }
+
+        if (tipo === "nota") {
+          return normalizarEventoPregunta({
+            id: "q_" + Date.now() + "_" + idx + "_" + Math.floor(Math.random() * 1000),
+            tipo: "nota",
+            tiempoSec,
+            texto: String(item.texto || item.nota || "Nota aclaratoria del docente.").trim(),
+            criterio: ""
+          });
+        }
+
+        // Tipo multiple (2 a 4 opciones, 1 o varias correctas)
         let opsObj = { A: "", B: "", C: "", D: "" };
         if (item.opciones && typeof item.opciones === "object" && !Array.isArray(item.opciones)) {
           const cleanOpt = (s) => String(s || "").replace(/^[a-dA-D][\)\.\-:\s]+/, "").trim();
@@ -7919,15 +8392,23 @@ REGLAS ESTRICTAS DE FORMATO Y TIEMPO:
           };
         }
 
-        const corrRaw = String(item.correcta || item.respuestaCorrecta || "A").trim().toUpperCase();
-        const letraMatch = corrRaw.match(/^([ABCD])/);
-        const letraInicial = letraMatch ? letraMatch[1] : "A";
+        const letrasDisponibles = ["A", "B", "C", "D"].filter(l => opsObj[l] !== "");
+        const numOp = Math.max(2, Math.min(4, letrasDisponibles.length || 4));
+        const letrasActivas = ["A", "B", "C", "D"].slice(0, numOp);
 
-        // Barajar opciones A/B/C/D manteniendo la respuesta correcta trazada
-        const letrasBase = ["A", "B", "C", "D"];
-        const entradasBarajadas = letrasBase.map(l => ({
+        let corrIniciales = [];
+        if (Array.isArray(item.correctas) && item.correctas.length > 0) {
+          corrIniciales = item.correctas.map(c => String(c).trim().toUpperCase().charAt(0)).filter(l => letrasActivas.includes(l));
+        } else {
+          const corrRaw = String(item.correcta || item.respuestaCorrecta || "A").trim().toUpperCase();
+          corrIniciales = corrRaw.split(/[,;|\s]+/).map(x => x.charAt(0)).filter(l => letrasActivas.includes(l));
+        }
+        if (!corrIniciales.length) corrIniciales = ["A"];
+
+        // Barajar opciones activas manteniendo trazadas todas las correctas
+        const entradasBarajadas = letrasActivas.map(l => ({
           texto: opsObj[l] || "",
-          esCorrecta: l === letraInicial
+          esCorrecta: corrIniciales.includes(l)
         }));
         for (let i = entradasBarajadas.length - 1; i > 0; i--) {
           const j = Math.floor(Math.random() * (i + 1));
@@ -7935,27 +8416,25 @@ REGLAS ESTRICTAS DE FORMATO Y TIEMPO:
           entradasBarajadas[i] = entradasBarajadas[j];
           entradasBarajadas[j] = tmp;
         }
-        const opsBarajadas = {};
-        let letraOk = "A";
-        letrasBase.forEach((l, i) => {
+        const opsBarajadas = { A: "", B: "", C: "", D: "" };
+        const corrNuevas = [];
+        letrasActivas.forEach((l, i) => {
           opsBarajadas[l] = entradasBarajadas[i].texto;
-          if (entradasBarajadas[i].esCorrecta) letraOk = l;
+          if (entradasBarajadas[i].esCorrecta) corrNuevas.push(l);
         });
 
-        const critRaw = String(item.criterio || item.critId || "").trim();
-        const critOk = validCrits.has(critRaw) ? critRaw : fallbackCrit;
-        const tiempoSec = item.tiempoSec !== undefined
-          ? parsearTiempoASegundos(item.tiempoSec)
-          : parsearTiempoASegundos(item.tiempo || item.minuto || (idx + 1) * 30);
-
-        return {
+        return normalizarEventoPregunta({
           id: "q_" + Date.now() + "_" + idx + "_" + Math.floor(Math.random() * 1000),
-          tiempoSec: tiempoSec,
+          tipo: "multiple",
+          tiempoSec,
           texto: String(item.texto || item.pregunta || `Pregunta ${idx + 1}`).trim(),
           opciones: opsBarajadas,
-          correcta: letraOk,
+          numOpciones: numOp,
+          multiRespuesta: corrNuevas.length > 1 || Boolean(item.multiRespuesta),
+          correctas: corrNuevas,
+          correcta: corrNuevas[0],
           criterio: critOk
-        };
+        });
       });
 
       const modo = document.getElementById("iaModoInsercion")?.value || "replace";
@@ -7976,7 +8455,7 @@ REGLAS ESTRICTAS DE FORMATO Y TIEMPO:
       if (asigObj) guardarEstadoAsignaturaActualEnCache(asigObj.id);
       renderizarPreguntas();
       cerrarModalIA();
-      alert(`✅ ¡${importadas.length} preguntas importadas con sus marcas de tiempo exactas!`);
+      alert(`✅ ¡${importadas.length} eventos importados con sus marcas de tiempo exactas!`);
     } catch (e) {
       alert("⚠️ Error al leer el JSON: " + e.message);
     }
@@ -8042,7 +8521,7 @@ REGLAS ESTRICTAS DE FORMATO Y TIEMPO:
   }
 
   // =========================================================================
-  // 11. MODO ALUMNO (TAREA CLASSROOM · 1 INTENTO · ANTI-ADELANTO · 1X · CC OPCIONAL)
+  // 11. MODO ALUMNO (TAREA CLASSROOM · INSTRUCCIONES · 4 TIPOS EVENTO · 1 INTENTO)
   // =========================================================================
   let stActividadData = null;
   let stAlumnoSeleccionado = "";
@@ -8050,7 +8529,7 @@ REGLAS ESTRICTAS DE FORMATO Y TIEMPO:
   let stPreguntasOrdenadas = [];
   let stPreguntasRespondidas = {};
   let stPreguntaActiva = null;
-  let stOpcionElegidaTemporal = null;
+  let stRespuestaTemporal = null;
   let stLastSegmentStart = 0;
   let stEntregaEnviada = false;
 
@@ -8067,8 +8546,14 @@ REGLAS ESTRICTAS DE FORMATO Y TIEMPO:
       stActividadData = docSnap.data();
       stActividadData.id = docSnap.id;
 
+      const eventosNorm = (stActividadData.preguntas || []).map(normalizarEventoPregunta);
+      const evalCount = eventosNorm.filter(esEventoEvaluable).length;
+      const notaCount = eventosNorm.length - evalCount;
+
       document.getElementById("stActTitle").innerText = stActividadData.titulo || "Vídeo Interactivo";
-      document.getElementById("stActMeta").innerText = `${stActividadData.asigLabel || "ESO"} · ${(stActividadData.preguntas || []).length} preguntas`;
+      document.getElementById("stActMeta").innerText = notaCount > 0
+        ? `${stActividadData.asigLabel || "ESO"} · ${evalCount} preguntas + ${notaCount} nota(s)`
+        : `${stActividadData.asigLabel || "ESO"} · ${evalCount} preguntas`;
       document.getElementById("studentHeaderBadge").innerText = `🎓 ${stActividadData.asigLabel || "Alumnado"}`;
 
       const sel = document.getElementById("studentSelectNombre");
@@ -8086,7 +8571,7 @@ REGLAS ESTRICTAS DE FORMATO Y TIEMPO:
     }
   }
 
-  async function iniciarIntentoAlumno() {
+  async function prepararInstruccionesAlumno() {
     const nombre = document.getElementById("studentSelectNombre").value;
     if (!nombre) return alert("⚠️ Por favor, selecciona tu nombre y apellidos de la lista.");
     if (!stActividadData) return;
@@ -8114,12 +8599,79 @@ REGLAS ESTRICTAS DE FORMATO Y TIEMPO:
     } catch (e) {}
 
     stAlumnoSeleccionado = nombre;
-    stPreguntasOrdenadas = [...(stActividadData.preguntas || [])].sort((a, b) => (a.tiempoSec || 0) - (b.tiempoSec || 0));
+    stPreguntasOrdenadas = [...(stActividadData.preguntas || [])]
+      .map(normalizarEventoPregunta)
+      .sort((a, b) => (a.tiempoSec || 0) - (b.tiempoSec || 0));
+
+    const evaluables = stPreguntasOrdenadas.filter(esEventoEvaluable);
+    const notas = stPreguntasOrdenadas.filter(q => !esEventoEvaluable(q));
+    const hayMulti = evaluables.some(q => q.tipo === "multiple" && q.multiRespuesta);
+    const hayCorta = evaluables.some(q => q.tipo === "corta");
+    const hayCortaEstricta = evaluables.some(q => q.tipo === "corta" && q.estricto);
+
+    const critsSet = new Set();
+    evaluables.forEach(q => {
+      if (q.criterio) critsSet.add(q.criterio);
+      else if (Array.isArray(stActividadData.criterios)) stActividadData.criterios.forEach(c => critsSet.add(c));
+    });
+    const critsLista = Array.from(critsSet);
+
+    document.getElementById("stInstrStudentLabel").innerText = `Alumno/a: ${stAlumnoSeleccionado} · ${stActividadData.asigLabel || ""}`;
+
+    const tilesGrid = document.getElementById("stInstrTilesGrid");
+    tilesGrid.innerHTML = `
+      <div class="st-info-tile">
+        <div class="tile-lbl">Actividad</div>
+        <div class="tile-val">${escapeHtml(stActividadData.titulo || "Vídeo Interactivo")}</div>
+      </div>
+      <div class="st-info-tile">
+        <div class="tile-lbl">Preguntas evaluables</div>
+        <div class="tile-val">${evaluables.length} pregunta(s)${notas.length > 0 ? ` + ${notas.length} nota(s) aclaratoria(s)` : ""}</div>
+      </div>
+      <div class="st-info-tile">
+        <div class="tile-lbl">Criterios LOMLOE</div>
+        <div class="tile-val">${critsLista.length > 0 ? escapeHtml(critsLista.join(", ")) : "Evaluación curricular"}</div>
+      </div>
+    `;
+
+    const reglas = [
+      `<strong>Intento único:</strong> Una vez entregada la actividad, tu calificación quedará registrada definitivamente y no podrás repetirla.`,
+      `<strong>Reproducción controlada:</strong> No puedes adelantar el vídeo ni cambiar la velocidad (fija a <strong>1x</strong>). Sí puedes retroceder para repasar antes de responder cada pregunta.`,
+      `<strong>Subtítulos (CC):</strong> Puedes activar o desactivar los subtítulos desde el icono <strong>CC</strong> del propio vídeo si lo necesitas.`
+    ];
+    if (hayMulti) {
+      reglas.push(`<strong>Preguntas multirrespuesta:</strong> Algunas preguntas de opción múltiple tienen <strong>varias respuestas correctas</strong>; debes marcar todas las válidas para puntuar.`);
+    }
+    if (hayCorta) {
+      if (hayCortaEstricta) {
+        reglas.push(`<strong>Respuestas cortas con ortografía estricta:</strong> En las preguntas donde aparezca el aviso amarillo, deberás escribir la respuesta respetando exactamente <strong>tildes y mayúsculas</strong>.`);
+      } else {
+        reglas.push(`<strong>Respuestas cortas:</strong> Escribe la palabra o expresión clave con claridad (el sistema ignora mayúsculas y tildes salvo que se indique lo contrario).`);
+      }
+    }
+    if (notas.length > 0) {
+      reglas.push(`<strong>Notas aclaratorias del profesor/a:</strong> El vídeo se pausará en ${notas.length} momento(s) para mostrarte una explicación importante; léela y pulsa <em>«Entendido, continuar vídeo»</em> (no restan ni suman nota).`);
+    }
+    reglas.push(`<strong>Entrega final obligatoria:</strong> Al completar todas las pausas del vídeo, pulsa el botón verde <em>«Entregar Actividad Definitiva»</em> para enviar tu nota.`);
+
+    document.getElementById("stInstrRulesList").innerHTML = reglas.map(r => `<li>${r}</li>`).join("");
+
+    document.getElementById("studentLoginCard").style.display = "none";
+    document.getElementById("studentInstructionsCard").style.display = "block";
+  }
+
+  function volverASeleccionAlumno() {
+    document.getElementById("studentInstructionsCard").style.display = "none";
+    document.getElementById("studentLoginCard").style.display = "block";
+  }
+
+  function lanzarReproductorAlumnoConfirmado() {
+    if (!stActividadData || !stAlumnoSeleccionado) return;
     stPreguntasRespondidas = {};
     stMaxTimeWatched = 0;
     stLastSegmentStart = 0;
 
-    document.getElementById("studentLoginCard").style.display = "none";
+    document.getElementById("studentInstructionsCard").style.display = "none";
     document.getElementById("studentPlayerCard").style.display = "block";
     document.getElementById("stPlayingTitle").innerText = stActividadData.titulo || "Vídeo Interactivo";
     document.getElementById("stPlayingStudentInfo").innerText = `Alumno/a: ${stAlumnoSeleccionado} · ${stActividadData.asigLabel || ""}`;
@@ -8250,7 +8802,7 @@ REGLAS ESTRICTAS DE FORMATO Y TIEMPO:
             if (btnPP) btnPP.innerText = "▶️ Reproducir Vídeo";
           }
           if (e.data === YT.PlayerState.ENDED) {
-            const pendienteFinal = stPreguntasOrdenadas.find(q => !stPreguntasRespondidas[q.id]);
+            const pendienteFinal = stPreguntasOrdenadas.find(q => stPreguntasRespondidas[q.id] === undefined);
             if (pendienteFinal) {
               mostrarPreguntaEmergenteAlumno(pendienteFinal);
             } else {
@@ -8280,7 +8832,6 @@ REGLAS ESTRICTAS DE FORMATO Y TIEMPO:
 
       const state = typeof studentPlayer.getPlayerState === "function" ? studentPlayer.getPlayerState() : -1;
 
-      // Forzar velocidad 1x siempre
       if (typeof studentPlayer.getPlaybackRate === "function" && studentPlayer.getPlaybackRate() !== 1) {
         try { studentPlayer.setPlaybackRate(1); } catch (err) {}
       }
@@ -8290,19 +8841,16 @@ REGLAS ESTRICTAS DE FORMATO Y TIEMPO:
       const timeBadge = document.getElementById("stTimeStatus");
       if (timeBadge) timeBadge.innerText = `⏱️ ${formatearSegundos(curr)} / ${formatearSegundos(dur)}`;
 
-      // Si está reproduciendo normalmente, actualizar margen permitido acorde al tiempo real transcurrido
       if (state === YT.PlayerState.PLAYING && curr <= stMaxTimeWatched + elapsedSec + 1.5) {
         if (curr > stMaxTimeWatched) {
           stMaxTimeWatched = curr;
         }
       } else if (curr > stMaxTimeWatched + 2.2) {
-        // Bloqueo de adelanto manual en la barra de progreso
         studentPlayer.seekTo(stMaxTimeWatched, true);
         return;
       }
 
-      // Si hay alguna pregunta sin responder cuyo minuto ya ha llegado o pasado
-      const preguntaPendiente = stPreguntasOrdenadas.find(q => !stPreguntasRespondidas[q.id] && curr >= (Number(q.tiempoSec) || 0));
+      const preguntaPendiente = stPreguntasOrdenadas.find(q => stPreguntasRespondidas[q.id] === undefined && curr >= (Number(q.tiempoSec) || 0));
       if (preguntaPendiente) {
         stMaxTimeWatched = Math.max(stMaxTimeWatched, Number(preguntaPendiente.tiempoSec) || 0);
         mostrarPreguntaEmergenteAlumno(preguntaPendiente);
@@ -8315,44 +8863,149 @@ REGLAS ESTRICTAS DE FORMATO Y TIEMPO:
     }, 300);
   }
 
-  function mostrarPreguntaEmergenteAlumno(q) {
+  function mostrarPreguntaEmergenteAlumno(rawQ) {
+    const q = normalizarEventoPregunta(rawQ);
     stPreguntaActiva = q;
-    stOpcionElegidaTemporal = null;
+    stRespuestaTemporal = q.tipo === "multiple" && q.multiRespuesta ? [] : null;
     if (studentPlayer && typeof studentPlayer.pauseVideo === "function") {
       studentPlayer.pauseVideo();
     }
 
-    const idx = stPreguntasOrdenadas.findIndex(x => x.id === q.id);
-    document.getElementById("stQBadge").innerText = `Pregunta ${idx + 1} de ${stPreguntasOrdenadas.length}`;
-    document.getElementById("stQTimeBadge").innerText = formatearSegundos(q.tiempoSec || 0);
-    document.getElementById("stQText").innerText = q.texto;
+    const evaluables = stPreguntasOrdenadas.filter(esEventoEvaluable);
+    const evalIdx = evaluables.findIndex(x => x.id === q.id);
+    const esNota = q.tipo === "nota";
 
+    const badgeEl = document.getElementById("stQBadge");
+    badgeEl.innerText = esNota ? "📝 Nota del Docente" : `Pregunta ${evalIdx + 1} de ${evaluables.length}`;
+    badgeEl.style.background = esNota ? "#dcfce7" : "#e0f2fe";
+    badgeEl.style.color = esNota ? "#166534" : "#0369a1";
+
+    const typePill = document.getElementById("stQTypePill");
+    if (q.tipo === "multiple") {
+      typePill.className = "event-type-badge type-multiple";
+      typePill.innerText = q.multiRespuesta ? "🔘 Varias respuestas correctas" : "🔘 Opción múltiple";
+    } else if (q.tipo === "vf") {
+      typePill.className = "event-type-badge type-vf";
+      typePill.innerText = "⚖️ Verdadero / Falso";
+    } else if (q.tipo === "corta") {
+      typePill.className = "event-type-badge type-corta";
+      typePill.innerText = "✍️ Respuesta corta";
+    } else {
+      typePill.className = "event-type-badge type-nota";
+      typePill.innerText = "ℹ️ Píldora aclaratoria (no evaluable)";
+    }
+
+    document.getElementById("stQTimeBadge").innerText = formatearSegundos(q.tiempoSec || 0);
+    const qTextEl = document.getElementById("stQText");
+    const subHintEl = document.getElementById("stQSubHint");
+    const bodyArea = document.getElementById("stQBodyArea");
     const fb = document.getElementById("stQFeedback");
+
     fb.style.display = "none";
     fb.innerHTML = "";
+    subHintEl.style.display = "none";
+    subHintEl.innerText = "";
+    bodyArea.innerHTML = "";
 
-    document.getElementById("btnStSubmitAns").style.display = "inline-flex";
+    document.getElementById("btnStSubmitAns").style.display = esNota ? "none" : "inline-flex";
+    document.getElementById("btnStAckNote").style.display = esNota ? "inline-flex" : "none";
     document.getElementById("btnStContinueVideo").style.display = "none";
     document.getElementById("btnStRewatch").style.display = "inline-flex";
 
-    const optsWrap = document.getElementById("stQOptions");
-    optsWrap.innerHTML = "";
-    ["A", "B", "C", "D"].forEach(letra => {
-      const txt = (q.opciones && q.opciones[letra]) || "";
-      if (!txt) return;
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "student-opt-btn";
-      btn.dataset.letra = letra;
-      btn.innerHTML = `<strong style="color:#0284c7;">${letra})</strong> <span>${escapeHtml(txt)}</span>`;
-      btn.onclick = () => {
-        if (stPreguntasRespondidas[q.id]) return;
-        stOpcionElegidaTemporal = letra;
-        optsWrap.querySelectorAll(".student-opt-btn").forEach(b => b.classList.remove("selected"));
-        btn.classList.add("selected");
-      };
-      optsWrap.appendChild(btn);
-    });
+    if (esNota) {
+      qTextEl.style.display = "none";
+      bodyArea.innerHTML = `<div class="teacher-note-callout">${escapeHtml(q.texto)}</div>`;
+    } else {
+      qTextEl.style.display = "block";
+      qTextEl.innerText = q.texto;
+
+      if (q.tipo === "multiple") {
+        if (q.multiRespuesta) {
+          subHintEl.style.display = "block";
+          subHintEl.innerText = "☑️ Selecciona TODAS las opciones correctas y pulsa Responder:";
+        }
+        const optsWrap = document.createElement("div");
+        optsWrap.id = "stQOptions";
+        optsWrap.style.cssText = "display:flex; flex-direction:column; gap:8px;";
+        const letras = ["A", "B", "C", "D"].slice(0, q.numOpciones || 4);
+        letras.forEach(letra => {
+          const txt = (q.opciones && q.opciones[letra]) || "";
+          if (!txt) return;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "student-opt-btn";
+          btn.dataset.letra = letra;
+          btn.innerHTML = `<strong style="color:#0284c7;">${q.multiRespuesta ? "☐" : ""} ${letra})</strong> <span>${escapeHtml(txt)}</span>`;
+          btn.onclick = () => {
+            if (stPreguntasRespondidas[q.id] !== undefined) return;
+            if (q.multiRespuesta) {
+              if (!Array.isArray(stRespuestaTemporal)) stRespuestaTemporal = [];
+              if (stRespuestaTemporal.includes(letra)) {
+                stRespuestaTemporal = stRespuestaTemporal.filter(x => x !== letra);
+                btn.classList.remove("selected");
+                btn.querySelector("strong").innerText = `☐ ${letra})`;
+              } else {
+                stRespuestaTemporal.push(letra);
+                btn.classList.add("selected");
+                btn.querySelector("strong").innerText = `☑️ ${letra})`;
+              }
+            } else {
+              stRespuestaTemporal = letra;
+              optsWrap.querySelectorAll(".student-opt-btn").forEach(b => b.classList.remove("selected"));
+              btn.classList.add("selected");
+            }
+          };
+          optsWrap.appendChild(btn);
+        });
+        bodyArea.appendChild(optsWrap);
+      } else if (q.tipo === "vf") {
+        const vfGrid = document.createElement("div");
+        vfGrid.id = "stQVFGrid";
+        vfGrid.className = "vf-choice-grid";
+        [
+          { val: "V", label: "✅ Verdadero" },
+          { val: "F", label: "❌ Falso" }
+        ].forEach(item => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "vf-choice-btn";
+          btn.dataset.val = item.val;
+          btn.innerText = item.label;
+          btn.onclick = () => {
+            if (stPreguntasRespondidas[q.id] !== undefined) return;
+            stRespuestaTemporal = item.val;
+            vfGrid.querySelectorAll(".vf-choice-btn").forEach(b => b.classList.remove("selected"));
+            btn.classList.add("selected");
+          };
+          vfGrid.appendChild(btn);
+        });
+        bodyArea.appendChild(vfGrid);
+      } else if (q.tipo === "corta") {
+        if (q.estricto) {
+          const warn = document.createElement("div");
+          warn.className = "strict-ortho-warning";
+          warn.innerHTML = `⚠️ <span>Ortografía exacta requerida: respeta <strong>tildes y mayúsculas</strong>.</span>`;
+          bodyArea.appendChild(warn);
+        }
+        const inp = document.createElement("input");
+        inp.type = "text";
+        inp.id = "stQShortInput";
+        inp.className = "short-answer-input";
+        inp.placeholder = "Escribe aquí tu respuesta...";
+        inp.autocomplete = "off";
+        inp.oninput = () => {
+          stRespuestaTemporal = inp.value;
+        };
+        inp.onkeydown = (ev) => {
+          if (ev.key === "Enter") {
+            ev.preventDefault();
+            confirmarRespuestaAlumno();
+          }
+        };
+        bodyArea.appendChild(inp);
+        setTimeout(() => inp.focus(), 60);
+      }
+    }
 
     document.getElementById("studentQuestionOverlay").style.display = "flex";
   }
@@ -8366,34 +9019,99 @@ REGLAS ESTRICTAS DE FORMATO Y TIEMPO:
     studentPlayer.playVideo();
   }
 
+  function confirmarNotaDocenteAlumno() {
+    if (!stPreguntaActiva || stPreguntaActiva.tipo !== "nota") return;
+    const q = stPreguntaActiva;
+    stPreguntasRespondidas[q.id] = "__NOTA_VISTA__";
+    stLastSegmentStart = Number(q.tiempoSec) || stLastSegmentStart;
+    renderizarMarcadoresTimelineAlumno();
+    actualizarProgresoAlumnoUI();
+    continuarVideoTrasPregunta();
+  }
+
   function confirmarRespuestaAlumno() {
-    if (!stPreguntaActiva) return;
-    if (!stOpcionElegidaTemporal) {
-      return alert("⚠️ Selecciona una de las opciones antes de responder.");
+    if (!stPreguntaActiva || stPreguntaActiva.tipo === "nota") return;
+    const q = normalizarEventoPregunta(stPreguntaActiva);
+
+    if (q.tipo === "multiple") {
+      if (q.multiRespuesta) {
+        if (!Array.isArray(stRespuestaTemporal) || stRespuestaTemporal.length === 0) {
+          return alert("⚠️ Selecciona al menos una opción antes de responder.");
+        }
+      } else if (!stRespuestaTemporal) {
+        return alert("⚠️ Selecciona una de las opciones antes de responder.");
+      }
+    } else if (q.tipo === "vf") {
+      if (!stRespuestaTemporal) {
+        return alert("⚠️ Pulsa Verdadero o Falso antes de responder.");
+      }
+    } else if (q.tipo === "corta") {
+      if (!String(stRespuestaTemporal || "").trim()) {
+        return alert("⚠️ Escribe tu respuesta en el cuadro de texto antes de confirmar.");
+      }
+      stRespuestaTemporal = String(stRespuestaTemporal).trim();
     }
 
-    const q = stPreguntaActiva;
-    stPreguntasRespondidas[q.id] = stOpcionElegidaTemporal;
+    const respGuardar = Array.isArray(stRespuestaTemporal) ? [...stRespuestaTemporal].sort() : stRespuestaTemporal;
+    stPreguntasRespondidas[q.id] = respGuardar;
     stLastSegmentStart = Number(q.tiempoSec) || stLastSegmentStart;
 
-    const esCorrecta = stOpcionElegidaTemporal === q.correcta;
-    const optsWrap = document.getElementById("stQOptions");
-    optsWrap.querySelectorAll(".student-opt-btn").forEach(btn => {
-      const l = btn.dataset.letra;
-      if (l === q.correcta) btn.classList.add("correct-fb");
-      else if (l === stOpcionElegidaTemporal && !esCorrecta) btn.classList.add("wrong-fb");
-    });
-
+    const esCorrecta = evaluarRespuestaEvento(q, respGuardar);
     const fb = document.getElementById("stQFeedback");
     fb.style.display = "block";
-    if (esCorrecta) {
-      fb.style.background = "#dcfce7";
-      fb.style.color = "#14532d";
-      fb.innerText = "✅ ¡Respuesta correcta!";
-    } else {
-      fb.style.background = "#fee2e2";
-      fb.style.color = "#7f1d1d";
-      fb.innerText = `❌ Incorrecto. La respuesta correcta era la opción ${q.correcta}.`;
+
+    if (q.tipo === "multiple") {
+      const optsWrap = document.getElementById("stQOptions");
+      const dadasArr = Array.isArray(respGuardar) ? respGuardar : [respGuardar];
+      if (optsWrap) {
+        optsWrap.querySelectorAll(".student-opt-btn").forEach(btn => {
+          const l = btn.dataset.letra;
+          if (q.correctas.includes(l)) btn.classList.add("correct-fb");
+          else if (dadasArr.includes(l)) btn.classList.add("wrong-fb");
+        });
+      }
+      if (esCorrecta) {
+        fb.style.background = "#dcfce7";
+        fb.style.color = "#14532d";
+        fb.innerText = "✅ ¡Respuesta correcta!";
+      } else {
+        fb.style.background = "#fee2e2";
+        fb.style.color = "#7f1d1d";
+        fb.innerText = q.correctas.length > 1
+          ? `❌ Incorrecto. Las opciones correctas eran: ${q.correctas.join(", ")}.`
+          : `❌ Incorrecto. La respuesta correcta era la opción ${q.correctas[0]}.`;
+      }
+    } else if (q.tipo === "vf") {
+      const vfGrid = document.getElementById("stQVFGrid");
+      if (vfGrid) {
+        vfGrid.querySelectorAll(".vf-choice-btn").forEach(btn => {
+          const v = btn.dataset.val;
+          if (v === q.correctaVF) btn.classList.add("correct-fb");
+          else if (v === respGuardar) btn.classList.add("wrong-fb");
+        });
+      }
+      if (esCorrecta) {
+        fb.style.background = "#dcfce7";
+        fb.style.color = "#14532d";
+        fb.innerText = "✅ ¡Correcto!";
+      } else {
+        fb.style.background = "#fee2e2";
+        fb.style.color = "#7f1d1d";
+        fb.innerText = `❌ Incorrecto. La afirmación era ${q.correctaVF === "V" ? "Verdadera" : "Falsa"}.`;
+      }
+    } else if (q.tipo === "corta") {
+      const inp = document.getElementById("stQShortInput");
+      if (inp) inp.disabled = true;
+      const primeraValida = (q.respuestasCortas.split("|")[0] || "").trim();
+      if (esCorrecta) {
+        fb.style.background = "#dcfce7";
+        fb.style.color = "#14532d";
+        fb.innerText = "✅ ¡Respuesta corta correcta!";
+      } else {
+        fb.style.background = "#fee2e2";
+        fb.style.color = "#7f1d1d";
+        fb.innerText = `❌ Incorrecto. Respuesta esperada: "${primeraValida}".`;
+      }
     }
 
     document.getElementById("btnStSubmitAns").style.display = "none";
@@ -8408,8 +9126,8 @@ REGLAS ESTRICTAS DE FORMATO Y TIEMPO:
     document.getElementById("studentQuestionOverlay").style.display = "none";
     stPreguntaActiva = null;
 
-    const todasRespondidas = stPreguntasOrdenadas.every(q => Boolean(stPreguntasRespondidas[q.id]));
-    if (todasRespondidas) {
+    const todasCompletadas = stPreguntasOrdenadas.every(q => stPreguntasRespondidas[q.id] !== undefined);
+    if (todasCompletadas) {
       document.getElementById("stFinishBanner").style.display = "block";
     }
 
@@ -8421,23 +9139,35 @@ REGLAS ESTRICTAS DE FORMATO Y TIEMPO:
   function renderizarMarcadoresTimelineAlumno() {
     const wrap = document.getElementById("stTimelineMarkers");
     if (!wrap) return;
-    wrap.innerHTML = stPreguntasOrdenadas.map((q, idx) => {
+    let numP = 0;
+    wrap.innerHTML = stPreguntasOrdenadas.map(q => {
+      const esNota = !esEventoEvaluable(q);
+      if (!esNota) numP++;
       const ans = stPreguntasRespondidas[q.id];
       let cls = "marker-pill";
-      let icon = "⏳";
-      if (ans) {
-        if (ans === q.correcta) { cls += " done-ok"; icon = "✅"; }
-        else { cls += " done-ko"; icon = "❌"; }
+      let icon = esNota ? "📝" : "⏳";
+      if (ans !== undefined) {
+        if (esNota) {
+          cls += " done-ok";
+          icon = "📖";
+        } else if (evaluarRespuestaEvento(q, ans)) {
+          cls += " done-ok";
+          icon = "✅";
+        } else {
+          cls += " done-ko";
+          icon = "❌";
+        }
       }
-      return `<span class="${cls}" title="Pregunta ${idx + 1} en ${formatearSegundos(q.tiempoSec || 0)}">${icon} P${idx + 1} (${formatearSegundos(q.tiempoSec || 0)})</span>`;
+      const label = esNota ? `Nota (${formatearSegundos(q.tiempoSec || 0)})` : `P${numP} (${formatearSegundos(q.tiempoSec || 0)})`;
+      return `<span class="${cls}" title="${label}">${icon} ${label}</span>`;
     }).join("");
   }
 
   function actualizarProgresoAlumnoUI() {
-    const total = stPreguntasOrdenadas.length;
-    const hechas = Object.keys(stPreguntasRespondidas).length;
+    const evaluables = stPreguntasOrdenadas.filter(esEventoEvaluable);
+    const hechas = evaluables.filter(q => stPreguntasRespondidas[q.id] !== undefined).length;
     const badge = document.getElementById("stProgressBadge");
-    if (badge) badge.innerText = `${hechas} / ${total} respondidas`;
+    if (badge) badge.innerText = `${hechas} / ${evaluables.length} respondidas`;
   }
 
   async function finalizarYEnviarActividadAlumno() {
@@ -8448,11 +9178,12 @@ REGLAS ESTRICTAS DE FORMATO Y TIEMPO:
       btn.innerText = "⏳ Enviando calificación...";
     }
 
+    const evaluables = stPreguntasOrdenadas.filter(esEventoEvaluable);
     let aciertos = 0;
-    stPreguntasOrdenadas.forEach(q => {
-      if (stPreguntasRespondidas[q.id] === q.correcta) aciertos++;
+    evaluables.forEach(q => {
+      if (evaluarRespuestaEvento(q, stPreguntasRespondidas[q.id])) aciertos++;
     });
-    const total = stPreguntasOrdenadas.length;
+    const total = evaluables.length;
     const notaGlobal = total > 0 ? Number(((aciertos / total) * 10).toFixed(2)) : 0;
 
     const docRespId = `${stActividadData.id}__${stAlumnoSeleccionado.replace(/[^a-zA-Z0-9]/g, "_")}`;
@@ -8480,7 +9211,7 @@ REGLAS ESTRICTAS DE FORMATO Y TIEMPO:
       document.getElementById("studentDoneCard").style.display = "block";
       document.getElementById("stFinalSummaryText").innerHTML = `
         <strong>${escapeHtml(stAlumnoSeleccionado)}</strong>, tu resultado ha quedado registrado para tu profesor/a:<br><br>
-        🎯 <strong>Aciertos:</strong> ${aciertos} de ${total} preguntas<br>
+        🎯 <strong>Aciertos:</strong> ${aciertos} de ${total} preguntas evaluables<br>
         📊 <strong>Calificación obtenida:</strong> ${notaGlobal.toFixed(2)} / 10
       `;
     } catch (err) {
@@ -8492,7 +9223,6 @@ REGLAS ESTRICTAS DE FORMATO Y TIEMPO:
     }
   }
 
-  // =========================================================================
   // ARRANQUE INICIAL
   // =========================================================================
   asegurarYoutubeApiCargada();
