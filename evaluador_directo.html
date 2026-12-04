@@ -630,7 +630,152 @@
       }
       .exam-teacher-sol { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     }
-  </style>
+  
+    /* === ADAPTACIONES ACNS / ACS Y EVALUACIÓN UNIFICADA === */
+    .acns-acs-panel {
+      margin-top: 12px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .acns-acs-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .acns-acs-toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: #6d28d9;
+      cursor: pointer;
+      user-select: none;
+    }
+    .acns-acs-toggle-label input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: #7c3aed;
+      cursor: pointer;
+    }
+    .acs-config-body {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed #c4b5fd;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .acs-chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      max-height: 185px;
+      overflow-y: auto;
+      padding: 8px;
+      background: #ffffff;
+      border: 1px solid #ddd6fe;
+      border-radius: 8px;
+    }
+    .acs-crit-chip {
+      font-size: 0.78rem;
+      padding: 4px 9px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s;
+    }
+    .acs-crit-chip:hover {
+      border-color: #8b5cf6;
+      background: #f5f3ff;
+    }
+    .acs-crit-chip.selected {
+      background: #7c3aed;
+      color: #ffffff;
+      border-color: #6d28d9;
+      font-weight: 700;
+    }
+    .perfil-select {
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 4px 6px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      cursor: pointer;
+      outline: none;
+    }
+    .perfil-select.perfil-ORD { background: #f1f5f9; color: #334155; border-color: #cbd5e1; }
+    .perfil-select.perfil-ACNS { background: #fef3c7; color: #92400e; border-color: #f59e0b; }
+    .perfil-select.perfil-ACS { background: #f3e8ff; color: #6b21a8; border-color: #a855f7; }
+    tr.fila-acns td { background-color: #fffbeb !important; }
+    tr.fila-acs td { background-color: #faf5ff !important; }
+    .cell-na-adapt {
+      background: #f1f5f9;
+      color: #94a3b8;
+      font-size: 0.75rem;
+      font-weight: 700;
+      border-radius: 6px;
+      padding: 5px 4px;
+      display: inline-block;
+      min-width: 58px;
+    }
+    .acs-inline-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 2px 0;
+    }
+    .acs-inline-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #ffffff;
+      border: 1px solid #d8b4fe;
+      border-radius: 6px;
+      padding: 3px 6px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: #6b21a8;
+    }
+    .acs-inline-item input.input-nota {
+      width: 50px;
+      padding: 3px 2px;
+      font-size: 0.82rem;
+      border-color: #c084fc;
+    }
+    .exam-adapt-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 8.5pt;
+      font-weight: 800;
+      margin-left: 8px;
+      vertical-align: middle;
+    }
+    .exam-adapt-badge.acns { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
+    .exam-adapt-badge.acs { background: #f3e8ff; color: #6b21a8; border: 1px solid #9333ea; }
+    .exam-pict-box {
+      border: 1px dashed #64748b;
+      background: #f8fafc;
+      padding: 6px 10px;
+      margin: 5px 0 8px 0;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 9.2pt;
+      color: #1e293b;
+      border-radius: 4px;
+    }
+</style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
 </head>
@@ -710,6 +855,31 @@
       <label style="font-size:0.85rem; font-weight:700; color:#475569;">⚖️ 2. Ponderación por Criterio (Nº de Preguntas):</label>
       <div id="containerPreguntasConfig" class="preg-config-container">
         <span style="font-size:0.82rem; color:#64748b;">Selecciona criterios arriba.</span>
+      </div>
+    </div>
+
+    <div class="acns-acs-panel">
+      <div class="acns-acs-header">
+        <label class="acns-acs-toggle-label">
+          <input type="checkbox" id="chkHabilitarCriteriosACS" onchange="toggleHabilitarCriteriosACS(this.checked)">
+          <span>♿ Incluir criterios de cursos inferiores (ACS) en esta materia/prueba</span>
+        </label>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <button type="button" id="btnGenerarVariantesAdaptadas" class="btn btn-outline" style="font-size:0.8rem; padding:5px 11px; border-color:#c084fc; background:#faf5ff; color:#6b21a8;" onclick="abrirModalAdaptacionExamen()">🧩 Adaptar / Ver Versiones ACNS y ACS</button>
+        </div>
+      </div>
+      <div id="panelConfigACS" class="acs-config-body" style="display:none;">
+        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:space-between;">
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <label for="selectNivelACS" style="font-size:0.82rem; font-weight:800; color:#6b21a8;">📚 Nivel curricular de referencia ACS:</label>
+            <select id="selectNivelACS" class="form-control" style="max-width:290px; padding:5px 8px; font-size:0.82rem;" onchange="cambiarNivelReferenciaACS(this.value)"></select>
+          </div>
+          <input type="text" id="filtroCriteriosACS" class="filter-crit-input" style="max-width:250px;" placeholder="🔍 Filtrar criterios ACS..." oninput="renderizarPanelConfigACS()">
+        </div>
+        <div id="chipsCriteriosACS" class="acs-chips-wrap"></div>
+        <div id="containerPreguntasACS" class="preg-config-container" style="background:#faf5ff; border-color:#e9d5ff;">
+          <span style="font-size:0.8rem; color:#6b21a8;">Selecciona arriba los criterios de nivel inferior para el alumnado ACS de esta prueba.</span>
+        </div>
       </div>
     </div>
   </div>
@@ -817,6 +987,37 @@
         </div>
       </div>
 
+      <!-- BLOQUE INTEGRADO DE ADAPTACIONES CURRICULARES (ACNS Y ACS) -->
+      <div class="ia-box-section" style="background:#faf5ff; border-color:#d8b4fe;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <label style="display:flex; align-items:center; gap:8px; font-size:0.85rem; font-weight:800; color:#581c87; cursor:pointer; margin:0;">
+            <input type="checkbox" id="iaChkGenerarVersionesACNS_ACS" checked style="width:16px; height:16px; accent-color:#7e22ce;">
+            <span>🧩 Generar también versiones ACNS y ACS vinculadas (3 modelos en una sola vez)</span>
+          </label>
+          <label style="display:flex; align-items:center; gap:8px; font-size:0.83rem; font-weight:700; color:#6b21a8; cursor:pointer; margin:0;">
+            <input type="checkbox" id="iaChkIncluirCriteriosACS" onchange="toggleModalIA_ACS(this.checked)" style="width:15px; height:15px; accent-color:#7e22ce;">
+            <span>♿ Incluir criterios de cursos inferiores (ACS)</span>
+          </label>
+        </div>
+        <div style="font-size:0.78rem; color:#6b21a8; margin-top:4px; line-height:1.35;">
+          Al marcar la generación vinculada se crearán simultáneamente el <strong>Examen Ordinario</strong>, la versión <strong>Apoyo / ACNS</strong> (mismos criterios, lectura fácil) y la versión <strong>ACS (Adaptado)</strong>.
+        </div>
+
+        <div id="iaPanelConfigACS" style="display:none; margin-top:10px; padding-top:10px; border-top:1px dashed #d8b4fe; flex-direction:column; gap:8px;">
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:space-between;">
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+              <label for="iaSelectNivelACS" style="font-size:0.81rem; font-weight:800; color:#581c87; margin:0;">📚 Catálogo / Nivel curricular ACS:</label>
+              <select id="iaSelectNivelACS" class="form-control" style="max-width:290px; padding:4px 8px; font-size:0.8rem;" onchange="cambiarNivelACS_ModalIA(this.value)"></select>
+            </div>
+            <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+              <select id="iaSelectAddCriterioACS" class="form-control" style="max-width:280px; padding:4px 8px; font-size:0.8rem;"></select>
+              <button type="button" class="btn btn-outline" style="padding:4px 10px; font-size:0.78rem; border-color:#c084fc; color:#6b21a8;" onclick="agregarCriterioACS_ModalIA()">+ Añadir criterio ACS</button>
+            </div>
+          </div>
+          <div id="iaCriteriosACSChips" class="ia-crit-chips-wrap"></div>
+        </div>
+      </div>
+
       <!-- PANEL A: PLANTILLA RÁPIDA LOMLOE (SIN SALIR DE LA APP) -->
       <div id="iaPanelModoRapido" style="display:flex; flex-direction:column; gap:12px;">
         <div class="ia-box-section" style="background:#f0f9ff; border-color:#bae6fd;">
@@ -904,13 +1105,31 @@
     </div>
 
     <div class="exam-tabs-bar">
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button type="button" id="tabModeloAlumno" class="exam-tab-btn active" onclick="cambiarModoVistaExamen('alumno')">📝 Modelo Alumno (Limpio)</button>
-        <button type="button" id="tabGuiaDocente" class="exam-tab-btn" onclick="cambiarModoVistaExamen('docente')">✅ Guía Docente / Solucionario</button>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button type="button" id="tabModeloAlumno" class="exam-tab-btn active" onclick="cambiarModoVistaExamen('alumno')">📝 Ordinario</button>
+        <button type="button" id="tabModeloACNS" class="exam-tab-btn" style="border-color:#f59e0b;" onclick="cambiarModoVistaExamen('acns')">🟡 Apoyo / ACNS</button>
+        <button type="button" id="tabModeloACS" class="exam-tab-btn" style="border-color:#a855f7;" onclick="cambiarModoVistaExamen('acs')">🟣 ACS (Adaptado)</button>
+        <button type="button" id="tabGuiaDocente" class="exam-tab-btn" onclick="cambiarModoVistaExamen('docente')">✅ Guía Docente</button>
       </div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button type="button" class="btn btn-outline" style="padding:6px 12px; font-size:0.82rem;" onclick="abrirModalGeneradorPruebaIA()">✏️ Regenerar con IA</button>
-        <button type="button" class="btn btn-success" style="padding:6px 14px; font-size:0.84rem; font-weight:700;" onclick="window.print()">🖨️ Imprimir / Guardar PDF</button>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-outline" style="padding:6px 10px; font-size:0.8rem; border-color:#c084fc; color:#6b21a8; background:#faf5ff;" onclick="abrirPuenteAdaptacionACNS_ACS()">🤖 Adaptar con IA (ACNS/ACS)</button>
+        <button type="button" class="btn btn-outline" style="padding:6px 10px; font-size:0.8rem;" onclick="abrirModalGeneradorPruebaIA()">✏️ Regenerar</button>
+        <button type="button" class="btn btn-success" style="padding:6px 13px; font-size:0.83rem; font-weight:700;" onclick="window.print()">🖨️ Imprimir / PDF</button>
+      </div>
+    </div>
+    <div id="barraPuenteAdaptacionIA" style="display:none; background:#faf5ff; border-bottom:1px solid #d8b4fe; padding:10px 20px; font-size:0.82rem; color:#4c1d95;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+        <strong>🤖 Adaptación Automática ACNS y ACS a partir de este Examen Ordinario:</strong>
+        <button type="button" class="btn-mini" onclick="document.getElementById('barraPuenteAdaptacionIA').style.display='none'">Cerrar panel</button>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:8px;">
+        <button type="button" class="btn btn-primary" style="padding:5px 11px; font-size:0.8rem;" onclick="generarAdaptacionLocalRapida()">⚡ Generar Versiones ACNS y ACS al instante</button>
+        <button type="button" class="btn btn-ia-magic" style="padding:5px 11px; font-size:0.8rem; border-radius:6px; cursor:pointer;" onclick="copiarPromptAdaptacionACNS_ACS()">📋 Copiar Prompt Adaptación para Gemini/ChatGPT</button>
+        <a href="https://gemini.google.com/app" target="_blank" rel="noopener" class="btn btn-outline" style="padding:4px 10px; font-size:0.78rem; text-decoration:none;">↗ Abrir Gemini</a>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <input type="text" id="inputJsonAdaptacionIA" class="form-control" style="flex:1; min-width:240px; font-family:monospace; font-size:0.78rem; padding:5px 8px;" placeholder="Pega aquí el JSON devuelto por Gemini/ChatGPT con preguntasACNS y preguntasACS...">
+        <button type="button" class="btn btn-success" style="padding:5px 12px; font-size:0.8rem;" onclick="importarJsonAdaptacionACNS_ACS()">📥 Aplicar JSON Adaptado</button>
       </div>
     </div>
 
@@ -6150,11 +6369,426 @@
     return estadoPruebas[asigId] && estadoPruebas[asigId][evalSel] ? estadoPruebas[asigId][evalSel].find(p => p.id === pruebaActivaId) : null;
   }
 
+  
+  // === GESTIÓN DE PERFILES ACNS / ACS Y CRITERIOS DE NIVEL INFERIOR ===
+  const MAPA_NIVELES_INFERIORES_ACS = {
+    "TYD_3": ["TYD_2", "COMP_APOYO"],
+    "TYD_2": ["COMP_APOYO"],
+    "DIG_4": ["TYD_3", "TYD_2", "COMP_APOYO"],
+    "LCL_4": ["LCL_3", "LCL_2", "LCL_1", "COMP_APOYO"],
+    "LCL_3": ["LCL_2", "LCL_1", "COMP_APOYO"],
+    "LCL_2": ["LCL_1", "COMP_APOYO"],
+    "LCL_1": ["COMP_APOYO"],
+    "MATA_4": ["MAT_3", "MAT_2", "MAT_1", "COMP_APOYO"],
+    "MATB_4": ["MAT_3", "MAT_2", "MAT_1", "COMP_APOYO"],
+    "MAT_3": ["MAT_2", "MAT_1", "COMP_APOYO"],
+    "MAT_2": ["MAT_1", "COMP_APOYO"],
+    "MAT_1": ["COMP_APOYO"],
+    "GH_4": ["GH_3", "GH_2", "GH_1", "COMP_APOYO"],
+    "GH_3": ["GH_2", "GH_1", "COMP_APOYO"],
+    "GH_2": ["GH_1", "COMP_APOYO"],
+    "GH_1": ["COMP_APOYO"],
+    "ING_4": ["ING_3", "ING_2", "ING_1", "COMP_APOYO"],
+    "ING_3": ["ING_2", "ING_1", "COMP_APOYO"],
+    "ING_2": ["ING_1", "COMP_APOYO"],
+    "ING_1": ["COMP_APOYO"],
+    "BG_4": ["BG_3", "BG_1", "COMP_APOYO"],
+    "BG_3": ["BG_1", "COMP_APOYO"],
+    "BG_1": ["COMP_APOYO"],
+    "FQ_4": ["FQ_3", "FQ_2", "COMP_APOYO"],
+    "FQ_3": ["FQ_2", "COMP_APOYO"],
+    "FQ_2": ["COMP_APOYO"],
+    "EF_4": ["EF_3", "EF_2", "EF_1", "COMP_APOYO"],
+    "EF_3": ["EF_2", "EF_1", "COMP_APOYO"],
+    "EF_2": ["EF_1", "COMP_APOYO"],
+    "EF_1": ["COMP_APOYO"],
+    "EPVA_3": ["EPVA_1", "COMP_APOYO"],
+    "EPVA_1": ["COMP_APOYO"],
+    "MUS_2": ["MUS_1", "COMP_APOYO"],
+    "MUS_1": ["COMP_APOYO"],
+    "REL_4": ["REL_3", "REL_2", "REL_1", "COMP_APOYO"],
+    "REL_3": ["REL_2", "REL_1", "COMP_APOYO"],
+    "REL_2": ["REL_1", "COMP_APOYO"],
+    "REL_1": ["COMP_APOYO"],
+    "ATEDU_4": ["ATEDU_3", "ATEDU_2", "ATEDU_1", "COMP_APOYO"],
+    "ATEDU_3": ["ATEDU_2", "ATEDU_1", "COMP_APOYO"],
+    "ATEDU_2": ["ATEDU_1", "COMP_APOYO"],
+    "ATEDU_1": ["COMP_APOYO"]
+  };
+
+  const NOMBRES_CAT_CRIT = {
+    "TYD_2": "Tecnología y Digitalización (2º ESO)",
+    "TYD_3": "Tecnología y Digitalización (3º ESO)",
+    "DIG_4": "Digitalización (4º ESO)",
+    "LCL_1": "Lengua Castellana y Literatura (1º ESO)",
+    "LCL_2": "Lengua Castellana y Literatura (2º ESO)",
+    "LCL_3": "Lengua Castellana y Literatura (3º ESO)",
+    "LCL_4": "Lengua Castellana y Literatura (4º ESO)",
+    "MAT_1": "Matemáticas (1º ESO)",
+    "MAT_2": "Matemáticas (2º ESO)",
+    "MAT_3": "Matemáticas (3º ESO)",
+    "MATA_4": "Matemáticas A (4º ESO)",
+    "MATB_4": "Matemáticas B (4º ESO)",
+    "GH_1": "Geografía e Historia (1º ESO)",
+    "GH_2": "Geografía e Historia (2º ESO)",
+    "GH_3": "Geografía e Historia (3º ESO)",
+    "GH_4": "Geografía e Historia (4º ESO)",
+    "ING_1": "Inglés (1º ESO)",
+    "ING_2": "Inglés (2º ESO)",
+    "ING_3": "Inglés (3º ESO)",
+    "ING_4": "Inglés (4º ESO)",
+    "FRA_1": "Francés (1º ESO)",
+    "BG_1": "Biología y Geología (1º ESO)",
+    "BG_3": "Biología y Geología (3º ESO)",
+    "BG_4": "Biología y Geología (4º ESO)",
+    "FQ_2": "Física y Química (2º ESO)",
+    "FQ_3": "Física y Química (3º ESO)",
+    "FQ_4": "Física y Química (4º ESO)",
+    "EF_1": "Educación Física (1º ESO)",
+    "EF_2": "Educación Física (2º ESO)",
+    "EF_3": "Educación Física (3º ESO)",
+    "EF_4": "Educación Física (4º ESO)",
+    "EPVA_1": "Educación Plástica, Visual y Audiovisual (1º ESO)",
+    "EPVA_3": "Educación Plástica, Visual y Audiovisual (3º ESO)",
+    "MUS_1": "Música (1º ESO)",
+    "MUS_2": "Música (2º ESO)",
+    "ECO_4": "Economía (4º ESO)",
+    "IAE_3": "Iniciación Actividad Emprendedora (3º ESO)",
+    "VAL_2": "Educación en Valores Cívicos y Éticos (2º ESO)",
+    "ACC_4": "Aprendizaje Social y Emocional / ACC (4º ESO)",
+    "ORA_1": "Oratoria y Debate (1º ESO)",
+    "ORA_2": "Oratoria y Debate (2º ESO)",
+    "REL_1": "Religión (1º ESO)",
+    "REL_2": "Religión (2º ESO)",
+    "REL_3": "Religión (3º ESO)",
+    "REL_4": "Religión (4º ESO)",
+    "ATEDU_1": "Atención Educativa (1º ESO)",
+    "ATEDU_2": "Atención Educativa (2º ESO)",
+    "ATEDU_3": "Atención Educativa (3º ESO)",
+    "ATEDU_4": "Atención Educativa (4º ESO)",
+    "COMP_APOYO": "Competencias Básicas / Apoyo Curricular"
+  };
+
+  function obtenerOpcionesCatalogoACS(asigId) {
+    const asigObj = obtenerObjAsignatura(asigId);
+    const catBase = (asigObj && asigObj.catCrit) || "COMP_APOYO";
+    const sugeridos = MAPA_NIVELES_INFERIORES_ACS[catBase] || ["COMP_APOYO"];
+    const todasClaves = Object.keys(BANK_CRITERIOS || {});
+    const ordenadas = [...sugeridos];
+    todasClaves.forEach(k => {
+      if (k !== catBase && !ordenadas.includes(k)) ordenadas.push(k);
+    });
+    return ordenadas;
+  }
+
+  function obtenerClavePerfilesMemoriaGrupo(asigId) {
+    return `lomloe_perfiles_adaptacion_${docenteActivo.id}_${asigId}`;
+  }
+
+  function obtenerPerfilAlumnoEnPrueba(pActiva, asigId, alum) {
+    if (pActiva && pActiva.perfilesAlumnos && pActiva.perfilesAlumnos[alum]) {
+      return pActiva.perfilesAlumnos[alum];
+    }
+    try {
+      const mem = JSON.parse(localStorage.getItem(obtenerClavePerfilesMemoriaGrupo(asigId)) || "{}");
+      if (mem[alum]) return mem[alum];
+    } catch (e) {}
+    return "ORD";
+  }
+
+  function cambiarPerfilAlumnoPrueba(alum, nuevoPerfil) {
+    const asigId = document.getElementById("selectCurso").value;
+    const pActiva = obtenerPruebaActiva();
+    if (!pActiva) return;
+    if (!pActiva.perfilesAlumnos) pActiva.perfilesAlumnos = {};
+    if (nuevoPerfil === "ORD") {
+      delete pActiva.perfilesAlumnos[alum];
+    } else {
+      pActiva.perfilesAlumnos[alum] = nuevoPerfil;
+    }
+    try {
+      const k = obtenerClavePerfilesMemoriaGrupo(asigId);
+      const mem = JSON.parse(localStorage.getItem(k) || "{}");
+      if (nuevoPerfil === "ORD") delete mem[alum];
+      else mem[alum] = nuevoPerfil;
+      localStorage.setItem(k, JSON.stringify(mem));
+    } catch (e) {}
+
+    if (nuevoPerfil === "ACS" && !pActiva.acsHabilitado) {
+      pActiva.acsHabilitado = true;
+      renderizarPanelConfigACS();
+    }
+    renderizarTablaNotas();
+    guardarPruebaActual(true);
+  }
+
+  function toggleHabilitarCriteriosACS(activo) {
+    const pActiva = obtenerPruebaActiva();
+    if (!pActiva) return;
+    pActiva.acsHabilitado = !!activo;
+    if (activo && !pActiva.acsCatalogo) {
+      const asigId = document.getElementById("selectCurso").value;
+      const opciones = obtenerOpcionesCatalogoACS(asigId);
+      pActiva.acsCatalogo = opciones[0] || "COMP_APOYO";
+    }
+    renderizarPanelConfigACS();
+    renderizarTablaNotas();
+    guardarPruebaActual(true);
+  }
+
+  function cambiarNivelReferenciaACS(nuevoCat) {
+    const pActiva = obtenerPruebaActiva();
+    if (!pActiva) return;
+    pActiva.acsCatalogo = nuevoCat;
+    renderizarPanelConfigACS();
+    renderizarTablaNotas();
+    guardarPruebaActual(true);
+  }
+
+  function toggleCriterioACSPrueba(critId) {
+    const pActiva = obtenerPruebaActiva();
+    if (!pActiva) return;
+    if (!Array.isArray(pActiva.acsCriterios)) pActiva.acsCriterios = [];
+    if (!pActiva.acsPreguntasConfig) pActiva.acsPreguntasConfig = {};
+
+    const idx = pActiva.acsCriterios.indexOf(critId);
+    if (idx >= 0) {
+      pActiva.acsCriterios.splice(idx, 1);
+      delete pActiva.acsPreguntasConfig[critId];
+    } else {
+      pActiva.acsCriterios.push(critId);
+      if (!pActiva.acsPreguntasConfig[critId]) pActiva.acsPreguntasConfig[critId] = 1;
+    }
+    renderizarPanelConfigACS();
+    renderizarTablaNotas();
+    guardarPruebaActual(true);
+  }
+
+  function actualizarPreguntasCriterioACS(critId, val) {
+    const pActiva = obtenerPruebaActiva();
+    if (!pActiva) return;
+    if (!pActiva.acsPreguntasConfig) pActiva.acsPreguntasConfig = {};
+    const num = Math.max(1, Math.min(20, parseInt(val, 10) || 1));
+    pActiva.acsPreguntasConfig[critId] = num;
+    renderizarTablaNotas();
+    guardarPruebaActual(true);
+  }
+
+  function renderizarPanelConfigACS() {
+    const asigId = document.getElementById("selectCurso").value;
+    const pActiva = obtenerPruebaActiva();
+    const chk = document.getElementById("chkHabilitarCriteriosACS");
+    const body = document.getElementById("panelConfigACS");
+    if (!chk || !body || !pActiva) return;
+
+    const habilitado = !!pActiva.acsHabilitado;
+    chk.checked = habilitado;
+    body.style.display = habilitado ? "flex" : "none";
+    if (!habilitado) return;
+
+    const selectNivel = document.getElementById("selectNivelACS");
+    const opcionesCat = obtenerOpcionesCatalogoACS(asigId);
+    if (!pActiva.acsCatalogo || !BANK_CRITERIOS[pActiva.acsCatalogo]) {
+      pActiva.acsCatalogo = opcionesCat[0] || "COMP_APOYO";
+    }
+
+    selectNivel.innerHTML = "";
+    opcionesCat.forEach(catKey => {
+      const opt = document.createElement("option");
+      opt.value = catKey;
+      opt.textContent = NOMBRES_CAT_CRIT[catKey] || catKey;
+      if (catKey === pActiva.acsCatalogo) opt.selected = true;
+      selectNivel.appendChild(opt);
+    });
+
+    const listaCritACS = BANK_CRITERIOS[pActiva.acsCatalogo] || [];
+    const filtro = (document.getElementById("filtroCriteriosACS")?.value || "").trim().toLowerCase();
+    const seleccionados = Array.isArray(pActiva.acsCriterios) ? pActiva.acsCriterios : [];
+
+    const chipsWrap = document.getElementById("chipsCriteriosACS");
+    chipsWrap.innerHTML = "";
+    listaCritACS.forEach(c => {
+      if (filtro && !c.id.toLowerCase().includes(filtro) && !c.label.toLowerCase().includes(filtro)) return;
+      const isSel = seleccionados.includes(c.id);
+      const chip = document.createElement("div");
+      chip.className = "acs-crit-chip" + (isSel ? " selected" : "");
+      chip.title = `${c.id}: ${c.label}`;
+      chip.innerHTML = `<strong>${c.id}</strong> <span>${c.label.length > 78 ? c.label.slice(0, 78) + "..." : c.label}</span>`;
+      chip.onclick = () => toggleCriterioACSPrueba(c.id);
+      chipsWrap.appendChild(chip);
+    });
+
+    const pregWrap = document.getElementById("containerPreguntasACS");
+    pregWrap.innerHTML = "";
+    if (seleccionados.length === 0) {
+      pregWrap.innerHTML = `<span style="font-size:0.8rem; color:#6b21a8;">Selecciona arriba los criterios de curso inferior que evaluará el alumnado ACS en esta prueba.</span>`;
+      return;
+    }
+    if (!pActiva.acsPreguntasConfig) pActiva.acsPreguntasConfig = {};
+    seleccionados.forEach(cid => {
+      if (!pActiva.acsPreguntasConfig[cid]) pActiva.acsPreguntasConfig[cid] = 1;
+      const box = document.createElement("div");
+      box.className = "preg-box";
+      box.style.borderColor = "#c084fc";
+      box.innerHTML = `<span style="color:#6b21a8;">${cid}:</span><input type="number" min="1" max="20" class="preg-input" value="${pActiva.acsPreguntasConfig[cid]}" onchange="actualizarPreguntasCriterioACS('${cid}', this.value)"><span>preg.</span>`;
+      pregWrap.appendChild(box);
+    });
+  }
+
+  function calcularNotaGlobalAlumnoEnPrueba(pActiva, asigId, alum) {
+    if (!pActiva || !pActiva.notas || !pActiva.notas[alum]) return null;
+    const perfil = obtenerPerfilAlumnoEnPrueba(pActiva, asigId, alum);
+    const usaCriteriosACS = (perfil === "ACS" && pActiva.acsHabilitado && Array.isArray(pActiva.acsCriterios) && pActiva.acsCriterios.length > 0);
+    const listaCrits = usaCriteriosACS ? pActiva.acsCriterios : (pActiva.criterios || []);
+    const mapaPreg = usaCriteriosACS ? (pActiva.acsPreguntasConfig || {}) : (pActiva.preguntasConfig || {});
+
+    let suma = 0, totalPreg = 0;
+    listaCrits.forEach(cId => {
+      const v = pActiva.notas[alum][cId];
+      const nPreg = mapaPreg[cId] || 1;
+      if (v !== undefined && v !== "" && !isNaN(parseFloat(v))) {
+        suma += parseFloat(v) * nPreg;
+        totalPreg += nPreg;
+      }
+    });
+    return totalPreg > 0 ? (suma / totalPreg) : null;
+  }
+
+  function construirPreguntasAdaptadasLocalmente(preguntasBase, modoAdapt, acsCriterios = []) {
+    if (!Array.isArray(preguntasBase)) return [];
+    return preguntasBase.map((q, idx) => {
+      const copia = JSON.parse(JSON.stringify(q));
+      if (modoAdapt === "acs" && Array.isArray(acsCriterios) && acsCriterios.length > 0) {
+        copia.criterio = acsCriterios[idx % acsCriterios.length];
+      }
+      if (copia.tipo === "test" && Array.isArray(copia.opciones) && copia.opciones.length > 3) {
+        // Reducir de 4 a 3 opciones para reducir carga cognitiva manteniendo la respuesta correcta
+        const resp = (copia.respuestaCorrecta || "").toLowerCase();
+        const letraCorrecta = resp.match(/^([a-d])\)/) ? resp.match(/^([a-d])\)/)[1] : "b";
+        const filtradas = copia.opciones.filter((op, oIdx) => {
+          const letra = ["a", "b", "c", "d"][oIdx];
+          if (letra === letraCorrecta) return true;
+          return oIdx !== 3; // quitar la última opción distractora si no es la correcta
+        }).slice(0, 3);
+        copia.opciones = filtradas.map((op, i) => op.replace(/^[a-d]\)/i, ["a)", "b)", "c)"][i]));
+      }
+      if (modoAdapt === "acns") {
+        copia.enunciado = `📌 [Lectura clara] ${copia.enunciado}`;
+        copia.apoyoVisual = "💡 Pista: Subraya los datos clave del enunciado antes de responder.";
+      } else if (modoAdapt === "acs") {
+        copia.enunciado = `🟢 [Actividad guiada] ${copia.enunciado}`;
+        copia.apoyoVisual = "🖼️ Esquema / Apoyo: Completa paso a paso fijándote en el ejemplo trabajado en clase.";
+        if (copia.lineasRespuesta > 0) {
+          copia.lineasRespuesta = Math.max(3, Math.min(6, copia.lineasRespuesta));
+        }
+      }
+      return copia;
+    });
+  }
+
+  function abrirModalAdaptacionExamen() {
+    const pActiva = obtenerPruebaActiva();
+    if (!pActiva) return;
+    if (!pActiva.examenGenerado || !Array.isArray(pActiva.examenGenerado.preguntas) || pActiva.examenGenerado.preguntas.length === 0) {
+      if (confirm("ℹ️ Esta prueba aún no tiene preguntas redactadas.\n\n¿Quieres abrir el Asistente IA para crear el examen ordinario y generar automáticamente sus versiones ACNS y ACS?")) {
+        abrirModalGeneradorPruebaIA();
+      }
+      return;
+    }
+    abrirVistaPreviaExamenGuardado();
+    const barra = document.getElementById("barraPuenteAdaptacionIA");
+    if (barra) barra.style.display = "block";
+  }
+
+  function abrirPuenteAdaptacionACNS_ACS() {
+    const barra = document.getElementById("barraPuenteAdaptacionIA");
+    if (!barra) return;
+    barra.style.display = barra.style.display === "none" ? "block" : "none";
+  }
+
+  function generarAdaptacionLocalRapida() {
+    const pActiva = obtenerPruebaActiva();
+    if (!pActiva || !pActiva.examenGenerado || !Array.isArray(pActiva.examenGenerado.preguntas)) return;
+    const acsCrits = (pActiva.acsHabilitado && Array.isArray(pActiva.acsCriterios)) ? pActiva.acsCriterios : [];
+    pActiva.examenGenerado.preguntasACNS = construirPreguntasAdaptadasLocalmente(pActiva.examenGenerado.preguntas, "acns", []);
+    pActiva.examenGenerado.preguntasACS = construirPreguntasAdaptadasLocalmente(pActiva.examenGenerado.preguntas, "acs", acsCrits);
+    guardarPruebaActual(true);
+    mostrarToastIA("✅ Versiones ACNS y ACS generadas y vinculadas a esta prueba");
+    cambiarModoVistaExamen("acns");
+  }
+
+  function copiarPromptAdaptacionACNS_ACS() {
+    const pActiva = obtenerPruebaActiva();
+    if (!pActiva || !pActiva.examenGenerado) return;
+    const asigId = document.getElementById("selectCurso").value;
+    const asigObj = obtenerObjAsignatura(asigId);
+    const acsCrits = (pActiva.acsHabilitado && Array.isArray(pActiva.acsCriterios) && pActiva.acsCriterios.length > 0)
+      ? pActiva.acsCriterios
+      : (pActiva.criterios || []);
+
+    const prompt = `Actúa como especialista en Pedagogía Terapéutica (PT) y diseño DUA / LOMLOE en Andalucía (Colegio "La Hispanidad", materia "${asigObj ? asigObj.label : asigId}").
+
+Tengo este EXAMEN ORDINARIO en JSON:
+${JSON.stringify({ titulo: pActiva.examenGenerado.titulo, preguntas: pActiva.examenGenerado.preguntas }, null, 2)}
+
+Genera DOS adaptaciones curriculares vinculadas al mismo examen:
+1. "preguntasACNS" (Apoyo / ACNS / Compensatoria):
+   - Mantén EXACTAMENTE los mismos códigos de "criterio" del examen ordinario.
+   - Adapta los enunciados a Lectura Fácil (frases cortas, negritas en palabras clave, pasos numerados), añade un campo "apoyoVisual" (esquema o pista guía) y reduce las preguntas tipo test de 4 a 3 opciones (a, b, c).
+2. "preguntasACS" (Adaptación Curricular Significativa):
+   - Asigna las preguntas a estos criterios específicos de nivel inferior: ${JSON.stringify(acsCrits)}.
+   - Simplifica los conceptos al nivel curricular adaptado con actividades muy guiadas, apoyo visual claro ("apoyoVisual") y 3 opciones en tipo test.
+
+Devuelve ÚNICAMENTE un JSON válido con esta estructura:
+{
+  "preguntasACNS": [ ...misma estructura de pregunta + "apoyoVisual"... ],
+  "preguntasACS": [ ...misma estructura de pregunta con criterios ${JSON.stringify(acsCrits)} + "apoyoVisual"... ]
+}`;
+
+    navigator.clipboard.writeText(prompt).then(() => {
+      mostrarToastIA("📋 Prompt de adaptación ACNS/ACS copiado para Gemini/ChatGPT");
+    }).catch(() => {
+      alert("No se pudo acceder al portapapeles.");
+    });
+  }
+
+  function importarJsonAdaptacionACNS_ACS() {
+    const rawInput = (document.getElementById("inputJsonAdaptacionIA")?.value || "").trim();
+    if (!rawInput) {
+      mostrarToastIA("⚠️ Pega primero el JSON devuelto por la IA");
+      return;
+    }
+    try {
+      let clean = rawInput.replace(/^```json/i, "").replace(/^```/i, "").replace(/```$/i, "").trim();
+      const f = clean.indexOf("{");
+      const l = clean.lastIndexOf("}");
+      if (f !== -1 && l !== -1) clean = clean.slice(f, l + 1);
+      const parsed = JSON.parse(clean);
+
+      const pActiva = obtenerPruebaActiva();
+      if (!pActiva || !pActiva.examenGenerado) return;
+
+      if (Array.isArray(parsed.preguntasACNS) && parsed.preguntasACNS.length > 0) {
+        pActiva.examenGenerado.preguntasACNS = parsed.preguntasACNS;
+      }
+      if (Array.isArray(parsed.preguntasACS) && parsed.preguntasACS.length > 0) {
+        pActiva.examenGenerado.preguntasACS = parsed.preguntasACS;
+      }
+      document.getElementById("inputJsonAdaptacionIA").value = "";
+      guardarPruebaActual(true);
+      mostrarToastIA("✅ Adaptaciones ACNS y ACS importadas correctamente");
+      cambiarModoVistaExamen("acns");
+    } catch (e) {
+      alert("❌ Error al leer el JSON adaptado: " + e.message);
+    }
+  }
+
   function renderizarTodo() {
     asegurarEstructuraCursoEval();
     renderizarTabs();
     renderizarChipsCriterios();
     renderizarConfigPreguntas();
+    renderizarPanelConfigACS();
     renderizarTablaNotas();
   }
 
@@ -6299,9 +6933,10 @@
     const pActiva = obtenerPruebaActiva();
     if(!pActiva) return;
     const criteriosSel = pActiva.criterios || [];
+    const acsActivoConCriterios = !!(pActiva.acsHabilitado && Array.isArray(pActiva.acsCriterios) && pActiva.acsCriterios.length > 0);
 
     const headersTr = document.getElementById("headersTabla");
-    let htmlHead = `<th class="col-sticky-1">#</th><th class="col-sticky-2">Alumno/a</th>`;
+    let htmlHead = `<th class="col-sticky-1">#</th><th class="col-sticky-2">Alumno/a</th><th style="min-width:98px;" title="Modalidad de evaluación en esta prueba">♿ Modalidad</th>`;
     
     const criteriosAsigTabla = obtenerCriteriosDeAsignatura(asigId);
     const mapaLabelsTabla = {};
@@ -6312,6 +6947,10 @@
       const descCrit = mapaLabelsTabla[critId] ? `: ${mapaLabelsTabla[critId].replace(/"/g, '&quot;')}` : "";
       htmlHead += `<th style="min-width:85px;" title="Criterio ${critId}${descCrit} (${numPreg} preguntas)">${critId}<br><small style="font-size:0.72rem; color:#0284c7;">(${numPreg} preg)</small></th>`;
     });
+
+    if (acsActivoConCriterios) {
+      htmlHead += `<th style="min-width:210px; background:#f3e8ff; color:#6b21a8;" title="Criterios específicos de nivel inferior para alumnado ACS">🟣 Criterios ACS (${pActiva.acsCriterios.length})</th>`;
+    }
     
     htmlHead += `<th style="min-width:105px; background:#e0f2fe; color:#0369a1;" title="Nota ponderada según el número de preguntas">📝 Examen Global</th>`;
     headersTr.innerHTML = htmlHead;
@@ -6320,36 +6959,68 @@
     tbody.innerHTML = "";
 
     if (listaAlumnos.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="20" style="padding:18px; color:#64748b; text-align:center;">No hay alumnos/as seleccionados en este agrupamiento. Haz clic en <button type="button" class="btn btn-primary" onclick="gestionarListaAgrupada()" style="font-size:0.8rem; padding:4px 10px; margin-left:4px;">⚙️ Editar Lista del Agrupamiento</button> para marcarlos.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="22" style="padding:18px; color:#64748b; text-align:center;">No hay alumnos/as seleccionados en este agrupamiento. Haz clic en <button type="button" class="btn btn-primary" onclick="gestionarListaAgrupada()" style="font-size:0.8rem; padding:4px 10px; margin-left:4px;">⚙️ Editar Lista del Agrupamiento</button> para marcarlos.</td></tr>`;
       return;
     }
 
     if (!pActiva.notas) pActiva.notas = {};
 
+    const catACS = pActiva.acsCatalogo || "COMP_APOYO";
+    const mapaLabelsACS = {};
+    (BANK_CRITERIOS[catACS] || []).forEach(c => { mapaLabelsACS[c.id] = c.label; });
+
     listaAlumnos.forEach((alum, idx) => {
       const tr = document.createElement("tr");
       if (!pActiva.notas[alum]) pActiva.notas[alum] = {};
-      
-      let htmlRow = `<td class="col-sticky-1">${idx + 1}</td><td class="col-sticky-2">${alum}</td>`;
-      let sumaPonderadaExamen = 0, totalPreguntasExamen = 0;
+      const perfil = obtenerPerfilAlumnoEnPrueba(pActiva, asigId, alum);
+      if (perfil === "ACNS") tr.classList.add("fila-acns");
+      else if (perfil === "ACS") tr.classList.add("fila-acs");
+
+      const alumEsc = alum.replace(/"/g, '&quot;');
+      const badgePerfil = perfil === "ACNS" ? ` <span style="font-size:0.7rem; background:#fef3c7; color:#92400e; border:1px solid #f59e0b; padding:1px 5px; border-radius:4px;">ACNS</span>`
+        : (perfil === "ACS" ? ` <span style="font-size:0.7rem; background:#f3e8ff; color:#6b21a8; border:1px solid #a855f7; padding:1px 5px; border-radius:4px;">ACS</span>` : "");
+
+      let htmlRow = `<td class="col-sticky-1">${idx + 1}</td><td class="col-sticky-2">${alum}${badgePerfil}</td>`;
+      htmlRow += `<td>
+        <select class="perfil-select perfil-${perfil}" data-alumno="${alumEsc}" onchange="cambiarPerfilAlumnoPrueba(this.dataset.alumno, this.value)">
+          <option value="ORD" ${perfil === "ORD" ? "selected" : ""}>Ordinario</option>
+          <option value="ACNS" ${perfil === "ACNS" ? "selected" : ""}>ACNS</option>
+          <option value="ACS" ${perfil === "ACS" ? "selected" : ""}>ACS</option>
+        </select>
+      </td>`;
+
+      const usaCriteriosACSFila = (perfil === "ACS" && acsActivoConCriterios);
 
       criteriosSel.forEach((critId, cIdx) => {
-        const val = pActiva.notas[alum][critId] !== undefined ? pActiva.notas[alum][critId] : "";
-        const numPreg = (pActiva.preguntasConfig && pActiva.preguntasConfig[critId]) || 1;
-        
-        if (val !== "" && !isNaN(parseFloat(val))) {
-          sumaPonderadaExamen += parseFloat(val) * numPreg;
-          totalPreguntasExamen += numPreg;
+        if (usaCriteriosACSFila) {
+          htmlRow += `<td><span class="cell-na-adapt" title="Este alumno/a ACS se evalúa con sus criterios de nivel inferior en esta materia">— ACS —</span></td>`;
+        } else {
+          const val = pActiva.notas[alum][critId] !== undefined ? pActiva.notas[alum][critId] : "";
+          htmlRow += `<td><input type="number" step="0.1" min="0" max="10" class="input-nota" data-alumno="${alumEsc}" data-criterio="${critId}" data-row="${idx}" data-col="${cIdx}" value="${val}" placeholder="0-10" oninput="actualizarNotaAlumno(this.dataset.alumno, this.dataset.criterio, this.value, this, false)" onchange="actualizarNotaAlumno(this.dataset.alumno, this.dataset.criterio, this.value, this, true)" onkeydown="manejarTecladoNota(event, this)"></td>`;
         }
-        
-        const alumEsc = alum.replace(/"/g, '&quot;');
-        htmlRow += `<td><input type="number" step="0.1" min="0" max="10" class="input-nota" data-alumno="${alumEsc}" data-criterio="${critId}" data-row="${idx}" data-col="${cIdx}" value="${val}" placeholder="0-10" oninput="actualizarNotaAlumno(this.dataset.alumno, this.dataset.criterio, this.value, this, false)" onchange="actualizarNotaAlumno(this.dataset.alumno, this.dataset.criterio, this.value, this, true)" onkeydown="manejarTecladoNota(event, this)"></td>`;
       });
 
-      let notaExamenGlobalStr = "-";
-      if (totalPreguntasExamen > 0) {
-        notaExamenGlobalStr = (sumaPonderadaExamen / totalPreguntasExamen).toFixed(2);
+      if (acsActivoConCriterios) {
+        if (perfil === "ACS") {
+          let acsInputsHtml = `<div class="acs-inline-grid">`;
+          pActiva.acsCriterios.forEach((acsCritId, aIdx) => {
+            const valAcs = pActiva.notas[alum][acsCritId] !== undefined ? pActiva.notas[alum][acsCritId] : "";
+            const nPregAcs = (pActiva.acsPreguntasConfig && pActiva.acsPreguntasConfig[acsCritId]) || 1;
+            const descAcs = mapaLabelsACS[acsCritId] ? `: ${mapaLabelsACS[acsCritId].replace(/"/g, '&quot;')}` : "";
+            acsInputsHtml += `<label class="acs-inline-item" title="${acsCritId}${descAcs} (${nPregAcs} preg.)">
+              <span>${acsCritId}</span>
+              <input type="number" step="0.1" min="0" max="10" class="input-nota" data-alumno="${alumEsc}" data-criterio="${acsCritId}" data-row="${idx}" data-col="${criteriosSel.length + aIdx}" value="${valAcs}" placeholder="0-10" oninput="actualizarNotaAlumno(this.dataset.alumno, this.dataset.criterio, this.value, this, false)" onchange="actualizarNotaAlumno(this.dataset.alumno, this.dataset.criterio, this.value, this, true)" onkeydown="manejarTecladoNota(event, this)">
+            </label>`;
+          });
+          acsInputsHtml += `</div>`;
+          htmlRow += `<td style="text-align:left;">${acsInputsHtml}</td>`;
+        } else {
+          htmlRow += `<td><span style="font-size:0.75rem; color:#94a3b8;">Solo alumnado ACS</span></td>`;
+        }
       }
+
+      const notaGlobal = calcularNotaGlobalAlumnoEnPrueba(pActiva, asigId, alum);
+      const notaExamenGlobalStr = notaGlobal !== null ? notaGlobal.toFixed(2) : "-";
       
       htmlRow += `<td class="celda-examen-global" style="font-weight:800; color:#0369a1; background:#f0f9ff;">${notaExamenGlobalStr}</td>`;
       tr.innerHTML = htmlRow;
@@ -6669,16 +7340,9 @@
       const tr = inputEl.closest("tr");
       const celdaGlobal = tr ? tr.querySelector(".celda-examen-global") : null;
       if (celdaGlobal) {
-        let sumaPonderada = 0, totalPreg = 0;
-        (pActiva.criterios || []).forEach(cId => {
-          const v = pActiva.notas[alum][cId];
-          const nPreg = (pActiva.preguntasConfig && pActiva.preguntasConfig[cId]) || 1;
-          if (v !== undefined && v !== "" && !isNaN(parseFloat(v))) {
-            sumaPonderada += parseFloat(v) * nPreg;
-            totalPreg += nPreg;
-          }
-        });
-        celdaGlobal.textContent = totalPreg > 0 ? (sumaPonderada / totalPreg).toFixed(2) : "-";
+        const asigId = document.getElementById("selectCurso").value;
+        const notaGlobal = calcularNotaGlobalAlumnoEnPrueba(pActiva, asigId, alum);
+        celdaGlobal.textContent = notaGlobal !== null ? notaGlobal.toFixed(2) : "-";
       }
     }
 
@@ -6826,6 +7490,10 @@
       nombre: nombreDestino,
       criterios: JSON.parse(JSON.stringify(pActiva.criterios || [])),
       preguntasConfig: JSON.parse(JSON.stringify(pActiva.preguntasConfig || {})),
+      acsHabilitado: !!pActiva.acsHabilitado,
+      acsCatalogo: pActiva.acsCatalogo || null,
+      acsCriterios: Array.isArray(pActiva.acsCriterios) ? JSON.parse(JSON.stringify(pActiva.acsCriterios)) : [],
+      acsPreguntasConfig: pActiva.acsPreguntasConfig ? JSON.parse(JSON.stringify(pActiva.acsPreguntasConfig)) : {},
       examenGenerado: pActiva.examenGenerado ? JSON.parse(JSON.stringify(pActiva.examenGenerado)) : null,
       notas: {}
     };
@@ -7153,11 +7821,130 @@
       iaModalCriteriosSel = [];
     }
 
+    // Sincronizar opciones de ACNS / ACS dentro del modal
+    const chkGen3 = document.getElementById("iaChkGenerarVersionesACNS_ACS");
+    if (chkGen3) chkGen3.checked = true;
+
+    const chkACS = document.getElementById("iaChkIncluirCriteriosACS");
+    const acsActivo = !!(pActiva && pActiva.acsHabilitado);
+    if (chkACS) chkACS.checked = acsActivo;
+
+    const selNivelACS = document.getElementById("iaSelectNivelACS");
+    if (selNivelACS) {
+      const opcionesCat = obtenerOpcionesCatalogoACS(asigId);
+      const catActual = (pActiva && pActiva.acsCatalogo && BANK_CRITERIOS[pActiva.acsCatalogo])
+        ? pActiva.acsCatalogo
+        : (opcionesCat[0] || "COMP_APOYO");
+      selNivelACS.innerHTML = opcionesCat.map(k =>
+        `<option value="${k}" ${k === catActual ? "selected" : ""}>${escapeHtmlExamen(NOMBRES_CAT_CRIT[k] || k)}</option>`
+      ).join("");
+      poblarSelectorCriteriosACS_ModalIA(catActual);
+    }
+    renderizarChipsCriteriosACS_ModalIA();
+    const panelACS = document.getElementById("iaPanelConfigACS");
+    if (panelACS) panelACS.style.display = acsActivo ? "flex" : "none";
+
     cambiarModoModalPruebaIA("rapido");
     renderizarChipsCriteriosModalIA();
     actualizarTotalPreguntasIA();
 
     document.getElementById("modalGeneradorPruebaIA").classList.add("open");
+  }
+
+  function poblarSelectorCriteriosACS_ModalIA(catKey) {
+    const selAddACS = document.getElementById("iaSelectAddCriterioACS");
+    if (!selAddACS) return;
+    const lista = BANK_CRITERIOS[catKey] || [];
+    selAddACS.innerHTML = lista.map(c =>
+      `<option value="${c.id}">${c.id} · ${escapeHtmlExamen(c.label.substring(0, 68))}...</option>`
+    ).join("");
+  }
+
+  function toggleModalIA_ACS(activo) {
+    const pActiva = obtenerPruebaActiva();
+    const asigId = document.getElementById("selectCurso").value;
+    if (pActiva) {
+      pActiva.acsHabilitado = !!activo;
+      if (activo && !pActiva.acsCatalogo) {
+        const opciones = obtenerOpcionesCatalogoACS(asigId);
+        pActiva.acsCatalogo = opciones[0] || "COMP_APOYO";
+      }
+      renderizarPanelConfigACS();
+      renderizarTablaNotas();
+      guardarPruebaActual(true);
+    }
+    const panelACS = document.getElementById("iaPanelConfigACS");
+    if (panelACS) panelACS.style.display = activo ? "flex" : "none";
+    if (activo) {
+      const cat = (pActiva && pActiva.acsCatalogo) || document.getElementById("iaSelectNivelACS")?.value || "COMP_APOYO";
+      poblarSelectorCriteriosACS_ModalIA(cat);
+      renderizarChipsCriteriosACS_ModalIA();
+    }
+  }
+
+  function cambiarNivelACS_ModalIA(nuevoCat) {
+    const pActiva = obtenerPruebaActiva();
+    if (pActiva) {
+      pActiva.acsCatalogo = nuevoCat;
+      renderizarPanelConfigACS();
+      renderizarTablaNotas();
+      guardarPruebaActual(true);
+    }
+    poblarSelectorCriteriosACS_ModalIA(nuevoCat);
+    renderizarChipsCriteriosACS_ModalIA();
+  }
+
+  function agregarCriterioACS_ModalIA() {
+    const pActiva = obtenerPruebaActiva();
+    const sel = document.getElementById("iaSelectAddCriterioACS");
+    if (!pActiva || !sel || !sel.value) return;
+    pActiva.acsHabilitado = true;
+    const chkACS = document.getElementById("iaChkIncluirCriteriosACS");
+    if (chkACS) chkACS.checked = true;
+    if (!Array.isArray(pActiva.acsCriterios)) pActiva.acsCriterios = [];
+    if (!pActiva.acsPreguntasConfig) pActiva.acsPreguntasConfig = {};
+    if (!pActiva.acsCriterios.includes(sel.value)) {
+      pActiva.acsCriterios.push(sel.value);
+      pActiva.acsPreguntasConfig[sel.value] = 1;
+    }
+    renderizarChipsCriteriosACS_ModalIA();
+    renderizarPanelConfigACS();
+    renderizarTablaNotas();
+    guardarPruebaActual(true);
+  }
+
+  function quitarCriterioACS_ModalIA(critId) {
+    const pActiva = obtenerPruebaActiva();
+    if (!pActiva || !Array.isArray(pActiva.acsCriterios)) return;
+    pActiva.acsCriterios = pActiva.acsCriterios.filter(id => id !== critId);
+    if (pActiva.acsPreguntasConfig) delete pActiva.acsPreguntasConfig[critId];
+    renderizarChipsCriteriosACS_ModalIA();
+    renderizarPanelConfigACS();
+    renderizarTablaNotas();
+    guardarPruebaActual(true);
+  }
+
+  function renderizarChipsCriteriosACS_ModalIA() {
+    const wrap = document.getElementById("iaCriteriosACSChips");
+    if (!wrap) return;
+    const pActiva = obtenerPruebaActiva();
+    const selCrit = (pActiva && Array.isArray(pActiva.acsCriterios)) ? pActiva.acsCriterios : [];
+    const cat = (pActiva && pActiva.acsCatalogo) || document.getElementById("iaSelectNivelACS")?.value || "COMP_APOYO";
+    const lista = BANK_CRITERIOS[cat] || [];
+
+    if (selCrit.length === 0) {
+      wrap.innerHTML = `<span style="font-size:0.78rem; color:#6b21a8;">ℹ️ Si no añades criterios específicos aquí, la versión ACS adaptará las preguntas usando el catálogo <strong>${escapeHtmlExamen(NOMBRES_CAT_CRIT[cat] || cat)}</strong> (o el primer criterio disponible).</span>`;
+      return;
+    }
+
+    wrap.innerHTML = selCrit.map(cid => {
+      const obj = lista.find(c => c.id === cid);
+      const txt = obj ? obj.label.slice(0, 58) + "..." : cid;
+      return `<span class="ia-crit-chip" style="background:#f3e8ff; border-color:#c084fc; color:#581c87;">
+        <strong>${escapeHtmlExamen(cid)}</strong> · ${escapeHtmlExamen(txt)}
+        <button type="button" onclick="quitarCriterioACS_ModalIA('${escapeHtmlExamen(cid)}')" title="Quitar">×</button>
+      </span>`;
+    }).join("");
   }
 
   function cerrarModalGeneradorPruebaIA() {
@@ -7348,6 +8135,25 @@
     const pActiva = obtenerPruebaActiva();
     if (!pActiva) return;
 
+    const generarVinculadas = !!document.getElementById("iaChkGenerarVersionesACNS_ACS")?.checked;
+    const incluirACS = !!document.getElementById("iaChkIncluirCriteriosACS")?.checked;
+    if (incluirACS) {
+      pActiva.acsHabilitado = true;
+      const catSel = document.getElementById("iaSelectNivelACS")?.value;
+      if (catSel) pActiva.acsCatalogo = catSel;
+      if (!Array.isArray(pActiva.acsCriterios) || pActiva.acsCriterios.length === 0) {
+        const listaCatACS = BANK_CRITERIOS[pActiva.acsCatalogo || "COMP_APOYO"] || [];
+        if (listaCatACS[0]) {
+          pActiva.acsCriterios = [listaCatACS[0].id];
+          pActiva.acsPreguntasConfig = { [listaCatACS[0].id]: 1 };
+        }
+      }
+    }
+
+    const acsCrits = (pActiva.acsHabilitado && Array.isArray(pActiva.acsCriterios)) ? pActiva.acsCriterios : [];
+    const preguntasACNS = generarVinculadas ? construirPreguntasAdaptadasLocalmente(preguntas, "acns", []) : [];
+    const preguntasACS = generarVinculadas ? construirPreguntasAdaptadasLocalmente(preguntas, "acs", acsCrits) : [];
+
     pActiva.nombre = tituloFinal;
     pActiva.criterios = criteriosUsados;
     pActiva.preguntasConfig = conteoPorCriterio;
@@ -7356,13 +8162,17 @@
       asignaturaCurso: asigObj ? asigObj.label : asigId,
       evaluacion: nombreTrimestreLegible(evalSel),
       preguntas: preguntas,
+      preguntasACNS: preguntasACNS,
+      preguntasACS: preguntasACS,
       fechaGeneracion: new Date().toISOString()
     };
 
     cerrarModalGeneradorPruebaIA();
     renderizarTodo();
     guardarPruebaActual(true);
-    mostrarToastIA(`⚡ Prueba creada con ${criteriosUsados.length} criterio(s) adaptado(s) al tema`);
+    mostrarToastIA(generarVinculadas
+      ? `⚡ Prueba creada con versiones Ordinaria, ACNS y ACS (${criteriosUsados.length} criterios)`
+      : `⚡ Prueba creada con ${criteriosUsados.length} criterio(s) adaptado(s) al tema`);
     abrirVistaPreviaExamenGuardado();
   }
 
@@ -7488,6 +8298,61 @@ ${criteriosDetalle}`;
       bloqueMateriales += `\nENLACES WEB DE REFERENCIA DEL DOCENTE:\n${enlacesRaw}\n`;
     }
 
+    const generarVinculadas = !!document.getElementById("iaChkGenerarVersionesACNS_ACS")?.checked;
+    const incluirACS = !!document.getElementById("iaChkIncluirCriteriosACS")?.checked;
+    const pActivaPrompt = obtenerPruebaActiva();
+    const catACSPrompt = (pActivaPrompt && pActivaPrompt.acsCatalogo) || document.getElementById("iaSelectNivelACS")?.value || "COMP_APOYO";
+    const listaCritACSPrompt = BANK_CRITERIOS[catACSPrompt] || [];
+    const acsCritsSel = (pActivaPrompt && Array.isArray(pActivaPrompt.acsCriterios) && pActivaPrompt.acsCriterios.length > 0)
+      ? pActivaPrompt.acsCriterios
+      : (listaCritACSPrompt[0] ? [listaCritACSPrompt[0].id] : []);
+
+    let bloqueInstruccionACNS_ACS = "";
+    let bloqueJsonACNS_ACS = "";
+    if (generarVinculadas) {
+      const detalleACS = incluirACS && acsCritsSel.length > 0
+        ? `Asigna cada pregunta de "preguntasACS" a uno de estos códigos exactos de nivel adaptado (${NOMBRES_CAT_CRIT[catACSPrompt] || catACSPrompt}): ${acsCritsSel.map(cid => {
+            const o = listaCritACSPrompt.find(x => x.id === cid);
+            return `${cid} (${o ? o.label : cid})`;
+          }).join("; ")}.`
+        : `Mantén los mismos códigos de criterio del examen ordinario en "preguntasACS", simplificando al máximo el nivel de exigencia y el lenguaje.`;
+
+      bloqueInstruccionACNS_ACS = `
+ADAPTACIONES CURRICULARES VINCULADAS OBLIGATORIAS (inclúyelas en el mismo JSON):
+1. "preguntasACNS" (Versión Apoyo / ACNS / Compensatoria):
+   - Mismo número de preguntas y EXACTAMENTE los mismos códigos de "criterio" que "preguntas".
+   - Adapta cada enunciado a Lectura Fácil (frases cortas, palabras clave en negrita, estructura guiada), añade el campo "apoyoVisual" (pista o esquema breve) y en tipo "test" usa 3 opciones ("a)", "b)", "c)").
+2. "preguntasACS" (Versión ACS - Adaptación Curricular Significativa):
+   - ${detalleACS}
+   - Actividades muy guiadas y accesibles con apoyo visual ("apoyoVisual") y 3 opciones en tipo "test".`;
+
+      bloqueJsonACNS_ACS = `,
+  "preguntasACNS": [
+    {
+      "numero": 1,
+      "criterio": "MISMO_CÓDIGO_QUE_ORDINARIO",
+      "tipo": "test",
+      "enunciado": "Enunciado adaptado en lectura fácil",
+      "apoyoVisual": "💡 Pista o esquema guía",
+      "opciones": ["a) Opción A", "b) Opción B", "c) Opción C"],
+      "respuestaCorrecta": "b) Opción B",
+      "lineasRespuesta": 0
+    }
+  ],
+  "preguntasACS": [
+    {
+      "numero": 1,
+      "criterio": "${incluirACS && acsCritsSel[0] ? acsCritsSel[0] : "CÓDIGO_CRITERIO"}",
+      "tipo": "corta",
+      "enunciado": "Actividad guiada adaptada ACS",
+      "apoyoVisual": "🖼️ Esquema / Ejemplo modelo",
+      "opciones": [],
+      "respuestaCorrecta": "Respuesta esperada adaptada",
+      "lineasRespuesta": 4
+    }
+  ]`;
+    }
+
     const promptMaestro = `Actúa como docente experto en diseño de pruebas escritas competenciales LOMLOE en Andalucía (Orden de 30 de mayo de 2023) para el Colegio "La Hispanidad", materia "${asigObj ? asigObj.label : asigId}" (${nombreTrimestreLegible(evalSel)}).
 
 Diseña un examen titulado "${tituloExamen}" sobre:
@@ -7500,7 +8365,7 @@ DISTRIBUCIÓN OBLIGATORIA DE PREGUNTAS (Total: ${totalPreg} preguntas):
 - Preguntas cortas / Definición: ${nCortas} preguntas (tipo: "corta")
 - Desarrollo / Aplicación práctica: ${nDes} preguntas (tipo: "desarrollo")
 - Pensamiento crítico / Reflexión: ${nCrit} preguntas (tipo: "critico")
-
+${bloqueInstruccionACNS_ACS}
 Reparte equilibradamente las ${totalPreg} preguntas entre los criterios elegidos y agrúpalas ordenadamente por criterio.
 Devuelve ÚNICAMENTE un objeto JSON válido (sin texto antes ni después, sin bloques markdown si no es necesario) con esta estructura exacta:
 {
@@ -7526,10 +8391,10 @@ Devuelve ÚNICAMENTE un objeto JSON válido (sin texto antes ni después, sin bl
       "respuestaCorrecta": "Respuesta modelo esperada y criterios de corrección",
       "lineasRespuesta": 4
     }
-  ]
+  ]${bloqueJsonACNS_ACS}
 }
 Notas sobre campos:
-- En preguntas de tipo "test", "opciones" debe tener exactamente 4 elementos y "lineasRespuesta" debe ser 0.
+- En preguntas de tipo "test" del examen ordinario, "opciones" debe tener 4 elementos y "lineasRespuesta" debe ser 0.
 - En preguntas "corta" (3-4 líneas), "desarrollo" (6-8 líneas) y "critico" (5-6 líneas), "opciones" será [] y "lineasRespuesta" indicará el espacio pautado para el alumno.`;
 
     navigator.clipboard.writeText(promptMaestro).then(() => {
@@ -7604,6 +8469,55 @@ Notas sobre campos:
       const pActiva = obtenerPruebaActiva();
       if (!pActiva) return;
 
+      const generarVinculadas = !!document.getElementById("iaChkGenerarVersionesACNS_ACS")?.checked;
+      const incluirACS = !!document.getElementById("iaChkIncluirCriteriosACS")?.checked;
+      if (incluirACS) {
+        pActiva.acsHabilitado = true;
+        const catSel = document.getElementById("iaSelectNivelACS")?.value;
+        if (catSel) pActiva.acsCatalogo = catSel;
+      }
+
+      const catACS = pActiva.acsCatalogo || "COMP_APOYO";
+      const listaCritACS = BANK_CRITERIOS[catACS] || [];
+      const listaCritTotal = [...listaCrit, ...listaCritACS];
+      const acsCrits = (pActiva.acsHabilitado && Array.isArray(pActiva.acsCriterios) && pActiva.acsCriterios.length > 0)
+        ? pActiva.acsCriterios
+        : (listaCritACS[0] ? [listaCritACS[0].id] : criteriosOrdenados);
+
+      const normalizarAdaptadas = (arr, modoAd) => arr.map((q, idx) => {
+        const critRaw = (q.criterio || q.critId || "").trim();
+        const fallbackAd = modoAd === "acs" ? (acsCrits[idx % acsCrits.length] || fallbackCrit) : (preguntasNormalizadas[idx]?.criterio || fallbackCrit);
+        const critValido = listaCritTotal.some(c => c.id === critRaw) ? critRaw : fallbackAd;
+        const tipo = (q.tipo || "corta").toLowerCase();
+        const opciones = Array.isArray(q.opciones) ? q.opciones.map(o => String(o)) : [];
+        let lineas = parseInt(q.lineasRespuesta, 10);
+        if (isNaN(lineas)) lineas = tipo === "test" ? 0 : 4;
+        return {
+          numero: idx + 1,
+          criterio: critValido,
+          tipo: tipo,
+          enunciado: (q.enunciado || "").trim(),
+          apoyoVisual: (q.apoyoVisual || "").trim(),
+          opciones: opciones,
+          respuestaCorrecta: (q.respuestaCorrecta || q.solucion || "").trim(),
+          lineasRespuesta: lineas
+        };
+      });
+
+      let preguntasACNS = [];
+      if (Array.isArray(data.preguntasACNS) && data.preguntasACNS.length > 0) {
+        preguntasACNS = normalizarAdaptadas(data.preguntasACNS, "acns");
+      } else if (generarVinculadas) {
+        preguntasACNS = construirPreguntasAdaptadasLocalmente(preguntasNormalizadas, "acns", []);
+      }
+
+      let preguntasACS = [];
+      if (Array.isArray(data.preguntasACS) && data.preguntasACS.length > 0) {
+        preguntasACS = normalizarAdaptadas(data.preguntasACS, "acs");
+      } else if (generarVinculadas) {
+        preguntasACS = construirPreguntasAdaptadasLocalmente(preguntasNormalizadas, "acs", pActiva.acsHabilitado ? acsCrits : []);
+      }
+
       const tituloFinal = (data.titulo || document.getElementById("iaPruebaTitulo").value || pActiva.nombre || "Prueba Escrita IA").trim();
       pActiva.nombre = tituloFinal;
       pActiva.criterios = criteriosOrdenados;
@@ -7614,6 +8528,8 @@ Notas sobre campos:
         asignaturaCurso: asigObj ? asigObj.label : (data.asignaturaCurso || asigId),
         evaluacion: nombreTrimestreLegible(evalSel),
         preguntas: preguntasNormalizadas,
+        preguntasACNS: preguntasACNS,
+        preguntasACS: preguntasACS,
         fechaGeneracion: new Date().toISOString()
       };
 
@@ -7621,7 +8537,9 @@ Notas sobre campos:
       cerrarModalGeneradorPruebaIA();
       renderizarTodo();
       guardarPruebaActual(true);
-      mostrarToastIA("✅ Examen importado, criterios actualizados y guardado en Firestore");
+      mostrarToastIA(generarVinculadas
+        ? "✅ Examen importado con versiones Ordinaria, ACNS y ACS vinculadas"
+        : "✅ Examen importado, criterios actualizados y guardado en Firestore");
 
       // Abrir automáticamente la vista previa imprimible
       abrirVistaPreviaExamenGuardado();
@@ -7637,10 +8555,7 @@ Notas sobre campos:
       alert("ℹ️ Esta prueba aún no tiene un examen generado por IA guardado.");
       return;
     }
-    modoVistaExamenActual = "alumno";
-    document.getElementById("tabModeloAlumno").classList.add("active");
-    document.getElementById("tabGuiaDocente").classList.remove("active");
-    renderizarHojaExamenOficial(pActiva.examenGenerado, "alumno");
+    cambiarModoVistaExamen("alumno");
     document.getElementById("modalVistaPreviaExamen").classList.add("open");
   }
 
@@ -7650,10 +8565,25 @@ Notas sobre campos:
 
   function cambiarModoVistaExamen(modo) {
     modoVistaExamenActual = modo;
-    document.getElementById("tabModeloAlumno").classList.toggle("active", modo === "alumno");
-    document.getElementById("tabGuiaDocente").classList.toggle("active", modo === "docente");
+    const ids = {
+      alumno: "tabModeloAlumno",
+      acns: "tabModeloACNS",
+      acs: "tabModeloACS",
+      docente: "tabGuiaDocente"
+    };
+    Object.entries(ids).forEach(([m, elId]) => {
+      const el = document.getElementById(elId);
+      if (el) el.classList.toggle("active", m === modo);
+    });
     const pActiva = obtenerPruebaActiva();
     if (pActiva && pActiva.examenGenerado) {
+      if (modo === "acns" && (!Array.isArray(pActiva.examenGenerado.preguntasACNS) || pActiva.examenGenerado.preguntasACNS.length === 0)) {
+        pActiva.examenGenerado.preguntasACNS = construirPreguntasAdaptadasLocalmente(pActiva.examenGenerado.preguntas, "acns", []);
+      }
+      if (modo === "acs" && (!Array.isArray(pActiva.examenGenerado.preguntasACS) || pActiva.examenGenerado.preguntasACS.length === 0)) {
+        const acsCrits = (pActiva.acsHabilitado && Array.isArray(pActiva.acsCriterios)) ? pActiva.acsCriterios : [];
+        pActiva.examenGenerado.preguntasACS = construirPreguntasAdaptadasLocalmente(pActiva.examenGenerado.preguntas, "acs", acsCrits);
+      }
       renderizarHojaExamenOficial(pActiva.examenGenerado, modo);
     }
   }
@@ -7663,10 +8593,19 @@ Notas sobre campos:
     if (!container || !examenData) return;
 
     const asigId = document.getElementById("selectCurso").value;
-    const listaCrit = obtenerCriteriosDeAsignatura(asigId);
-    const preguntas = examenData.preguntas || [];
+    const pActiva = obtenerPruebaActiva();
+    const listaCritBase = obtenerCriteriosDeAsignatura(asigId);
+    const catACS = (pActiva && pActiva.acsCatalogo) || "COMP_APOYO";
+    const listaCritACS = BANK_CRITERIOS[catACS] || [];
+    const listaCritTotal = [...listaCritBase, ...listaCritACS];
 
-    // Agrupar preguntas por criterio manteniendo orden de aparición
+    let preguntas = examenData.preguntas || [];
+    if (modo === "acns" && Array.isArray(examenData.preguntasACNS) && examenData.preguntasACNS.length > 0) {
+      preguntas = examenData.preguntasACNS;
+    } else if (modo === "acs" && Array.isArray(examenData.preguntasACS) && examenData.preguntasACS.length > 0) {
+      preguntas = examenData.preguntasACS;
+    }
+
     const grupos = [];
     const mapaGrupos = {};
     preguntas.forEach(q => {
@@ -7679,13 +8618,19 @@ Notas sobre campos:
     });
 
     const listaCriteriosHeader = grupos.join(", ");
-    const etiquetaModo = modo === "docente" ? " · GUÍA DOCENTE Y SOLUCIONARIO" : "";
+    const etiquetaModo = modo === "docente"
+      ? " · GUÍA DOCENTE Y SOLUCIONARIO"
+      : (modo === "acns"
+          ? `<span class="exam-adapt-badge acns">VERSIÓN APOYO / ACNS</span>`
+          : (modo === "acs"
+              ? `<span class="exam-adapt-badge acs">ADAPTACIÓN CURRICULAR (ACS)</span>`
+              : ""));
 
     let bloquesHtml = "";
     let contadorGlobal = 1;
 
     grupos.forEach(cId => {
-      const critObj = listaCrit.find(c => c.id === cId);
+      const critObj = listaCritTotal.find(c => c.id === cId);
       const critDesc = critObj ? critObj.label : "";
       const pregsGrupo = mapaGrupos[cId];
 
@@ -7701,13 +8646,17 @@ Notas sobre campos:
             ${num}. ${escapeHtmlExamen(q.enunciado)} <span class="exam-q-crit-tag">(Criterio ${escapeHtmlExamen(cId)})</span>
           </div>`;
 
+        if ((modo === "acns" || modo === "acs") && q.apoyoVisual) {
+          bloquesHtml += `<div class="exam-pict-box">${escapeHtmlExamen(q.apoyoVisual)}</div>`;
+        }
+
         if (q.tipo === "test" && Array.isArray(q.opciones) && q.opciones.length > 0) {
           bloquesHtml += `<ul class="exam-mc-options">`;
           q.opciones.forEach(op => {
             bloquesHtml += `<li>☐ ${escapeHtmlExamen(op)}</li>`;
           });
           bloquesHtml += `</ul>`;
-        } else if (modo === "alumno" && q.lineasRespuesta > 0) {
+        } else if (modo !== "docente" && q.lineasRespuesta > 0) {
           bloquesHtml += `<div class="exam-answer-lines">`;
           for (let l = 0; l < q.lineasRespuesta; l++) {
             bloquesHtml += `<div class="exam-answer-line"></div>`;
@@ -7727,6 +8676,10 @@ Notas sobre campos:
       bloquesHtml += `</div>`;
     });
 
+    const avisoTexto = (modo === "acns" || modo === "acs")
+      ? "LEE CON CALMA CADA PREGUNTA Y FÍJATE EN LAS PISTAS Y PALABRAS CLAVE. SI TIENES DUDAS SOBRE LO QUE PIDE EL ENUNCIADO, LEVANTA LA MANO Y PREGUNTA AL PROFESOR/A."
+      : "LEE CON DETENIMIENTO Y CONTESTA EXACTAMENTE A LO QUE SE TE PREGUNTA. CUIDA LA ORTOGRAFÍA Y NO OLVIDES LA ACENTUACIÓN. HAZ UN EXAMEN LIMPIO Y ORGANIZADO Y EVITA LOS TACHONES.";
+
     container.innerHTML = `
       <div class="exam-header-box">
         ${ESCUDO_HISPANIDAD_DATA_URI ? `<img src="${ESCUDO_HISPANIDAD_DATA_URI}" alt="Escudo Colegio La Hispanidad" class="exam-header-crest">` : ""}
@@ -7743,7 +8696,7 @@ Notas sobre campos:
       </div>
 
       <div class="exam-warning-box">
-        LEE CON DETENIMIENTO Y CONTESTA EXACTAMENTE A LO QUE SE TE PREGUNTA. CUIDA LA ORTOGRAFÍA Y NO OLVIDES LA ACENTUACIÓN. HAZ UN EXAMEN LIMPIO Y ORGANIZADO Y EVITA LOS TACHONES.
+        ${avisoTexto}
       </div>
 
       <div class="exam-criterios-bar">
