@@ -1132,15 +1132,26 @@
       });
     });
 
-    // 2. Leer notas de Situaciones de Aprendizaje (SdAs)
-    Object.values(PROFESORADO_ESTRUCTURA).forEach(prof => {
-      ["sda_lomloe_v1_", "evaluador_sda_v1_"].forEach(prefix => {
-        try {
-          const raw = localStorage.getItem(prefix + prof.id);
-          if (!raw) return;
-          const data = JSON.parse(raw);
-          procesarObjetoSdA(data, prof.nombre.split(" ")[0]);
-        } catch (e) {}
+    // 2. Leer notas de Situaciones de Aprendizaje (SdAs) soportando alias de ID (ej. manuel_pozo / mpozo)
+    Object.entries(PROFESORADO_ESTRUCTURA).forEach(([emailKey, prof]) => {
+      const idsPosibles = new Set([prof.id]);
+      if (emailKey && emailKey.includes("@")) {
+        idsPosibles.add(emailKey.split("@")[0].replace(/[^a-z0-9_]/gi, "_"));
+      }
+      if (prof.id === "manuel_pozo") idsPosibles.add("mpozo");
+      const yaProcesados = new Set();
+      idsPosibles.forEach(candId => {
+        ["sda_lomloe_v1_", "evaluador_sda_v1_"].forEach(prefix => {
+          const fullKey = prefix + candId;
+          if (yaProcesados.has(fullKey)) return;
+          yaProcesados.add(fullKey);
+          try {
+            const raw = localStorage.getItem(fullKey);
+            if (!raw) return;
+            const data = JSON.parse(raw);
+            procesarObjetoSdA(data, prof.nombre.split(" ")[0]);
+          } catch (e) {}
+        });
       });
     });
 

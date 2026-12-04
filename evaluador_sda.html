@@ -1074,6 +1074,7 @@
       <a href="index.html" class="btn-banner">🏠 Inicio</a>
       <a href="evaluador_directo.html" class="btn-banner">📝 Evaluador Directo</a>
       <a href="seguimiento.html" class="btn-banner">📊 Seguimiento</a>
+      <button type="button" class="btn-banner" onclick="volcarSdAsASeguimiento()" title="Recalcular y sincronizar todas las notas de SdAs con el Cuaderno de Seguimiento">📤 Volcar a Seguimiento</button>
       <button type="button" class="btn-banner" onclick="ejecutarRescateCompletoSdAs(true)" title="Buscar y recuperar SdAs guardadas en la nube o copias locales">🛟 Rescatar SdAs</button>
     </div>
   </div>
@@ -6417,7 +6418,8 @@ const ALUMNOS_OFICIALES = {
   function construirPerfilDocenteDesdeClaustro(titularObj, perfilActivoCore) {
     const storageEmail = ((perfilActivoCore && perfilActivoCore.storageEmail) || titularObj.legacyEmail || titularObj.email || "").toLowerCase().trim();
     const googleEmail = ((perfilActivoCore && perfilActivoCore.googleEmail) || titularObj.email || storageEmail).toLowerCase().trim();
-    const baseId = storageEmail.split("@")[0].replace(/[^a-z0-9_]/gi, "_");
+    let baseId = storageEmail.split("@")[0].replace(/[^a-z0-9_]/gi, "_");
+    if (baseId === "mpozo") baseId = "manuel_pozo";
 
     let asignaturas = ASIGNATURAS_DOCENTES_CENTRO[storageEmail]
       || ASIGNATURAS_DOCENTES_CENTRO[googleEmail]
@@ -6732,7 +6734,8 @@ function fusionarMapasSdA(destino, origen, docenteIdFallback) {
           const filtrado = {};
           Object.entries(parsedLeg).forEach(([asigId, lista]) => {
             if (!Array.isArray(lista)) return;
-            const propias = lista.filter(s => s && (!s.docenteId || s.docenteId === docId));
+            const idsAlias = docId === "manuel_pozo" ? ["manuel_pozo", "mpozo"] : [docId];
+            const propias = lista.filter(s => s && (!s.docenteId || idsAlias.includes(s.docenteId)));
             if (propias.length > 0) filtrado[asigId] = propias;
           });
           if (fusionarMapasSdA(fusionado, filtrado, docId)) {
@@ -6783,6 +6786,43 @@ function fusionarMapasSdA(destino, origen, docenteIdFallback) {
     }
   }
 
+    async function volcarSdAsASeguimiento() {
+    if (!profActivo) return;
+    let totalSdAs = 0;
+    let totalNotas = 0;
+    for (const asigId in estadoSdAs) {
+      (estadoSdAs[asigId] || []).forEach(s => {
+        totalSdAs++;
+        s.docenteId = profActivo.id;
+        s.asigId = asigId;
+        if (s.evaluaciones && typeof s.evaluaciones === "object") {
+          if (!s.notas) s.notas = {};
+          Object.keys(s.evaluaciones).forEach(al => {
+            recalcularNotasAlumnoEnSdA(s, al);
+          });
+        }
+        Object.values(s.notas || {}).forEach(crits => {
+          totalNotas += Object.keys(crits || {}).length;
+        });
+      });
+    }
+    guardarTodo();
+    if (db) {
+      try {
+        await db.collection("sdas_docentes").doc(profActivo.id).set({
+          docenteId: profActivo.id,
+          docente: profActivo.nombre,
+          updatedAt: new Date().toISOString(),
+          sdas: estadoSdAs,
+          equipos: equiposPorAsig
+        }, { merge: true });
+      } catch (e) {
+        console.warn("Error volcando SdAs a Firebase:", e);
+      }
+    }
+    alert(`✅ Sincronización completada.\n\n• SdAs procesadas: ${totalSdAs}\n• Notas por criterio volcadas: ${totalNotas}\n\nYa puedes abrir 📊 Seguimiento para ver todas tus calificaciones.`);
+  }
+
   function guardarTodo(sdaIdModificada = null) {
     if (!profActivo) return;
     const ahoraIso = new Date().toISOString();
@@ -6790,10 +6830,18 @@ function fusionarMapasSdA(destino, origen, docenteIdFallback) {
 
     for (const asigId in estadoSdAs) {
       (estadoSdAs[asigId] || []).forEach(s => {
-        if (!s.docenteId) s.docenteId = profActivo.id;
+        if (!s.docenteId || (profActivo.id === "manuel_pozo" && s.docenteId === "mpozo")) s.docenteId = profActivo.id;
         if (!s.visibilidad) s.visibilidad = "privada";
         if (!s.asigId) s.asigId = asigId;
         s.origenCuaderno = `SdA: ${s.titulo}`;
+        if (s.evaluaciones && typeof s.evaluaciones === "object") {
+          if (!s.notas || typeof s.notas !== "object") s.notas = {};
+          Object.keys(s.evaluaciones).forEach(al => {
+            if (typeof recalcularNotasAlumnoEnSdA === "function") {
+              recalcularNotasAlumnoEnSdA(s, al);
+            }
+          });
+        }
         // Solo actualiza updatedAt en la SdA editada o si carecía de marca temporal
         if (!s.updatedAt || (idObjetivo && String(s.id) === String(idObjetivo))) {
           s.updatedAt = ahoraIso;
@@ -6803,6 +6851,9 @@ function fusionarMapasSdA(destino, origen, docenteIdFallback) {
     const key = `sda_lomloe_v1_${profActivo.id}`;
     const keyEq = `sda_equipos_v1_${profActivo.id}`;
     localStorage.setItem(key, JSON.stringify(estadoSdAs));
+    if (profActivo.id === "manuel_pozo") {
+      localStorage.setItem("sda_lomloe_v1_mpozo", JSON.stringify(estadoSdAs));
+    }
     localStorage.setItem(keyEq, JSON.stringify(equiposPorAsig));
     guardarBackupHistorialSdA(profActivo.id, estadoSdAs, "guardado_local");
 
