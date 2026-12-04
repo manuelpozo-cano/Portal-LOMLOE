@@ -1285,12 +1285,10 @@
     btn.disabled = true;
     btn.innerText = "⏳ Generando preguntas LOMLOE...";
 
-    const listaCriteriosTexto = matObj.criterios.map(c => `${c.id}: ${c.label}`).join("
-");
+    const listaCriteriosTexto = matObj.criterios.map(c => `${c.id}: ${c.label}`).join("\n");
     const prompt = `Eres un docente especialista en currículo LOMLOE de Andalucía (Orden 30/05/2023).
 Genera exactamente ${num} preguntas tipo test de 4 opciones (1 correcta) para la materia "${matObj.nombre}" sobre el tema: "${tema}".
-${contexto ? "Basándote en estos apuntes:
-" + contexto : ""}
+${contexto ? "Basándote en estos apuntes:\n" + contexto : ""}
 Asigna a cada pregunta el "criterioId" más adecuado de esta lista oficial:
 ${listaCriteriosTexto}
 
@@ -2033,8 +2031,7 @@ Responde ÚNICAMENTE con un JSON válido (sin markdown ni texto extra) con esta 
       });
       localStorage.setItem(puenteKey, JSON.stringify(filtrado));
 
-      alert(`✅ ¡Notas enviadas al Cuaderno de Seguimiento!
-Origen registrado: "${origenUnico}" (${resultadosActuales.length} alumnos).`);
+      alert(`✅ ¡Notas enviadas al Cuaderno de Seguimiento!\nOrigen registrado: "${origenUnico}" (${resultadosActuales.length} alumnos).`);
     } catch (err) {
       alert("❌ Error sincronizando notas: " + err.message);
     }
