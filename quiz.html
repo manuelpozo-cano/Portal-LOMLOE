@@ -1,0 +1,2044 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz LOMLOE & Arena - Colegio La Hispanidad</title>
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <!-- Núcleo compartido -->
+  <script src="hispanidad-core.js"></script>
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --purple: #7c3aed;
+      --purple-dark: #5b21b6;
+      --green: #16a34a;
+      --amber: #d97706;
+      --red: #dc2626;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.45;
+      transition: transform 0.5s ease;
+    }
+    body.sabotage-flip {
+      transform: rotate(180deg);
+    }
+
+    /* TOPBAR */
+    .topbar {
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 12px rgba(15,23,42,0.18);
+    }
+    .topbar-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .btn-home {
+      background: #1e293b;
+      color: #f8fafc;
+      text-decoration: none;
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      border: 1px solid #334155;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-home:hover { background: #334155; }
+    .brand-title { font-weight: 800; font-size: 1.08rem; display: flex; align-items: center; gap: 8px; }
+    .badge-docente {
+      background: #0284c7;
+      color: #fff;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .container { max-width: 1180px; margin: 0 auto; padding: 20px 16px 48px; }
+
+    /* TABS PRINCIPALES DOCENTE */
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+      background: #fff;
+      padding: 8px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(15,23,42,0.04);
+    }
+    .nav-tab {
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.15s;
+    }
+    .nav-tab:hover { background: #f1f5f9; color: #0f172a; }
+    .nav-tab.active { background: #0f172a; color: #fff; }
+    .nav-tab.active.lomloe-tab { background: var(--primary); }
+    .nav-tab.active.game-tab { background: var(--purple); }
+
+    /* CARDS & GRIDS */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 4px 14px rgba(15,23,42,0.04);
+      margin-bottom: 18px;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .card-title { font-size: 1.12rem; font-weight: 800; color: #0f172a; display: flex; align-items: center; gap: 8px; }
+
+    /* DOS BLOQUES INICIALES */
+    .dual-blocks {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+    .block-banner {
+      border-radius: 16px;
+      padding: 20px;
+      border: 2px solid;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .block-banner.lomloe {
+      border-color: #38bdf8;
+      background: linear-gradient(180deg, #f0f9ff 0%, #ffffff 100%);
+    }
+    .block-banner.ludico {
+      border-color: #c084fc;
+      background: linear-gradient(180deg, #faf5ff 0%, #ffffff 100%);
+    }
+    .block-tag {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      width: fit-content;
+    }
+    .block-tag.lomloe { background: #0284c7; color: #fff; }
+    .block-tag.ludico { background: #7c3aed; color: #fff; }
+
+    /* FORMULARIOS Y BOTONES */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    label.lbl {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #334155;
+      margin-bottom: 4px;
+    }
+    input[type="text"], input[type="number"], input[type="password"], select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 9px;
+      border: 1.5px solid #cbd5e1;
+      font-size: 0.9rem;
+      background: #fff;
+      color: #0f172a;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .btn {
+      padding: 9px 15px;
+      border-radius: 9px;
+      border: none;
+      font-weight: 800;
+      font-size: 0.86rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-purple { background: var(--purple); color: #fff; }
+    .btn-purple:hover { background: var(--purple-dark); }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-green:hover { filter: brightness(0.95); }
+    .btn-amber { background: #f59e0b; color: #0f172a; }
+    .btn-red { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+    .btn-red:hover { background: #dc2626; color: #fff; }
+    .btn-outline { background: #fff; color: #1e293b; border: 1.5px solid #cbd5e1; }
+    .btn-outline:hover { background: #f8fafc; border-color: #94a3b8; }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 7px; }
+
+    /* LISTA DE PREGUNTAS EDITOR */
+    .q-item {
+      border: 1.5px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+      background: #f8fafc;
+    }
+    .q-opts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .opt-box {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: #fff;
+      padding: 6px 9px;
+      border-radius: 8px;
+      border: 1.5px solid #cbd5e1;
+    }
+    .opt-box.correct { border-color: #16a34a; background: #f0fdf4; }
+
+    /* LISTA QUIZZES GUARDADOS */
+    .quiz-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 14px;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 12px;
+      margin-bottom: 10px;
+      background: #fff;
+    }
+    .quiz-row:hover { border-color: #94a3b8; }
+    .pill {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+    .pill.purple { background: #ede9fe; color: #6d28d9; }
+    .pill.green { background: #dcfce7; color: #15803d; }
+
+    /* ARENA EN VIVO / PROYECTOR */
+    .arena-stage {
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+      color: #fff;
+      border-radius: 18px;
+      padding: 22px;
+      margin-bottom: 18px;
+      box-shadow: 0 12px 30px rgba(15,23,42,0.22);
+    }
+    .pin-banner {
+      background: rgba(255,255,255,0.1);
+      border: 2px dashed #38bdf8;
+      border-radius: 14px;
+      padding: 12px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .pin-code {
+      font-size: 2rem;
+      font-weight: 900;
+      letter-spacing: 4px;
+      color: #38bdf8;
+      font-family: monospace;
+    }
+
+    /* PISTA GRAN PREMIO HISPANIDAD */
+    .race-track {
+      background: #1e293b;
+      border-radius: 14px;
+      padding: 14px;
+      border: 2px solid #334155;
+      margin-bottom: 16px;
+    }
+    .race-lane { margin-bottom: 12px; }
+    .race-lane:last-child { margin-bottom: 0; }
+    .lane-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+    .lane-road {
+      height: 34px;
+      background: repeating-linear-gradient(90deg, #334155 0px, #334155 18px, #475569 18px, #475569 36px);
+      border-radius: 999px;
+      position: relative;
+      border: 2px solid #64748b;
+      overflow: hidden;
+    }
+    .lane-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 8px;
+      font-size: 1.25rem;
+      min-width: 42px;
+    }
+    .finish-flag {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 1.1rem;
+    }
+
+    /* MAPA CONQUISTA DE TERRITORIOS */
+    .hex-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin: 14px 0;
+    }
+    .hex-cell {
+      border-radius: 14px;
+      padding: 14px 10px;
+      text-align: center;
+      font-weight: 800;
+      border: 2px solid rgba(255,255,255,0.25);
+      transition: all 0.3s;
+      background: rgba(255,255,255,0.08);
+    }
+
+    /* JEFE FINAL */
+    .boss-box {
+      text-align: center;
+      padding: 16px;
+      background: rgba(220,38,38,0.15);
+      border: 2px solid #ef4444;
+      border-radius: 16px;
+      margin-bottom: 14px;
+    }
+    .hp-bar-bg {
+      height: 24px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 2px solid #fca5a5;
+      margin: 10px auto;
+      max-width: 520px;
+    }
+    .hp-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #ef4444, #f97316);
+      transition: width 0.4s ease;
+    }
+
+    /* BOTONES RESPUESTA ALUMNO */
+    .answer-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 14px;
+    }
+    @media (max-width: 600px) { .answer-grid { grid-template-columns: 1fr; } }
+    .ans-btn {
+      padding: 18px 16px;
+      border-radius: 14px;
+      border: none;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #fff;
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 5px 0 rgba(0,0,0,0.2);
+      transition: transform 0.12s, filter 0.15s;
+      position: relative;
+    }
+    .ans-btn:hover { filter: brightness(1.06); }
+    .ans-btn:active { transform: translateY(3px); }
+    .ans-0 { background: #e11d48; }
+    .ans-1 { background: #0284c7; }
+    .ans-2 { background: #d97706; }
+    .ans-3 { background: #16a34a; }
+    .ans-letter {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: rgba(0,0,0,0.22);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    /* EFECTOS SABOTAJE ALUMNO */
+    .ink-splat-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 900;
+      background:
+        radial-gradient(circle at 25% 30%, #090d16 0%, #090d16 18%, transparent 21%),
+        radial-gradient(circle at 72% 28%, #090d16 0%, #090d16 22%, transparent 25%),
+        radial-gradient(circle at 50% 65%, #090d16 0%, #090d16 26%, transparent 30%),
+        radial-gradient(circle at 20% 78%, #090d16 0%, #090d16 16%, transparent 19%),
+        radial-gradient(circle at 80% 75%, #090d16 0%, #090d16 19%, transparent 22%);
+      opacity: 0.94;
+      animation: fadeInk 6s forwards;
+    }
+    @keyframes fadeInk {
+      0% { opacity: 0.97; }
+      75% { opacity: 0.92; }
+      100% { opacity: 0; }
+    }
+
+    /* MODAL */
+    .modal-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15,23,42,0.68);
+      z-index: 950;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      backdrop-filter: blur(2px);
+    }
+    .modal-box {
+      background: #fff;
+      border-radius: 16px;
+      max-width: 680px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 22px;
+      box-shadow: 0 24px 48px rgba(15,23,42,0.28);
+    }
+
+    table.clean-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+    table.clean-tbl th, table.clean-tbl td {
+      padding: 9px 10px;
+      border-bottom: 1px solid #e2e8f0;
+      text-align: left;
+    }
+    table.clean-tbl th { background: #f8fafc; font-weight: 800; color: #334155; }
+  </style>
+</head>
+<body>
+
+<div id="inkOverlay" class="ink-splat-overlay"></div>
+
+<header class="topbar">
+  <div class="topbar-left">
+    <a id="btnVolverInicio" href="index.html" class="btn-home">🏠 Volver al Inicio</a>
+    <div class="brand-title"><span>⚡</span> Quiz LOMLOE &amp; Arena</div>
+  </div>
+  <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+    <span id="badgeDocenteActivo" class="badge-docente">Modo Alumno / Invitado</span>
+    <button id="btnAbrirSalaAlumnoTop" onclick="cambiarVistaAlumnoManual()" class="btn btn-sm btn-amber">🎮 Entrar como Alumno (PIN)</button>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- ========================================================= -->
+  <!-- VISTA 1: PANEL DOCENTE                                    -->
+  <!-- ========================================================= -->
+  <div id="vistaDocente" style="display:none;">
+
+    <!-- Arquitectura Dual: Bloque 1 LOMLOE vs Bloque 2 Lúdico -->
+    <div class="dual-blocks">
+      <div class="block-banner lomloe">
+        <div>
+          <span class="block-tag lomloe">Bloque 1 · Evaluación Rigurosa</span>
+          <h3 style="font-size:1.12rem; font-weight:800; color:#0c4a6e; margin:8px 0 6px;">📝 Modo Evaluación LOMLOE (Test Limpio · Sin Sabotajes)</h3>
+          <p style="font-size:0.84rem; color:#334155;">
+            Diseñado para calificar sin distorsiones ni nervios de juego: <strong>En Vivo (Clase)</strong> individual y limpio, o <strong>Tarea / Classroom (Asíncrono)</strong> con 1 intento controlado y envío directo de notas criteriales al Cuaderno de Seguimiento (<code>Quiz: &lt;Título&gt;</code>).
+          </p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button onclick="irACrearQuiz('lomloe')" class="btn btn-primary btn-sm">➕ Crear Test LOMLOE</button>
+          <button onclick="abrirModalClassroom()" class="btn btn-outline btn-sm">🔗 Generar Enlace Classroom</button>
+        </div>
+      </div>
+
+      <div class="block-banner ludico">
+        <div>
+          <span class="block-tag ludico">Bloque 2 · Gamificación Pura · Repaso</span>
+          <h3 style="font-size:1.12rem; font-weight:800; color:#4c1d95; margin:8px 0 6px;">🎮 Modos Lúdicos por Equipos (Pizarra Digital)</h3>
+          <p style="font-size:0.84rem; color:#334155;">
+            Para repasar antes de un examen en equipos: <strong>1. 🏎️ Gran Premio Hispanidad</strong> (carrera con monedas, escudos y sabotajes), <strong>2. 🏰 Conquista de Territorios</strong> (mapa hexagonal) y <strong>3. 👾 Batalla contra el Jefe Final</strong>. Por defecto no envía notas al cuaderno.
+          </p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button onclick="mostrarTab('biblioteca')" class="btn btn-purple btn-sm">🚀 Lanzar Partida en Vivo</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navegación Docente -->
+    <div class="nav-tabs">
+      <button id="tabBtn-biblioteca" class="nav-tab active" onclick="mostrarTab('biblioteca')">📚 Mis Cuestionarios</button>
+      <button id="tabBtn-editor" class="nav-tab lomloe-tab" onclick="mostrarTab('editor')">✏️ Editor &amp; Generador IA</button>
+      <button id="tabBtn-arena" class="nav-tab game-tab" onclick="mostrarTab('arena')">📡 Sala en Vivo (Proyector)</button>
+      <button id="tabBtn-resultados" class="nav-tab lomloe-tab" onclick="mostrarTab('resultados')">📊 Resultados y Cuaderno LOMLOE</button>
+    </div>
+
+    <!-- TAB 1: BIBLIOTECA DE QUIZZES -->
+    <div id="tab-biblioteca" class="card">
+      <div class="card-header">
+        <div class="card-title">📚 Biblioteca de Cuestionarios del Docente</div>
+        <button onclick="nuevoQuizVacio()" class="btn btn-primary">+ Nuevo Cuestionario</button>
+      </div>
+      <div id="listaQuizzesDocente">
+        <p style="color:#64748b; font-size:0.9rem;">Cargando cuestionarios...</p>
+      </div>
+    </div>
+
+    <!-- TAB 2: EDITOR Y GENERADOR IA -->
+    <div id="tab-editor" class="card" style="display:none;">
+      <div class="card-header">
+        <div class="card-title">✏️ Editor de Cuestionario LOMLOE</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button onclick="abrirModalIA()" class="btn btn-purple">✨ Generar Preguntas con IA</button>
+          <button onclick="guardarQuizActual()" class="btn btn-green">💾 Guardar Cuestionario</button>
+        </div>
+      </div>
+
+      <input type="hidden" id="editQuizId" value="">
+      <div class="form-grid">
+        <div>
+          <label class="lbl">Título del Cuestionario</label>
+          <input type="text" id="editQuizTitulo" placeholder="Ej. UD3 - Estructuras y Mecanismos">
+        </div>
+        <div>
+          <label class="lbl">Materia y Curso (LOMLOE)</label>
+          <select id="editQuizMateria" onchange="alCambiarMateriaEditor()"></select>
+        </div>
+        <div>
+          <label class="lbl">Grupo Destinatario</label>
+          <select id="editQuizGrupo">
+            <option value="1ºA">1º ESO A</option>
+            <option value="1ºB">1º ESO B</option>
+            <option value="2ºA">2º ESO A</option>
+            <option value="2ºB">2º ESO B</option>
+            <option value="3ºA">3º ESO A</option>
+            <option value="3ºB">3º ESO B</option>
+            <option value="4ºA">4º ESO A</option>
+            <option value="4ºB">4º ESO B</option>
+          </select>
+        </div>
+        <div>
+          <label class="lbl">Trimestre Cuaderno</label>
+          <select id="editQuizTrimestre">
+            <option value="1">1ª Evaluación</option>
+            <option value="2">2ª Evaluación</option>
+            <option value="3">3ª Evaluación</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin:14px 0 10px; flex-wrap:wrap; gap:8px;">
+        <strong style="font-size:0.95rem;">Preguntas (<span id="contadorPreguntasEdit">0</span>)</strong>
+        <button onclick="agregarPreguntaEditor()" class="btn btn-outline btn-sm">+ Añadir Pregunta Manual</button>
+      </div>
+
+      <div id="contenedorPreguntasEditor"></div>
+    </div>
+
+    <!-- TAB 3: SALA EN VIVO / PROYECTOR -->
+    <div id="tab-arena" style="display:none;">
+      <div class="card" id="configSalaCard">
+        <div class="card-header">
+          <div class="card-title">📡 Configurar Sesión en Vivo</div>
+        </div>
+        <div class="form-grid">
+          <div>
+            <label class="lbl">1. Selecciona el Cuestionario</label>
+            <select id="arenaSelectQuiz"></select>
+          </div>
+          <div>
+            <label class="lbl">2. Elige la Modalidad de Sesión</label>
+            <select id="arenaSelectModo" onchange="actualizarOpcionesModo()">
+              <optgroup label="Bloque 1 · Evaluación Rigurosa">
+                <option value="lomloe_live">📝 Test Limpio LOMLOE (Individual · Sin Sabotajes)</option>
+              </optgroup>
+              <optgroup label="Bloque 2 · Modos Lúdicos por Equipos">
+                <option value="grand_prix">🏎️ Gran Premio Hispanidad (Carrera + Sabotajes)</option>
+                <option value="territory">🏰 Conquista de Territorios (Mapa Hexagonal)</option>
+                <option value="boss_battle">👾 Batalla contra el Jefe Final (Cooperativo)</option>
+              </optgroup>
+            </select>
+          </div>
+          <div>
+            <label class="lbl">3. Tiempo por Pregunta</label>
+            <select id="arenaTiempoPregunta">
+              <option value="0">Sin límite (Ritmo pausado)</option>
+              <option value="20">20 segundos</option>
+              <option value="30" selected>30 segundos</option>
+              <option value="45">45 segundos</option>
+              <option value="60">60 segundos</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="bloqueCheckNotaLudica" style="display:none; background:#faf5ff; border:1px solid #d8b4fe; padding:10px 12px; border-radius:10px; margin-bottom:12px;">
+          <label style="display:inline-flex; align-items:center; gap:8px; font-size:0.84rem; font-weight:700; color:#5b21b6; cursor:pointer;">
+            <input type="checkbox" id="checkGuardarNotaLudico">
+            <span>Activar registro opcional de notas en Resultados LOMLOE (por defecto desactivado en modos lúdicos)</span>
+          </label>
+        </div>
+
+        <button onclick="abrirSalaEnVivo()" class="btn btn-green" style="width:100%; padding:12px; font-size:0.98rem;">
+          🚀 Abrir Sala y Generar PIN para el Alumnado
+        </button>
+      </div>
+
+      <!-- ESCENARIO PROYECTOR ACTIVO -->
+      <div id="escenarioProyector" class="arena-stage" style="display:none;">
+        <div class="pin-banner">
+          <div>
+            <div style="font-size:0.8rem; color:#bae6fd; font-weight:700;">CÓDIGO PIN DE SALA (quiz.html)</div>
+            <div id="proyectorPin" class="pin-code">------</div>
+            <div id="proyectorModoBadge" style="font-size:0.85rem; font-weight:800; color:#fde047;"></div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button id="btnIniciarPartida" onclick="iniciarPreguntasSala()" class="btn btn-green">▶️ Empezar Cuestionario</button>
+            <button id="btnSiguientePregunta" onclick="siguientePreguntaSala()" class="btn btn-primary" style="display:none;">⏭️ Siguiente Pregunta</button>
+            <button onclick="finalizarSalaEnVivo()" class="btn btn-red">⏹️ Cerrar Sala</button>
+          </div>
+        </div>
+
+        <!-- Visualización específica del modo lúdico -->
+        <div id="visualizadorJuegoProyector"></div>
+
+        <!-- Pregunta proyectada -->
+        <div id="cajaPreguntaProyector" style="background:rgba(255,255,255,0.08); border-radius:14px; padding:18px; margin-top:12px; display:none;">
+          <div style="display:flex; justify-content:space-between; font-size:0.85rem; color:#93c5fd; font-weight:800; margin-bottom:8px;">
+            <span id="proyectorNumPreg">Pregunta 1/10</span>
+            <span id="proyectorCriterio" style="background:#0284c7; color:#fff; padding:2px 8px; border-radius:6px;"></span>
+            <span id="proyectorTimer">⏱️ 30s</span>
+          </div>
+          <h2 id="proyectorTextoPreg" style="font-size:1.35rem; font-weight:800; margin-bottom:14px;"></h2>
+          <div id="proyectorOpciones" class="q-opts-grid"></div>
+        </div>
+
+        <!-- Participantes conectados -->
+        <div style="margin-top:16px;">
+          <div style="font-size:0.84rem; font-weight:800; color:#cbd5e1; margin-bottom:8px;">
+            👥 Alumnos Conectados (<span id="proyectorCountAlumnos">0</span>):
+          </div>
+          <div id="proyectorListaAlumnos" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: RESULTADOS Y SINCRONIZACIÓN LOMLOE -->
+    <div id="tab-resultados" class="card" style="display:none;">
+      <div class="card-header">
+        <div class="card-title">📊 Resultados y Envío al Cuaderno de Seguimiento</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <select id="resSelectQuiz" onchange="cargarResultadosQuiz()" style="width:auto; min-width:240px;"></select>
+          <button onclick="sincronizarConCuadernoSeguimiento()" class="btn btn-green">📤 Enviar Notas a Seguimiento LOMLOE</button>
+        </div>
+      </div>
+      <p style="font-size:0.84rem; color:#475569; margin-bottom:12px;">
+        Las calificaciones se calculan estrictamente sobre los <strong>criterios LOMLOE asociados a cada pregunta</strong> (escala 0–10) y se registran con origen único <code>Quiz: &lt;Título&gt;</code> sin machacar otras notas.
+      </p>
+      <div style="overflow-x:auto;">
+        <table class="clean-tbl">
+          <thead>
+            <tr>
+              <th>Alumno/a</th>
+              <th>Grupo</th>
+              <th>Modalidad</th>
+              <th>Aciertos</th>
+              <th>Nota Global</th>
+              <th>Desglose por Criterios LOMLOE</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyResultados">
+            <tr><td colspan="6" style="color:#64748b;">Selecciona un cuestionario para ver sus entregas.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- VISTA 2: INTERFAZ DEL ALUMNO (EN VIVO O CLASSROOM)        -->
+  <!-- ========================================================= -->
+  <div id="vistaAlumno" style="display:none; max-width:740px; margin:0 auto;">
+
+    <!-- Acceso Alumno -->
+    <div id="alumnoLoginCard" class="card" style="text-align:center; padding:28px 22px;">
+      <div style="font-size:2.6rem; margin-bottom:8px;">🎯</div>
+      <h2 id="alumnoTituloBienvenida" style="font-size:1.35rem; font-weight:800; margin-bottom:6px;">Unirse a Quiz LOMLOE</h2>
+      <p id="alumnoSubBienvenida" style="color:#64748b; font-size:0.9rem; margin-bottom:18px;">Introduce el código PIN de la pizarra o abre tu enlace de Classroom.</p>
+
+      <div style="max-width:380px; margin:0 auto; text-align:left;">
+        <div id="bloqueInputPinAlumno" style="margin-bottom:12px;">
+          <label class="lbl">Código PIN de la Sala</label>
+          <input type="text" id="inputPinAlumno" maxlength="6" placeholder="Ej. 482910" style="text-align:center; font-size:1.3rem; font-weight:900; letter-spacing:4px;">
+        </div>
+        <div style="margin-bottom:12px;">
+          <label class="lbl">Tu Curso / Grupo</label>
+          <select id="selectGrupoAlumno">
+            <option value="1ºA">1º ESO A</option>
+            <option value="1ºB">1º ESO B</option>
+            <option value="2ºA">2º ESO A</option>
+            <option value="2ºB">2º ESO B</option>
+            <option value="3ºA">3º ESO A</option>
+            <option value="3ºB">3º ESO B</option>
+            <option value="4ºA">4º ESO A</option>
+            <option value="4ºB">4º ESO B</option>
+          </select>
+        </div>
+        <div style="margin-bottom:14px;">
+          <label class="lbl">Tu Nombre y Apellidos</label>
+          <input type="text" id="inputNombreAlumno" placeholder="Ej. Alejandro García Ruiz">
+        </div>
+        <div id="bloqueEquipoAlumno" style="margin-bottom:14px; display:none;">
+          <label class="lbl">Elige tu Equipo</label>
+          <select id="selectEquipoAlumno">
+            <option value="rojo">🔴 Escudería / Equipo Rojo</option>
+            <option value="azul">🔵 Escudería / Equipo Azul</option>
+            <option value="verde">🟢 Escudería / Equipo Verde</option>
+            <option value="amarillo">🟡 Escudería / Equipo Amarillo</option>
+          </select>
+        </div>
+        <button onclick="entrarComoAlumno()" class="btn btn-primary" style="width:100%; padding:12px; font-size:0.98rem;">
+          🚀 Comenzar Actividad
+        </button>
+      </div>
+    </div>
+
+    <!-- Pantalla de Juego / Test del Alumno -->
+    <div id="alumnoPlayCard" class="card" style="display:none;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding-bottom:12px; border-bottom:1px solid var(--border); margin-bottom:14px;">
+        <div>
+          <strong id="playAlumnoNombre" style="font-size:1rem;"></strong>
+          <span id="playModoTag" class="pill" style="margin-left:6px;"></span>
+        </div>
+        <div id="playHudLudico" style="display:none; gap:10px; align-items:center; font-weight:800; font-size:0.88rem;">
+          <span>🪙 <span id="hudMonedas">0</span></span>
+          <span id="hudEscudo" style="display:none; background:#dbeafe; color:#1d4ed8; padding:2px 8px; border-radius:999px;">🛡️ Escudo activo</span>
+        </div>
+      </div>
+
+      <!-- Tienda / Sabotajes en Modos Lúdicos -->
+      <div id="barraSabotajesAlumno" style="display:none; background:#faf5ff; border:1.5px solid #d8b4fe; border-radius:12px; padding:10px 12px; margin-bottom:14px;">
+        <div style="font-size:0.78rem; font-weight:800; color:#5b21b6; margin-bottom:6px;">⚡ Power-Ups y Sabotajes Anónimos al Líder (usa tus monedas):</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button onclick="comprarPowerUp('escudo', 20)" class="btn btn-sm btn-primary">🛡️ Escudo (20🪙)</button>
+          <button onclick="comprarPowerUp('tinta', 30)" class="btn btn-sm btn-purple">🦑 Tinta Calamar (30🪙)</button>
+          <button onclick="comprarPowerUp('voltear', 35)" class="btn btn-sm btn-purple">🙃 Pantalla al Revés (35🪙)</button>
+          <button onclick="comprarPowerUp('huidizos', 30)" class="btn btn-sm btn-purple">🏃 Botones Huidizos (30🪙)</button>
+        </div>
+      </div>
+
+      <div id="alumnoZonaPregunta">
+        <p style="text-align:center; color:#64748b; padding:24px 0;">⏳ Esperando a que el profesor inicie la pregunta...</p>
+      </div>
+    </div>
+
+    <!-- Pantalla Final Alumno -->
+    <div id="alumnoFinalCard" class="card" style="display:none; text-align:center; padding:30px 20px;">
+      <div style="font-size:3rem; margin-bottom:8px;">🏁</div>
+      <h2 style="font-size:1.4rem; font-weight:800; margin-bottom:6px;">¡Actividad Completada!</h2>
+      <p id="alumnoResumenFinal" style="color:#334155; font-size:0.95rem; margin-bottom:16px;"></p>
+      <div id="alumnoDesgloseFinal" style="text-align:left; max-width:520px; margin:0 auto;"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- MODAL GENERADOR IA -->
+<div id="modalIA" class="modal-bg" onclick="if(event.target===this) cerrarModalIA()">
+  <div class="modal-box">
+    <div class="card-header">
+      <div class="card-title">✨ Generador de Preguntas LOMLOE con IA (Gemini)</div>
+      <button onclick="cerrarModalIA()" class="btn btn-sm btn-outline">✕</button>
+    </div>
+    <div style="margin-bottom:12px;">
+      <label class="lbl">Clave API de Google Gemini (se guarda solo en tu navegador)</label>
+      <input type="password" id="iaApiKey" placeholder="AIzaSy...">
+    </div>
+    <div class="form-grid">
+      <div>
+        <label class="lbl">Tema o Contenidos a Evaluar</label>
+        <input type="text" id="iaTema" placeholder="Ej. Circuitos eléctricos serie y paralelo, Ley de Ohm">
+      </div>
+      <div>
+        <label class="lbl">Número de Preguntas</label>
+        <select id="iaNumPreguntas">
+          <option value="5">5 preguntas</option>
+          <option value="8">8 preguntas</option>
+          <option value="10" selected>10 preguntas</option>
+          <option value="15">15 preguntas</option>
+        </select>
+      </div>
+    </div>
+    <div style="margin-bottom:14px;">
+      <label class="lbl">Texto de apoyo o apuntes (opcional)</label>
+      <textarea id="iaContexto" rows="3" placeholder="Pega aquí un resumen del tema si quieres que las preguntas salgan exactamente de tus apuntes..."></textarea>
+    </div>
+    <button id="btnEjecutarIA" onclick="generarPreguntasConIA()" class="btn btn-purple" style="width:100%; padding:11px;">
+      🤖 Generar y Asignar Criterios LOMLOE Oficiales
+    </button>
+  </div>
+</div>
+
+<!-- MODAL ENLACE CLASSROOM (TAREA ASÍNCRONA) -->
+<div id="modalClassroom" class="modal-bg" onclick="if(event.target===this) cerrarModalClassroom()">
+  <div class="modal-box">
+    <div class="card-header">
+      <div class="card-title">🔗 Enlace Directo para Google Classroom (Test Limpio LOMLOE)</div>
+      <button onclick="cerrarModalClassroom()" class="btn btn-sm btn-outline">✕</button>
+    </div>
+    <p style="font-size:0.86rem; color:#475569; margin-bottom:12px;">
+      Selecciona un cuestionario guardado para obtener su URL asíncrona. El alumnado realizará el test de forma individual, sin sabotajes, con 1 único intento y envío automático de nota criterial.
+    </p>
+    <div style="margin-bottom:12px;">
+      <label class="lbl">Cuestionario</label>
+      <select id="classroomSelectQuiz" onchange="actualizarUrlClassroom()"></select>
+    </div>
+    <div style="margin-bottom:14px;">
+      <label class="lbl">Enlace para publicar en Classroom</label>
+      <input type="text" id="classroomUrlGenerada" readonly style="background:#f8fafc; font-weight:700; color:#0369a1;">
+    </div>
+    <button onclick="copiarUrlClassroom()" class="btn btn-primary" style="width:100%;">📋 Copiar Enlace al Portapapeles</button>
+  </div>
+</div>
+
+<script>
+  const { auth, db } = HispanidadCore.initFirebase();
+  const params = new URLSearchParams(window.location.search);
+  const paramDocente = params.get("docente");
+  const paramTareaId = params.get("tarea");
+  const paramPin = params.get("pin");
+
+  // Catálogo oficial de materias y criterios auditados Orden 30/05/2023
+  const CRITERIOS_AUDITADOS = {"DIG_4": [{"id": "DIG.4.1.1", "label": "Conectar dispositivos y gestionar redes locales aplicando los conocimientos y procesos asociados a sistemas de comunicación alámbrica e inalámbrica con una actitud proactiva."}, {"id": "DIG.4.1.2", "label": "Instalar y mantener sistemas operativos, configurando sus características en función de sus necesidades personales, de forma sostenible."}, {"id": "DIG.4.1.3", "label": "Identificar y resolver problemas técnicos sencillos, analizando componentes y funciones de los dispositivos digitales, evaluando las soluciones de manera crítica y reformulando el procedimiento, en caso necesario, fomentando un consumo y reposición de los sistemas digitales y/o tecnológicos de manera sostenible y responsable."}, {"id": "DIG.4.2.1", "label": "Gestionar el aprendizaje en el ámbito digital, configurando el entorno personal de aprendizaje mediante la integración de recursos digitales de manera autónoma."}, {"id": "DIG.4.2.2", "label": "Buscar, seleccionar y archivar información en función de sus necesidades haciendo uso de las herramientas del entorno personal de aprendizaje con sentido crítico y siguiendo normas básicas de seguridad en la red."}, {"id": "DIG.4.2.3", "label": "Crear, programar, integrar y reelaborar contenidos digitales de forma individual o colectiva, seleccionando las herramientas más apropiadas para generar nuevo conocimiento y contenidos digitales de manera creativa, respetando los derechos de autor y licencias de uso."}, {"id": "DIG.4.2.4", "label": "Interactuar en espacios virtuales de comunicación y plataformas de aprendizaje colaborativo, compartiendo y publicando información y datos, adaptándose a diferentes audiencias con una actitud participativa y respetuosa."}, {"id": "DIG.4.3.1", "label": "Proteger los datos personales y la huella digital generada en internet, configurando las condiciones de privacidad de las redes sociales y espacios virtuales de trabajo."}, {"id": "DIG.4.3.2", "label": "Configurar y actualizar contraseñas, sistemas operativos y antivirus de forma periódica en los distintos dispositivos digitales de uso habitual."}, {"id": "DIG.4.3.3", "label": "Identificar y saber reaccionar ante situaciones que representan una amenaza en la red, escogiendo la mejor solución entre diversas opciones, desarrollando prácticas saludables y seguras, y valorando el bienestar físico y mental, tanto personal como colectivo."}, {"id": "DIG.4.4.1", "label": "Hacer un uso ético de los datos y las herramientas digitales, aplicando las normas de etiqueta digital y respetando la privacidad y las licencias de uso y propiedad intelectual en la comunicación, colaboración y participación activa en la red, basadas en el respeto mutuo."}, {"id": "DIG.4.4.2", "label": "Reconocer las aportaciones de las tecnologías digitales en las gestiones administrativas, y el comercio electrónico, siendo consciente de la brecha social de acceso, uso y aprovechamiento de dichas tecnologías para diversos colectivos."}, {"id": "DIG.4.4.3", "label": "Valorar la importancia de la oportunidad, facilidad y libertad de expresión que suponen los medios digitales conectados, analizando de forma crítica los mensajes que se reciben y transmiten teniendo en cuenta su objetividad, ideología, intencionalidad, sesgos y caducidad."}, {"id": "DIG.4.4.4", "label": "Analizar la necesidad y los beneficios globales de un uso y desarrollo ecosocialmente responsable de las tecnologías digitales, teniendo en cuenta criterios de accesibilidad, sostenibilidad e impacto."}], "GH_1": [{"id": "GH.1.1.1", "label": "Elaborar, expresar y presentar contenidos propios en forma de esquemas, tablas informativas y otros formatos mediante estrategias de búsqueda, selección y tratamiento de información."}, {"id": "GH.1.1.2", "label": "Contrastar y argumentar sobre temas y acontecimientos históricos relevantes, localizando y analizando de forma crítica fuentes primarias y secundarias como pruebas históricas."}, {"id": "GH.1.2.1", "label": "Identificar, valorar y mostrar interés por los principales problemas que afectan a la sociedad, adoptando una posición crítica y proactiva hacia los mismos."}, {"id": "GH.1.2.2", "label": "Argumentar de forma crítica sobre problemas de actualidad a través de conocimientos geográficos e históricos, contrastando y valorando fuentes diversas."}, {"id": "GH.1.2.3", "label": "Incorporar y utilizar adecuadamente términos, conceptos y acontecimientos relacionados con la Geografía, la Historia y otras Ciencias Sociales."}, {"id": "GH.1.2.4", "label": "Elaborar juicios argumentados, respetando las opiniones de los demás y enriqueciendo el acervo común en el contexto del mundo actual, sus retos y conflictos."}, {"id": "GH.1.3.1", "label": "Adquirir y construir conocimiento relevante del mundo actual y de la historia, a través de procesos inductivos, de la investigación y del trabajo por proyectos."}, {"id": "GH.1.3.2", "label": "Identificar los principales problemas, retos y desafíos a los que se ha enfrentado la humanidad a lo largo de la historia y en la actualidad en torno a los ODS."}, {"id": "GH.1.3.3", "label": "Representar adecuadamente información geográfica e histórica a través de diversas formas de representación gráfica, cartográfica y visual."}, {"id": "GH.1.3.4", "label": "Utilizar una secuencia cronológica con objeto de examinar la relación entre hechos y procesos en diferentes períodos y lugares históricos."}, {"id": "GH.1.3.5", "label": "Analizar procesos de cambio histórico de relevancia a través del uso de diferentes fuentes de información, teniendo en cuenta continuidades y permanencias."}, {"id": "GH.1.4.1", "label": "Interpretar el entorno desde una perspectiva sistémica e integradora, a través del concepto de paisaje, identificando sus principales elementos e interrelaciones."}, {"id": "GH.1.4.2", "label": "Valorar el grado de sostenibilidad y de equilibrio de los diferentes espacios y analizar su transformación y degradación a través del tiempo por la acción humana."}, {"id": "GH.1.4.3", "label": "Argumentar la necesidad de acciones de defensa, protección, conservación y mejora del entorno (natural, rural y urbano) en favor de la sostenibilidad."}, {"id": "GH.1.5.1", "label": "Identificar, interpretar y analizar los mecanismos que han regulado la convivencia y la vida en común a lo largo de la historia y los modelos de organización social, política y económica."}, {"id": "GH.1.5.2", "label": "Señalar y explicar experiencias históricas destacables en las que se establecieron sistemas políticos que favorecieron derechos y libertades como antecedentes democráticos."}, {"id": "GH.1.5.3", "label": "Mostrar actitudes pacíficas y respetuosas y asumir las normas como marco necesario para la convivencia, respondiendo ante situaciones de injusticia y desigualdad."}, {"id": "GH.1.6.1", "label": "Situar el nacimiento y desarrollo de distintas civilizaciones y ubicarlas en el espacio y en el tiempo, explicando la realidad multicultural generada."}, {"id": "GH.1.6.2", "label": "Reconocer las desigualdades sociales existentes en épocas pasadas y los mecanismos de dominación, destacando la presencia de mujeres y colectivos silenciados."}, {"id": "GH.1.6.3", "label": "Valorar la diversidad social y cultural, argumentando e interviniendo en favor de la inclusión y rechazando cualquier actitud discriminatoria."}, {"id": "GH.1.6.4", "label": "Investigar acerca de la igualdad real de hombres y mujeres actuando en contra de cualquier actitud y comportamiento discriminatorio por razón de género."}, {"id": "GH.1.7.1", "label": "Relacionar las culturas y civilizaciones desarrolladas a lo largo de la historia con las diversas identidades colectivas construidas hasta la actualidad."}, {"id": "GH.1.7.2", "label": "Identificar el origen histórico de distintas identidades colectivas que se han desarrollado en España y Andalucía, promoviendo la solidaridad y cohesión social."}, {"id": "GH.1.7.3", "label": "Señalar los fundamentos de la idea de Europa a través de las diferentes experiencias históricas e identificar el legado común de la ciudadanía europea."}, {"id": "GH.1.7.4", "label": "Valorar, proteger y conservar el patrimonio artístico, histórico y cultural como fundamento de la identidad colectiva local, andaluza, nacional, europea y universal."}, {"id": "GH.1.8.1", "label": "Conocer e interpretar los comportamientos demográficos de la población, los cambios que ha experimentado y sus ciclos, identificando sus principales retos."}, {"id": "GH.1.8.2", "label": "Reconocer y analizar los ciclos vitales de las personas, sus relaciones intergeneracionales y las transformaciones sociales y familiares asociadas a cambios demográficos."}, {"id": "GH.1.8.3", "label": "Identificar los cambios en los hábitos de vida actuales respecto a los tradicionales y contrastarlos con los que son saludables y sostenibles en su entorno, a través de comportamientos respetuosos con la salud propia, con la de los demás y con otros seres vivos, tomando conciencia de la importancia de promover el propio desarrollo personal."}, {"id": "GH.1.9.1", "label": "Identificar e interpretar la conexión de España y Andalucía con los grandes procesos históricos, valorando sus aportaciones a la cultura europea y mundial."}, {"id": "GH.1.9.2", "label": "Contribuir a la consecución de un mundo más seguro, justo, solidario y sostenible, reconociendo las instituciones democráticas y los compromisos internacionales de paz y ODS."}], "GH_2": [{"id": "GH.2.1.1", "label": "Elaborar, expresar y presentar contenidos propios en forma de esquemas, tablas informativas y otros formatos mediante estrategias de búsqueda, selección y tratamiento de información."}, {"id": "GH.2.1.2", "label": "Contrastar y argumentar sobre temas y acontecimientos históricos relevantes, localizando y analizando de forma crítica fuentes primarias y secundarias como pruebas históricas."}, {"id": "GH.2.2.1", "label": "Identificar, valorar y mostrar interés por los principales problemas que afectan a la sociedad, adoptando una posición crítica y proactiva hacia los mismos."}, {"id": "GH.2.2.2", "label": "Argumentar de forma crítica sobre problemas de actualidad a través de conocimientos geográficos e históricos, contrastando y valorando fuentes diversas."}, {"id": "GH.2.2.3", "label": "Incorporar y utilizar adecuadamente términos, conceptos y acontecimientos relacionados con la Geografía, la Historia y otras Ciencias Sociales."}, {"id": "GH.2.2.4", "label": "Elaborar juicios argumentados, respetando las opiniones de los demás y enriqueciendo el acervo común en el contexto del mundo actual, sus retos y conflictos."}, {"id": "GH.2.3.1", "label": "Adquirir y construir conocimiento relevante del mundo actual y de la historia, a través de procesos inductivos, de la investigación y del trabajo por proyectos."}, {"id": "GH.2.3.2", "label": "Identificar los principales problemas, retos y desafíos a los que se ha enfrentado la humanidad a lo largo de la historia y en la actualidad en torno a los ODS."}, {"id": "GH.2.3.3", "label": "Representar adecuadamente información geográfica e histórica a través de diversas formas de representación gráfica, cartográfica y visual."}, {"id": "GH.2.3.4", "label": "Utilizar una secuencia cronológica con objeto de examinar la relación entre hechos y procesos en diferentes períodos y lugares históricos."}, {"id": "GH.2.3.5", "label": "Analizar procesos de cambio histórico de relevancia a través del uso de diferentes fuentes de información, teniendo en cuenta continuidades y permanencias."}, {"id": "GH.2.4.1", "label": "Interpretar el entorno desde una perspectiva sistémica e integradora, a través del concepto de paisaje, identificando sus principales elementos e interrelaciones."}, {"id": "GH.2.4.2", "label": "Valorar el grado de sostenibilidad y de equilibrio de los diferentes espacios y analizar su transformación y degradación a través del tiempo por la acción humana."}, {"id": "GH.2.4.3", "label": "Argumentar la necesidad de acciones de defensa, protección, conservación y mejora del entorno (natural, rural y urbano) en favor de la sostenibilidad."}, {"id": "GH.2.5.1", "label": "Identificar, interpretar y analizar los mecanismos que han regulado la convivencia y la vida en común a lo largo de la historia y los modelos de organización social, política y económica."}, {"id": "GH.2.5.2", "label": "Señalar y explicar experiencias históricas destacables en las que se establecieron sistemas políticos que favorecieron derechos y libertades como antecedentes democráticos."}, {"id": "GH.2.5.3", "label": "Mostrar actitudes pacíficas y respetuosas y asumir las normas como marco necesario para la convivencia, respondiendo ante situaciones de injusticia y desigualdad."}, {"id": "GH.2.6.1", "label": "Situar el nacimiento y desarrollo de distintas civilizaciones y ubicarlas en el espacio y en el tiempo, explicando la realidad multicultural generada."}, {"id": "GH.2.6.2", "label": "Reconocer las desigualdades sociales existentes en épocas pasadas y los mecanismos de dominación, destacando la presencia de mujeres y colectivos silenciados."}, {"id": "GH.2.6.3", "label": "Valorar la diversidad social y cultural, argumentando e interviniendo en favor de la inclusión y rechazando cualquier actitud discriminatoria."}, {"id": "GH.2.6.4", "label": "Argumentar e intervenir acerca de la igualdad real de hombres y mujeres actuando en contra de cualquier actitud y comportamiento discriminatorio por razón de género."}, {"id": "GH.2.7.1", "label": "Relacionar las culturas y civilizaciones desarrolladas a lo largo de la historia con las diversas identidades colectivas construidas hasta la actualidad."}, {"id": "GH.2.7.2", "label": "Identificar el origen histórico de distintas identidades colectivas que se han desarrollado en España y Andalucía, promoviendo la solidaridad y cohesión social."}, {"id": "GH.2.7.3", "label": "Señalar los fundamentos de la idea de Europa a través de las diferentes experiencias históricas e identificar el legado común de la ciudadanía europea."}, {"id": "GH.2.7.4", "label": "Valorar, proteger y conservar el patrimonio artístico, histórico y cultural como fundamento de la identidad colectiva local, andaluza, nacional, europea y universal."}, {"id": "GH.2.8.1", "label": "Conocer e interpretar los comportamientos demográficos de la población, los cambios que ha experimentado y sus ciclos, identificando sus principales retos."}, {"id": "GH.2.8.2", "label": "Reconocer y analizar los ciclos vitales de las personas, sus relaciones intergeneracionales y las transformaciones sociales y familiares asociadas a cambios demográficos."}, {"id": "GH.2.8.3", "label": "Relacionar los cambios en los hábitos de vida actuales respecto a los tradicionales y contrastarlos con los que son saludables y sostenibles en el entorno, a través de comportamientos respetuosos con la salud propia, con la de los demás y con otros seres vivos, tomando conciencia de la importancia de promover el propio desarrollo personal."}, {"id": "GH.2.9.1", "label": "Identificar e interpretar la conexión de España y Andalucía con los grandes procesos históricos, valorando sus aportaciones a la cultura europea y mundial."}, {"id": "GH.2.9.2", "label": "Contribuir a la consecución de un mundo más seguro, justo, solidario y sostenible, reconociendo las instituciones democráticas y los compromisos internacionales de paz y ODS."}], "GH_3": [{"id": "GH.3.1.1", "label": "Elaborar, expresar y presentar contenidos propios en forma de esquemas, tablas informativas y otros formatos mediante estrategias de búsqueda, selección y tratamiento de información."}, {"id": "GH.3.1.2", "label": "Contrastar y argumentar sobre temas y acontecimientos históricos relevantes, localizando y analizando de forma crítica fuentes primarias y secundarias como pruebas históricas."}, {"id": "GH.3.1.3", "label": "Transferir de manera sencilla la información y el conocimiento por medio de narraciones, pósteres, presentaciones, exposiciones orales, medios audiovisuales y otros productos."}, {"id": "GH.3.2.1", "label": "Identificar, valorar y mostrar interés por los principales problemas que afectan a la sociedad, adoptando una posición crítica y proactiva hacia los mismos."}, {"id": "GH.3.2.2", "label": "Argumentar de forma crítica sobre problemas de actualidad a través de conocimientos geográficos e históricos, contrastando y valorando fuentes diversas."}, {"id": "GH.3.3.1", "label": "Adquirir y construir conocimiento relevante del mundo actual y de la historia, a través de procesos inductivos, de la investigación y del trabajo por proyectos."}, {"id": "GH.3.3.2", "label": "Identificar los principales problemas, retos y desafíos a los que se ha enfrentado la humanidad a lo largo de la historia y en la actualidad en torno a los ODS."}, {"id": "GH.3.3.3", "label": "Representar adecuadamente información geográfica e histórica a través de diversas formas de representación gráfica, cartográfica y visual."}, {"id": "GH.3.3.4", "label": "Utilizar una secuencia cronológica con objeto de examinar la relación entre hechos y procesos en diferentes períodos y lugares históricos."}, {"id": "GH.3.4.1", "label": "Interpretar el entorno desde una perspectiva sistémica e integradora, a través del concepto de paisaje, identificando sus principales elementos e interrelaciones."}, {"id": "GH.3.4.2", "label": "Valorar el grado de sostenibilidad y de equilibrio de los diferentes espacios y analizar su transformación y degradación a través del tiempo por la acción humana."}, {"id": "GH.3.5.1", "label": "Identificar, interpretar y analizar los mecanismos que han regulado la convivencia y la vida en común a lo largo de la historia y los modelos de organización social, política y económica."}, {"id": "GH.3.5.2", "label": "Señalar y explicar experiencias históricas destacables en las que se establecieron sistemas políticos que favorecieron derechos y libertades como antecedentes democráticos."}, {"id": "GH.3.6.1", "label": "Situar el nacimiento y desarrollo de distintas civilizaciones y ubicarlas en el espacio y en el tiempo, explicando la realidad multicultural generada."}, {"id": "GH.3.6.2", "label": "Reconocer las desigualdades sociales existentes en épocas pasadas y los mecanismos de dominación, destacando la presencia de mujeres y colectivos silenciados."}, {"id": "GH.3.7.1", "label": "Relacionar las culturas y civilizaciones desarrolladas a lo largo de la historia con las diversas identidades colectivas construidas hasta la actualidad."}, {"id": "GH.3.7.2", "label": "Identificar el origen histórico de distintas identidades colectivas que se han desarrollado en España y Andalucía, promoviendo la solidaridad y cohesión social."}, {"id": "GH.3.8.1", "label": "Conocer e interpretar los comportamientos demográficos de la población, los cambios que ha experimentado y sus ciclos, identificando sus principales retos."}, {"id": "GH.3.8.2", "label": "Reconocer y analizar los ciclos vitales de las personas, sus relaciones intergeneracionales y las transformaciones sociales y familiares asociadas a cambios demográficos."}, {"id": "GH.3.9.1", "label": "Identificar e interpretar la conexión de España y Andalucía con los grandes procesos históricos, valorando sus aportaciones a la cultura europea y mundial."}, {"id": "GH.3.9.2", "label": "Contribuir a la consecución de un mundo más seguro, justo, solidario y sostenible, reconociendo las instituciones democráticas y los compromisos internacionales de paz y ODS."}], "GH_4": [{"id": "GH.4.1.1", "label": "Elaborar, expresar y presentar contenidos propios en forma de esquemas, tablas informativas y otros formatos mediante estrategias de búsqueda, selección y tratamiento de información."}, {"id": "GH.4.1.2", "label": "Contrastar y argumentar sobre temas y acontecimientos históricos relevantes, localizando y analizando de forma crítica fuentes primarias y secundarias como pruebas históricas."}, {"id": "GH.4.1.3", "label": "Transferir adecuadamente la información y el conocimiento por medio de narraciones, pósteres, presentaciones, exposiciones orales, medios audiovisuales y otros productos."}, {"id": "GH.4.2.1", "label": "Identificar, valorar y mostrar interés por los principales problemas que afectan a la sociedad, adoptando una posición crítica y proactiva hacia los mismos."}, {"id": "GH.4.2.2", "label": "Argumentar de forma crítica sobre problemas de actualidad a través de conocimientos geográficos e históricos, contrastando y valorando fuentes diversas."}, {"id": "GH.4.3.1", "label": "Adquirir y construir conocimiento relevante del mundo actual y de la historia, a través de procesos inductivos, de la investigación y del trabajo por proyectos."}, {"id": "GH.4.3.2", "label": "Identificar los principales problemas, retos y desafíos a los que se ha enfrentado la humanidad a lo largo de la historia y en la actualidad en torno a los ODS."}, {"id": "GH.4.3.3", "label": "Representar adecuadamente información geográfica e histórica a través de diversas formas de representación gráfica, cartográfica y visual."}, {"id": "GH.4.3.4", "label": "Utilizar una secuencia cronológica con objeto de examinar la relación entre hechos y procesos en diferentes períodos y lugares históricos."}, {"id": "GH.4.4.1", "label": "Interpretar el entorno desde una perspectiva sistémica e integradora, a través del concepto de paisaje, identificando sus principales elementos e interrelaciones."}, {"id": "GH.4.4.2", "label": "Valorar el grado de sostenibilidad y de equilibrio de los diferentes espacios y analizar su transformación y degradación a través del tiempo por la acción humana."}, {"id": "GH.4.5.1", "label": "Identificar, interpretar y analizar los mecanismos que han regulado la convivencia y la vida en común a lo largo de la historia y los modelos de organización social, política y económica."}, {"id": "GH.4.5.2", "label": "Señalar y explicar experiencias históricas destacables en las que se establecieron sistemas políticos que favorecieron derechos y libertades como antecedentes democráticos."}, {"id": "GH.4.6.1", "label": "Situar el nacimiento y desarrollo de distintas civilizaciones y ubicarlas en el espacio y en el tiempo, explicando la realidad multicultural generada."}, {"id": "GH.4.6.2", "label": "Reconocer las desigualdades sociales existentes en épocas pasadas y los mecanismos de dominación, destacando la presencia de mujeres y colectivos silenciados."}, {"id": "GH.4.7.1", "label": "Relacionar las culturas y civilizaciones desarrolladas a lo largo de la historia con las diversas identidades colectivas construidas hasta la actualidad."}, {"id": "GH.4.7.2", "label": "Identificar el origen histórico de distintas identidades colectivas que se han desarrollado en España y Andalucía, promoviendo la solidaridad y cohesión social."}, {"id": "GH.4.8.1", "label": "Conocer e interpretar los comportamientos demográficos de la población, los cambios que ha experimentado y sus ciclos, identificando sus principales retos."}, {"id": "GH.4.8.2", "label": "Reconocer y analizar los ciclos vitales de las personas, sus relaciones intergeneracionales y las transformaciones sociales y familiares asociadas a cambios demográficos."}, {"id": "GH.4.9.1", "label": "Identificar e interpretar la conexión de España y Andalucía con los grandes procesos históricos, valorando sus aportaciones a la cultura europea y mundial."}, {"id": "GH.4.9.2", "label": "Contribuir a la consecución de un mundo más seguro, justo, solidario y sostenible, reconociendo las instituciones democráticas y los compromisos internacionales de paz y ODS."}], "ECO_4": [{"id": "ECO.4.1.1", "label": "Adaptarse a entornos complejos y crear un proyecto personal original y generador de valor, partiendo de la valoración crítica sobre las propias aptitudes y las posibilidades creativas, haciendo hincapié en las fortalezas y debilidades y logrando progresivamente el control consciente de las emociones."}, {"id": "ECO.4.1.2", "label": "Utilizar estrategias de análisis razonado de las fortalezas y debilidades personales y de la iniciativa y creatividad propia y de los demás."}, {"id": "ECO.4.1.3", "label": "Gestionar de forma eficaz las emociones y destrezas personales, promoviendo y desarrollando actitudes creativas."}, {"id": "ECO.4.2.1", "label": "Constituir equipos de trabajo basados en principios de equidad, coeducación e igualdad entre hombres y mujeres, actitud participativa y visualización de metas comunes, utilizando estrategias que faciliten la identificación y optimización de los recursos humanos necesarios que conduzcan a la consecución del reto propuesto."}, {"id": "ECO.4.2.2", "label": "Poner en práctica habilidades sociales, de comunicación abierta, motivación, liderazgo y de cooperación e innovación ágil tanto de manera presencial como a distancia en distintos contextos de trabajo en equipo."}, {"id": "ECO.4.2.3", "label": "Valorar y respetar las aportaciones de los demás en las distintas dinámicas de trabajo y fases del proceso llevado a cabo, respetando las decisiones tomadas de forma colectiva."}, {"id": "ECO.4.3.1", "label": "Preservar y cuidar el entorno natural, social, cultural y artístico a partir de propuestas y actuaciones locales y globales que promuevan el desarrollo sostenible, con visión creativa, emprendedora y comprometida."}, {"id": "ECO.4.3.2", "label": "Superar los retos propuestos a partir de ideas y soluciones innovadoras y sostenibles, evaluando sus ventajas e inconvenientes, así como el impacto que pudieran generar a nivel personal y en el entorno, teniendo en cuenta la realidad económica de Andalucía."}, {"id": "ECO.4.3.3", "label": "Aplicar metodologías ágiles siguiendo los criterios y pautas establecidos en el proceso de construcción de ideas creativas y sostenibles que faciliten la superación de los retos planteados y la obtención de soluciones a las necesidades detectadas con sentido ético y solidario."}, {"id": "ECO.4.4.1", "label": "Poner en marcha un proyecto viable que lleve a la realidad una solución emprendedora, seleccionando y reuniendo los recursos materiales, inmateriales y digitales disponibles en el proceso de ideación creativa."}, {"id": "ECO.4.4.2", "label": "Utilizar con autonomía estrategias de captación y gestión de recursos conociendo sus características y aplicándolas al proceso de conversión de las ideas y soluciones en acciones."}, {"id": "ECO.4.4.3", "label": "Reunir, analizar y seleccionar con criterios propios los recursos disponibles, planificando con coherencia su organización, distribución, uso y optimización."}, {"id": "ECO.4.5.1", "label": "Validar las ideas y soluciones presentadas mediante mensajes convincentes y adecuados al contexto y objetivos concretos, utilizando estrategias comunicativas ágiles adaptadas a cada situación comunicativa."}, {"id": "ECO.4.5.2", "label": "Presentar y exponer, con claridad y coherencia, las ideas y soluciones creativas, valorando la importancia de mantener una comunicación eficaz y respetuosa a lo largo de todo el proceso llevado a cabo."}, {"id": "ECO.4.6.1", "label": "Desarrollar una idea o solución emprendedora a partir de los conocimientos, destrezas y actitudes adquiridos desde el ámbito de la economía y las finanzas, viendo la relación entre estos y los recursos necesarios y disponibles que permitieran su desarrollo."}, {"id": "ECO.4.6.2", "label": "Conocer y comprender con precisión los conocimientos, destrezas y actitudes necesarios del ámbito económico y financiero, aplicándolos con coherencia a situaciones, actividades o proyectos concretos."}, {"id": "ECO.4.6.3", "label": "Afrontar los retos de manera eficaz, equitativa y sostenible, en distintos contextos y situaciones, reales o simuladas, transfiriendo los saberes económicos y financieros necesarios, para aplicarlos en el contexto andaluz."}, {"id": "ECO.4.6.4", "label": "Valorar críticamente el problema económico de la escasez de recursos y la necesidad de elegir, conocer la realidad económica andaluza y los principios de interacción social desde el punto de vista económico, aprovechando este conocimiento en el afrontamiento eficaz de retos."}, {"id": "ECO.4.7.1", "label": "Valorar la contribución del prototipo final, tanto para el aprendizaje como para el desarrollo personal y colectivo, evaluando de manera crítica y ética todas las fases del proceso llevado a cabo, así como la adecuación de las estrategias empleadas en la construcción del mismo."}, {"id": "ECO.4.7.2", "label": "Analizar de manera crítica el proceso de diseño y ejecución llevado a cabo en la realización de los prototipos creados, estableciendo comparaciones entre la efectividad, viabilidad y adecuación lograda en los procesos y los resultados obtenidos."}, {"id": "ECO.4.7.3", "label": "Utilizar estrategias eficaces de diseño y ejecución seleccionando aquellas que faciliten la construcción del prototipo final de manera ágil, cooperativa y autónoma."}], "EPVA_1": [{"id": "EPVA.1.1.1", "label": "Se introduce en el reconocimiento de los factores históricos y sociales que rodean a diferentes producciones plásticas, visuales y audiovisuales, describiendo de manera simple, de forma oral, escrita o visual diferentes corrientes artísticas, con interés y respeto, incorporando además la perspectiva de género."}, {"id": "EPVA.1.1.2", "label": "Muestra interés por la conservación, preservación y difusión del patrimonio cultural y artístico, a través de iniciarse en el conocimiento y el análisis guiado de obras de arte comenzando por el que le es más cercano, utilizándolo en sus propias creaciones, en las que manifieste aspectos de su propia identidad cultural."}, {"id": "EPVA.1.1.3", "label": "Se inicia en el análisis de la importancia de las formas geométricas básicas de su entorno, identificando los elementos plásticos del lenguaje visual en el arte y en el entorno, tomando como modelo el legado andalusí y el mosaico romano."}, {"id": "EPVA.1.2.1", "label": "Conoce y emplea el proceso creativo desde la intención hasta la realización, comprendiendo las dificultades del mismo mediante el intercambio de experiencias y el diálogo, detectando prejuicios hacia otras expresiones culturales y reflexionando sobre la discriminación y rechazo que estos provocan."}, {"id": "EPVA.1.2.2", "label": "Se inicia en el análisis, de forma guiada, de diversas producciones artísticas, incluidas las propias y las de sus iguales, respetando las creaciones, vengan estas de donde vengan, comenzando a establecer un juicio basado en el conocimiento."}, {"id": "EPVA.1.2.3", "label": "Analiza, valora y realiza composiciones inspiradas en la naturaleza introduciendo aspectos básicos compositivos y experimentando al menos con dos técnicas de expresión gráfico-plásticas bidimensionales."}, {"id": "EPVA.1.3.1", "label": "Iniciar un acercamiento a la observación y análisis de forma respetuosa en relación con las diversas propuestas plásticas, visuales y audiovisuales como forma de configuración de la cultura artística personal."}, {"id": "EPVA.1.3.2", "label": "Empezar a concebir el campo de las artes plásticas, visuales y audiovisuales como un elemento cultural indispensable en la sociedad contemporánea mediante el conocimiento de las obras pasadas y también contemporáneas."}, {"id": "EPVA.1.3.3", "label": "Se inicia en la identificación de la importancia de la presentación de las creaciones propias a partir de técnicas audiovisuales básicas, compartiendo estas producciones con el resto del alumnado."}, {"id": "EPVA.1.4.1", "label": "Iniciar la exploración y el reconocimiento de las características propias de los diversos lenguajes y medios de expresión artística en relación con los contextos culturales, sociales y artísticos en los que han sido producidos como forma de investigación dentro del ámbito creativo."}, {"id": "EPVA.1.4.2", "label": "Comenzar a aplicar en las producciones plásticas, visuales y audiovisuales propias las conclusiones extraídas mediante el reconocimiento y comprensión de las respuestas que otros creadores y creadoras han efectuado ante preguntas similares."}, {"id": "EPVA.1.5.1", "label": "Iniciar un acercamiento al proceso de comunicación que constituye la creación de obras plásticas, visuales y audiovisuales como medio de transmisión de ideas y pensamientos."}, {"id": "EPVA.1.5.2", "label": "Adquirir y desarrollar el imaginario propio a través de la implementación de un pensamiento creativo caracterizado por mensajes cuya canalización discurre a través de cauces plásticos, visuales y audiovisuales, favoreciendo el comienzo de la integración de conceptos como la racionalidad, la empatía o la sensibilidad."}, {"id": "EPVA.1.5.3", "label": "Empezar a descubrir y seleccionar aquellos procedimientos y técnicas más idóneos en relación con los fines de presentación y representación perseguidos."}, {"id": "EPVA.1.6.1", "label": "Comprender su pertenencia a un contexto cultural, en este caso el Andaluz, con el descubrimiento y análisis de los aspectos formales y de los factores sociales que determinan las producciones de artistas actuales, mostrando empatía y una actitud colaborativa, abierta y respetuosa."}, {"id": "EPVA.1.6.2", "label": "Identificar la representación de las vivencias y la visión del mundo que habita el alumnado, como un medio válido para aumentar la autoestima y el conocimiento de sí mismo y de sus iguales, favoreciendo los procesos de relación interpersonales."}, {"id": "EPVA.1.6.3", "label": "Entender la historia del arte y la cultura como un todo continuo e inseparable, en el cual las obras del pasado son la base sobre la que se construyen las creaciones del presente."}, {"id": "EPVA.1.7.1", "label": "Analizar y comprender el proceso creativo de un proyecto artístico, así como diferenciar las distintas técnicas visuales o audiovisuales utilizadas para la generación de mensajes."}, {"id": "EPVA.1.7.2", "label": "Iniciar la elaboración de producciones artísticas ajustadas al objetivo propuesto, utilizando las posibilidades expresivas de los elementos formales básicos en las artes visuales y audiovisuales, esforzándose en superarse y demostrando un criterio propio."}, {"id": "EPVA.1.8.1", "label": "Identificar rasgos básicos de distintas manifestaciones artísticas en el entorno cotidiano, exponiendo de forma individual o colectiva el significado y/o finalidad de las mismas."}, {"id": "EPVA.1.8.2", "label": "Reconocer la intención comunicativa de distintos proyectos plásticos desde las distintas funciones y recursos que tiene el lenguaje visual y audiovisual y comenzar con su aplicación dentro del desarrollo proyectual individual y colectivo."}, {"id": "EPVA.1.8.3", "label": "Iniciar un proceso de análisis y reflexión a partir de los resultados obtenidos a través de la realización de los proyectos artísticos visuales o audiovisuales llevados a cabo, desarrollados de forma individual o colectiva, incidiendo en la búsqueda de soluciones a aquellos interrogantes surgidos durante la ejecución de los mismos."}], "EPVA_3": [{"id": "EPVA.3.1.1", "label": "Reconocer los factores históricos y sociales que rodean las producciones plásticas, visuales y audiovisuales más relevantes, así como su función y finalidad, describiendo sus particularidades y su papel como transmisoras de valores y convicciones, con interés y respeto, desde una perspectiva de género."}, {"id": "EPVA.3.1.2", "label": "Valorar la importancia de la conservación, preservación y difusión del patrimonio cultural y artístico a través del conocimiento y el análisis guiado de obras de arte."}, {"id": "EPVA.3.1.3", "label": "Analizar la importancia de las formas geométricas básicas identificando los elementos plásticos del Lenguaje Visual en el arte y en el entorno tomando como modelo el legado andalusí y el mosaico romano."}, {"id": "EPVA.3.2.1", "label": "Identificar y explicar, de forma razonada, la importancia del proceso que media entre la realidad, el imaginario y la producción, superando estereotipos y mostrando un comportamiento respetuoso con la diversidad cultural."}, {"id": "EPVA.3.2.2", "label": "Analizar, con autonomía, diversas producciones artísticas, incluidas las propias, las de sus iguales y las del patrimonio cultural y artístico, valorando el patrimonio andaluz, desarrollando con interés una mirada estética hacia el mundo y respetando la diversidad de las expresiones culturales."}, {"id": "EPVA.3.2.3", "label": "Realizar composiciones inspiradas en la naturaleza donde puedan aplicarse distintas situaciones compositivas, utilizando para ello las técnicas de expresión gráfico-plásticas bidimensionales necesarias."}, {"id": "EPVA.3.3.1", "label": "Seleccionar y describir propuestas plásticas, visuales y audiovisuales de diversos tipos y épocas, analizándolas con curiosidad y respeto desde una perspectiva de género, e incorporándolas a su cultura personal y su imaginario propio."}, {"id": "EPVA.3.3.2", "label": "Argumentar el disfrute producido por la recepción del arte en todas sus formas y vertientes, compartiendo con respeto impresiones y emociones y expresando la opinión personal de forma abierta."}, {"id": "EPVA.3.3.3", "label": "Identificar la importancia de la presentación de las creaciones propias a partir de técnicas audiovisuales básicas, compartiendo estas producciones con el resto del alumnado."}, {"id": "EPVA.3.4.1", "label": "Reconocer los rasgos particulares de diversas técnicas y lenguajes artísticos, así como sus distintos procesos y resultados en función de los contextos sociales, históricos, geográficos y tecnológicos, buscando y analizando la información con interés y eficacia."}, {"id": "EPVA.3.4.2", "label": "Analizar de forma guiada las especificidades de los lenguajes de diferentes producciones culturales y artísticas, estableciendo conexiones entre ellas e incorporándolas creativamente en las producciones propias."}, {"id": "EPVA.3.5.1", "label": "Expresar ideas y sentimientos en diferentes producciones plásticas, visuales y audiovisuales, a través de la experimentación con diversas herramientas, técnicas y soportes, desarrollando la capacidad de comunicación y la reflexión crítica."}, {"id": "EPVA.3.5.2", "label": "Realizar diferentes tipos de producciones artísticas individuales o colectivas, justificando el proceso creativo, mostrando iniciativa y autoconfianza, integrando racionalidad, empatía y sensibilidad, y seleccionando las técnicas y los soportes adecuados al propósito."}, {"id": "EPVA.3.5.3", "label": "Descubrir y seleccionar aquellos procedimientos y técnicas más idóneos en relación con los fines de presentación y representación perseguidos."}, {"id": "EPVA.3.6.1", "label": "Explicar su pertenencia a un contexto cultural concreto, de manera específica el Andaluz, a través del análisis de los aspectos formales y de los factores sociales que determinan diversas producciones culturales y artísticas actuales."}, {"id": "EPVA.3.6.2", "label": "Utilizar creativamente referencias culturales y artísticas del entorno en la elaboración de producciones propias, mostrando una visión personal."}, {"id": "EPVA.3.6.3", "label": "Entender y concebir la historia del arte y la cultura, y también la propia producción artística, como un todo continuo e indesligable, en el cual las obras del pasado son la base sobre la que se construyen las creaciones del presente."}, {"id": "EPVA.3.7.1", "label": "Realizar un proyecto artístico, con creatividad y de forma consciente, ajustándose al objetivo propuesto, experimentando con distintas técnicas visuales o audiovisuales en la generación de mensajes propios, y mostrando iniciativa en el empleo de lenguajes, materiales, soportes y herramientas."}, {"id": "EPVA.3.7.2", "label": "Elaborar producciones artísticas ajustadas al objetivo propuesto, individuales o colectivas, a partir del análisis de las posibilidades expresivas y plásticas utilizadas por creadores dentro de este ámbito, esforzándose en superarse y demostrando un criterio propio."}, {"id": "EPVA.3.8.1", "label": "Reconocer los diferentes usos y funciones de las producciones y manifestaciones artísticas, argumentando de forma individual o colectiva sus conclusiones acerca de las oportunidades que pueden generar, con una actitud abierta y con interés por conocer su importancia en la sociedad."}, {"id": "EPVA.3.8.2", "label": "Desarrollar producciones y manifestaciones artísticas con una intención previa, de forma individual o colectiva, organizando y desarrollando las diferentes etapas y considerando las características del público destinatario."}, {"id": "EPVA.3.8.3", "label": "Exponer los procesos de elaboración y el resultado final de producciones y manifestaciones artísticas, realizadas de forma individual o colectiva, reconociendo los errores, buscando las soluciones y las estrategias más adecuadas para mejorarlas, y valorando las oportunidades de desarrollo personal que ofrecen."}], "BG_4": [{"id": "BG.4.1.1", "label": "Analizar conceptos y procesos biológicos y geológicos interpretando información en diferentes formatos (modelos, gráficos, tablas, diagramas, esquemas), obteniendo conclusiones fundamentadas."}, {"id": "BG.4.1.2", "label": "Facilitar la comprensión y análisis de información sobre procesos biológicos y geológicos o trabajos científicos transmitiéndola de forma clara con terminología adecuada."}, {"id": "BG.4.1.3", "label": "Analizar y explicar fenómenos biológicos y geológicos representándolos mediante modelos y diagramas, utilizando los pasos del diseño de ingeniería."}, {"id": "BG.4.2.1", "label": "Resolver cuestiones sobre Biología y Geología localizando, seleccionando y organizando información de distintas fuentes y citándolas correctamente."}, {"id": "BG.4.2.2", "label": "Reconocer la información con base científica distinguiéndola de pseudociencias, bulos, teorías conspiratorias y creencias infundadas manteniendo actitud escéptica."}, {"id": "BG.4.2.3", "label": "Valorar la contribución de la ciencia a la sociedad y la labor de las personas dedicadas a ella, destacando el papel de las mujeres científicas."}, {"id": "BG.4.3.1", "label": "Plantear preguntas e hipótesis e intentar realizar predicciones sobre fenómenos biológicos o geológicos que puedan ser respondidas o contrastadas mediante métodos científicos."}, {"id": "BG.4.3.2", "label": "Diseñar la experimentación, la toma de datos y el análisis de fenómenos biológicos y geológicos de modo que permitan responder a preguntas y contrastar hipótesis."}, {"id": "BG.4.3.3", "label": "Realizar experimentos y tomar datos cuantitativos o cualitativos sobre fenómenos biológicos y geológicos utilizando instrumentos y técnicas adecuadas con corrección."}, {"id": "BG.4.3.4", "label": "Interpretar los resultados obtenidos en un proyecto de investigación utilizando herramientas matemáticas y tecnológicas."}, {"id": "BG.4.3.5", "label": "Cooperar dentro de un proyecto científico asumiendo responsablemente una función concreta, respetando la diversidad e igualdad de género."}, {"id": "BG.4.4.1", "label": "Resolver problemas o dar explicación a procesos biológicos o geológicos utilizando conocimientos, datos, razonamiento lógico, pensamiento computacional o recursos digitales."}, {"id": "BG.4.4.2", "label": "Analizar críticamente la solución a un problema sobre fenómenos biológicos y geológicos."}, {"id": "BG.4.5.1", "label": "Relacionar con fundamentos científicos la preservación de la biodiversidad, la conservación del medio ambiente, el desarrollo sostenible y la calidad de vida."}, {"id": "BG.4.6.1", "label": "Valorar la importancia del paisaje como patrimonio natural analizando la fragilidad de los elementos que lo componen."}, {"id": "BG.4.6.2", "label": "Interpretar el paisaje analizando sus elementos y reflexionando sobre el impacto ambiental y los riesgos naturales derivados de acciones humanas."}], "FQ_2": [{"id": "FQ.2.1.1", "label": "Comprender y relacionar los motivos por los que ocurren los principales fenómenos fisicoquímicos del entorno, explicándolos en términos de leyes y teorías científicas."}, {"id": "FQ.2.1.2", "label": "Expresar las observaciones realizadas en forma de preguntas, formulando hipótesis y demostrándolas a través de la experimentación científica e indagación."}, {"id": "FQ.2.1.3", "label": "Reconocer y valorar las innovaciones en la Física y la Química producidas a lo largo de la historia y la evolución de los modelos científicos."}, {"id": "FQ.2.2.1", "label": "Emplear las metodologías propias de la ciencia en la identificación y descripción de fenómenos mediante indagación, trabajo experimental y razonamiento lógico-matemático."}, {"id": "FQ.2.2.2", "label": "Seleccionar la mejor manera de comprobar o refutar hipótesis formuladas, diseñando estrategias de indagación y búsqueda de evidencias."}, {"id": "FQ.2.2.3", "label": "Aplicar las leyes y teorías científicas conocidas al formular cuestiones e hipótesis, diseñando procedimientos experimentales o deductivos para resolverlas."}, {"id": "FQ.2.3.1", "label": "Emplear datos en diferentes formatos para interpretar y comunicar información relativa a un proceso fisicoquímico concreto."}, {"id": "FQ.2.3.2", "label": "Utilizar adecuadamente las reglas básicas de la Física y la Química, incluyendo unidades de medida, herramientas matemáticas y reglas de nomenclatura."}, {"id": "FQ.2.3.3", "label": "Poner en práctica las normas de uso de los espacios específicos de la ciencia, como el laboratorio, asegurando la salud y conservación sostenible."}, {"id": "FQ.2.4.1", "label": "Utilizar recursos variados, tradicionales y digitales, mejorando el aprendizaje autónomo y la interacción con la comunidad educativa."}, {"id": "FQ.2.4.2", "label": "Trabajar de forma adecuada con medios tradicionales y digitales en la consulta de información y creación de contenidos seleccionando fuentes fiables."}, {"id": "FQ.2.5.1", "label": "Participar de manera activa en la construcción del conocimiento científico, evidenciando interacción, cooperación y evaluación entre iguales."}, {"id": "FQ.2.5.2", "label": "Construir y producir conocimiento a través del trabajo colectivo elaborando informes, pósteres, presentaciones o artículos."}, {"id": "FQ.2.6.1", "label": "Identificar, comprender y explicar los fenómenos fisicoquímicos cotidianos más relevantes a partir de los principios, teorías y leyes científicas."}, {"id": "FQ.2.6.2", "label": "Resolver los problemas fisicoquímicos planteados a partir de situaciones cotidianas, aplicando las leyes y teorías científicas y expresando resultados."}], "FQ_3": [{"id": "FQ.3.1.1", "label": "Comprender y relacionar los motivos por los que ocurren los principales fenómenos fisicoquímicos del entorno, explicándolos en términos de leyes y teorías científicas."}, {"id": "FQ.3.1.2", "label": "Expresar las observaciones realizadas en forma de preguntas, formulando hipótesis y demostrándolas a través de la experimentación científica e indagación."}, {"id": "FQ.3.1.3", "label": "Reconocer y valorar las innovaciones en la Física y la Química producidas a lo largo de la historia y la evolución de los modelos científicos."}, {"id": "FQ.3.2.1", "label": "Emplear las metodologías propias de la ciencia en la identificación y descripción de fenómenos mediante indagación, trabajo experimental y razonamiento lógico-matemático."}, {"id": "FQ.3.2.2", "label": "Seleccionar la mejor manera de comprobar o refutar hipótesis formuladas, diseñando estrategias de indagación y búsqueda de evidencias."}, {"id": "FQ.3.2.3", "label": "Aplicar las leyes y teorías científicas conocidas al formular cuestiones e hipótesis, diseñando procedimientos experimentales o deductivos para resolverlas."}, {"id": "FQ.3.3.1", "label": "Emplear datos en diferentes formatos para interpretar y comunicar información relativa a un proceso fisicoquímico concreto."}, {"id": "FQ.3.3.2", "label": "Utilizar adecuadamente las reglas básicas de la Física y la Química, incluyendo unidades de medida, herramientas matemáticas y reglas de nomenclatura."}, {"id": "FQ.3.3.3", "label": "Poner en práctica las normas de uso de los espacios específicos de la ciencia, como el laboratorio, asegurando la salud y conservación sostenible."}, {"id": "FQ.3.4.1", "label": "Utilizar recursos variados, tradicionales y digitales, mejorando el aprendizaje autónomo y la interacción con la comunidad educativa."}, {"id": "FQ.3.4.2", "label": "Trabajar de forma adecuada con medios tradicionales y digitales en la consulta de información y creación de contenidos seleccionando fuentes fiables."}, {"id": "FQ.3.5.1", "label": "Participar de manera activa en la construcción del conocimiento científico, evidenciando interacción, cooperación y evaluación entre iguales."}, {"id": "FQ.3.5.2", "label": "Construir y producir conocimiento a través del trabajo colectivo elaborando informes, pósteres, presentaciones o artículos."}, {"id": "FQ.3.6.1", "label": "Identificar, comprender y explicar los fenómenos fisicoquímicos cotidianos más relevantes a partir de los principios, teorías y leyes científicas."}, {"id": "FQ.3.6.2", "label": "Resolver los problemas fisicoquímicos planteados a partir de situaciones cotidianas, aplicando las leyes y teorías científicas y expresando resultados."}], "FQ_4": [{"id": "FQ.4.1.1", "label": "Comprender y relacionar los motivos por los que ocurren los principales fenómenos fisicoquímicos del entorno, explicándolos en términos de leyes y teorías científicas."}, {"id": "FQ.4.1.2", "label": "Expresar las observaciones realizadas en forma de preguntas, formulando hipótesis y demostrándolas a través de la experimentación científica e indagación."}, {"id": "FQ.4.1.3", "label": "Reconocer y valorar las innovaciones en la Física y la Química producidas a lo largo de la historia y la evolución de los modelos científicos."}, {"id": "FQ.4.2.1", "label": "Emplear las metodologías propias de la ciencia en la identificación y descripción de fenómenos mediante indagación, trabajo experimental y razonamiento lógico-matemático."}, {"id": "FQ.4.2.2", "label": "Seleccionar la mejor manera de comprobar o refutar hipótesis formuladas, diseñando estrategias de indagación y búsqueda de evidencias."}, {"id": "FQ.4.2.3", "label": "Aplicar las leyes y teorías científicas conocidas al formular cuestiones e hipótesis, diseñando procedimientos experimentales o deductivos para resolverlas."}, {"id": "FQ.4.3.1", "label": "Emplear datos en diferentes formatos para interpretar y comunicar información relativa a un proceso fisicoquímico concreto."}, {"id": "FQ.4.3.2", "label": "Utilizar adecuadamente las reglas básicas de la Física y la Química, incluyendo unidades de medida, herramientas matemáticas y reglas de nomenclatura."}, {"id": "FQ.4.3.3", "label": "Poner en práctica las normas de uso de los espacios específicos de la ciencia, como el laboratorio, asegurando la salud y conservación sostenible."}, {"id": "FQ.4.4.1", "label": "Utilizar recursos variados, tradicionales y digitales, mejorando el aprendizaje autónomo y la interacción con la comunidad educativa."}, {"id": "FQ.4.4.2", "label": "Trabajar de forma adecuada con medios tradicionales y digitales en la consulta de información y creación de contenidos seleccionando fuentes fiables."}, {"id": "FQ.4.5.1", "label": "Participar de manera activa en la construcción del conocimiento científico, evidenciando interacción, cooperación y evaluación entre iguales."}, {"id": "FQ.4.5.2", "label": "Construir y producir conocimiento a través del trabajo colectivo elaborando informes, pósteres, presentaciones o artículos."}, {"id": "FQ.4.6.1", "label": "Identificar, comprender y explicar los fenómenos fisicoquímicos cotidianos más relevantes a partir de los principios, teorías y leyes científicas."}, {"id": "FQ.4.6.2", "label": "Resolver los problemas fisicoquímicos planteados a partir de situaciones cotidianas, aplicando las leyes y teorías científicas y expresando resultados."}], "VAL_2": [{"id": "VAL.2.1.1", "label": "Construir y expresar un concepto ajustado de sí mismo, reconociendo las múltiples dimensiones de su naturaleza y personalidad, así como de la dimensión cívica y moral de la misma, a partir de la investigación y el diálogo en torno a diversas concepciones sobre la naturaleza humana."}, {"id": "VAL.2.1.2", "label": "Identificar, gestionar y comunicar ideas, emociones, afectos y deseos con comprensión y empatía hacia las demás personas, demostrando autoestima y compartiendo un concepto adecuado de lo que deben ser las relaciones con otras personas, incluyendo el ámbito afectivo-sexual."}, {"id": "VAL.2.1.3", "label": "Desarrollar y demostrar autonomía moral a través de la práctica de la deliberación racional, el uso de conceptos éticos, y el diálogo respetuoso con los demás, en torno a distintos valores y modos de vida, así como a problemas relacionados con el ejercicio de los derechos individuales, el uso responsable y seguro de las redes, las conductas adictivas y el acoso escolar."}, {"id": "VAL.2.2.1", "label": "Promover y demostrar una convivencia pacífica, respetuosa, democrática y comprometida con el bien común, a partir de la investigación sobre la naturaleza social y política del ser humano y el uso y comprensión crítica de los conceptos de ley, poder, soberanía, justicia, Estado, democracia, memoria democrática, dignidad y derechos humanos."}, {"id": "VAL.2.2.2", "label": "Fomentar el ejercicio de la ciudadanía activa y democrática a través del conocimiento del movimiento asociativo y la participación respetuosa, dialogante y constructiva en actividades de grupo que impliquen tomar decisiones colectivas, planificar acciones coordinadas y resolver problemas aplicando procedimientos y principios cívicos, éticos y democráticos explícitos."}, {"id": "VAL.2.2.3", "label": "Contribuir a generar un compromiso activo con el bien común a través del análisis y la toma razonada y dialogante de posición en torno a cuestiones éticas de actualidad como la lucha contra la desigualdad y la pobreza, el derecho al trabajo, la salud, la educación y la justicia, así como sobre los fines y límites éticos de la investigación científica."}, {"id": "VAL.2.2.4", "label": "Tomar consciencia de la lucha por una efectiva igualdad de género, y del problema de la violencia y explotación sobre las mujeres, a través del análisis de las diversas olas y corrientes del feminismo y de las medidas de prevención de la desigualdad, la violencia y la discriminación por razón de género y orientación sexual, mostrando igualmente conocimiento de los derechos LGTBIQ+ y reconociendo la necesidad de respetarlos."}, {"id": "VAL.2.2.5", "label": "Contribuir activamente al bienestar social adoptando una posición propia, explícita, informada y éticamente fundamentada, sobre el valor y pertinencia de los derechos humanos, el respeto por la diversidad etnocultural, la consideración de los bienes públicos globales y la percepción del valor social de los impuestos."}, {"id": "VAL.2.2.6", "label": "Contribuir a la consecución de un mundo más justo y pacífico a través del análisis y reconocimiento de la historia democrática de nuestro país y de nuestra Comunidad Autónoma y de las funciones del Estado de derecho y sus instituciones nacionales y autonómicas, los organismos internacionales, las asociaciones civiles y los cuerpos y fuerzas de seguridad del Estado, en su empeño por lograr la paz y la seguridad integral, atender a las víctimas de la violencia y promover la solidaridad y cooperación entre las personas y los pueblos."}, {"id": "VAL.2.3.1", "label": "Describir las relaciones históricas de interconexión, interdependencia y ecodependencia entre nuestras vidas y el entorno a partir del análisis de las causas y consecuencias de los más graves problemas ecosociales que nos afectan tanto a nivel global como a nivel local."}, {"id": "VAL.2.3.2", "label": "Valorar distintos planteamientos científicos, políticos y éticos con los que afrontar la emergencia climática y la crisis medioambiental a través de la exposición y el debate argumental en torno a los mismos."}, {"id": "VAL.2.3.3", "label": "Promover estilos de vida éticamente comprometidos con el logro de un desarrollo sostenible, contribuyendo por sí mismo y en su entorno a la prevención de los residuos, la gestión sostenible de los recursos, la movilidad segura, sostenible y saludable, el comercio justo, el consumo responsable, el cuidado del patrimonio natural de Andalucía, el respeto por la diversidad etnocultural, propia de la realidad andaluza, y el cuidado y protección de los animales."}, {"id": "VAL.2.4.1", "label": "Desarrollar una actitud de gestión equilibrada de las emociones, de estima y cuidado de sí mismo y de los otros, identificando, analizando y expresando de manera asertiva las propias emociones y sentimientos, y reconociendo y valorando los de los demás en distintos contextos y en torno a actividades creativas y de reflexión individual o dialogada sobre cuestiones éticas y cívicas."}], "ORA_1": [{"id": "ORA.1.1.1", "label": "Leer, comprender y escuchar discursos persuasivos sencillos."}, {"id": "ORA.1.1.2", "label": "Identificar y valorar los diferentes estilos argumentativos."}, {"id": "ORA.1.1.3", "label": "Reconocer y valorar los elementos propios de la puesta en escena de los discursos persuasivos orales."}, {"id": "ORA.1.2.1", "label": "Reconocer en un texto breve el núcleo del discurso, la tesis."}, {"id": "ORA.1.2.2", "label": "Adaptar las características del discurso al contexto comunicativo."}, {"id": "ORA.1.2.3", "label": "Conocer las diferentes estrategias para captar la atención de la audiencia."}, {"id": "ORA.1.2.4", "label": "Conocer las técnicas de documentación e investigación para plantear el discurso argumentativo."}, {"id": "ORA.1.2.5", "label": "Seleccionar las ideas más adecuadas y organizadas en una estructura textual ordenada."}, {"id": "ORA.1.2.6", "label": "Conocer los recursos propios de la argumentación con corrección lingüística."}, {"id": "ORA.1.3.1", "label": "Conocer distintas estrategias mnemotécnicas en el discurso persuasivo."}, {"id": "ORA.1.3.2", "label": "Gestionar las emociones positivas y negativas para la exposición de las ideas y opiniones en público."}, {"id": "ORA.1.3.3", "label": "Pronunciar el discurso con corrección y claridad."}, {"id": "ORA.1.3.4", "label": "Usar de manera adecuada soportes técnicos para apoyar el discurso y mantener la atención del interlocutor."}, {"id": "ORA.1.4.1", "label": "Usar la oratoria como instrumento ético para la construcción o aproximación a la verdad."}, {"id": "ORA.1.4.2", "label": "Aprender a elaborar textos relacionados con diversos ámbitos de participación social, identificando y conociendo las normas básicas de convivencia."}, {"id": "ORA.1.4.3", "label": "Entender como valor positivo para las relaciones interpersonales el uso cívico de la palabra."}, {"id": "ORA.1.4.4", "label": "Conocer los elementos propios del lenguaje gestual que garanticen la atención del interlocutor."}, {"id": "ORA.1.5.1", "label": "Conocer la estructura del debate, conociendo y valorando las reglas de interacción, intervención y cortesía para participar activamente en debates escolares."}, {"id": "ORA.1.5.2", "label": "Aprender a gestionar de manera apropiada los tiempos y espacios del debate académico, así como a identificarlas."}, {"id": "ORA.1.5.3", "label": "Conocer, valorar y disfrutar el debate como manifestación cultural y social de los pueblos."}], "ORA_2": [{"id": "ORA.2.1.1", "label": "Leer, comprender y escuchar discursos persuasivos sencillos de distinto tipo, identificando sus principales características, así como sus intenciones comunicativas."}, {"id": "ORA.2.1.2", "label": "Identificar, valorar y utilizar los diferentes estilos argumentativos y producciones argumentativas."}, {"id": "ORA.2.1.3", "label": "Valorar y utilizar los elementos propios de la puesta en escena de los discursos persuasivos orales, adaptándose a la finalidad específica del discurso."}, {"id": "ORA.2.2.1", "label": "Elaborar un mensaje breve y claro que funcione como núcleo del discurso, la tesis."}, {"id": "ORA.2.2.2", "label": "Adaptar, crear y diseñar las características del discurso al contexto comunicativo."}, {"id": "ORA.2.2.3", "label": "Conocer las diferentes estrategias para captar la atención de la audiencia y adaptar el discurso al contexto en el que se desarrolla la argumentación."}, {"id": "ORA.2.2.4", "label": "Conocer e identificar adecuadamente las técnicas de documentación e investigación para plantear el discurso argumentativo."}, {"id": "ORA.2.2.5", "label": "Seleccionar las ideas más adecuadas y organizadas en una estructura ordenada y eficaz, conociendo las diferentes opciones que proporcionan las estructuras textuales argumentativas."}, {"id": "ORA.2.2.6", "label": "Conocer y realizar la argumentación del discurso, empleando los recursos propios de la argumentación con corrección lingüística, atendiendo a la coherencia y cohesión del mismo."}, {"id": "ORA.2.3.1", "label": "Conocer y desarrollar estrategias mnemotécnicas en el discurso persuasivo, memorizando los elementos clave."}, {"id": "ORA.2.3.2", "label": "Gestionar las emociones positivas y negativas para la exposición de las ideas y opiniones en público."}, {"id": "ORA.2.3.3", "label": "Pronunciar el discurso con corrección, claridad y expresividad. Conociendo las claves de uso del lenguaje corporal."}, {"id": "ORA.2.3.4", "label": "Usar de manera adecuada soportes técnicos para apoyar el discurso y mantener la atención del interlocutor."}, {"id": "ORA.2.4.1", "label": "Usar la oratoria como instrumento ético para la construcción o aproximación a la verdad."}, {"id": "ORA.2.4.2", "label": "Elaborar textos relacionados con diversos ámbitos de participación social, respetando las normas de convivencia y la búsqueda de la resolución pacífica de los conflictos."}, {"id": "ORA.2.4.3", "label": "Desenvolverse en las relaciones interpersonales gracias al uso cívico de la palabra."}, {"id": "ORA.2.4.4", "label": "Utilizar de manera adecuada los elementos propios del lenguaje gestual que garanticen la atención del interlocutor."}, {"id": "ORA.2.5.1", "label": "Participar activamente en debates escolares, identificando los diferentes tipos, conociendo, valorando y respetando las reglas de interacción, intervención y cortesía."}, {"id": "ORA.2.5.2", "label": "Gestionar de manera apropiada los tiempos y espacios del debate académico, identificando los diferentes roles propios de este."}, {"id": "ORA.2.5.3", "label": "Conocer, valorar y disfrutar el debate como manifestación cultural y social de los pueblos."}], "IAE_3": [{"id": "IAE.3.1.1", "label": "Adaptarse al entorno y crear un proyecto personal original y generador de valor, partiendo de la valoración crítica sobre las propias aptitudes y las posibilidades creativas."}, {"id": "IAE.3.1.2", "label": "Utilizar estrategias de análisis razonado de las fortalezas y debilidades personales y de la iniciativa y creatividad propia y de los demás."}, {"id": "IAE.3.1.3", "label": "Gestionar de forma eficaz las emociones y destrezas personales, promoviendo y desarrollando actitudes creativas."}, {"id": "IAE.3.2.1", "label": "Constituir equipos de trabajo basados en principios de equidad, coeducación e igualdad entre hombres y mujeres, actitud participativa y visualización de metas comunes, utilizando estrategias que faciliten la identificación y optimización de los recursos humanos necesarios que conduzcan a la consecución del reto propuesto."}, {"id": "IAE.3.2.2", "label": "Poner en práctica habilidades sociales, de comunicación abierta, motivación, liderazgo y de cooperación en distintos contextos de trabajo en equipo."}, {"id": "IAE.3.2.3", "label": "Valorar y respetar las aportaciones de los demás en las distintas dinámicas de trabajo y fases del proceso llevado a cabo, respetando las decisiones tomadas de forma colectiva."}, {"id": "IAE.3.3.1", "label": "Preservar y cuidar el entorno natural, social, cultural y artístico a partir de propuestas y actuaciones locales y globales que promuevan el desarrollo sostenible, con visión creativa, emprendedora y comprometida."}, {"id": "IAE.3.3.2", "label": "Superar los retos propuestos a partir de ideas y soluciones innovadoras y sostenibles, evaluando sus ventajas e inconvenientes, así como el impacto que pudieran generar a nivel personal y en el entorno, teniendo en cuenta la realidad económica de Andalucía."}, {"id": "IAE.3.3.3", "label": "Aplicar diversas metodologías siguiendo los criterios y pautas establecidos en el proceso de construcción de ideas creativas y sostenibles que faciliten la superación de los retos planteados y la obtención de soluciones a las necesidades detectadas con sentido ético y solidario."}, {"id": "IAE.3.3.4", "label": "Validar las ideas y soluciones presentadas formulando y aplicando criterios para evaluar objetivos concretos, y exponer las conclusiones logradas utilizando estrategias comunicativas ágiles adaptadas a cada situación comunicativa."}, {"id": "IAE.3.4.1", "label": "Desarrollar una idea o solución emprendedora a partir de los conocimientos, destrezas y actitudes adquiridos desde el ámbito de la economía y las finanzas, viendo la relación entre estos y los recursos necesarios y disponibles que permitieran su desarrollo."}, {"id": "IAE.3.4.2", "label": "Conocer y comprender con precisión los conocimientos, destrezas y actitudes necesarios del ámbito económico y financiero, aplicándolos con coherencia a situaciones, actividades o proyectos concretos."}, {"id": "IAE.3.4.3", "label": "Afrontar los retos de manera eficaz, equitativa y sostenible, en distintos contextos y situaciones, reales o simuladas, transfiriendo los saberes económicos y financieros necesarios, para aplicarlos en el contexto andaluz."}, {"id": "IAE.3.4.4", "label": "Valorar críticamente el problema económico de la escasez de recursos y la necesidad de elegir, conocer la realidad económica andaluza y los principios de interacción social desde el punto de vista económico."}, {"id": "IAE.3.5.1", "label": "Poner en marcha un proyecto viable que lleve a la realidad una solución emprendedora, seleccionando y reuniendo los recursos materiales, humanos, financieros y digitales disponibles en el proceso de ideación creativa."}, {"id": "IAE.3.5.2", "label": "Utilizar con autonomía estrategias de captación y gestión de recursos conociendo sus características y aplicándolas al proceso de conversión de las ideas y soluciones en acciones."}, {"id": "IAE.3.5.3", "label": "Reunir, analizar y seleccionar con criterios propios los recursos disponibles, planificando con coherencia su organización, distribución, uso y optimización."}, {"id": "IAE.3.6.1", "label": "Valorar la contribución del prototipo final, tanto para el aprendizaje como para el desarrollo personal y colectivo, evaluando de manera crítica y ética todas las fases del proceso llevado a cabo, así como la adecuación de las estrategias empleadas en la construcción de este."}, {"id": "IAE.3.6.2", "label": "Analizar de manera crítica el proceso de diseño y ejecución llevado a cabo en la realización de los prototipos creados."}, {"id": "IAE.3.6.3", "label": "Utilizar estrategias de diseño y ejecución seleccionando aquellas que faciliten la construcción del prototipo final."}], "ACC_4": [{"id": "ACC.4.1.1", "label": "Localizar con detalle y de forma autónoma en un mapa hitos geográficos y enclaves concretos relevantes para el conocimiento de las civilizaciones griega y romana, en conexión con culturas próximas, señalando lugares de relevancia histórica, artística o arqueológica, empleando diversidad de medios y soportes, tanto analógicos como digitales."}, {"id": "ACC.4.1.2", "label": "Identificar y describir el marco geográfico en el que se desarrollan las civilizaciones griega y romana, reconociendo su incidencia y localización en Andalucía."}, {"id": "ACC.4.1.3", "label": "Conocer y describir el origen grecorromano, enmarcándolo cronológicamente, de las ciudades de la Hispania romana, sobre todo las andaluzas."}, {"id": "ACC.4.2.1", "label": "Reconocer y describir el marco histórico en el que se desarrolla la cultura de Grecia y Roma, estableciendo una cronología que permita situar, en lugar y tiempo, a personajes, pueblos y hechos de relevancia posterior."}, {"id": "ACC.4.2.2", "label": "Identificar los hitos fundamentales en la historia de Grecia y Roma, reflexionando sobre sus repercusiones en nuestra historia actual."}, {"id": "ACC.4.2.3", "label": "Conocer personajes célebres en la Antigua Roma procedentes de Hispania romana, con especial atención a los de la Bética, situándolos en su marco histórico concreto."}, {"id": "ACC.4.3.1", "label": "Conocer las formas fundamentales de política en Grecia y Roma, situándolas cronológicamente, y su correlato con las formas actuales, especialmente el nacimiento de la democracia."}, {"id": "ACC.4.3.2", "label": "Conocer, identificar y describir el modelo de trabajo y empleo en el mundo grecorromano, las clases sociales y las formas de producción esclavistas, reflexionando sobre los modelos sociales que configuran."}, {"id": "ACC.4.3.3", "label": "Reconocer en el modo de organización familiar griego y romano a la actual familia, identificando semejanzas y diferencias entre los roles antiguos y los actuales."}, {"id": "ACC.4.3.4", "label": "Conocer el sentido del ocio público como espectáculo vinculado al poder en el mundo antiguo, describir sus características principales y reconocer su aportación a la promoción de valores aún presentes en la actualidad."}, {"id": "ACC.4.3.5", "label": "Identificar y valorar la presencia de modelos clásicos en la manera de hacer política, economía, familia, ocio y espectáculo en el mundo actual."}, {"id": "ACC.4.4.1", "label": "Reflexionar sobre mitos y culturas, valorando el amplio sentido clásico y actual de los mitos y estableciendo paralelismos y diferencias entre las explicaciones míticas que pueblos y culturas han creado respecto a los grandes temas existenciales."}, {"id": "ACC.4.4.2", "label": "Conocer los principales dioses de la mitología grecolatina, estableciendo semejanzas y diferencias entre mitos y héroes antiguos y actuales y valorando la trascendencia histórica de estos y su pervivencia en las sociedades actuales."}, {"id": "ACC.4.4.3", "label": "Conocer las características de la religiosidad y religión grecolatina, comparándolas con las actuales."}, {"id": "ACC.4.4.4", "label": "Identificar e interpretar en las diferentes manifestaciones artísticas y literarias la presencia e influencia de la mitología grecolatina."}, {"id": "ACC.4.4.5", "label": "Reconocer en Andalucía la presencia del mito clásico en las leyendas sobre dioses, héroes, seres fabulosos y algunos pueblos, vinculándolos y situándolos en los enclaves geográficos más relevantes."}, {"id": "ACC.4.5.1", "label": "Buscar y aprender a reconocer las características fundamentales del arte clásico, comprendiendo las artes como un espejo cultural y reconociendo su poder de expresión; relacionar manifestaciones artísticas actuales con los modelos clásicos de Grecia y Roma, considerando los monumentos clásicos más significativos."}, {"id": "ACC.4.5.2", "label": "Comprender las artes como un espejo cultural, reconociendo su poder expresivo de crítica y legitimación."}, {"id": "ACC.4.5.3", "label": "Conocer y saber localizar los principales monumentos clásicos del patrimonio español y europeo, mostrando respeto hacia la herencia artística de otros pueblos."}, {"id": "ACC.4.5.4", "label": "Conocer, valorar y localizar monumentos clásicos representativos en Andalucía, en la Península Ibérica y en el Mediterráneo."}, {"id": "ACC.4.5.5", "label": "Exponer de forma oral, escrita o multimodal las conclusiones obtenidas a partir de la investigación, individual o colectiva, del legado artístico de la civilización romana y su pervivencia en el presente, sobre todo en monumentos del patrimonio andaluz, a través de soportes analógicos y digitales, seleccionando información, contrastándola y organizándola a partir de criterios de validez, calidad y fiabilidad."}, {"id": "ACC.4.6.1", "label": "Distinguir los distintos tipos de alfabetos usados en la actualidad, conociendo sus orígenes y sus soportes de escritura."}, {"id": "ACC.4.6.2", "label": "Conocer el origen común de las diferentes lenguas europeas, el indoeuropeo y las subfamilias de este, y aprender a localizarlas geográfica y cronológicamente."}, {"id": "ACC.4.6.3", "label": "Aprender el origen de las lenguas romances a partir del latín y conocer su evolución localizándola geográfica y cronológicamente."}, {"id": "ACC.4.6.4", "label": "Identificar las lenguas romances y no romances de la Península Ibérica localizándolas en un mapa."}, {"id": "ACC.4.6.5", "label": "Conocer las principales características de los géneros literarios grecolatinos, sus principales autores y su influencia en la literatura posterior."}, {"id": "ACC.4.7.1", "label": "Traducir e interpretar textos de diversa índole y de mínima complejidad en latín y en griego, de forma guiada, aplicando estrategias deductivas y de reconocimiento intuitivo a partir de la lengua de enseñanza."}, {"id": "ACC.4.7.2", "label": "Deducir de manera guiada el significado etimológico de términos de uso común e inferir el significado de términos de nueva aparición o procedentes de léxico especializado, aplicando estrategias de reconocimiento de étimos y formantes griegos y latinos."}]};
+  const CATALOGO_MATERIAS = {
+    TYD_2: { nombre: "Tecnología y Digitalización (2º ESO)", criterios: [
+      { id: "TYD.2.1.1", label: "Definir problemas o necesidades planteadas buscando y contrastando información." },
+      { id: "TYD.2.2.1", label: "Idear y diseñar soluciones eficaces, sostenibles y seguras aplicando técnicas de representación." },
+      { id: "TYD.2.3.1", label: "Fabricar objetos o modelos mediante la manipulación y conformación de materiales y operadores." },
+      { id: "TYD.2.4.1", label: "Comunicar de forma efectiva y clara las ideas y soluciones tecnológicas empleando vocabulario técnico." },
+      { id: "TYD.2.5.1", label: "Desarrollar algoritmos y aplicaciones informáticas sencillas para resolver problemas." },
+      { id: "TYD.2.6.1", label: "Comprender los fundamentos del funcionamiento de los dispositivos digitales y redes." }
+    ]},
+    TYD_3: { nombre: "Tecnología y Digitalización (3º ESO)", criterios: [
+      { id: "TYD.3.1.1", label: "Investigar y definir problemas tecnológicos complejos analizando soluciones existentes." },
+      { id: "TYD.3.2.1", label: "Diseñar prototipos y sistemas técnicos aplicando principios científicos y representación normalizada." },
+      { id: "TYD.3.3.1", label: "Construir y programar sistemas mecánicos, eléctricos o electrónicos aplicando normas de seguridad." },
+      { id: "TYD.3.4.1", label: "Documentar y presentar proyectos técnicos mediante herramientas digitales colaborativas." },
+      { id: "TYD.3.5.1", label: "Programar sistemas de control y robótica aplicando pensamiento computacional." },
+      { id: "TYD.3.6.1", label: "Evaluar el impacto ambiental y social de las tecnologías emergentes." }
+    ]},
+    DIG_4: { nombre: "Digitalización (4º ESO)", criterios: CRITERIOS_AUDITADOS.DIG_4 },
+    CYR_2: { nombre: "Computación y Robótica (2º ESO)", criterios: [
+      { id: "CYR.2.1.1", label: "Comprender el funcionamiento de los sistemas de computación física y robótica." },
+      { id: "CYR.2.2.1", label: "Diseñar y programar algoritmos aplicando estructuras de control y datos." },
+      { id: "CYR.2.3.1", label: "Construir y depurar prototipos robóticos con sensores y actuadores." }
+    ]},
+    CYR_3: { nombre: "Computación y Robótica (3º ESO)", criterios: [
+      { id: "CYR.3.1.1", label: "Analizar arquitecturas de sistemas inteligentes, IoT e inteligencia artificial." },
+      { id: "CYR.3.2.1", label: "Desarrollar aplicaciones y programas modulares aplicando buenas prácticas." },
+      { id: "CYR.3.3.1", label: "Integrar sistemas robóticos autónomos evaluando su eficiencia y ética." }
+    ]},
+    GH_1: { nombre: "Geografía e Historia (1º ESO)", criterios: CRITERIOS_AUDITADOS.GH_1 },
+    GH_2: { nombre: "Geografía e Historia (2º ESO)", criterios: CRITERIOS_AUDITADOS.GH_2 },
+    GH_3: { nombre: "Geografía e Historia (3º ESO)", criterios: CRITERIOS_AUDITADOS.GH_3 },
+    GH_4: { nombre: "Geografía e Historia (4º ESO)", criterios: CRITERIOS_AUDITADOS.GH_4 },
+    ECO_4: { nombre: "Economía y Emprendimiento (4º ESO)", criterios: CRITERIOS_AUDITADOS.ECO_4 },
+    EPVA_1: { nombre: "Ed. Plástica, Visual y Audiovisual (1º ESO)", criterios: CRITERIOS_AUDITADOS.EPVA_1 },
+    EPVA_3: { nombre: "Ed. Plástica, Visual y Audiovisual (3º ESO)", criterios: CRITERIOS_AUDITADOS.EPVA_3 },
+    BG_4: { nombre: "Biología y Geología (4º ESO)", criterios: CRITERIOS_AUDITADOS.BG_4 },
+    FQ_2: { nombre: "Física y Química (2º ESO)", criterios: CRITERIOS_AUDITADOS.FQ_2 },
+    FQ_3: { nombre: "Física y Química (3º ESO)", criterios: CRITERIOS_AUDITADOS.FQ_3 },
+    FQ_4: { nombre: "Física y Química (4º ESO)", criterios: CRITERIOS_AUDITADOS.FQ_4 },
+    VAL_2: { nombre: "Educación en Valores Cívicos y Éticos (2º ESO)", criterios: CRITERIOS_AUDITADOS.VAL_2 },
+    ORA_1: { nombre: "Oratoria y Debate (1º ESO)", criterios: CRITERIOS_AUDITADOS.ORA_1 },
+    ORA_2: { nombre: "Oratoria y Debate (2º ESO)", criterios: CRITERIOS_AUDITADOS.ORA_2 },
+    IAE_3: { nombre: "Iniciación Actividad Emprendedora (3º ESO)", criterios: CRITERIOS_AUDITADOS.IAE_3 },
+    ACC_4: { nombre: "Aprendizaje Social y Emocional / Clásica (4º ESO)", criterios: CRITERIOS_AUDITADOS.ACC_4 }
+  };
+
+  let docenteEmail = paramDocente || localStorage.getItem("docente_email_lomloe") || localStorage.getItem("sesion_docente_activa") || "";
+  let perfilDocente = null;
+  try {
+    perfilDocente = JSON.parse(localStorage.getItem("sesion_docente_perfil_v1") || "null");
+  } catch (e) {}
+
+  let quizzesDocente = [];
+  let preguntasEditor = [];
+  let salaActivaPin = null;
+  let unsubscribeSala = null;
+  let resultadosActuales = [];
+
+  // Variables Alumno
+  let alumnoSession = null;
+  let unsubscribeAlumnoSala = null;
+  let indicePreguntaAlumno = -1;
+  let inicioPreguntaTs = 0;
+
+  // =========================================================
+  // INICIALIZACIÓN DE VISTA (DOCENTE VS ALUMNO)
+  // =========================================================
+  window.addEventListener("DOMContentLoaded", () => {
+    const savedKey = localStorage.getItem("gemini_api_key_hispanidad");
+    if (savedKey) document.getElementById("iaApiKey").value = savedKey;
+
+    if (docenteEmail) {
+      document.getElementById("btnVolverInicio").href = `index.html?docente=${encodeURIComponent(docenteEmail)}`;
+    }
+
+    if (paramTareaId) {
+      activarModoAlumnoTarea(paramTareaId);
+      return;
+    }
+
+    if (paramPin) {
+      document.getElementById("inputPinAlumno").value = paramPin;
+      cambiarVistaAlumnoManual();
+      return;
+    }
+
+    if (docenteEmail) {
+      iniciarVistaDocente();
+    } else {
+      cambiarVistaAlumnoManual();
+    }
+  });
+
+  function cambiarVistaAlumnoManual() {
+    document.getElementById("vistaDocente").style.display = "none";
+    document.getElementById("vistaAlumno").style.display = "block";
+    document.getElementById("badgeDocenteActivo").innerText = "Modo Alumno";
+    document.getElementById("btnAbrirSalaAlumnoTop").style.display = "none";
+  }
+
+  function iniciarVistaDocente() {
+    document.getElementById("vistaAlumno").style.display = "none";
+    document.getElementById("vistaDocente").style.display = "block";
+    const nombre = (perfilDocente && perfilDocente.nombre) || localStorage.getItem("sesion_docente_nombre") || docenteEmail;
+    document.getElementById("badgeDocenteActivo").innerText = "👤 " + nombre;
+    poblarSelectorMaterias();
+    cargarQuizzesDocente();
+  }
+
+  function poblarSelectorMaterias() {
+    const sel = document.getElementById("editQuizMateria");
+    sel.innerHTML = "";
+    const areasDocente = (perfilDocente && Array.isArray(perfilDocente.areasBase)) ? perfilDocente.areasBase : [];
+
+    const keys = Object.keys(CATALOGO_MATERIAS);
+    keys.sort((a, b) => {
+      const aMatch = areasDocente.some(code => a.startsWith(code + "_")) ? 0 : 1;
+      const bMatch = areasDocente.some(code => b.startsWith(code + "_")) ? 0 : 1;
+      return aMatch - bMatch;
+    });
+
+    keys.forEach(k => {
+      const opt = document.createElement("option");
+      opt.value = k;
+      opt.textContent = CATALOGO_MATERIAS[k].nombre;
+      sel.appendChild(opt);
+    });
+  }
+
+  function mostrarTab(tabId) {
+    ["biblioteca", "editor", "arena", "resultados"].forEach(t => {
+      document.getElementById("tab-" + t).style.display = (t === tabId) ? "block" : "none";
+      const btn = document.getElementById("tabBtn-" + t);
+      if (btn) btn.classList.toggle("active", t === tabId);
+    });
+    if (tabId === "arena" || tabId === "resultados") {
+      sincronizarSelectoresQuizzes();
+    }
+    if (tabId === "resultados") {
+      cargarResultadosQuiz();
+    }
+  }
+
+  function irACrearQuiz(tipo) {
+    nuevoQuizVacio();
+    mostrarTab("editor");
+  }
+
+  // =========================================================
+  // GESTIÓN DE CUESTIONARIOS (FIRESTORE + LOCALSTORAGE)
+  // =========================================================
+  async function cargarQuizzesDocente() {
+    const cacheKey = `lomloe_quizzes_${docenteEmail}`;
+    try {
+      const localData = JSON.parse(localStorage.getItem(cacheKey) || "[]");
+      if (Array.isArray(localData)) quizzesDocente = localData;
+    } catch (e) {}
+
+    if (db && docenteEmail) {
+      try {
+        const snap = await db.collection("quiz_cuestionarios")
+          .where("docenteEmail", "==", docenteEmail.toLowerCase())
+          .get();
+        const nube = [];
+        snap.forEach(doc => nube.push({ id: doc.id, ...doc.data() }));
+        if (nube.length > 0) {
+          quizzesDocente = nube;
+          localStorage.setItem(cacheKey, JSON.stringify(quizzesDocente));
+        }
+      } catch (e) {
+        console.warn("Cargando desde caché local:", e);
+      }
+    }
+    renderizarBibliotecaQuizzes();
+    sincronizarSelectoresQuizzes();
+  }
+
+  function renderizarBibliotecaQuizzes() {
+    const cont = document.getElementById("listaQuizzesDocente");
+    if (!quizzesDocente.length) {
+      cont.innerHTML = `<p style="color:#64748b; font-size:0.9rem;">No tienes cuestionarios creados todavía. Pulsa <strong>+ Nuevo Cuestionario</strong> o usa el <strong>Generador con IA</strong>.</p>`;
+      return;
+    }
+    cont.innerHTML = "";
+    quizzesDocente.forEach(q => {
+      const matObj = CATALOGO_MATERIAS[q.materiaKey] || { nombre: q.materiaKey };
+      const div = document.createElement("div");
+      div.className = "quiz-row";
+      div.innerHTML = `
+        <div>
+          <div style="font-weight:800; font-size:1rem; color:#0f172a;">${q.titulo}</div>
+          <div style="margin-top:4px; display:flex; gap:6px; flex-wrap:wrap;">
+            <span class="pill">${matObj.nombre}</span>
+            <span class="pill green">Grupo: ${q.grupo || "General"}</span>
+            <span class="pill purple">${(q.preguntas || []).length} preguntas</span>
+          </div>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button onclick="lanzarEnVivoDesdeLista('${q.id}', 'lomloe_live')" class="btn btn-sm btn-primary">📝 Test LOMLOE</button>
+          <button onclick="lanzarEnVivoDesdeLista('${q.id}', 'grand_prix')" class="btn btn-sm btn-purple">🎮 Modo Lúdico</button>
+          <button onclick="abrirClassroomDirecto('${q.id}')" class="btn btn-sm btn-outline">🔗 Classroom</button>
+          <button onclick="editarQuiz('${q.id}')" class="btn btn-sm btn-outline">✏️ Editar</button>
+          <button onclick="eliminarQuiz('${q.id}')" class="btn btn-sm btn-red">🗑️</button>
+        </div>
+      `;
+      cont.appendChild(div);
+    });
+  }
+
+  function sincronizarSelectoresQuizzes() {
+    ["arenaSelectQuiz", "resSelectQuiz", "classroomSelectQuiz"].forEach(id => {
+      const sel = document.getElementById(id);
+      if (!sel) return;
+      const prev = sel.value;
+      sel.innerHTML = "";
+      quizzesDocente.forEach(q => {
+        const opt = document.createElement("option");
+        opt.value = q.id;
+        opt.textContent = `${q.titulo} (${q.grupo || ""})`;
+        sel.appendChild(opt);
+      });
+      if (prev && quizzesDocente.some(q => q.id === prev)) sel.value = prev;
+    });
+  }
+
+  function lanzarEnVivoDesdeLista(quizId, modo) {
+    mostrarTab("arena");
+    document.getElementById("arenaSelectQuiz").value = quizId;
+    document.getElementById("arenaSelectModo").value = modo;
+    actualizarOpcionesModo();
+  }
+
+  // =========================================================
+  // EDITOR DE PREGUNTAS Y CRITERIOS LOMLOE
+  // =========================================================
+  function nuevoQuizVacio() {
+    document.getElementById("editQuizId").value = "";
+    document.getElementById("editQuizTitulo").value = "";
+    preguntasEditor = [];
+    agregarPreguntaEditor();
+  }
+
+  function editarQuiz(quizId) {
+    const q = quizzesDocente.find(x => x.id === quizId);
+    if (!q) return;
+    document.getElementById("editQuizId").value = q.id;
+    document.getElementById("editQuizTitulo").value = q.titulo || "";
+    document.getElementById("editQuizMateria").value = q.materiaKey || Object.keys(CATALOGO_MATERIAS)[0];
+    document.getElementById("editQuizGrupo").value = q.grupo || "2ºA";
+    document.getElementById("editQuizTrimestre").value = q.trimestre || "1";
+    preguntasEditor = JSON.parse(JSON.stringify(q.preguntas || []));
+    renderizarPreguntasEditor();
+    mostrarTab("editor");
+  }
+
+  function alCambiarMateriaEditor() {
+    renderizarPreguntasEditor();
+  }
+
+  function agregarPreguntaEditor(prefill) {
+    const matKey = document.getElementById("editQuizMateria").value || Object.keys(CATALOGO_MATERIAS)[0];
+    const crits = (CATALOGO_MATERIAS[matKey] && CATALOGO_MATERIAS[matKey].criterios) || [];
+    const defaultCrit = crits.length ? crits[0].id : "GEN.1.1";
+
+    preguntasEditor.push(prefill || {
+      texto: "",
+      criterioId: defaultCrit,
+      opciones: ["", "", "", ""],
+      correcta: 0
+    });
+    renderizarPreguntasEditor();
+  }
+
+  function eliminarPreguntaEditor(idx) {
+    preguntasEditor.splice(idx, 1);
+    renderizarPreguntasEditor();
+  }
+
+  function renderizarPreguntasEditor() {
+    const cont = document.getElementById("contenedorPreguntasEditor");
+    document.getElementById("contadorPreguntasEdit").innerText = preguntasEditor.length;
+    const matKey = document.getElementById("editQuizMateria").value || Object.keys(CATALOGO_MATERIAS)[0];
+    const crits = (CATALOGO_MATERIAS[matKey] && CATALOGO_MATERIAS[matKey].criterios) || [];
+
+    cont.innerHTML = "";
+    preguntasEditor.forEach((p, idx) => {
+      const optionsHtml = crits.map(c =>
+        `<option value="${c.id}" ${p.criterioId === c.id ? "selected" : ""}>${c.id} · ${c.label.slice(0, 72)}...</option>`
+      ).join("");
+
+      const card = document.createElement("div");
+      card.className = "q-item";
+      card.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
+          <strong style="color:#0369a1;">Pregunta #${idx + 1}</strong>
+          <div style="display:flex; gap:8px; align-items:center; flex:1; min-width:250px;">
+            <select onchange="preguntasEditor[${idx}].criterioId = this.value" style="font-size:0.8rem; font-weight:700;">
+              ${optionsHtml}
+            </select>
+            <button onclick="eliminarPreguntaEditor(${idx})" class="btn btn-sm btn-red">✕</button>
+          </div>
+        </div>
+        <input type="text" value="${(p.texto || "").replace(/"/g, '&quot;')}" oninput="preguntasEditor[${idx}].texto = this.value" placeholder="Escribe el enunciado de la pregunta...">
+        <div class="q-opts-grid">
+          ${[0,1,2,3].map(oi => `
+            <div class="opt-box ${p.correcta === oi ? 'correct' : ''}">
+              <input type="radio" name="corr_${idx}" ${p.correcta === oi ? "checked" : ""} onchange="preguntasEditor[${idx}].correcta = ${oi}; renderizarPreguntasEditor();">
+              <input type="text" value="${(p.opciones[oi] || "").replace(/"/g, '&quot;')}" oninput="preguntasEditor[${idx}].opciones[${oi}] = this.value" placeholder="Opción ${String.fromCharCode(65+oi)}" style="border:none; padding:4px;">
+            </div>
+          `).join("")}
+        </div>
+      `;
+      cont.appendChild(card);
+    });
+  }
+
+  async function guardarQuizActual() {
+    const titulo = document.getElementById("editQuizTitulo").value.trim();
+    const materiaKey = document.getElementById("editQuizMateria").value;
+    const grupo = document.getElementById("editQuizGrupo").value;
+    const trimestre = document.getElementById("editQuizTrimestre").value;
+    let quizId = document.getElementById("editQuizId").value || ("quiz_" + Date.now());
+
+    if (!titulo) {
+      alert("⚠️ Escribe un título para el cuestionario.");
+      return;
+    }
+    const validas = preguntasEditor.filter(p => p.texto.trim() && p.opciones.filter(o => o.trim()).length >= 2);
+    if (!validas.length) {
+      alert("⚠️ Añade al menos una pregunta con enunciado y dos opciones.");
+      return;
+    }
+
+    const payload = {
+      id: quizId,
+      docenteEmail: docenteEmail.toLowerCase(),
+      titulo,
+      materiaKey,
+      grupo,
+      trimestre,
+      preguntas: validas,
+      actualizadoEn: new Date().toISOString()
+    };
+
+    const idx = quizzesDocente.findIndex(x => x.id === quizId);
+    if (idx >= 0) quizzesDocente[idx] = payload;
+    else quizzesDocente.unshift(payload);
+
+    localStorage.setItem(`lomloe_quizzes_${docenteEmail}`, JSON.stringify(quizzesDocente));
+
+    if (db) {
+      try {
+        await db.collection("quiz_cuestionarios").doc(quizId).set(payload, { merge: true });
+      } catch (e) {
+        console.error("Error guardando en Firestore:", e);
+      }
+    }
+
+    document.getElementById("editQuizId").value = quizId;
+    renderizarBibliotecaQuizzes();
+    sincronizarSelectoresQuizzes();
+    alert("✅ Cuestionario LOMLOE guardado correctamente.");
+  }
+
+  async function eliminarQuiz(quizId) {
+    if (!confirm("¿Eliminar este cuestionario?")) return;
+    quizzesDocente = quizzesDocente.filter(x => x.id !== quizId);
+    localStorage.setItem(`lomloe_quizzes_${docenteEmail}`, JSON.stringify(quizzesDocente));
+    if (db) {
+      await db.collection("quiz_cuestionarios").doc(quizId).delete().catch(() => {});
+    }
+    renderizarBibliotecaQuizzes();
+    sincronizarSelectoresQuizzes();
+  }
+
+  // =========================================================
+  // GENERADOR DE PREGUNTAS CON IA (GEMINI)
+  // =========================================================
+  function abrirModalIA() { document.getElementById("modalIA").style.display = "flex"; }
+  function cerrarModalIA() { document.getElementById("modalIA").style.display = "none"; }
+
+  async function generarPreguntasConIA() {
+    const apiKey = document.getElementById("iaApiKey").value.trim();
+    const tema = document.getElementById("iaTema").value.trim();
+    const num = parseInt(document.getElementById("iaNumPreguntas").value, 10);
+    const contexto = document.getElementById("iaContexto").value.trim();
+    const matKey = document.getElementById("editQuizMateria").value;
+    const matObj = CATALOGO_MATERIAS[matKey];
+
+    if (!apiKey) { alert("⚠️ Introduce tu clave API de Google Gemini."); return; }
+    if (!tema) { alert("⚠️ Indica el tema o contenidos a evaluar."); return; }
+
+    localStorage.setItem("gemini_api_key_hispanidad", apiKey);
+    const btn = document.getElementById("btnEjecutarIA");
+    btn.disabled = true;
+    btn.innerText = "⏳ Generando preguntas LOMLOE...";
+
+    const listaCriteriosTexto = matObj.criterios.map(c => `${c.id}: ${c.label}`).join("
+");
+    const prompt = `Eres un docente especialista en currículo LOMLOE de Andalucía (Orden 30/05/2023).
+Genera exactamente ${num} preguntas tipo test de 4 opciones (1 correcta) para la materia "${matObj.nombre}" sobre el tema: "${tema}".
+${contexto ? "Basándote en estos apuntes:
+" + contexto : ""}
+Asigna a cada pregunta el "criterioId" más adecuado de esta lista oficial:
+${listaCriteriosTexto}
+
+Responde ÚNICAMENTE con un JSON válido (sin markdown ni texto extra) con esta estructura:
+[
+  {
+    "texto": "Enunciado claro de la pregunta",
+    "criterioId": "ID_DEL_CRITERIO",
+    "opciones": ["Opción A", "Opción B", "Opción C", "Opción D"],
+    "correcta": 0
+  }
+]`;
+
+    try {
+      const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+      });
+      const data = await resp.json();
+      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+      const jsonMatch = rawText.match(/\[[\s\S]*\]/);
+      if (!jsonMatch) throw new Error("La IA no devolvió un array JSON válido.");
+      const generadas = JSON.parse(jsonMatch[0]);
+
+      generadas.forEach(g => {
+        const existeCrit = matObj.criterios.some(c => c.id === g.criterioId);
+        preguntasEditor.push({
+          texto: g.texto || "",
+          criterioId: existeCrit ? g.criterioId : matObj.criterios[0].id,
+          opciones: Array.isArray(g.opciones) && g.opciones.length === 4 ? g.opciones : ["Opción A", "Opción B", "Opción C", "Opción D"],
+          correcta: typeof g.correcta === "number" ? g.correcta : 0
+        });
+      });
+
+      if (!document.getElementById("editQuizTitulo").value.trim()) {
+        document.getElementById("editQuizTitulo").value = tema;
+      }
+      renderizarPreguntasEditor();
+      cerrarModalIA();
+    } catch (err) {
+      alert("❌ Error generando con IA: " + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.innerText = "🤖 Generar y Asignar Criterios LOMLOE Oficiales";
+    }
+  }
+
+  // =========================================================
+  // ENLACE CLASSROOM (MODO TAREA ASÍNCRONA LOMLOE)
+  // =========================================================
+  function abrirModalClassroom() {
+    sincronizarSelectoresQuizzes();
+    actualizarUrlClassroom();
+    document.getElementById("modalClassroom").style.display = "flex";
+  }
+  function abrirClassroomDirecto(quizId) {
+    abrirModalClassroom();
+    document.getElementById("classroomSelectQuiz").value = quizId;
+    actualizarUrlClassroom();
+  }
+  function cerrarModalClassroom() { document.getElementById("modalClassroom").style.display = "none"; }
+
+  function actualizarUrlClassroom() {
+    const qid = document.getElementById("classroomSelectQuiz").value;
+    const baseUrl = window.location.href.split("?")[0];
+    document.getElementById("classroomUrlGenerada").value = qid ? `${baseUrl}?tarea=${encodeURIComponent(qid)}` : "Guarda primero un cuestionario";
+  }
+
+  function copiarUrlClassroom() {
+    const inp = document.getElementById("classroomUrlGenerada");
+    inp.select();
+    navigator.clipboard.writeText(inp.value);
+    alert("📋 Enlace de Classroom copiado al portapapeles.");
+  }
+
+  // =========================================================
+  // SALA EN VIVO (PROYECTOR DOCENTE)
+  // =========================================================
+  function actualizarOpcionesModo() {
+    const modo = document.getElementById("arenaSelectModo").value;
+    const esLudico = modo !== "lomloe_live";
+    document.getElementById("bloqueCheckNotaLudica").style.display = esLudico ? "block" : "none";
+  }
+
+  async function abrirSalaEnVivo() {
+    const quizId = document.getElementById("arenaSelectQuiz").value;
+    const quiz = quizzesDocente.find(x => x.id === quizId);
+    if (!quiz) { alert("⚠️ Selecciona un cuestionario válido."); return; }
+
+    const modo = document.getElementById("arenaSelectModo").value;
+    const tiempo = parseInt(document.getElementById("arenaTiempoPregunta").value, 10);
+    const registrarNota = (modo === "lomloe_live") ? true : document.getElementById("checkGuardarNotaLudico").checked;
+    const pin = String(Math.floor(100000 + Math.random() * 900000));
+
+    const nombresModos = {
+      lomloe_live: "📝 Modo Evaluación LOMLOE (Test Limpio · Sin Sabotajes)",
+      grand_prix: "🏎️ Gran Premio Hispanidad (Carrera con Sabotajes)",
+      territory: "🏰 Conquista de Territorios (Mapa Hexagonal)",
+      boss_battle: "👾 Batalla contra el Jefe Final (Cooperativo)"
+    };
+
+    const salaPayload = {
+      pin,
+      quizId: quiz.id,
+      quizData: quiz,
+      docenteEmail: docenteEmail.toLowerCase(),
+      modo,
+      tiempoPregunta: tiempo,
+      registrarNota,
+      estado: "lobby",
+      preguntaActual: -1,
+      jefeHp: 100,
+      territorios: Array(12).fill(null),
+      jugadores: {},
+      sabotajes: [],
+      creadaEn: new Date().toISOString()
+    };
+
+    if (!db) {
+      alert("⚠️ Firestore no está conectado.");
+      return;
+    }
+
+    await db.collection("quiz_salas").doc(pin).set(salaPayload);
+    salaActivaPin = pin;
+
+    document.getElementById("configSalaCard").style.display = "none";
+    document.getElementById("escenarioProyector").style.display = "block";
+    document.getElementById("proyectorPin").innerText = pin;
+    document.getElementById("proyectorModoBadge").innerText = nombresModos[modo];
+    document.getElementById("btnIniciarPartida").style.display = "inline-flex";
+    document.getElementById("btnSiguientePregunta").style.display = "none";
+
+    if (unsubscribeSala) unsubscribeSala();
+    unsubscribeSala = db.collection("quiz_salas").doc(pin).onSnapshot(doc => {
+      if (!doc.exists) return;
+      renderizarEstadoProyector(doc.data());
+    });
+  }
+
+  function renderizarEstadoProyector(sala) {
+    const jugadores = Object.values(sala.jugadores || {});
+    document.getElementById("proyectorCountAlumnos").innerText = jugadores.length;
+
+    const listaCont = document.getElementById("proyectorListaAlumnos");
+    listaCont.innerHTML = jugadores.map(j => {
+      const eqBadge = j.equipo ? ` [${j.equipo.toUpperCase()}]` : "";
+      return `<span style="background:rgba(255,255,255,0.14); padding:5px 11px; border-radius:999px; font-size:0.82rem; font-weight:700;">
+        ${j.nombre}${eqBadge} · ${j.aciertos || 0}✅
+      </span>`;
+    }).join("");
+
+    // Visualización por modo lúdico
+    const vis = document.getElementById("visualizadorJuegoProyector");
+    if (sala.modo === "grand_prix") {
+      const equipos = ["rojo", "azul", "verde", "amarillo"];
+      const colores = { rojo: "#ef4444", azul: "#0284c7", verde: "#16a34a", amarillo: "#eab308" };
+      const emojis = { rojo: "🏎️", azul: "🚙", verde: "🚜", amarillo: "🚕" };
+      const totalPreg = (sala.quizData.preguntas || []).length || 1;
+
+      vis.innerHTML = `<div class="race-track">` + equipos.map(eq => {
+        const miembros = jugadores.filter(j => j.equipo === eq);
+        const puntosEq = miembros.reduce((acc, m) => acc + (m.aciertos || 0), 0);
+        const maxPosible = Math.max(1, miembros.length * totalPreg);
+        const pct = Math.min(100, Math.round((puntosEq / maxPosible) * 100));
+        return `
+          <div class="race-lane">
+            <div class="lane-header">
+              <span>Equipo ${eq.toUpperCase()} (${miembros.length} pilotos)</span>
+              <span>${pct}%</span>
+            </div>
+            <div class="lane-road">
+              <div class="lane-fill" style="width:${Math.max(10, pct)}%; background:${colores[eq]};">${emojis[eq]}</div>
+              <span class="finish-flag">🏁</span>
+            </div>
+          </div>`;
+      }).join("") + `</div>`;
+    } else if (sala.modo === "territory") {
+      const colores = { rojo: "#ef4444", azul: "#0284c7", verde: "#16a34a", amarillo: "#eab308" };
+      const terr = sala.territorios || Array(12).fill(null);
+      vis.innerHTML = `
+        <div style="font-size:0.85rem; font-weight:800; color:#fde047;">🏰 Mapa de Conquista (12 Zonas Estratégicas)</div>
+        <div class="hex-grid">
+          ${terr.map((owner, idx) => `
+            <div class="hex-cell" style="background:${owner ? colores[owner] : 'rgba(255,255,255,0.08)'};">
+              Zona ${idx + 1}<br><span style="font-size:0.75rem;">${owner ? owner.toUpperCase() : "Neutral"}</span>
+            </div>
+          `).join("")}
+        </div>`;
+    } else if (sala.modo === "boss_battle") {
+      const hp = Math.max(0, sala.jefeHp ?? 100);
+      vis.innerHTML = `
+        <div class="boss-box">
+          <div style="font-size:2.4rem;">👾</div>
+          <div style="font-weight:900; font-size:1.1rem;">GUARDIÁN DEL CURRÍCULO LOMLOE</div>
+          <div class="hp-bar-bg"><div class="hp-bar-fill" style="width:${hp}%;"></div></div>
+          <div style="font-size:0.85rem; font-weight:800;">Vida del Jefe: ${hp}%</div>
+        </div>`;
+    } else {
+      vis.innerHTML = "";
+    }
+
+    // Pregunta actual en proyector
+    const cajaPreg = document.getElementById("cajaPreguntaProyector");
+    if (sala.estado === "jugando" && sala.preguntaActual >= 0) {
+      const preguntas = sala.quizData.preguntas || [];
+      const p = preguntas[sala.preguntaActual];
+      if (p) {
+        cajaPreg.style.display = "block";
+        document.getElementById("proyectorNumPreg").innerText = `Pregunta ${sala.preguntaActual + 1} de ${preguntas.length}`;
+        document.getElementById("proyectorCriterio").innerText = `Criterio: ${p.criterioId}`;
+        document.getElementById("proyectorTextoPreg").innerText = p.texto;
+        document.getElementById("proyectorOpciones").innerHTML = p.opciones.map((op, i) => `
+          <div style="background:rgba(255,255,255,0.12); padding:10px 14px; border-radius:10px; font-weight:700;">
+            <strong>${String.fromCharCode(65+i)}.</strong> ${op}
+          </div>
+        `).join("");
+      }
+    } else {
+      cajaPreg.style.display = "none";
+    }
+  }
+
+  async function iniciarPreguntasSala() {
+    if (!salaActivaPin || !db) return;
+    document.getElementById("btnIniciarPartida").style.display = "none";
+    document.getElementById("btnSiguientePregunta").style.display = "inline-flex";
+    await db.collection("quiz_salas").doc(salaActivaPin).update({
+      estado: "jugando",
+      preguntaActual: 0
+    });
+  }
+
+  async function siguientePreguntaSala() {
+    if (!salaActivaPin || !db) return;
+    const ref = db.collection("quiz_salas").doc(salaActivaPin);
+    const snap = await ref.get();
+    if (!snap.exists) return;
+    const sala = snap.data();
+    const total = (sala.quizData.preguntas || []).length;
+    const nextIdx = (sala.preguntaActual || 0) + 1;
+
+    if (nextIdx >= total) {
+      await finalizarSalaEnVivo();
+      return;
+    }
+    await ref.update({ preguntaActual: nextIdx });
+  }
+
+  async function finalizarSalaEnVivo() {
+    if (!salaActivaPin || !db) return;
+    const ref = db.collection("quiz_salas").doc(salaActivaPin);
+    const snap = await ref.get();
+    if (snap.exists) {
+      const sala = snap.data();
+      await ref.update({ estado: "finalizada" });
+
+      if (sala.registrarNota) {
+        const jugadores = Object.values(sala.jugadores || {});
+        for (const j of jugadores) {
+          const calc = calcularNotasCriterios(sala.quizData, j.respuestas || {});
+          const resId = `${sala.quizId}_${j.nombre.toLowerCase().replace(/\s+/g, "_")}`;
+          await db.collection("quiz_resultados").doc(resId).set({
+            quizId: sala.quizId,
+            quizTitulo: sala.quizData.titulo,
+            docenteEmail: sala.docenteEmail,
+            materiaKey: sala.quizData.materiaKey,
+            grupo: j.grupo || sala.quizData.grupo,
+            trimestre: sala.quizData.trimestre || "1",
+            alumnoNombre: j.nombre,
+            modalidad: sala.modo === "lomloe_live" ? "En Vivo (LOMLOE)" : `Lúdico (${sala.modo})`,
+            aciertos: calc.aciertos,
+            totalPreguntas: calc.total,
+            notaGlobal: calc.notaGlobal,
+            notasPorCriterio: calc.notasPorCriterio,
+            fecha: new Date().toISOString()
+          }, { merge: true });
+        }
+      }
+    }
+
+    if (unsubscribeSala) unsubscribeSala();
+    salaActivaPin = null;
+    document.getElementById("escenarioProyector").style.display = "none";
+    document.getElementById("configSalaCard").style.display = "block";
+    if (typeof confetti === "function") confetti({ particleCount: 90, spread: 70 });
+    alert("🏁 Sesión finalizada correctamente.");
+  }
+
+  // =========================================================
+  // CÁLCULO ESTRICTO POR CRITERIOS LOMLOE (0 - 10)
+  // =========================================================
+  function calcularNotasCriterios(quizData, respuestasMap) {
+    const preguntas = quizData.preguntas || [];
+    let aciertos = 0;
+    const porCriterio = {};
+
+    preguntas.forEach((p, idx) => {
+      const crit = p.criterioId || "GEN.1";
+      if (!porCriterio[crit]) porCriterio[crit] = { ok: 0, total: 0 };
+      porCriterio[crit].total += 1;
+
+      const respAlumno = respuestasMap[idx];
+      if (respAlumno !== undefined && Number(respAlumno) === Number(p.correcta)) {
+        aciertos += 1;
+        porCriterio[crit].ok += 1;
+      }
+    });
+
+    const notasPorCriterio = {};
+    Object.keys(porCriterio).forEach(c => {
+      const item = porCriterio[c];
+      notasPorCriterio[c] = Number(((item.ok / item.total) * 10).toFixed(2));
+    });
+
+    const notaGlobal = preguntas.length ? Number(((aciertos / preguntas.length) * 10).toFixed(2)) : 0;
+    return { aciertos, total: preguntas.length, notaGlobal, notasPorCriterio };
+  }
+
+  // =========================================================
+  // MODO ALUMNO (EN VIVO POR PIN Y CLASSROOM ASÍNCRONO)
+  // =========================================================
+  async function activarModoAlumnoTarea(quizId) {
+    cambiarVistaAlumnoManual();
+    document.getElementById("bloqueInputPinAlumno").style.display = "none";
+    document.getElementById("alumnoTituloBienvenida").innerText = "📝 Tarea Evaluable LOMLOE";
+    document.getElementById("alumnoSubBienvenida").innerText = "Completa el cuestionario de forma individual. Solo se permite un intento.";
+
+    if (db) {
+      const doc = await db.collection("quiz_cuestionarios").doc(quizId).get();
+      if (doc.exists) {
+        const q = doc.data();
+        document.getElementById("alumnoTituloBienvenida").innerText = "📝 " + q.titulo;
+        if (q.grupo) document.getElementById("selectGrupoAlumno").value = q.grupo;
+        window._tareaQuizObj = q;
+      } else {
+        document.getElementById("alumnoSubBienvenida").innerText = "⚠️ No se encontró la actividad solicitada.";
+      }
+    }
+  }
+
+  async function entrarComoAlumno() {
+    const nombre = document.getElementById("inputNombreAlumno").value.trim();
+    const grupo = document.getElementById("selectGrupoAlumno").value;
+    if (!nombre) {
+      alert("⚠️ Escribe tu nombre y apellidos para identificarte.");
+      return;
+    }
+
+    // FLUJO A: TAREA ASÍNCRONA CLASSROOM (UN SOLO INTENTO)
+    if (paramTareaId) {
+      const intentoKey = `quiz_intento_${paramTareaId}_${nombre.toLowerCase().replace(/\s+/g, "_")}`;
+      if (localStorage.getItem(intentoKey)) {
+        alert("⛔ Ya has completado esta tarea anteriormente. Solo se permite un intento.");
+        return;
+      }
+      const resId = `${paramTareaId}_${nombre.toLowerCase().replace(/\s+/g, "_")}`;
+      if (db) {
+        const prevDoc = await db.collection("quiz_resultados").doc(resId).get();
+        if (prevDoc.exists) {
+          localStorage.setItem(intentoKey, "1");
+          alert("⛔ Ya existe una entrega registrada con tu nombre para esta actividad.");
+          return;
+        }
+      }
+
+      const quiz = window._tareaQuizObj;
+      if (!quiz) { alert("⚠️ Error cargando la tarea."); return; }
+
+      alumnoSession = {
+        tipo: "tarea",
+        nombre,
+        grupo,
+        quiz,
+        respuestas: {},
+        indiceActual: 0,
+        intentoKey
+      };
+
+      document.getElementById("alumnoLoginCard").style.display = "none";
+      document.getElementById("alumnoPlayCard").style.display = "block";
+      document.getElementById("playAlumnoNombre").innerText = `${nombre} (${grupo})`;
+      document.getElementById("playModoTag").innerText = "📝 Tarea LOMLOE (Sin sabotajes)";
+      renderizarPreguntaAlumnoAsincrona();
+      return;
+    }
+
+    // FLUJO B: SALA EN VIVO POR PIN
+    const pin = document.getElementById("inputPinAlumno").value.trim();
+    if (!pin || pin.length < 4) {
+      alert("⚠️ Introduce el código PIN de la pizarra.");
+      return;
+    }
+    if (!db) { alert("⚠️ Sin conexión con el servidor."); return; }
+
+    const salaRef = db.collection("quiz_salas").doc(pin);
+    const snap = await salaRef.get();
+    if (!snap.exists) {
+      alert("❌ No existe ninguna sala activa con ese PIN.");
+      return;
+    }
+    const sala = snap.data();
+    const esLudico = sala.modo !== "lomloe_live";
+    const playerId = "p_" + nombre.toLowerCase().replace(/[^a-z0-9]/g, "_") + "_" + Math.floor(Math.random()*999);
+    const equipo = esLudico ? document.getElementById("selectEquipoAlumno").value : null;
+
+    await salaRef.update({
+      [`jugadores.${playerId}`]: {
+        id: playerId,
+        nombre,
+        grupo,
+        equipo,
+        aciertos: 0,
+        monedas: 0,
+        escudo: false,
+        respuestas: {}
+      }
+    });
+
+    alumnoSession = {
+      tipo: "vivo",
+      pin,
+      playerId,
+      nombre,
+      grupo,
+      equipo,
+      modo: sala.modo,
+      monedas: 0,
+      escudo: false,
+      sabotajesVistos: 0
+    };
+
+    document.getElementById("alumnoLoginCard").style.display = "none";
+    document.getElementById("alumnoPlayCard").style.display = "block";
+    document.getElementById("playAlumnoNombre").innerText = `${nombre} (${grupo})`;
+    document.getElementById("playModoTag").innerText = esLudico ? `🎮 ${sala.modo.toUpperCase()}` : "📝 Evaluación LOMLOE";
+    document.getElementById("playHudLudico").style.display = esLudico ? "flex" : "none";
+    document.getElementById("barraSabotajesAlumno").style.display = (sala.modo === "grand_prix") ? "block" : "none";
+
+    if (unsubscribeAlumnoSala) unsubscribeAlumnoSala();
+    unsubscribeAlumnoSala = salaRef.onSnapshot(doc => {
+      if (!doc.exists) return;
+      procesarEstadoSalaAlumno(doc.data());
+    });
+  }
+
+  // Renderizado pregunta asíncrona (Classroom)
+  function renderizarPreguntaAlumnoAsincrona() {
+    const { quiz, indiceActual } = alumnoSession;
+    const preguntas = quiz.preguntas || [];
+    if (indiceActual >= preguntas.length) {
+      finalizarTareaAlumnoAsincrona();
+      return;
+    }
+    const p = preguntas[indiceActual];
+    const zona = document.getElementById("alumnoZonaPregunta");
+    zona.innerHTML = `
+      <div style="font-size:0.82rem; font-weight:800; color:#0284c7; margin-bottom:6px;">
+        Pregunta ${indiceActual + 1} de ${preguntas.length} · Criterio ${p.criterioId}
+      </div>
+      <h3 style="font-size:1.18rem; font-weight:800; margin-bottom:12px;">${p.texto}</h3>
+      <div class="answer-grid">
+        ${p.opciones.map((op, i) => `
+          <button class="ans-btn ans-${i}" onclick="responderPreguntaAsincrona(${i})">
+            <span class="ans-letter">${String.fromCharCode(65+i)}</span>
+            <span>${op}</span>
+          </button>
+        `).join("")}
+      </div>
+    `;
+  }
+
+  function responderPreguntaAsincrona(optIdx) {
+    alumnoSession.respuestas[alumnoSession.indiceActual] = optIdx;
+    alumnoSession.indiceActual += 1;
+    renderizarPreguntaAlumnoAsincrona();
+  }
+
+  async function finalizarTareaAlumnoAsincrona() {
+    const { quiz, nombre, grupo, respuestas, intentoKey } = alumnoSession;
+    const calc = calcularNotasCriterios(quiz, respuestas);
+    localStorage.setItem(intentoKey, "1");
+
+    const resId = `${quiz.id}_${nombre.toLowerCase().replace(/\s+/g, "_")}`;
+    if (db) {
+      await db.collection("quiz_resultados").doc(resId).set({
+        quizId: quiz.id,
+        quizTitulo: quiz.titulo,
+        docenteEmail: quiz.docenteEmail,
+        materiaKey: quiz.materiaKey,
+        grupo,
+        trimestre: quiz.trimestre || "1",
+        alumnoNombre: nombre,
+        modalidad: "Classroom (Asíncrono)",
+        aciertos: calc.aciertos,
+        totalPreguntas: calc.total,
+        notaGlobal: calc.notaGlobal,
+        notasPorCriterio: calc.notasPorCriterio,
+        fecha: new Date().toISOString()
+      }, { merge: true });
+    }
+
+    document.getElementById("alumnoPlayCard").style.display = "none";
+    document.getElementById("alumnoFinalCard").style.display = "block";
+    document.getElementById("alumnoResumenFinal").innerHTML = `
+      Has acertado <strong>${calc.aciertos} de ${calc.total}</strong> preguntas.<br>
+      Calificación global obtenida: <strong style="font-size:1.2rem; color:#0284c7;">${calc.notaGlobal} / 10</strong>
+    `;
+    document.getElementById("alumnoDesgloseFinal").innerHTML = `
+      <h4 style="font-size:0.88rem; margin-bottom:6px;">Desglose por Criterios LOMLOE:</h4>
+      ` + Object.entries(calc.notasPorCriterio).map(([c, n]) =>
+        `<div style="display:flex; justify-content:space-between; padding:6px 10px; background:#f8fafc; border-radius:8px; margin-bottom:4px; font-size:0.85rem;">
+          <strong>${c}</strong><span>${n} / 10</span>
+        </div>`
+      ).join("");
+    if (typeof confetti === "function") confetti({ particleCount: 80, spread: 60 });
+  }
+
+  // Procesamiento en tiempo real para alumno en Sala en Vivo
+  function procesarEstadoSalaAlumno(sala) {
+    if (sala.estado === "finalizada") {
+      document.body.classList.remove("sabotage-flip");
+      document.getElementById("alumnoPlayCard").style.display = "none";
+      document.getElementById("alumnoFinalCard").style.display = "block";
+      const me = (sala.jugadores || {})[alumnoSession.playerId] || {};
+      const calc = calcularNotasCriterios(sala.quizData, me.respuestas || {});
+      document.getElementById("alumnoResumenFinal").innerHTML = `
+        Partida finalizada. Aciertos: <strong>${calc.aciertos} / ${calc.total}</strong> · Nota: <strong>${calc.notaGlobal} / 10</strong>
+      `;
+      if (unsubscribeAlumnoSala) unsubscribeAlumnoSala();
+      return;
+    }
+
+    const me = (sala.jugadores || {})[alumnoSession.playerId];
+    if (me) {
+      alumnoSession.monedas = me.monedas || 0;
+      alumnoSession.escudo = Boolean(me.escudo);
+      document.getElementById("hudMonedas").innerText = alumnoSession.monedas;
+      document.getElementById("hudEscudo").style.display = alumnoSession.escudo ? "inline-block" : "none";
+    }
+
+    // Comprobar sabotajes recibidos (solo en modo lúdico)
+    const sabList = sala.sabotajes || [];
+    if (sala.modo === "grand_prix" && sabList.length > alumnoSession.sabotajesVistos) {
+      const nuevoSab = sabList[sabList.length - 1];
+      alumnoSession.sabotajesVistos = sabList.length;
+      if (nuevoSab.emisorId !== alumnoSession.playerId) {
+        aplicarEfectoSabotaje(nuevoSab.tipo);
+      }
+    }
+
+    if (sala.estado === "jugando" && sala.preguntaActual !== indicePreguntaAlumno) {
+      indicePreguntaAlumno = sala.preguntaActual;
+      inicioPreguntaTs = Date.now();
+      const p = (sala.quizData.preguntas || [])[indicePreguntaAlumno];
+      if (!p) return;
+
+      const zona = document.getElementById("alumnoZonaPregunta");
+      zona.innerHTML = `
+        <div style="font-size:0.82rem; font-weight:800; color:#0284c7; margin-bottom:6px;">
+          Pregunta ${indicePreguntaAlumno + 1} · Criterio ${p.criterioId}
+        </div>
+        <h3 style="font-size:1.18rem; font-weight:800; margin-bottom:12px;">${p.texto}</h3>
+        <div class="answer-grid" id="gridOpcionesVivo">
+          ${p.opciones.map((op, i) => `
+            <button class="ans-btn ans-${i}" onclick="enviarRespuestaVivo(${indicePreguntaAlumno}, ${i})">
+              <span class="ans-letter">${String.fromCharCode(65+i)}</span>
+              <span>${op}</span>
+            </button>
+          `).join("")}
+        </div>
+      `;
+    }
+  }
+
+  async function enviarRespuestaVivo(pregIdx, optIdx) {
+    const zona = document.getElementById("alumnoZonaPregunta");
+    zona.innerHTML = `<p style="text-align:center; padding:24px 0; font-weight:800; color:#0284c7;">✅ Respuesta enviada. Esperando siguiente pregunta...</p>`;
+
+    if (!db || !alumnoSession) return;
+    const salaRef = db.collection("quiz_salas").doc(alumnoSession.pin);
+    const snap = await salaRef.get();
+    if (!snap.exists) return;
+    const sala = snap.data();
+    const p = (sala.quizData.preguntas || [])[pregIdx];
+    const esCorrecta = p && Number(optIdx) === Number(p.correcta);
+
+    const me = (sala.jugadores || {})[alumnoSession.playerId] || {};
+    const nuevosAciertos = (me.aciertos || 0) + (esCorrecta ? 1 : 0);
+    const segs = (Date.now() - inicioPreguntaTs) / 1000;
+    const bonusRapidez = esCorrecta ? Math.max(10, Math.round(30 - segs)) : 0;
+    const nuevasMonedas = (me.monedas || 0) + bonusRapidez;
+
+    const updates = {
+      [`jugadores.${alumnoSession.playerId}.respuestas.${pregIdx}`]: optIdx,
+      [`jugadores.${alumnoSession.playerId}.aciertos`]: nuevosAciertos,
+      [`jugadores.${alumnoSession.playerId}.monedas`]: nuevasMonedas
+    };
+
+    if (esCorrecta && sala.modo === "territory" && alumnoSession.equipo) {
+      const terr = [...(sala.territorios || Array(12).fill(null))];
+      const libreIdx = terr.findIndex(t => t !== alumnoSession.equipo);
+      if (libreIdx >= 0) terr[libreIdx] = alumnoSession.equipo;
+      updates.territorios = terr;
+    } else if (esCorrecta && sala.modo === "boss_battle") {
+      const totalPreg = (sala.quizData.preguntas || []).length || 1;
+      const numJug = Math.max(1, Object.keys(sala.jugadores || {}).length);
+      const dano = Math.ceil(100 / (totalPreg * numJug * 0.75));
+      updates.jefeHp = Math.max(0, (sala.jefeHp ?? 100) - dano);
+    }
+
+    await salaRef.update(updates);
+  }
+
+  async function comprarPowerUp(tipo, coste) {
+    if (!alumnoSession || alumnoSession.monedas < coste) {
+      alert(`🪙 Necesitas ${coste} monedas para activar este poder.`);
+      return;
+    }
+    const salaRef = db.collection("quiz_salas").doc(alumnoSession.pin);
+    const nuevasMonedas = alumnoSession.monedas - coste;
+
+    if (tipo === "escudo") {
+      await salaRef.update({
+        [`jugadores.${alumnoSession.playerId}.monedas`]: nuevasMonedas,
+        [`jugadores.${alumnoSession.playerId}.escudo`]: true
+      });
+      alert("🛡️ ¡Escudo protector activado!");
+      return;
+    }
+
+    const snap = await salaRef.get();
+    if (!snap.exists) return;
+    const sabList = snap.data().sabotajes || [];
+    sabList.push({ tipo, emisorId: alumnoSession.playerId, ts: Date.now() });
+
+    await salaRef.update({
+      [`jugadores.${alumnoSession.playerId}.monedas`]: nuevasMonedas,
+      sabotajes: sabList
+    });
+    alert("⚡ ¡Sabotaje enviado al resto de rivales!");
+  }
+
+  function aplicarEfectoSabotaje(tipo) {
+    if (alumnoSession.escudo) {
+      alumnoSession.escudo = false;
+      db.collection("quiz_salas").doc(alumnoSession.pin).update({
+        [`jugadores.${alumnoSession.playerId}.escudo`]: false
+      }).catch(() => {});
+      return;
+    }
+    if (tipo === "tinta") {
+      const ink = document.getElementById("inkOverlay");
+      ink.style.display = "block";
+      setTimeout(() => { ink.style.display = "none"; }, 6000);
+    } else if (tipo === "voltear") {
+      document.body.classList.add("sabotage-flip");
+      setTimeout(() => { document.body.classList.remove("sabotage-flip"); }, 6000);
+    } else if (tipo === "huidizos") {
+      const btns = document.querySelectorAll("#gridOpcionesVivo .ans-btn");
+      btns.forEach(b => {
+        b.onmouseover = () => {
+          b.style.transform = `translate(${Math.random()*24 - 12}px, ${Math.random()*16 - 8}px)`;
+        };
+      });
+    }
+  }
+
+  // =========================================================
+  // RESULTADOS Y ENVÍO AL CUADERNO DE SEGUIMIENTO LOMLOE
+  // =========================================================
+  async function cargarResultadosQuiz() {
+    const qid = document.getElementById("resSelectQuiz").value;
+    const tbody = document.getElementById("tbodyResultados");
+    if (!qid || !db) {
+      tbody.innerHTML = `<tr><td colspan="6" style="color:#64748b;">Selecciona un cuestionario.</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = `<tr><td colspan="6" style="color:#64748b;">⏳ Cargando calificaciones...</td></tr>`;
+
+    const snap = await db.collection("quiz_resultados").where("quizId", "==", qid).get();
+    resultadosActuales = [];
+    snap.forEach(d => resultadosActuales.push(d.data()));
+
+    if (!resultadosActuales.length) {
+      tbody.innerHTML = `<tr><td colspan="6" style="color:#64748b;">Aún no hay entregas registradas para este cuestionario.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = resultadosActuales.map(r => {
+      const critsStr = Object.entries(r.notasPorCriterio || {})
+        .map(([k, v]) => `<span class="pill" style="margin:2px;">${k}: <strong>${v}</strong></span>`)
+        .join(" ");
+      return `
+        <tr>
+          <td><strong>${r.alumnoNombre}</strong></td>
+          <td>${r.grupo || "-"}</td>
+          <td>${r.modalidad || "LOMLOE"}</td>
+          <td>${r.aciertos} / ${r.totalPreguntas}</td>
+          <td><strong style="color:#0284c7; font-size:0.98rem;">${r.notaGlobal}</strong></td>
+          <td>${critsStr}</td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  async function sincronizarConCuadernoSeguimiento() {
+    if (!resultadosActuales.length) {
+      alert("⚠️ No hay calificaciones para enviar en este cuestionario.");
+      return;
+    }
+    const qid = document.getElementById("resSelectQuiz").value;
+    const quiz = quizzesDocente.find(x => x.id === qid);
+    if (!quiz || !db) return;
+
+    const origenUnico = `Quiz: ${quiz.titulo}`;
+
+    try {
+      await db.collection("quiz_sincronizacion_cuaderno").doc(`${qid}_${Date.now()}`).set({
+        docenteEmail: docenteEmail.toLowerCase(),
+        origen: origenUnico,
+        materiaKey: quiz.materiaKey,
+        grupo: quiz.grupo,
+        trimestre: quiz.trimestre || "1",
+        entregas: resultadosActuales,
+        sincronizadoEn: new Date().toISOString()
+      });
+
+      const puenteKey = "lomloe_puente_quiz_seguimiento_v1";
+      const prev = JSON.parse(localStorage.getItem(puenteKey) || "[]");
+      const filtrado = prev.filter(item => item.origen !== origenUnico);
+      filtrado.push({
+        origen: origenUnico,
+        docenteEmail: docenteEmail.toLowerCase(),
+        materiaKey: quiz.materiaKey,
+        grupo: quiz.grupo,
+        trimestre: quiz.trimestre || "1",
+        entregas: resultadosActuales
+      });
+      localStorage.setItem(puenteKey, JSON.stringify(filtrado));
+
+      alert(`✅ ¡Notas enviadas al Cuaderno de Seguimiento!
+Origen registrado: "${origenUnico}" (${resultadosActuales.length} alumnos).`);
+    } catch (err) {
+      alert("❌ Error sincronizando notas: " + err.message);
+    }
+  }
+</script>
+</body>
+</html>

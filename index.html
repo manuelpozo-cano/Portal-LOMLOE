@@ -373,7 +373,7 @@
     .apps-modal-box {
       background: #ffffff;
       border-radius: 16px;
-      max-width: 560px;
+      max-width: 680px;
       width: 100%;
       padding: 24px;
       box-shadow: 0 24px 48px rgba(15, 23, 42, 0.22);
@@ -456,6 +456,10 @@
     .subapp-tag.edpuzzle-tag {
       background: #dbeafe;
       color: #1d4ed8;
+    }
+    .subapp-tag.quiz-tag {
+      background: #dcfce7;
+      color: #15803d;
     }
 
     /* Estilos formulario Gestor de Sustituciones */
@@ -643,7 +647,7 @@
       <div role="button" tabindex="0" onclick="abrirModalAppsEvaluadoras()" onkeydown="if(event.key==='Enter'||event.key===' ')abrirModalAppsEvaluadoras()" class="tool-card apps-card">
         <div class="tool-icon">🎮</div>
         <div class="tool-title">Apps Evaluadoras</div>
-        <div class="tool-desc">Herramientas interactivas de evaluación en el aula (Plickers ArUco y vídeo-cuestionarios Edpuzzle) vinculadas al cuaderno.</div>
+        <div class="tool-desc">Herramientas interactivas de evaluación en el aula (Plickers ArUco, vídeo-cuestionarios Edpuzzle y Quiz) vinculadas al cuaderno.</div>
       </div>
     </div>
   </div>
@@ -666,6 +670,11 @@
         <div class="subapp-icon">🎬</div>
         <div class="subapp-title">Edpuzzle</div>
         <span class="subapp-tag edpuzzle-tag">Vídeos interactivos + IA</span>
+      </a>
+      <a id="linkSubappQuiz" href="quiz.html" class="subapp-card">
+        <div class="subapp-icon">⚡</div>
+        <div class="subapp-title">Quiz</div>
+        <span class="subapp-tag quiz-tag">Cuestionarios interactivos</span>
       </a>
     </div>
   </div>
