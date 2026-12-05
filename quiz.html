@@ -490,7 +490,209 @@
       text-align: left;
     }
     table.clean-tbl th { background: #f8fafc; font-weight: 800; color: #334155; }
+    /* MODAL GENERADOR IA Y PUENTE IA (ESTILO COLEGIO LA HISPANIDAD) */
+    .ia-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 16px;
+    }
+    .ia-modal-backdrop.open { display: flex; }
+    .ia-modal-box {
+      background: #ffffff;
+      border-radius: 16px;
+      max-width: 860px;
+      width: 95%;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.38);
+      border: 1px solid #cbd5e1;
+      padding: 0;
+    }
+    .ia-modal-header {
+      background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%);
+      padding: 16px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    .ia-modal-header h3 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+    .ia-modal-header p {
+      margin: 2px 0 0 0;
+      font-size: 0.8rem;
+      color: #c7d2fe;
+      font-weight: 600;
+    }
+    .btn-close-ia-modal {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #ffffff;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s;
+      flex-shrink: 0;
+    }
+    .btn-close-ia-modal:hover { background: rgba(255, 255, 255, 0.26); }
+    .ia-body-scroll {
+      padding: 18px 22px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: #ffffff;
+    }
+    .ia-mode-tabs {
+      display: flex;
+      border-bottom: 2px solid #e2e8f0;
+      background: #f8fafc;
+      margin: -18px -22px 2px -22px;
+      padding: 0 16px;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .ia-mode-tab {
+      padding: 11px 16px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #64748b;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      margin-bottom: -2px;
+      transition: all 0.15s ease;
+      user-select: none;
+    }
+    .ia-mode-tab:hover { color: #1e293b; background: #f1f5f9; }
+    .ia-mode-tab.active {
+      color: #312e81;
+      border-bottom-color: #4f46e5;
+      background: #ffffff;
+    }
+    .ia-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .ia-grid-3 { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 12px; }
+    @media (max-width: 720px) {
+      .ia-grid-2, .ia-grid-3 { grid-template-columns: 1fr; }
+    }
+    .ia-box-section {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .ia-auto-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+    .ia-crit-chips-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .ia-crit-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid #7dd3fc;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.79rem;
+      font-weight: 700;
+    }
+    .ia-crit-chip button {
+      background: none;
+      border: none;
+      color: #0284c7;
+      font-weight: 900;
+      cursor: pointer;
+      padding: 0 2px;
+      font-size: 0.9rem;
+      line-height: 1;
+    }
+    .ia-crit-chip button:hover { color: #dc2626; }
+    .ia-quick-count-btn {
+      padding: 3px 9px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+    .ia-quick-count-btn:hover { border-color: #4f46e5; color: #312e81; background: #eef2ff; }
+    .ia-file-drop {
+      border: 1.5px dashed #94a3b8;
+      border-radius: 8px;
+      padding: 10px 12px;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .ia-file-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .ia-file-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #6ee7b7;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.77rem;
+      font-weight: 700;
+    }
+    .ia-step-banner {
+      background: #eff6ff;
+      border-left: 4px solid #2563eb;
+      padding: 9px 12px;
+      border-radius: 6px;
+      font-size: 0.83rem;
+      color: #1e3a8a;
+      line-height: 1.42;
+    }
+    .btn-ia-magic {
+      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+      color: #ffffff;
+      border: none;
+      font-weight: 700;
+      box-shadow: 0 3px 10px rgba(99, 102, 241, 0.3);
+      transition: transform 0.12s, box-shadow 0.12s;
+    }
+    .btn-ia-magic:hover { filter: brightness(1.06); transform: translateY(-1px); }
   </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
 </head>
 <body>
 
@@ -829,39 +1031,130 @@
   </div>
 </div>
 
-<!-- MODAL GENERADOR IA -->
-<div id="modalIA" class="modal-bg" onclick="if(event.target===this) cerrarModalIA()">
-  <div class="modal-box">
-    <div class="card-header">
-      <div class="card-title">✨ Generador de Preguntas LOMLOE con IA (Gemini)</div>
-      <button onclick="cerrarModalIA()" class="btn btn-sm btn-outline">✕</button>
-    </div>
-    <div style="margin-bottom:12px;">
-      <label class="lbl">Clave API de Google Gemini (se guarda solo en tu navegador)</label>
-      <input type="password" id="iaApiKey" placeholder="AIzaSy...">
-    </div>
-    <div class="form-grid">
+<!-- MODAL GENERADOR DE TEST QUIZ LOMLOE CON IA -->
+<div id="modalIA" class="ia-modal-backdrop" onclick="if(event.target===this) cerrarModalIA()">
+  <div class="ia-modal-box">
+    <div class="ia-modal-header">
       <div>
-        <label class="lbl">Tema o Contenidos a Evaluar</label>
-        <input type="text" id="iaTema" placeholder="Ej. Circuitos eléctricos serie y paralelo, Ley de Ohm">
+        <h3>✨ Generador de Preguntas LOMLOE con IA</h3>
+        <p>Colegio La Hispanidad · Plantilla rápida sin API o Puente IA (Gemini / ChatGPT)</p>
       </div>
-      <div>
-        <label class="lbl">Número de Preguntas</label>
-        <select id="iaNumPreguntas">
-          <option value="5">5 preguntas</option>
-          <option value="8">8 preguntas</option>
-          <option value="10" selected>10 preguntas</option>
-          <option value="15">15 preguntas</option>
-        </select>
+      <button type="button" class="btn-close-ia-modal" onclick="cerrarModalIA()" title="Cerrar">✕</button>
+    </div>
+
+    <div class="ia-body-scroll">
+      <div class="ia-mode-tabs">
+        <div id="btnIaTab1" class="ia-mode-tab active" onclick="cambiarTabIA('rapida')">⚡ 1. Plantilla Rápida (Instantánea · Sin API)</div>
+        <div id="btnIaTab2" class="ia-mode-tab" onclick="cambiarTabIA('puente')">🤖 2. Puente IA (Gemini / ChatGPT con Apuntes)</div>
+      </div>
+
+      <!-- CONFIGURACIÓN COMÚN -->
+      <div class="ia-box-section">
+        <div class="ia-grid-2" style="margin-bottom:10px;">
+          <div>
+            <label class="lbl">Contexto del Cuestionario (Materia · Grupo · Trimestre)</label>
+            <input type="text" id="iaContextoReadonly" readonly style="background:#f1f5f9; font-weight:700; color:#334155;">
+          </div>
+          <div>
+            <label class="lbl">Título del Test / Unidad Didáctica</label>
+            <input type="text" id="iaTestTitulo" oninput="alCambiarDatosModalIA()" placeholder="Ej. UD3 - Circuitos Eléctricos y Ley de Ohm">
+          </div>
+        </div>
+
+        <div class="ia-grid-3" style="margin-bottom:10px;">
+          <div>
+            <label class="lbl">Número de Preguntas</label>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <input type="number" id="iaNumPreguntasTest" min="1" max="100" value="10" oninput="alCambiarDatosModalIA()" style="width:80px;">
+              <button type="button" class="ia-quick-count-btn" onclick="fijarNumPreguntasIA(5)">5</button>
+              <button type="button" class="ia-quick-count-btn" onclick="fijarNumPreguntasIA(10)">10</button>
+              <button type="button" class="ia-quick-count-btn" onclick="fijarNumPreguntasIA(15)">15</button>
+              <button type="button" class="ia-quick-count-btn" onclick="fijarNumPreguntasIA(20)">20</button>
+            </div>
+          </div>
+          <div>
+            <label class="lbl">Nivel de Dificultad</label>
+            <select id="iaNivelDificultad" onchange="alCambiarDatosModalIA()">
+              <option value="básico ESO (comprensión directa)">Básico ESO (comprensión directa)</option>
+              <option value="medio ESO (aplicación y razonamiento)" selected>Medio ESO (aplicación y razonamiento)</option>
+              <option value="avanzado ESO (análisis y casos prácticos)">Avanzado ESO (análisis y casos prácticos)</option>
+            </select>
+          </div>
+          <div>
+            <label class="lbl">Al Generar / Importar</label>
+            <select id="iaModoInsercion">
+              <option value="replace" selected>Reemplazar preguntas actuales</option>
+              <option value="append">Añadir al final de las existentes</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="margin-bottom:10px;">
+          <label class="lbl">Saberes Básicos / Contenidos clave a evaluar</label>
+          <textarea id="iaTestSaberes" rows="2" oninput="alCambiarDatosModalIA()" placeholder="Describe los contenidos principales o conceptos clave que deben aparecer en el test..."></textarea>
+        </div>
+
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:4px;">
+            <label class="lbl" style="margin:0;">Criterios de Evaluación LOMLOE (Opcional: si lo dejas vacío se deducen solos)</label>
+            <button type="button" class="ia-quick-count-btn" onclick="limpiarCriteriosModalIA()">🪄 Dejar en Automático</button>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <select id="iaSelectAddCriterio" style="flex:1;"></select>
+            <button type="button" class="btn btn-sm btn-outline" onclick="agregarCriterioModalIA()">+ Fijar Criterio</button>
+          </div>
+          <div id="iaCriteriosChips" class="ia-crit-chips-wrap"></div>
+        </div>
+      </div>
+
+      <!-- PESTAÑA 1: PLANTILLA RÁPIDA -->
+      <div id="iaPaneRapida" style="display:flex; flex-direction:column; gap:10px;">
+        <div class="ia-step-banner">
+          ⚡ <strong>Generación Instantánea Local:</strong> Crea al momento la estructura completa de preguntas tipo test con los criterios LOMLOE asignados para que solo tengas que ajustar el texto si lo deseas.
+        </div>
+        <button type="button" class="btn btn-ia-magic" style="padding:12px; font-size:0.95rem;" onclick="ejecutarGeneracionRapida()">
+          ⚡ Generar Plantilla de Preguntas LOMLOE Ahora
+        </button>
+      </div>
+
+      <!-- PESTAÑA 2: PUENTE IA CON APUNTES -->
+      <div id="iaPanePuente" style="display:none; flex-direction:column; gap:12px;">
+        <div class="ia-box-section">
+          <label class="lbl">📎 Adjuntar Apuntes del Tema (PDF, Word .docx o .txt)</label>
+          <div class="ia-file-drop">
+            <span style="font-size:0.82rem; color:#475569;">Sube tus apuntes para que Gemini o ChatGPT extraigan las preguntas directamente de tu material:</span>
+            <label class="btn btn-sm btn-outline" style="cursor:pointer; margin:0;">
+              📂 Seleccionar Archivos
+              <input type="file" accept=".pdf,.docx,.txt,.md" multiple onchange="procesarArchivosApuntesIA(event)" style="display:none;">
+            </label>
+          </div>
+          <div id="iaArchivosBadges" class="ia-file-badges"></div>
+
+          <div style="margin-top:10px;">
+            <label class="lbl">🌐 Enlaces Web de Referencia (opcional)</label>
+            <input type="text" id="iaEnlacesWeb" oninput="actualizarPreviewPromptIA(false)" placeholder="https://... (puedes pegar una o varias URLs separadas por espacios)">
+          </div>
+        </div>
+
+        <div class="ia-step-banner">
+          <strong>Paso 1:</strong> Copia la orden maestra (ya incluye los criterios oficiales LOMLOE y tus apuntes) y pégala en <strong>Gemini</strong> o <strong>ChatGPT</strong>.
+        </div>
+        <textarea id="iaPromptPreview" rows="6" style="font-family:monospace; font-size:0.78rem; background:#f8fafc;"></textarea>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" style="flex:1;" onclick="copiarPromptPuenteIA()">📋 Copiar Orden Maestra para IA</button>
+          <a href="https://gemini.google.com/app" target="_blank" rel="noopener" class="btn btn-outline">✨ Abrir Gemini</a>
+          <a href="https://chatgpt.com/" target="_blank" rel="noopener" class="btn btn-outline">💬 Abrir ChatGPT</a>
+        </div>
+
+        <div class="ia-step-banner" style="border-left-color:#16a34a; background:#f0fdf4; color:#14532d;">
+          <strong>Paso 2:</strong> Pega aquí el bloque JSON que te ha devuelto la IA e impórtalo directamente al editor.
+        </div>
+        <textarea id="iaJsonInput" rows="5" placeholder='Pega aquí la respuesta JSON de Gemini/ChatGPT, por ejemplo: [{"texto":"...","opciones":{"A":"...","B":"...","C":"...","D":"..."},"correcta":"B","criterio":"..."}]'></textarea>
+        <button type="button" class="btn btn-green" style="padding:12px; font-size:0.95rem;" onclick="importarPreguntasDesdeJSON()">
+          📥 Importar Preguntas desde JSON al Editor
+        </button>
       </div>
     </div>
-    <div style="margin-bottom:14px;">
-      <label class="lbl">Texto de apoyo o apuntes (opcional)</label>
-      <textarea id="iaContexto" rows="3" placeholder="Pega aquí un resumen del tema si quieres que las preguntas salgan exactamente de tus apuntes..."></textarea>
-    </div>
-    <button id="btnEjecutarIA" onclick="generarPreguntasConIA()" class="btn btn-purple" style="width:100%; padding:11px;">
-      🤖 Generar y Asignar Criterios LOMLOE Oficiales
-    </button>
   </div>
 </div>
 
@@ -4589,9 +4882,6 @@
   // INICIALIZACIÓN DE VISTA (DOCENTE VS ALUMNO)
   // =========================================================
   window.addEventListener("DOMContentLoaded", async () => {
-    const savedKey = localStorage.getItem("gemini_api_key_hispanidad");
-    if (savedKey) document.getElementById("iaApiKey").value = savedKey;
-
     if (paramTareaId) {
       await activarModoAlumnoTarea(paramTareaId);
       return;
@@ -4940,94 +5230,528 @@
   }
 
   // =========================================================
-  // GENERADOR DE PREGUNTAS CON IA (GEMINI CON FALLBACK)
+  // GENERADOR DE PREGUNTAS CON IA (PLANTILLA RÁPIDA + PUENTE IA)
   // =========================================================
-  function abrirModalIA() { document.getElementById("modalIA").style.display = "flex"; }
-  function cerrarModalIA() { document.getElementById("modalIA").style.display = "none"; }
+  let iaModalCriteriosSel = [];
+  let iaApuntesExtraidos = [];
+  let iaPromptEditadoManual = false;
 
-  async function llamarGeminiConFallback(apiKey, promptText) {
-    const modelos = ["gemini-2.5-flash", "gemini-2.0-flash"];
-    let lastErr = null;
-    for (const mod of modelos) {
-      try {
-        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${mod}:generateContent?key=${encodeURIComponent(apiKey)}`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ contents: [{ parts: [{ text: promptText }] }] })
-        });
-        const data = await resp.json();
-        if (data && data.error) {
-          lastErr = new Error(data.error.message || `Error en modelo ${mod}`);
-          continue;
+  function escapeHtmlIA(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function obtenerCriteriosMateriaEditor() {
+    const matKey = document.getElementById("editQuizMateria")?.value || Object.keys(CATALOGO_MATERIAS)[0];
+    return (CATALOGO_MATERIAS[matKey] && CATALOGO_MATERIAS[matKey].criterios) || [];
+  }
+
+  function deducirCriteriosPorTemaLOMLOE(textoTema, listaCrit, maxCriterios = 3) {
+    if (!Array.isArray(listaCrit) || listaCrit.length === 0) return [];
+    const norm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    const stop = new Set(["para", "como", "sobre", "entre", "desde", "hasta", "mediante", "traves", "forma", "manera", "diferentes", "distintos", "propios", "propias", "sencillos", "sencillas", "basicos", "basicas", "tema", "unidad", "test", "cuestionario", "plickers", "quiz"]);
+    const palabrasTema = norm(textoTema).split(/[^a-z0-9]+/).filter(w => w.length >= 4 && !stop.has(w));
+    const apuntesTxt = iaApuntesExtraidos.map(a => a.texto.slice(0, 2500)).join(" ");
+    const palabrasApuntes = norm(apuntesTxt).split(/[^a-z0-9]+/).filter(w => w.length >= 4 && !stop.has(w));
+    const tokens = [...new Set([...palabrasTema, ...palabrasApuntes.slice(0, 60)])];
+
+    const puntuados = listaCrit.map((c, idx) => {
+      const desc = norm(c.label + " " + c.id);
+      let score = 0;
+      tokens.forEach(tok => {
+        if (desc.includes(tok)) {
+          score += palabrasTema.includes(tok) ? 3 : 1;
         }
-        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-        if (rawText) return rawText;
-      } catch (e) {
-        lastErr = e;
+      });
+      return { id: c.id, score, idx };
+    });
+
+    puntuados.sort((a, b) => (b.score - a.score) || (a.idx - b.idx));
+    const mejores = puntuados.filter(x => x.score > 0).slice(0, maxCriterios).map(x => x.id);
+    if (mejores.length > 0) return mejores;
+
+    const fallback = [];
+    const paso = Math.max(1, Math.floor(listaCrit.length / maxCriterios));
+    for (let i = 0; i < listaCrit.length && fallback.length < maxCriterios; i += paso) {
+      fallback.push(listaCrit[i].id);
+    }
+    return fallback;
+  }
+
+  function nombreTrimestreLegibleIA(val) {
+    if (val === "1" || val === "1T") return "1ª Evaluación";
+    if (val === "2" || val === "2T") return "2ª Evaluación";
+    if (val === "3" || val === "3T") return "3ª Evaluación";
+    return val || "Evaluación";
+  }
+
+  function abrirModalIA() {
+    const matKey = document.getElementById("editQuizMateria")?.value || Object.keys(CATALOGO_MATERIAS)[0];
+    const matObj = CATALOGO_MATERIAS[matKey];
+    const grupoVal = document.getElementById("editQuizGrupo")?.value || "";
+    const trimVal = document.getElementById("editQuizTrimestre")?.value || "1";
+    const crits = obtenerCriteriosMateriaEditor();
+
+    const ctxEl = document.getElementById("iaContextoReadonly");
+    if (ctxEl) {
+      ctxEl.value = `${matObj ? matObj.nombre : matKey} · ${grupoVal} · ${nombreTrimestreLegibleIA(trimVal)}`;
+    }
+
+    const selCrit = document.getElementById("iaSelectAddCriterio");
+    if (selCrit) {
+      selCrit.innerHTML = crits.map(c => {
+        const corto = c.label.length > 68 ? c.label.slice(0, 68) + "…" : c.label;
+        return `<option value="${c.id}">${c.id} · ${escapeHtmlIA(corto)}</option>`;
+      }).join("");
+    }
+
+    iaModalCriteriosSel = iaModalCriteriosSel.filter(id => crits.some(c => c.id === id));
+
+    const tituloActual = (document.getElementById("editQuizTitulo")?.value || "").trim();
+    const tituloInput = document.getElementById("iaTestTitulo");
+    if (tituloInput && tituloActual && !tituloInput.value.trim()) {
+      tituloInput.value = tituloActual;
+    }
+
+    iaPromptEditadoManual = false;
+    cambiarTabIA("rapida");
+    renderizarChipsCriteriosModalIA();
+    actualizarPreviewPromptIA(true);
+
+    const previewEl = document.getElementById("iaPromptPreview");
+    if (previewEl && !previewEl.dataset.boundManual) {
+      previewEl.addEventListener("input", () => { iaPromptEditadoManual = true; });
+      previewEl.dataset.boundManual = "1";
+    }
+
+    document.getElementById("modalIA").classList.add("open");
+  }
+
+  function cerrarModalIA() {
+    document.getElementById("modalIA").classList.remove("open");
+  }
+
+  function cambiarTabIA(tab) {
+    const tab1 = document.getElementById("btnIaTab1");
+    const tab2 = document.getElementById("btnIaTab2");
+    const paneRapida = document.getElementById("iaPaneRapida");
+    const panePuente = document.getElementById("iaPanePuente");
+
+    if (tab1) tab1.classList.toggle("active", tab === "rapida");
+    if (tab2) tab2.classList.toggle("active", tab === "puente");
+    if (paneRapida) paneRapida.style.display = tab === "rapida" ? "flex" : "none";
+    if (panePuente) panePuente.style.display = tab === "puente" ? "flex" : "none";
+
+    if (tab === "puente") actualizarPreviewPromptIA(false);
+  }
+
+  function fijarNumPreguntasIA(n) {
+    const inp = document.getElementById("iaNumPreguntasTest");
+    if (inp) {
+      inp.value = n;
+      alCambiarDatosModalIA();
+    }
+  }
+
+  function limpiarCriteriosModalIA() {
+    iaModalCriteriosSel = [];
+    renderizarChipsCriteriosModalIA();
+    actualizarPreviewPromptIA(false);
+  }
+
+  function agregarCriterioModalIA() {
+    const sel = document.getElementById("iaSelectAddCriterio");
+    if (!sel || !sel.value) return;
+    if (!iaModalCriteriosSel.includes(sel.value)) {
+      iaModalCriteriosSel.push(sel.value);
+      renderizarChipsCriteriosModalIA();
+      actualizarPreviewPromptIA(false);
+    }
+  }
+
+  function quitarCriterioModalIA(cId) {
+    iaModalCriteriosSel = iaModalCriteriosSel.filter(id => id !== cId);
+    renderizarChipsCriteriosModalIA();
+    actualizarPreviewPromptIA(false);
+  }
+
+  function alCambiarDatosModalIA() {
+    if (iaModalCriteriosSel.length === 0) renderizarChipsCriteriosModalIA();
+    actualizarPreviewPromptIA(false);
+  }
+
+  function renderizarChipsCriteriosModalIA() {
+    const wrap = document.getElementById("iaCriteriosChips");
+    if (!wrap) return;
+    const crits = obtenerCriteriosMateriaEditor();
+
+    if (iaModalCriteriosSel.length === 0) {
+      const temaTxt = (document.getElementById("iaTestTitulo")?.value || "") + " " + (document.getElementById("iaTestSaberes")?.value || "");
+      const sugeridos = deducirCriteriosPorTemaLOMLOE(temaTxt, crits, 3);
+      const previewSug = sugeridos.length > 0 ? ` (Preselección sugerida: <strong>${sugeridos.join(", ")}</strong>)` : "";
+      wrap.innerHTML = `<span class="ia-auto-badge">🪄 Modo Automático activo: al no marcar criterios manuales, se adaptarán automáticamente al tema y apuntes${previewSug}.</span>`;
+      return;
+    }
+
+    wrap.innerHTML = iaModalCriteriosSel.map(cId => {
+      const obj = crits.find(x => x.id === cId);
+      const shortDesc = obj ? obj.label.substring(0, 52) + "..." : "";
+      return `<span class="ia-crit-chip" title="${obj ? escapeHtmlIA(obj.label) : cId}">
+        <span>${cId}</span>
+        <span style="font-weight:400; opacity:0.85;">${escapeHtmlIA(shortDesc)}</span>
+        <button type="button" onclick="quitarCriterioModalIA('${cId}')" title="Quitar criterio">×</button>
+      </span>`;
+    }).join("");
+  }
+
+  function ejecutarGeneracionRapida() {
+    const matKey = document.getElementById("editQuizMateria")?.value || Object.keys(CATALOGO_MATERIAS)[0];
+    const matObj = CATALOGO_MATERIAS[matKey];
+    const crits = obtenerCriteriosMateriaEditor();
+    const tituloIn = (document.getElementById("iaTestTitulo")?.value || "").trim();
+    const saberesIn = (document.getElementById("iaTestSaberes")?.value || "").trim();
+    const tema = saberesIn || tituloIn || (matObj ? matObj.nombre : "la unidad");
+    const tituloFinal = tituloIn || (saberesIn ? saberesIn.slice(0, 55) : (matObj ? `Quiz · ${matObj.nombre}` : "Cuestionario LOMLOE"));
+
+    const num = Math.max(1, Math.min(100, parseInt(document.getElementById("iaNumPreguntasTest")?.value, 10) || 10));
+    const dif = document.getElementById("iaNivelDificultad")?.value || "medio ESO";
+    const modo = document.getElementById("iaModoInsercion")?.value || "replace";
+
+    const criteriosUsados = iaModalCriteriosSel.length > 0
+      ? [...iaModalCriteriosSel]
+      : deducirCriteriosPorTemaLOMLOE(`${tituloFinal} ${saberesIn}`, crits, 3);
+
+    const focoCorto = tema.split(/[.,;\n]/)[0].trim().slice(0, 75);
+    const etiquetaDif = dif.startsWith("básico") ? "Concepto clave" : (dif.startsWith("avanzado") ? "Análisis aplicado" : "Aplicación ESO");
+
+    const nuevas = [];
+    for (let i = 0; i < num; i++) {
+      const critId = criteriosUsados.length > 0 ? criteriosUsados[i % criteriosUsados.length] : (crits[0]?.id || "GEN.1.1");
+      const critObj = crits.find(c => c.id === critId);
+      const critDesc = critObj ? critObj.label : critId;
+      const variante = i % 5;
+
+      let enunciado = "";
+      let opciones = ["", "", "", ""];
+      let correcta = 0;
+
+      if (variante === 0) {
+        enunciado = `[${etiquetaDif} · P${i + 1}] En relación con "${focoCorto}", ¿cuál de las siguientes afirmaciones define con mayor precisión el principio fundamental estudiado?`;
+        opciones = [
+          `Definición técnica correcta y completa aplicada a ${focoCorto}`,
+          `Definición incompleta que confunde las variables principales`,
+          `Afirmación incorrecta que contradice el fundamento estudiado`,
+          `Ejemplo aislado que no explica el fenómeno general`
+        ];
+        correcta = 0;
+      } else if (variante === 1) {
+        enunciado = `[${etiquetaDif} · P${i + 1}] Ante una situación práctica sobre "${focoCorto}" (${critId}), ¿qué procedimiento es el más adecuado?`;
+        opciones = [
+          `Aplicar una solución directa sin comprobar las condiciones iniciales`,
+          `Analizar los datos de partida y aplicar el criterio técnico correcto`,
+          `Omitir la verificación de coherencia en el resultado final`,
+          `Emplear un procedimiento incompatible con las normas de la materia`
+        ];
+        correcta = 1;
+      } else if (variante === 2) {
+        enunciado = `[${etiquetaDif} · P${i + 1}] ¿Qué consecuencia directa se observa cuando se modifica el factor principal en "${focoCorto}"?`;
+        opciones = [
+          `No se produce ningún cambio apreciable en el sistema`,
+          `El comportamiento se invierte sin relación con las condiciones`,
+          `Se altera de forma coherente con la regla o propiedad estudiada`,
+          `Se anulan por completo las características previas`
+        ];
+        correcta = 2;
+      } else if (variante === 3) {
+        enunciado = `[${etiquetaDif} · P${i + 1}] Identifica el error más habitual al resolver cuestiones vinculadas a "${critDesc.slice(0, 72)}..."`;
+        opciones = [
+          `Comprobar paso a paso la validez del resultado obtenido`,
+          `Relacionar adecuadamente causa, magnitud y efecto`,
+          `Interpretar con rigor los datos del enunciado`,
+          `Confundir las unidades, fases o elementos clave del proceso`
+        ];
+        correcta = 3;
+      } else {
+        enunciado = `[${etiquetaDif} · P${i + 1}] ¿Qué conclusión sintetiza mejor lo trabajado sobre "${focoCorto}" para alcanzar el criterio ${critId}?`;
+        opciones = [
+          `La integración de fundamentos teóricos y práctica permite resolver problemas reales`,
+          `Los conceptos estudiados carecen de aplicación en contextos reales`,
+          `Cualquier alternativa es válida sin necesidad de justificación`,
+          `Basta con memorizar datos aislados sin comprender su relación`
+        ];
+        correcta = 0;
+      }
+
+      nuevas.push({
+        texto: enunciado,
+        criterioId: critId,
+        opciones,
+        correcta
+      });
+    }
+
+    const estaVacio = preguntasEditor.length === 1 && !preguntasEditor[0].texto.trim();
+    if (modo === "replace" || estaVacio) {
+      preguntasEditor = nuevas;
+    } else {
+      preguntasEditor = preguntasEditor.concat(nuevas);
+    }
+
+    const tituloEl = document.getElementById("editQuizTitulo");
+    if (tituloEl && (!tituloEl.value.trim() || tituloIn)) {
+      tituloEl.value = tituloFinal;
+    }
+
+    renderizarPreguntasEditor();
+    cerrarModalIA();
+  }
+
+  async function procesarArchivosApuntesIA(event) {
+    const files = Array.from(event.target.files || []);
+    if (!files.length) return;
+
+    for (const file of files) {
+      try {
+        const ext = file.name.split(".").pop().toLowerCase();
+        let textoExtraido = "";
+
+        if (ext === "txt" || ext === "md") {
+          textoExtraido = await file.text();
+        } else if (ext === "pdf") {
+          if (window.pdfjsLib) {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+            const arrayBuf = await file.arrayBuffer();
+            const pdf = await pdfjsLib.getDocument({ data: arrayBuf }).promise;
+            const paginas = [];
+            for (let i = 1; i <= pdf.numPages; i++) {
+              const page = await pdf.getPage(i);
+              const content = await page.getTextContent();
+              paginas.push(content.items.map(it => it.str).join(" "));
+            }
+            textoExtraido = paginas.join("\n");
+          } else {
+            throw new Error("Librería PDF no disponible sin conexión");
+          }
+        } else if (ext === "docx") {
+          if (window.mammoth) {
+            const arrayBuf = await file.arrayBuffer();
+            const res = await mammoth.extractRawText({ arrayBuffer: arrayBuf });
+            textoExtraido = res.value || "";
+          } else {
+            throw new Error("Librería DOCX no disponible sin conexión");
+          }
+        }
+
+        textoExtraido = textoExtraido.replace(/\s+/g, " ").trim();
+        if (textoExtraido) {
+          iaApuntesExtraidos = iaApuntesExtraidos.filter(a => a.nombre !== file.name);
+          iaApuntesExtraidos.push({
+            nombre: file.name,
+            texto: textoExtraido.slice(0, 14000)
+          });
+        }
+      } catch (err) {
+        alert(`⚠️ No se pudo leer el archivo "${file.name}": ${err.message}`);
       }
     }
-    throw lastErr || new Error("No se obtuvo respuesta de la IA.");
+
+    event.target.value = "";
+    renderizarBadgesArchivosIA();
+    actualizarPreviewPromptIA(false);
   }
 
-  async function generarPreguntasConIA() {
-    const apiKey = document.getElementById("iaApiKey").value.trim();
-    const tema = document.getElementById("iaTema").value.trim();
-    const num = parseInt(document.getElementById("iaNumPreguntas").value, 10);
-    const contexto = document.getElementById("iaContexto").value.trim();
-    const matKey = document.getElementById("editQuizMateria").value;
+  function renderizarBadgesArchivosIA() {
+    const wrap = document.getElementById("iaArchivosBadges");
+    if (!wrap) return;
+    wrap.innerHTML = iaApuntesExtraidos.map((a, idx) =>
+      `<span class="ia-file-badge">📄 ${escapeHtmlIA(a.nombre)} (${Math.round(a.texto.length / 100) / 10}k car.) <button type="button" onclick="eliminarApunteIA(${idx})" style="background:none;border:none;color:#065f46;font-weight:900;cursor:pointer;">×</button></span>`
+    ).join("");
+  }
+
+  function eliminarApunteIA(idx) {
+    iaApuntesExtraidos.splice(idx, 1);
+    renderizarBadgesArchivosIA();
+    actualizarPreviewPromptIA(false);
+  }
+
+  function construirPromptPuenteIA() {
+    const matKey = document.getElementById("editQuizMateria")?.value || Object.keys(CATALOGO_MATERIAS)[0];
     const matObj = CATALOGO_MATERIAS[matKey];
+    const crits = obtenerCriteriosMateriaEditor();
+    const trimVal = document.getElementById("editQuizTrimestre")?.value || "1";
+    const materiaLabel = matObj ? matObj.nombre : matKey;
+    const tituloTest = (document.getElementById("iaTestTitulo")?.value || "").trim() || (document.getElementById("editQuizTitulo")?.value || "").trim() || "Cuestionario LOMLOE";
+    const saberes = (document.getElementById("iaTestSaberes")?.value || "").trim();
+    const num = Math.max(1, Math.min(100, parseInt(document.getElementById("iaNumPreguntasTest")?.value, 10) || 10));
+    const dif = document.getElementById("iaNivelDificultad")?.value || "medio ESO (aplicación y razonamiento)";
 
-    if (!apiKey) { alert("⚠️ Introduce tu clave API de Google Gemini."); return; }
-    if (!tema) { alert("⚠️ Indica el tema o contenidos a evaluar."); return; }
+    const modoAutoCriterios = iaModalCriteriosSel.length === 0;
+    const criteriosObjetivo = modoAutoCriterios
+      ? crits
+      : iaModalCriteriosSel.map(cId => crits.find(c => c.id === cId) || { id: cId, label: cId });
 
-    localStorage.setItem("gemini_api_key_hispanidad", apiKey);
-    const btn = document.getElementById("btnEjecutarIA");
-    btn.disabled = true;
-    btn.innerText = "⏳ Generando preguntas LOMLOE...";
+    const criteriosDetalle = criteriosObjetivo.map(c => `- ${c.id}: ${c.label}`).join("\n");
+    const ejemploCrit = (iaModalCriteriosSel[0] || crits[0]?.id || "GEN.1.1");
 
-    const listaCriteriosTexto = matObj.criterios.map(c => `${c.id}: ${c.label}`).join("\n");
-    const prompt = `Eres un docente especialista en currículo LOMLOE de Andalucía (Orden 30/05/2023).
-Genera exactamente ${num} preguntas tipo test de 4 opciones (1 correcta) para la materia "${matObj.nombre}" sobre el tema: "${tema}".
-${contexto ? "Basándote en estos apuntes:\n" + contexto : ""}
-Asigna a cada pregunta el "criterioId" más adecuado de esta lista oficial:
-${listaCriteriosTexto}
+    const instruccionCriterios = modoAutoCriterios
+      ? `SELECCIÓN AUTOMÁTICA DE CRITERIOS LOMLOE (El docente no ha fijado criterios manuales):
+Analiza el título, el tema/saberes básicos y los apuntes aportados, y SELECCIONA TÚ MISMO entre 2 y 4 criterios oficiales de la siguiente lista completa de la materia que mejor encajen con los contenidos evaluados (usa EXCLUSIVAMENTE sus códigos exactos):
+${criteriosDetalle}`
+      : `CRITERIOS LOMLOE OFICIALES A EVALUAR (usa EXCLUSIVAMENTE estos códigos exactos):
+${criteriosDetalle}`;
 
-Responde ÚNICAMENTE con un JSON válido (sin markdown ni texto extra) con esta estructura:
+    let bloqueMateriales = "";
+    if (iaApuntesExtraidos.length > 0) {
+      bloqueMateriales += "\nMATERIALES Y APUNTES DEL DOCENTE (basa las preguntas rigurosamente en este contenido):\n";
+      iaApuntesExtraidos.forEach(a => {
+        bloqueMateriales += `--- INICIO APUNTES: ${a.nombre} ---\n${a.texto}\n--- FIN APUNTES ---\n`;
+      });
+    }
+    const enlacesRaw = (document.getElementById("iaEnlacesWeb")?.value || "").trim();
+    if (enlacesRaw) {
+      bloqueMateriales += `\nENLACES WEB DE REFERENCIA DEL DOCENTE:\n${enlacesRaw}\n`;
+    }
+
+    return `Actúa como docente experto de Educación Secundaria (LOMLOE Andalucía, Orden de 30 de mayo de 2023) en el Colegio "La Hispanidad", materia "${materiaLabel}" (${nombreTrimestreLegibleIA(trimVal)}).
+
+Diseña un cuestionario interactivo titulado "${tituloTest}" sobre:
+"${saberes || "Contenidos vinculados al título del cuestionario y materiales adjuntos."}"
+${bloqueMateriales}
+${instruccionCriterios}
+
+REQUISITOS OBLIGATORIOS DE LAS PREGUNTAS (Total: exactamente ${num} preguntas tipo test):
+- Todas las preguntas deben ser EXCLUSIVAMENTE tipo test de 4 opciones (A, B, C, D) con una única respuesta correcta.
+- Nivel de dificultad: ${dif}.
+- Enunciados claros, directos y legibles para proyectar en pantalla digital en el aula (sin texto superfluo), y opciones A, B, C, D concisas y equilibradas.
+- Distribuye de forma aleatoria y equilibrada la posición de la respuesta correcta entre las letras A, B, C y D a lo largo del cuestionario (evita repetir siempre la misma letra, como la A).
+- Reparte equilibradamente las ${num} preguntas entre los criterios elegidos y agrúpalas ordenadamente por criterio.
+
+DEVUELVE ÚNICAMENTE UN ARRAY JSON VÁLIDO (sin texto antes ni después) con esta estructura exacta:
 [
   {
-    "texto": "Enunciado claro de la pregunta",
-    "criterioId": "ID_DEL_CRITERIO",
-    "opciones": ["Opción A", "Opción B", "Opción C", "Opción D"],
-    "correcta": 0
+    "texto": "Enunciado claro y preciso de la pregunta para proyectar",
+    "opciones": {
+      "A": "Primera opción",
+      "B": "Segunda opción",
+      "C": "Tercera opción",
+      "D": "Cuarta opción"
+    },
+    "correcta": "A",
+    "criterio": "${ejemploCrit}"
   }
 ]`;
+  }
+
+  function actualizarPreviewPromptIA(forzar = false) {
+    const el = document.getElementById("iaPromptPreview");
+    if (!el) return;
+    if (forzar || !iaPromptEditadoManual) {
+      el.value = construirPromptPuenteIA();
+      if (forzar) iaPromptEditadoManual = false;
+    }
+  }
+
+  function copiarPromptPuenteIA() {
+    actualizarPreviewPromptIA(false);
+    const txt = document.getElementById("iaPromptPreview").value;
+    navigator.clipboard.writeText(txt).then(() => {
+      alert("📋 ¡Orden maestra copiada al portapapeles!\n\nPégala ahora en Gemini o ChatGPT, copia el bloque JSON que te devuelva y pégalo en el Paso 2.");
+    }).catch(() => {
+      const el = document.getElementById("iaPromptPreview");
+      el.select();
+      document.execCommand("copy");
+      alert("📋 Orden maestra copiada.");
+    });
+  }
+
+  function importarPreguntasDesdeJSON() {
+    let raw = (document.getElementById("iaJsonInput")?.value || "").trim();
+    if (!raw) return alert("⚠️ Pega primero la respuesta JSON generada por Gemini o ChatGPT.");
+
+    raw = raw.replace(/^```(?:json)?/i, "").replace(/```$/i, "").trim();
+    const firstBracket = raw.indexOf("[");
+    const firstBrace = raw.indexOf("{");
+    if (firstBracket !== -1 && (firstBrace === -1 || firstBracket < firstBrace)) {
+      const lastBracket = raw.lastIndexOf("]");
+      if (lastBracket !== -1) raw = raw.slice(firstBracket, lastBracket + 1);
+    } else if (firstBrace !== -1) {
+      const lastBrace = raw.lastIndexOf("}");
+      if (lastBrace !== -1) raw = raw.slice(firstBrace, lastBrace + 1);
+    }
 
     try {
-      const rawText = await llamarGeminiConFallback(apiKey, prompt);
-      const jsonMatch = rawText.match(/\[[\s\S]*\]/);
-      if (!jsonMatch) throw new Error("La IA no devolvió un array JSON válido.");
-      const generadas = JSON.parse(jsonMatch[0]);
-
-      generadas.forEach(g => {
-        const existeCrit = matObj.criterios.some(c => c.id === g.criterioId);
-        preguntasEditor.push({
-          texto: g.texto || "",
-          criterioId: existeCrit ? g.criterioId : matObj.criterios[0].id,
-          opciones: Array.isArray(g.opciones) && g.opciones.length === 4 ? g.opciones : ["Opción A", "Opción B", "Opción C", "Opción D"],
-          correcta: typeof g.correcta === "number" ? g.correcta : 0
-        });
-      });
-
-      if (!document.getElementById("editQuizTitulo").value.trim()) {
-        document.getElementById("editQuizTitulo").value = tema;
+      let parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed) && Array.isArray(parsed.preguntas)) {
+        parsed = parsed.preguntas;
       }
+      if (!Array.isArray(parsed) || parsed.length === 0) {
+        throw new Error("El JSON no contiene una lista válida de preguntas.");
+      }
+
+      const crits = obtenerCriteriosMateriaEditor();
+      const defaultCrit = iaModalCriteriosSel[0] || (crits[0]?.id || "GEN.1.1");
+      const letraMap = { A: 0, B: 1, C: 2, D: 3 };
+
+      const importadas = parsed.map(item => {
+        let opcionesArr = ["", "", "", ""];
+        if (Array.isArray(item.opciones)) {
+          opcionesArr = [0, 1, 2, 3].map(i => String(item.opciones[i] || "").trim());
+        } else if (item.opciones && typeof item.opciones === "object") {
+          opcionesArr = [
+            String(item.opciones.A || item.opciones.a || "").trim(),
+            String(item.opciones.B || item.opciones.b || "").trim(),
+            String(item.opciones.C || item.opciones.c || "").trim(),
+            String(item.opciones.D || item.opciones.d || "").trim()
+          ];
+        }
+
+        let corrIdx = 0;
+        if (typeof item.correcta === "number") {
+          corrIdx = Math.max(0, Math.min(3, item.correcta));
+        } else if (typeof item.correcta === "string") {
+          const upper = item.correcta.trim().toUpperCase();
+          if (upper in letraMap) corrIdx = letraMap[upper];
+          else if (!isNaN(Number(upper))) corrIdx = Math.max(0, Math.min(3, Number(upper)));
+        }
+
+        const critRaw = String(item.criterioId || item.criterio || "").trim();
+        const critValido = crits.some(c => c.id === critRaw) ? critRaw : defaultCrit;
+
+        return {
+          texto: String(item.texto || item.pregunta || "").trim(),
+          criterioId: critValido,
+          opciones: opcionesArr,
+          correcta: corrIdx
+        };
+      }).filter(q => q.texto && q.opciones.filter(o => o).length >= 2);
+
+      if (!importadas.length) {
+        throw new Error("No se encontraron preguntas válidas con enunciado y opciones.");
+      }
+
+      const modo = document.getElementById("iaModoInsercion")?.value || "replace";
+      const estaVacio = preguntasEditor.length === 1 && !preguntasEditor[0].texto.trim();
+      if (modo === "replace" || estaVacio) {
+        preguntasEditor = importadas;
+      } else {
+        preguntasEditor = preguntasEditor.concat(importadas);
+      }
+
+      const tituloIn = (document.getElementById("iaTestTitulo")?.value || "").trim();
+      const tituloEl = document.getElementById("editQuizTitulo");
+      if (tituloEl && (!tituloEl.value.trim() || tituloIn)) {
+        tituloEl.value = tituloIn || tituloEl.value;
+      }
+
+      document.getElementById("iaJsonInput").value = "";
       renderizarPreguntasEditor();
       cerrarModalIA();
+      alert(`✅ ¡${importadas.length} preguntas importadas correctamente con sus criterios LOMLOE!`);
     } catch (err) {
-      alert("❌ Error generando con IA: " + err.message);
-    } finally {
-      btn.disabled = false;
-      btn.innerText = "🤖 Generar y Asignar Criterios LOMLOE Oficiales";
+      alert("❌ Error al leer el JSON de la IA:\n" + err.message + "\n\nAsegúrate de copiar únicamente el bloque [...] generado por Gemini o ChatGPT.");
     }
   }
 
