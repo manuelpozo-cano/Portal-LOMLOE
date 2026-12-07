@@ -885,7 +885,7 @@
     return listaCrits.some(c => c.id === criterioId);
   }
 
-  // Regla obligatoria: prevención de duplicados al registrar nota con origen + candado de escritura/borrado
+  // Regla obligatoria: prevención de duplicados al registrar nota con origen + candado de escritura/borrado autoritativo en Firebase
   function registrarNotaConOrigen(asigId, trimestre, alumno, criterioId, origen, valor, sincronizarNube = true) {
     // Cuando sincronizarNube === true (acción directa del usuario), exigir que la asignatura y criterio pertenezcan al docente activo
     if (sincronizarNube) {
@@ -925,19 +925,25 @@
 
     guardarCuadernoLocal();
 
-    // Sincronización con Firebase solo si el docente está autorizado
+    // Sincronización autoritativa con Firebase (sin merge en criterios para que los borrados sean definitivos)
     if (db && sincronizarNube) {
       try {
         const docId = `${asigId}__${trimestre}__${alumno.replace(/[^a-zA-Z0-9]/g, "_")}`;
-        db.collection("cuaderno_seguimiento").doc(docId).set({
-          asigId,
-          trimestre,
-          alumno,
-          docenteEmail: emailDocenteActivo,
-          docenteId: docenteActivo ? docenteActivo.id : "",
-          criterios: cuadernoNotasLocal[asigId][trimestre][alumno],
-          updatedAt: new Date().toISOString()
-        }, { merge: true }).catch(() => {});
+        const criteriosAlumno = cuadernoNotasLocal[asigId][trimestre][alumno] || {};
+        const tieneNotas = Object.values(criteriosAlumno).some(arr => Array.isArray(arr) && arr.length > 0);
+        if (tieneNotas) {
+          db.collection("cuaderno_seguimiento").doc(docId).set({
+            asigId,
+            trimestre,
+            alumno,
+            docenteEmail: emailDocenteActivo,
+            docenteId: docenteActivo ? docenteActivo.id : "",
+            criterios: criteriosAlumno,
+            updatedAt: new Date().toISOString()
+          }).catch(() => {});
+        } else {
+          db.collection("cuaderno_seguimiento").doc(docId).delete().catch(() => {});
+        }
       } catch (e) {}
     }
     return true;
@@ -993,7 +999,7 @@
     return destinos;
   }
 
-  // Consolida TODAS las notas de TODOS los profesores desde Evaluador Directo, SdAs y Cuaderno
+  // Consolida TODAS las notas de TODOS los profesores desde Evaluador Directo, SdAs y Cuaderno (Firebase-First real)
   async function sincronizarNubeHaciaLocal() {
     if (!db) return;
     try {
@@ -1014,7 +1020,7 @@
         }
       }
 
-      // 1. Volcar pruebas del Evaluador Directo de todos los docentes
+      // 1. Volcar pruebas del Evaluador Directo de todos los docentes (Firebase reemplaza caché local)
       snapED.forEach(doc => {
         const data = doc.data();
         if (data && data.estadoPruebas) {
@@ -1023,19 +1029,34 @@
         }
       });
 
-      // 2. Volcar Situaciones de Aprendizaje de todos los docentes (soporta data.sdas y data.estadoSdAs)
+      // 2. Volcar Situaciones de Aprendizaje de todos los docentes (Firebase reemplaza caché local y filtra eliminadasIds)
       snapSdA.forEach(doc => {
         const data = doc.data();
         if (!data) return;
+        const docId = data.docenteId || doc.id;
+        const eliminadasSet = new Set(Array.isArray(data.eliminadasIds) ? data.eliminadasIds.map(String) : []);
         const payloadSdAs = data.sdas || data.estadoSdAs || (Array.isArray(data) ? data : null);
-        if (payloadSdAs) {
-          const docId = data.docenteId || doc.id;
-          localStorage.setItem(`sda_lomloe_v1_${docId}`, JSON.stringify(payloadSdAs));
+
+        if (payloadSdAs && typeof payloadSdAs === "object" && !Array.isArray(payloadSdAs)) {
+          const limpio = {};
+          Object.entries(payloadSdAs).forEach(([aId, lista]) => {
+            if (Array.isArray(lista)) {
+              limpio[aId] = lista.filter(s => s && !eliminadasSet.has(String(s.id)));
+            }
+          });
+          localStorage.setItem(`sda_lomloe_v1_${docId}`, JSON.stringify(limpio));
+          if (docId === "manuel_pozo") {
+            localStorage.setItem("sda_lomloe_v1_mpozo", JSON.stringify(limpio));
+          }
+        } else if (Array.isArray(payloadSdAs)) {
+          const limpioArr = payloadSdAs.filter(s => s && !eliminadasSet.has(String(s.id)));
+          localStorage.setItem(`sda_lomloe_v1_${docId}`, JSON.stringify(limpioArr));
         }
       });
 
-      // 3. Volcar notas manuales del Cuaderno de Seguimiento evitando duplicados por origen
-      cargarCuadernoLocal();
+      // 3. FIREBASE-FIRST REAL para el Cuaderno de Seguimiento:
+      // Reconstruir cuadernoNotasLocal desde cero a partir de Firestore para que las notas borradas en la nube no sobrevivan en local
+      cuadernoNotasLocal = {};
       snapCuaderno.forEach(doc => {
         const d = doc.data();
         if (!d || !d.asigId || !d.trimestre || !d.alumno || !d.criterios) return;
@@ -1048,6 +1069,7 @@
           });
         });
       });
+      guardarCuadernoLocal();
 
       // 4. Volcar listas personalizadas de agrupamientos (optativas / apoyo)
       snapListas.forEach(doc => {

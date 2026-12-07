@@ -6697,62 +6697,220 @@ function fusionarMapasSdA(destino, origen, docenteIdFallback) {
     return huboCambios;
   }
 
+  function obtenerIdsAliasDocente(docId) {
+    const ids = new Set([docId]);
+    if (profActivo) {
+      if (profActivo.email) {
+        ids.add(profActivo.email.split("@")[0].replace(/[^a-z0-9_]/gi, "_"));
+      }
+      if (profActivo.googleEmail) {
+        ids.add(profActivo.googleEmail.split("@")[0].replace(/[^a-z0-9_]/gi, "_"));
+      }
+      if (docId === "manuel_pozo" || docId === "mpozo" ||
+          (profActivo.email && profActivo.email.includes("pozo")) ||
+          (profActivo.googleEmail && profActivo.googleEmail.includes("pozo"))) {
+        ids.add("mpozo");
+        ids.add("manuel_pozo");
+      }
+    }
+    return ids;
+  }
+
+  function obtenerRegistroSdAsEliminadas(docId) {
+    try {
+      const raw = localStorage.getItem(`sda_eliminadas_ids_${docId}`);
+      const arr = raw ? JSON.parse(raw) : [];
+      return new Set(Array.isArray(arr) ? arr.map(String) : []);
+    } catch (e) {
+      return new Set();
+    }
+  }
+
+  function guardarRegistroSdAsEliminadas(docId, setIds) {
+    try {
+      const lista = Array.from(setIds).map(String).slice(-200);
+      localStorage.setItem(`sda_eliminadas_ids_${docId}`, JSON.stringify(lista));
+    } catch (e) {}
+  }
+
+  function purgarSdADeHistorialYLocal(docId, sdaId) {
+    if (!docId || !sdaId) return;
+    const idStr = String(sdaId);
+    const idsDoc = obtenerIdsAliasDocente(docId);
+
+    idsDoc.forEach(candId => {
+      // 1. Limpiar claves principales de localStorage
+      [`sda_lomloe_v1_${candId}`, `sdas_docente_${candId}`, `sda_docente_${candId}`].forEach(k => {
+        try {
+          const raw = localStorage.getItem(k);
+          if (!raw) return;
+          const obj = JSON.parse(raw);
+          if (obj && typeof obj === "object") {
+            Object.keys(obj).forEach(aId => {
+              if (Array.isArray(obj[aId])) {
+                obj[aId] = obj[aId].filter(s => s && String(s.id) !== idStr);
+              }
+            });
+            localStorage.setItem(k, JSON.stringify(obj));
+          }
+        } catch (e) {}
+      });
+
+      // 2. Purgar también de los snapshots de historial para evitar resurrecciones
+      const histKey = `sda_backup_historial_${candId}`;
+      try {
+        const rawHist = localStorage.getItem(histKey);
+        if (!rawHist) return;
+        const hist = JSON.parse(rawHist);
+        if (Array.isArray(hist)) {
+          const histLimpio = hist.map(item => {
+            if (!item || !item.dataStr) return item;
+            try {
+              const parsed = JSON.parse(item.dataStr);
+              if (parsed && typeof parsed === "object") {
+                Object.keys(parsed).forEach(aId => {
+                  if (Array.isArray(parsed[aId])) {
+                    parsed[aId] = parsed[aId].filter(s => s && String(s.id) !== idStr);
+                  }
+                });
+                return Object.assign({}, item, { dataStr: JSON.stringify(parsed) });
+              }
+            } catch (err) {}
+            return item;
+          });
+          localStorage.setItem(histKey, JSON.stringify(histLimpio));
+        }
+      } catch (e) {}
+    });
+  }
+
+  function limpiarNotasSdAEnCuadernoLocal(tituloSdA, asigIdObjetivo = null) {
+    if (!tituloSdA) return 0;
+    const origenObjetivo = `SdA: ${tituloSdA}`.trim();
+    const tituloBase = String(tituloSdA).trim();
+    let entradasBorradas = 0;
+
+    try {
+      const raw = localStorage.getItem("cuaderno_seguimiento_lomloe_v1");
+      if (!raw) return 0;
+      const cuaderno = JSON.parse(raw);
+      if (!cuaderno || typeof cuaderno !== "object") return 0;
+
+      Object.entries(cuaderno).forEach(([asigId, trimObj]) => {
+        if (asigIdObjetivo && asigId !== asigIdObjetivo) return;
+        if (!trimObj || typeof trimObj !== "object") return;
+        Object.values(trimObj).forEach(alumObj => {
+          if (!alumObj || typeof alumObj !== "object") return;
+          Object.values(alumObj).forEach(critObj => {
+            if (!critObj || typeof critObj !== "object") return;
+            Object.keys(critObj).forEach(critId => {
+              const lista = critObj[critId];
+              if (!Array.isArray(lista)) return;
+              const antes = lista.length;
+              critObj[critId] = lista.filter(item => {
+                const org = (item && item.origen ? String(item.origen) : "").trim();
+                return org !== origenObjetivo && org !== tituloBase && !org.startsWith(`${tituloBase} (`);
+              });
+              entradasBorradas += (antes - critObj[critId].length);
+            });
+          });
+        });
+      });
+
+      if (entradasBorradas > 0) {
+        localStorage.setItem("cuaderno_seguimiento_lomloe_v1", JSON.stringify(cuaderno));
+      }
+    } catch (e) {
+      console.warn("Error limpiando notas volcadas de SdA en cuaderno local:", e);
+    }
+    return entradasBorradas;
+  }
+
+  async function limpiarNotasSdAEnFirebaseCuaderno(tituloSdA, asigIdObjetivo = null) {
+    limpiarNotasSdAEnCuadernoLocal(tituloSdA, asigIdObjetivo);
+    if (!db || !tituloSdA) return;
+    const origenObjetivo = `SdA: ${tituloSdA}`.trim();
+    const tituloBase = String(tituloSdA).trim();
+
+    try {
+      const queryRef = asigIdObjetivo
+        ? db.collection("cuaderno_seguimiento").where("asigId", "==", asigIdObjetivo)
+        : db.collection("cuaderno_seguimiento");
+      const snap = await queryRef.get();
+      const promesas = [];
+
+      snap.forEach(doc => {
+        const d = doc.data();
+        if (!d || !d.criterios || typeof d.criterios !== "object") return;
+        let modificado = false;
+        const nuevosCriterios = {};
+
+        Object.entries(d.criterios).forEach(([critId, lista]) => {
+          if (!Array.isArray(lista)) {
+            nuevosCriterios[critId] = lista;
+            return;
+          }
+          const filtrada = lista.filter(item => {
+            const org = (item && item.origen ? String(item.origen) : "").trim();
+            return org !== origenObjetivo && org !== tituloBase && !org.startsWith(`${tituloBase} (`);
+          });
+          if (filtrada.length !== lista.length) modificado = true;
+          nuevosCriterios[critId] = filtrada;
+        });
+
+        if (modificado) {
+          promesas.push(
+            db.collection("cuaderno_seguimiento").doc(doc.id).set({
+              criterios: nuevosCriterios,
+              updatedAt: new Date().toISOString()
+            }, { merge: true }).catch(() => {})
+          );
+        }
+      });
+
+      if (promesas.length > 0) {
+        await Promise.all(promesas);
+      }
+    } catch (e) {
+      console.warn("Error limpiando notas volcadas de SdA en Firebase:", e);
+    }
+  }
+
   function cargarEstadoLocal() {
     if (!profActivo) return;
     const docId = profActivo.id;
     const key = `sda_lomloe_v1_${docId}`;
     const keyEq = `sda_equipos_v1_${docId}`;
-    const fusionado = {};
-    let rescatoLegacy = false;
 
-    // 1. Clave principal actual del docente
+    // Sincronizar memoria de eliminadas persistente
+    const eliminadasPersistentes = obtenerRegistroSdAsEliminadas(docId);
+    eliminadasPersistentes.forEach(id => window._sdasEliminadasIds.add(id));
+
+    const fusionado = {};
+
+    // Firebase-First: localStorage actúa estrictamente como caché secundaria de lectura rápida/offline
+    // Solo leemos la clave principal del docente activo sin resucitar snapshots ni backups antiguos
     try {
       const raw = localStorage.getItem(key);
       if (raw) {
         const parsed = JSON.parse(raw);
         fusionarMapasSdA(fusionado, parsed, docId);
+      } else if (docId === "manuel_pozo") {
+        const rawAlias = localStorage.getItem("sda_lomloe_v1_mpozo");
+        if (rawAlias) {
+          fusionarMapasSdA(fusionado, JSON.parse(rawAlias), docId);
+        }
       }
     } catch (e) {}
 
-    // 2. Rescate de claves heredadas (sda_lomloe_v1, sdas_docente_*, sda_lomloe_v1_*)
-    try {
-      const clavesLegacy = ["sda_lomloe_v1", `sdas_docente_${docId}`, `sda_docente_${docId}`];
-      for (let i = 0; i < localStorage.length; i++) {
-        const k = localStorage.key(i);
-        if (!k) continue;
-        if (k === key) continue;
-        if (
-          clavesLegacy.includes(k) ||
-          k.startsWith("sdas_docente_") ||
-          k.startsWith("sda_lomloe_v1_")
-        ) {
-          const rawLeg = localStorage.getItem(k);
-          if (!rawLeg) continue;
-          const parsedLeg = JSON.parse(rawLeg);
-          if (!parsedLeg || typeof parsedLeg !== "object") continue;
-          // Filtrar para incorporar solo SdAs que pertenezcan al docente activo o no tengan dueño asignado
-          const filtrado = {};
-          Object.entries(parsedLeg).forEach(([asigId, lista]) => {
-            if (!Array.isArray(lista)) return;
-            const idsAlias = docId === "manuel_pozo" ? ["manuel_pozo", "mpozo"] : [docId];
-            const propias = lista.filter(s => s && (!s.docenteId || idsAlias.includes(s.docenteId)));
-            if (propias.length > 0) filtrado[asigId] = propias;
-          });
-          if (fusionarMapasSdA(fusionado, filtrado, docId)) {
-            rescatoLegacy = true;
-          }
-        }
+    // Filtrar cualquier SdA marcada como eliminada
+    Object.keys(fusionado).forEach(asigId => {
+      if (Array.isArray(fusionado[asigId])) {
+        fusionado[asigId] = fusionado[asigId].filter(s => s && !window._sdasEliminadasIds.has(String(s.id)));
       }
-    } catch (e) {
-      console.warn("Rescate local legacy SdAs:", e);
-    }
+    });
 
     estadoSdAs = fusionado;
-    if (rescatoLegacy && Object.keys(estadoSdAs).length > 0) {
-      try {
-        localStorage.setItem(key, JSON.stringify(estadoSdAs));
-      } catch (e) {}
-    }
 
     try {
       const rawEq = localStorage.getItem(keyEq);
@@ -6786,7 +6944,7 @@ function fusionarMapasSdA(destino, origen, docenteIdFallback) {
     }
   }
 
-    async function volcarSdAsASeguimiento() {
+  async function volcarSdAsASeguimiento() {
     if (!profActivo) return;
     let totalSdAs = 0;
     let totalNotas = 0;
@@ -6806,31 +6964,25 @@ function fusionarMapasSdA(destino, origen, docenteIdFallback) {
         });
       });
     }
-    guardarTodo();
-    if (db) {
-      try {
-        await db.collection("sdas_docentes").doc(profActivo.id).set({
-          docenteId: profActivo.id,
-          docente: profActivo.nombre,
-          updatedAt: new Date().toISOString(),
-          sdas: estadoSdAs,
-          equipos: equiposPorAsig
-        }, { merge: true });
-      } catch (e) {
-        console.warn("Error volcando SdAs a Firebase:", e);
-      }
-    }
+    await guardarTodo();
     alert(`✅ Sincronización completada.\n\n• SdAs procesadas: ${totalSdAs}\n• Notas por criterio volcadas: ${totalNotas}\n\nYa puedes abrir 📊 Seguimiento para ver todas tus calificaciones.`);
   }
 
-  function guardarTodo(sdaIdModificada = null) {
+  async function guardarTodo(sdaIdModificada = null, opciones = {}) {
     if (!profActivo) return;
     const ahoraIso = new Date().toISOString();
+    const docIdObjetivo = profActivo.id;
     const idObjetivo = sdaIdModificada || (typeof sdaActivaId !== "undefined" ? sdaActivaId : null);
+    const esBorradoExplicito = Boolean(opciones && opciones.esBorrado);
+
+    // Sincronizar set de eliminadas con localStorage
+    const eliminadasPersistentes = obtenerRegistroSdAsEliminadas(docIdObjetivo);
+    eliminadasPersistentes.forEach(id => window._sdasEliminadasIds.add(id));
 
     for (const asigId in estadoSdAs) {
-      (estadoSdAs[asigId] || []).forEach(s => {
-        if (!s.docenteId || (profActivo.id === "manuel_pozo" && s.docenteId === "mpozo")) s.docenteId = profActivo.id;
+      estadoSdAs[asigId] = (estadoSdAs[asigId] || []).filter(s => s && !window._sdasEliminadasIds.has(String(s.id)));
+      estadoSdAs[asigId].forEach(s => {
+        if (!s.docenteId || (docIdObjetivo === "manuel_pozo" && s.docenteId === "mpozo")) s.docenteId = docIdObjetivo;
         if (!s.visibilidad) s.visibilidad = "privada";
         if (!s.asigId) s.asigId = asigId;
         s.origenCuaderno = `SdA: ${s.titulo}`;
@@ -6842,78 +6994,73 @@ function fusionarMapasSdA(destino, origen, docenteIdFallback) {
             }
           });
         }
-        // Solo actualiza updatedAt en la SdA editada o si carecía de marca temporal
         if (!s.updatedAt || (idObjetivo && String(s.id) === String(idObjetivo))) {
           s.updatedAt = ahoraIso;
         }
       });
     }
-    const key = `sda_lomloe_v1_${profActivo.id}`;
-    const keyEq = `sda_equipos_v1_${profActivo.id}`;
+
+    const key = `sda_lomloe_v1_${docIdObjetivo}`;
+    const keyEq = `sda_equipos_v1_${docIdObjetivo}`;
     localStorage.setItem(key, JSON.stringify(estadoSdAs));
-    if (profActivo.id === "manuel_pozo") {
+    if (docIdObjetivo === "manuel_pozo") {
       localStorage.setItem("sda_lomloe_v1_mpozo", JSON.stringify(estadoSdAs));
     }
     localStorage.setItem(keyEq, JSON.stringify(equiposPorAsig));
-    guardarBackupHistorialSdA(profActivo.id, estadoSdAs, "guardado_local");
+    if (!esBorradoExplicito) {
+      guardarBackupHistorialSdA(docIdObjetivo, estadoSdAs, "guardado_local");
+    }
 
     if (db) {
-      const docIdObjetivo = profActivo.id;
       const refDoc = db.collection("sdas_docentes").doc(docIdObjetivo);
-      (async () => {
-        try {
-          const snap = await refDoc.get();
-          let mapaFinal = JSON.parse(JSON.stringify(estadoSdAs));
-          if (snap.exists && snap.data() && snap.data().sdas) {
-            const remoto = JSON.parse(JSON.stringify(snap.data().sdas));
-            if (window._sdasEliminadasIds && window._sdasEliminadasIds.size > 0) {
-              Object.keys(remoto).forEach(aId => {
-                if (Array.isArray(remoto[aId])) {
-                  remoto[aId] = remoto[aId].filter(s => !window._sdasEliminadasIds.has(String(s.id)));
-                }
-              });
-            }
-            fusionarMapasSdA(remoto, mapaFinal, docIdObjetivo);
-            mapaFinal = remoto;
-            estadoSdAs = remoto;
-            localStorage.setItem(key, JSON.stringify(estadoSdAs));
-          }
-          await refDoc.set({
+      try {
+        const mapaLimpio = JSON.parse(JSON.stringify(estadoSdAs));
+        const eliminadasArray = Array.from(window._sdasEliminadasIds);
+
+        // Escritura autoritativa en Firestore (sobrescribe el mapa sdas completo sin merge destructivo de claves borradas)
+        await refDoc.set({
+          docenteId: docIdObjetivo,
+          docente: profActivo.nombre,
+          updatedAt: ahoraIso,
+          sdas: mapaLimpio,
+          equipos: equiposPorAsig,
+          eliminadasIds: eliminadasArray
+        });
+
+        // Si el docente tiene documento legado (ej. mpozo), actualizarlo también para evitar inconsistencias
+        if (docIdObjetivo === "manuel_pozo") {
+          await db.collection("sdas_docentes").doc("mpozo").set({
             docenteId: docIdObjetivo,
             docente: profActivo.nombre,
             updatedAt: ahoraIso,
-            sdas: mapaFinal,
-            equipos: equiposPorAsig
-          }, { merge: true });
-          guardarBackupHistorialSdA(docIdObjetivo, estadoSdAs, "sync_nube_ok");
-        } catch (err) {
-          console.warn("Sync Firebase SdAs:", err);
+            sdas: mapaLimpio,
+            equipos: equiposPorAsig,
+            eliminadasIds: eliminadasArray
+          }).catch(() => {});
         }
-      })();
+
+        if (!esBorradoExplicito) {
+          guardarBackupHistorialSdA(docIdObjetivo, estadoSdAs, "sync_nube_ok");
+        }
+      } catch (err) {
+        console.warn("Sync Firebase SdAs:", err);
+      }
     }
   }
 
   async function ejecutarRescateCompletoSdAs(mostrarInforme = false) {
     if (!profActivo) return 0;
     const docIdObjetivo = profActivo.id;
-    const idsCandidatos = new Set([docIdObjetivo]);
-    if (profActivo.email) {
-      idsCandidatos.add(profActivo.email.split("@")[0].replace(/[^a-z0-9_]/gi, "_"));
-    }
-    if (profActivo.googleEmail) {
-      idsCandidatos.add(profActivo.googleEmail.split("@")[0].replace(/[^a-z0-9_]/gi, "_"));
-    }
-    if (docIdObjetivo === "manuel_pozo" || docIdObjetivo === "mpozo" ||
-        (profActivo.email && profActivo.email.includes("pozo")) ||
-        (profActivo.googleEmail && profActivo.googleEmail.includes("pozo"))) {
-      idsCandidatos.add("mpozo");
-      idsCandidatos.add("manuel_pozo");
-    }
+    const idsCandidatos = obtenerIdsAliasDocente(docIdObjetivo);
+
+    // Respetar siempre las SdAs que el docente eliminó explícitamente
+    const eliminadasPersistentes = obtenerRegistroSdAsEliminadas(docIdObjetivo);
+    eliminadasPersistentes.forEach(id => window._sdasEliminadasIds.add(id));
 
     const resumenFuentes = [];
     let recuperadasTotal = 0;
 
-    // A. Escanear TODO localStorage (claves actuales, legacy y copias de historial sda_backup_historial_*)
+    // A. Escanear localStorage (solo bajo demanda manual)
     try {
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
@@ -6931,7 +7078,11 @@ function fusionarMapasSdA(destino, origen, docenteIdFallback) {
               let cnt = 0;
               Object.entries(parsedSnap || {}).forEach(([asigId, lista]) => {
                 if (!Array.isArray(lista)) return;
-                const propias = lista.filter(s => s && (!s.docenteId || idsCandidatos.has(s.docenteId) || s.docenteId === docIdObjetivo));
+                const propias = lista.filter(s =>
+                  s &&
+                  !window._sdasEliminadasIds.has(String(s.id)) &&
+                  (!s.docenteId || idsCandidatos.has(s.docenteId) || s.docenteId === docIdObjetivo)
+                );
                 if (propias.length > 0) {
                   filtrado[asigId] = propias;
                   cnt += propias.length;
@@ -6955,7 +7106,11 @@ function fusionarMapasSdA(destino, origen, docenteIdFallback) {
             let cnt = 0;
             Object.entries(parsed).forEach(([asigId, lista]) => {
               if (!Array.isArray(lista)) return;
-              const propias = lista.filter(s => s && (!s.docenteId || idsCandidatos.has(s.docenteId) || s.docenteId === docIdObjetivo));
+              const propias = lista.filter(s =>
+                s &&
+                !window._sdasEliminadasIds.has(String(s.id)) &&
+                (!s.docenteId || idsCandidatos.has(s.docenteId) || s.docenteId === docIdObjetivo)
+              );
               if (propias.length > 0) {
                 filtrado[asigId] = propias;
                 cnt += propias.length;
@@ -6988,7 +7143,7 @@ function fusionarMapasSdA(destino, origen, docenteIdFallback) {
           Object.entries(data.sdas).forEach(([asigId, lista]) => {
             if (!Array.isArray(lista)) return;
             const propias = lista.filter(s => {
-              if (!s) return false;
+              if (!s || window._sdasEliminadasIds.has(String(s.id))) return false;
               if (esCandidatoDirecto) return true;
               return s.docenteId && idsCandidatos.has(s.docenteId);
             });
@@ -7014,7 +7169,6 @@ function fusionarMapasSdA(destino, origen, docenteIdFallback) {
           snapTodos.forEach(d => procesarDocFirebase(d));
         }
 
-        // Rescatar también rúbricas privadas asociadas a cualquiera de los IDs candidatos
         for (const candId of idsCandidatos) {
           const snapRub = await db.collection("rubricas_sda").where("docenteId", "==", candId).get().catch(() => null);
           if (snapRub && !snapRub.empty) {
@@ -7039,7 +7193,7 @@ function fusionarMapasSdA(destino, origen, docenteIdFallback) {
     const totalActual = Object.values(estadoSdAs || {}).reduce((acc, arr) => acc + (Array.isArray(arr) ? arr.length : 0), 0);
     if (totalActual > 0) {
       localStorage.setItem(`sda_lomloe_v1_${docIdObjetivo}`, JSON.stringify(estadoSdAs));
-      guardarTodo();
+      await guardarTodo();
       if (typeof renderizarListaSdAs === "function") {
         actualizarSelectorAlumnadoGestor();
         renderizarListaSdAs();
@@ -7053,9 +7207,7 @@ function fusionarMapasSdA(destino, origen, docenteIdFallback) {
       alert(
         totalActual > 0
           ? `✅ Tienes ${totalActual} SdA(s) cargadas en tu perfil (${docIdObjetivo}).${detalle}`
-          : `⚠️ 0 SdA(s) encontradas.${detalle}
-
-Si tienes un archivo JSON exportado o copia de seguridad, puedes importarlo o revisar la consola de Firebase (colección sdas_docentes).`
+          : `⚠️ 0 SdA(s) encontradas.${detalle}\n\nSi tienes un archivo JSON exportado o copia de seguridad, puedes importarlo o revisar la consola de Firebase (colección sdas_docentes).`
       );
     }
     return totalActual;
@@ -7068,61 +7220,75 @@ Si tienes un archivo JSON exportado o copia de seguridad, puedes importarlo o re
       const doc = await db.collection("sdas_docentes").doc(docIdObjetivo).get();
       if (doc.exists && profActivo.id === docIdObjetivo) {
         const data = doc.data() || {};
-        const tieneLocal = Object.values(estadoSdAs || {}).some(arr => Array.isArray(arr) && arr.length > 0);
-        const tieneRemoto = data.sdas && Object.values(data.sdas).some(arr => Array.isArray(arr) && arr.length > 0);
 
-        if (tieneRemoto) {
-          // Fusión no destructiva: mezcla las SdAs remotas con las locales sin perder ninguna
-          const huboRescateLocal = fusionarMapasSdA(estadoSdAs, data.sdas, docIdObjetivo);
-          localStorage.setItem(`sda_lomloe_v1_${profActivo.id}`, JSON.stringify(estadoSdAs));
-          // Si existían SdAs locales que aún no estaban en Firestore, las subimos
-          const totalRemoto = Object.values(data.sdas).reduce((acc, arr) => acc + (Array.isArray(arr) ? arr.length : 0), 0);
-          const totalFinal = Object.values(estadoSdAs).reduce((acc, arr) => acc + (Array.isArray(arr) ? arr.length : 0), 0);
-          if (huboRescateLocal || totalFinal > totalRemoto) {
-            db.collection("sdas_docentes").doc(docIdObjetivo).set({
+        // Incorporar lista remota de SdAs eliminadas si existe en Firestore
+        if (Array.isArray(data.eliminadasIds)) {
+          data.eliminadasIds.forEach(id => window._sdasEliminadasIds.add(String(id)));
+          guardarRegistroSdAsEliminadas(docIdObjetivo, window._sdasEliminadasIds);
+        }
+
+        // FIREBASE-FIRST REAL: si el documento remoto contiene el mapa sdas, la nube reemplaza al localStorage
+        if (data.sdas && typeof data.sdas === "object") {
+          const estadoNube = {};
+          Object.entries(data.sdas).forEach(([asigId, lista]) => {
+            if (!Array.isArray(lista)) return;
+            estadoNube[asigId] = lista
+              .filter(s => s && !window._sdasEliminadasIds.has(String(s.id)))
+              .map(s => Object.assign({}, s, {
+                docenteId: docIdObjetivo,
+                asigId: s.asigId || asigId
+              }));
+          });
+
+          estadoSdAs = estadoNube;
+          localStorage.setItem(`sda_lomloe_v1_${docIdObjetivo}`, JSON.stringify(estadoSdAs));
+          if (docIdObjetivo === "manuel_pozo") {
+            localStorage.setItem("sda_lomloe_v1_mpozo", JSON.stringify(estadoSdAs));
+          }
+        } else {
+          // El documento existe en Firestore pero aún no tiene campo sdas: si hay datos locales limpios, subirlos
+          const tieneLocal = Object.values(estadoSdAs || {}).some(arr => Array.isArray(arr) && arr.length > 0);
+          if (tieneLocal) {
+            await db.collection("sdas_docentes").doc(docIdObjetivo).set({
               docenteId: docIdObjetivo,
               docente: profActivo.nombre,
               updatedAt: new Date().toISOString(),
-              sdas: estadoSdAs
-            }, { merge: true }).catch(err => console.warn("Sync fusión SdAs:", err));
+              sdas: estadoSdAs,
+              equipos: equiposPorAsig,
+              eliminadasIds: Array.from(window._sdasEliminadasIds)
+            }).catch(err => console.warn("Respaldo inicial SdAs a Firebase:", err));
           }
-        } else if (tieneLocal) {
-          // Firestore está vacío pero hay SdAs locales rescatadas: respaldar hacia la nube sin sobrescribir local
-          db.collection("sdas_docentes").doc(docIdObjetivo).set({
-            docenteId: docIdObjetivo,
-            docente: profActivo.nombre,
-            updatedAt: new Date().toISOString(),
-            sdas: estadoSdAs,
-            equipos: equiposPorAsig
-          }, { merge: true }).catch(err => console.warn("Respaldo inicial SdAs a Firebase:", err));
         }
 
         window._sdaFirebaseInicializado = true;
         guardarBackupHistorialSdA(docIdObjetivo, estadoSdAs, "sync_inicial_nube");
         if (data.equipos && Object.keys(data.equipos).length > 0) {
           equiposPorAsig = Object.assign({}, equiposPorAsig, data.equipos);
-          localStorage.setItem(`sda_equipos_v1_${profActivo.id}`, JSON.stringify(equiposPorAsig));
+          localStorage.setItem(`sda_equipos_v1_${docIdObjetivo}`, JSON.stringify(equiposPorAsig));
         }
       } else if (profActivo.id === docIdObjetivo) {
         // Documento aún no existe en Firestore: si hay datos locales, sincronizarlos
         const tieneLocal = Object.values(estadoSdAs || {}).some(arr => Array.isArray(arr) && arr.length > 0);
         if (tieneLocal) {
-          db.collection("sdas_docentes").doc(docIdObjetivo).set({
+          await db.collection("sdas_docentes").doc(docIdObjetivo).set({
             docenteId: docIdObjetivo,
             docente: profActivo.nombre,
             updatedAt: new Date().toISOString(),
             sdas: estadoSdAs,
-            equipos: equiposPorAsig
-          }, { merge: true }).catch(err => console.warn("Creación doc SdAs en Firebase:", err));
+            equipos: equiposPorAsig,
+            eliminadasIds: Array.from(window._sdasEliminadasIds)
+          }).catch(err => console.warn("Creación doc SdAs en Firebase:", err));
         }
       }
+
       const docListas = await db.collection("listas_agrupamientos").doc(docIdObjetivo).get();
       if (docListas.exists && docListas.data().listas && profActivo.id === docIdObjetivo) {
         Object.assign(listasPersonalizadas, docListas.data().listas);
         for (const asigId in listasPersonalizadas) {
-          localStorage.setItem(`lista_custom_${profActivo.id}_${asigId}`, JSON.stringify(listasPersonalizadas[asigId]));
+          localStorage.setItem(`lista_custom_${docIdObjetivo}_${asigId}`, JSON.stringify(listasPersonalizadas[asigId]));
         }
       }
+
       // Consulta estrictamente aislada por docenteId en la colección rubricas_sda
       const snapRubricas = await db.collection("rubricas_sda")
         .where("docenteId", "==", docIdObjetivo)
@@ -7146,7 +7312,11 @@ Si tienes un archivo JSON exportado o copia de seguridad, puedes importarlo o re
           localStorage.setItem(`rubricas_sda_privadas_${docIdObjetivo}`, JSON.stringify(rubricasPrivadasDocente));
         }
       }
-      await ejecutarRescateCompletoSdAs(false);
+
+      // NOTA: Se ha desactivado la ejecución automática de ejecutarRescateCompletoSdAs() al iniciar
+      // para garantizar que las SdAs eliminadas nunca resuciten desde backups locales.
+      // El rescate sigue disponible de forma manual mediante el botón "Rescatar SdAs".
+
       const snapDocentes = await db.collection("docentes_custom").get().catch(() => null);
       if (snapDocentes) {
         let huboNuevos = false;
@@ -7377,14 +7547,41 @@ Si tienes un archivo JSON exportado o copia de seguridad, puedes importarlo o re
     }
   }
 
-  function eliminarSdA(asigId, sdaId) {
+  async function eliminarSdA(asigId, sdaId) {
     const sda = getSdAObj(asigId, sdaId);
     if (!sda) return;
-    if (!confirm(`¿Seguro que deseas eliminar la SdA "${sda.titulo}" y todas sus calificaciones?`)) return;
-    if (sdaId) window._sdasEliminadasIds.add(String(sdaId));
-    estadoSdAs[asigId] = (estadoSdAs[asigId] || []).filter(s => s.id !== sdaId);
-    guardarTodo();
+    const tituloSdA = sda.titulo || "SdA";
+    if (!confirm(`¿Seguro que deseas eliminar definitivamente la SdA "${tituloSdA}" y todas sus calificaciones?`)) return;
+
+    const borrarNotasVolcadas = confirm(
+      `¿Quieres eliminar también las notas de "${tituloSdA}" que ya se hubieran volcado en 📊 Seguimiento?\n\n• Aceptar: Borra la SdA y limpia sus notas en Seguimiento.\n• Cancelar: Borra solo la SdA.`
+    );
+
+    const idStr = String(sdaId);
+    window._sdasEliminadasIds.add(idStr);
+    if (profActivo && profActivo.id) {
+      const setPersistente = obtenerRegistroSdAsEliminadas(profActivo.id);
+      setPersistente.add(idStr);
+      guardarRegistroSdAsEliminadas(profActivo.id, setPersistente);
+      purgarSdADeHistorialYLocal(profActivo.id, idStr);
+    }
+
+    estadoSdAs[asigId] = (estadoSdAs[asigId] || []).filter(s => String(s.id) !== idStr);
     renderizarListaSdAs();
+
+    await guardarTodo(null, { esBorrado: true });
+
+    if (borrarNotasVolcadas) {
+      await limpiarNotasSdAEnFirebaseCuaderno(tituloSdA, asigId);
+    }
+
+    if (typeof mostrarToastSdA === "function") {
+      mostrarToastSdA(
+        borrarNotasVolcadas
+          ? `🗑️ SdA "${tituloSdA}" y sus notas en Seguimiento eliminadas.`
+          : `🗑️ SdA "${tituloSdA}" eliminada definitivamente.`
+      );
+    }
   }
 
   // =========================================================

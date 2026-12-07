@@ -1137,11 +1137,11 @@
         </div>
 
         <div class="ia-step-banner">
-          <strong>Paso 1:</strong> Copia la orden maestra (ya incluye los criterios oficiales LOMLOE y tus apuntes) y pégala en <strong>Gemini</strong> o <strong>ChatGPT</strong>.
+          <strong>Paso 1 · Puente hacia la IA:</strong> Pulsa en <strong>"Copiar orden maestra para IA"</strong> y pégala en <strong>Gemini</strong> o <strong>ChatGPT</strong>. Si has marcado criterios arriba se usarán esos; si no has marcado ninguno, la IA seleccionará automáticamente los criterios oficiales más adecuados al tema y tus apuntes.
         </div>
-        <textarea id="iaPromptPreview" rows="6" style="font-family:monospace; font-size:0.78rem; background:#f8fafc;"></textarea>
+        <textarea id="iaPromptPreview" style="display:none;" aria-hidden="true"></textarea>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="btn btn-primary" style="flex:1;" onclick="copiarPromptPuenteIA()">📋 Copiar Orden Maestra para IA</button>
+          <button type="button" class="btn btn-primary" style="flex:1;" onclick="copiarPromptPuenteIA()">📋 Copiar orden maestra para IA</button>
           <a href="https://gemini.google.com/app" target="_blank" rel="noopener" class="btn btn-outline">✨ Abrir Gemini</a>
           <a href="https://chatgpt.com/" target="_blank" rel="noopener" class="btn btn-outline">💬 Abrir ChatGPT</a>
         </div>
@@ -4947,38 +4947,28 @@
     const areasDocente = (perfilDocente && Array.isArray(perfilDocente.areasBase)) ? perfilDocente.areasBase : [];
     const esPT = Boolean(perfilDocente && perfilDocente.rolPT);
 
-    const keys = Object.keys(CATALOGO_MATERIAS);
-    keys.sort((a, b) => {
-      const aMatch = (!esPT && materiaPerteneceADocente(a, areasDocente)) ? 0 : 1;
-      const bMatch = (!esPT && materiaPerteneceADocente(b, areasDocente)) ? 0 : 1;
-      if (aMatch !== bMatch) return aMatch - bMatch;
-      return CATALOGO_MATERIAS[a].nombre.localeCompare(CATALOGO_MATERIAS[b].nombre, "es");
-    });
+    const keys = Object.keys(CATALOGO_MATERIAS).sort((a, b) =>
+      CATALOGO_MATERIAS[a].nombre.localeCompare(CATALOGO_MATERIAS[b].nombre, "es")
+    );
 
-    const propias = (!esPT && areasDocente.length) ? keys.filter(k => materiaPerteneceADocente(k, areasDocente)) : [];
-    const resto = (!esPT && areasDocente.length) ? keys.filter(k => !materiaPerteneceADocente(k, areasDocente)) : keys;
-
-    if (propias.length) {
-      const grpPropias = document.createElement("optgroup");
-      grpPropias.label = "⭐ Mis Materias Asignadas (Departamento)";
-      propias.forEach(k => {
-        const opt = document.createElement("option");
-        opt.value = k;
-        opt.textContent = `${CATALOGO_MATERIAS[k].nombre} (${CATALOGO_MATERIAS[k].criterios.length} crit.)`;
-        grpPropias.appendChild(opt);
-      });
-      sel.appendChild(grpPropias);
+    // Filtrar estrictamente a las materias asignadas al docente (PT ve todas por apoyo transversal)
+    let filtradas = keys;
+    if (!esPT && areasDocente.length > 0) {
+      const propias = keys.filter(k => materiaPerteneceADocente(k, areasDocente));
+      if (propias.length > 0) filtradas = propias;
     }
 
-    const grpTodas = document.createElement("optgroup");
-    grpTodas.label = propias.length ? "📚 Resto de Materias del Centro (LOMLOE)" : "📚 Catálogo Oficial LOMLOE (Orden 30/05/2023)";
-    resto.forEach(k => {
+    const grp = document.createElement("optgroup");
+    grp.label = esPT
+      ? "🤝 Materias de Apoyo / PT (Catálogo LOMLOE)"
+      : "⭐ Mis Materias Asignadas (Departamento)";
+    filtradas.forEach(k => {
       const opt = document.createElement("option");
       opt.value = k;
       opt.textContent = `${CATALOGO_MATERIAS[k].nombre} (${CATALOGO_MATERIAS[k].criterios.length} crit.)`;
-      grpTodas.appendChild(opt);
+      grp.appendChild(opt);
     });
-    sel.appendChild(grpTodas);
+    sel.appendChild(grp);
   }
 
   function mostrarTab(tabId) {
