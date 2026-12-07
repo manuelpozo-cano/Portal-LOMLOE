@@ -6058,7 +6058,23 @@
           } else {
             const tPrev = previa.updatedAt || "";
             const tNew = pCopia.updatedAt || "";
-            // Fusionar notas sin perder calificaciones de ningún alumno
+            // Fusionar notas respetando borrados explícitos de celdas (tombstones)
+            const borradosPrev = (previa.notasEliminadas && typeof previa.notasEliminadas === "object") ? previa.notasEliminadas : {};
+            const borradosNew = (pCopia.notasEliminadas && typeof pCopia.notasEliminadas === "object") ? pCopia.notasEliminadas : {};
+            const borradosCombinados = {};
+            const alumnosBorrados = new Set([...Object.keys(borradosPrev), ...Object.keys(borradosNew)]);
+            alumnosBorrados.forEach(alum => {
+              borradosCombinados[alum] = {};
+              const mPrev = borradosPrev[alum] || {};
+              const mNew = borradosNew[alum] || {};
+              const cIds = new Set([...Object.keys(mPrev), ...Object.keys(mNew)]);
+              cIds.forEach(cId => {
+                const tsP = mPrev[cId] || "";
+                const tsN = mNew[cId] || "";
+                borradosCombinados[alum][cId] = tsN >= tsP ? tsN : tsP;
+              });
+            });
+
             const notasFusionadas = Object.assign({}, previa.notas || {});
             Object.entries(pCopia.notas || {}).forEach(([alum, critMap]) => {
               if (!notasFusionadas[alum]) notasFusionadas[alum] = {};
@@ -6070,6 +6086,23 @@
                 });
               }
             });
+
+            // Aplicar borrados explícitos para impedir que Firestore resucite celdas vaciadas
+            Object.entries(borradosCombinados).forEach(([alum, cMap]) => {
+              if (!notasFusionadas[alum]) return;
+              Object.entries(cMap).forEach(([cId, tsDel]) => {
+                if (tsDel) {
+                  delete notasFusionadas[alum][cId];
+                }
+              });
+              if (Object.keys(notasFusionadas[alum]).length === 0) {
+                delete notasFusionadas[alum];
+              }
+            });
+            if (Object.keys(borradosCombinados).length > 0) {
+              previa.notasEliminadas = borradosCombinados;
+              pCopia.notasEliminadas = borradosCombinados;
+            }
             if (tNew && (!tPrev || tNew >= tPrev)) {
               pCopia.notas = notasFusionadas;
               porId.set(idStr, Object.assign({}, previa, pCopia));
@@ -7325,12 +7358,26 @@ Devuelve ÚNICAMENTE un JSON válido con esta estructura:
     if (!pActiva) return;
     if (!pActiva.notas[alum]) pActiva.notas[alum] = {};
 
+    if (!pActiva.notasEliminadas || typeof pActiva.notasEliminadas !== "object") {
+      pActiva.notasEliminadas = {};
+    }
     const num = parseFloat(val);
     if (val === "" || isNaN(num)) {
       delete pActiva.notas[alum][critId];
+      if (Object.keys(pActiva.notas[alum]).length === 0) {
+        delete pActiva.notas[alum];
+      }
+      if (!pActiva.notasEliminadas[alum]) pActiva.notasEliminadas[alum] = {};
+      pActiva.notasEliminadas[alum][critId] = new Date().toISOString();
     } else {
       const notaAjustada = esCommitFinal ? Math.min(10, Math.max(0, num)) : num;
       pActiva.notas[alum][critId] = notaAjustada;
+      if (pActiva.notasEliminadas[alum] && pActiva.notasEliminadas[alum][critId]) {
+        delete pActiva.notasEliminadas[alum][critId];
+        if (Object.keys(pActiva.notasEliminadas[alum]).length === 0) {
+          delete pActiva.notasEliminadas[alum];
+        }
+      }
       if (esCommitFinal && inputEl && notaAjustada !== num) {
         inputEl.value = notaAjustada;
       }

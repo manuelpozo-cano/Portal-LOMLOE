@@ -885,7 +885,7 @@
     return listaCrits.some(c => c.id === criterioId);
   }
 
-  // Regla obligatoria: prevención de duplicados al registrar nota con origen + candado de escritura/borrado autoritativo en Firebase
+  // Regla obligatoria: prevención de duplicados al registrar nota con origen + candado de escritura/borrado
   function registrarNotaConOrigen(asigId, trimestre, alumno, criterioId, origen, valor, sincronizarNube = true) {
     // Cuando sincronizarNube === true (acción directa del usuario), exigir que la asignatura y criterio pertenezcan al docente activo
     if (sincronizarNube) {
@@ -925,25 +925,19 @@
 
     guardarCuadernoLocal();
 
-    // Sincronización autoritativa con Firebase (sin merge en criterios para que los borrados sean definitivos)
+    // Sincronización con Firebase solo si el docente está autorizado
     if (db && sincronizarNube) {
       try {
         const docId = `${asigId}__${trimestre}__${alumno.replace(/[^a-zA-Z0-9]/g, "_")}`;
-        const criteriosAlumno = cuadernoNotasLocal[asigId][trimestre][alumno] || {};
-        const tieneNotas = Object.values(criteriosAlumno).some(arr => Array.isArray(arr) && arr.length > 0);
-        if (tieneNotas) {
-          db.collection("cuaderno_seguimiento").doc(docId).set({
-            asigId,
-            trimestre,
-            alumno,
-            docenteEmail: emailDocenteActivo,
-            docenteId: docenteActivo ? docenteActivo.id : "",
-            criterios: criteriosAlumno,
-            updatedAt: new Date().toISOString()
-          }).catch(() => {});
-        } else {
-          db.collection("cuaderno_seguimiento").doc(docId).delete().catch(() => {});
-        }
+        db.collection("cuaderno_seguimiento").doc(docId).set({
+          asigId,
+          trimestre,
+          alumno,
+          docenteEmail: emailDocenteActivo,
+          docenteId: docenteActivo ? docenteActivo.id : "",
+          criterios: cuadernoNotasLocal[asigId][trimestre][alumno],
+          updatedAt: new Date().toISOString()
+        }, { merge: true }).catch(() => {});
       } catch (e) {}
     }
     return true;
@@ -999,7 +993,208 @@
     return destinos;
   }
 
-  // Consolida TODAS las notas de TODOS los profesores desde Evaluador Directo, SdAs y Cuaderno (Firebase-First real)
+  // Consolida TODAS las notas de TODOS los profesores desde Evaluador Directo, SdAs y Cuaderno
+
+  // Saneamiento único en Firestore y caché local de registros ficticios de pruebas
+  async function purgarRegistrosPruebaFicticios(snapED, snapSdA, snapCuaderno) {
+    const esAitana = (al) => /becerro\s+larios,\s*aitana/i.test(String(al || ""));
+    const esSaraBeas = (al) => /beas\s+castilla,\s*sara/i.test(String(al || ""));
+    const esNahyra = (al) => /arazo\s+p[eé]rez,\s*nahyra/i.test(String(al || ""));
+    const esWef = (txt) => /\bwef\b/i.test(String(txt || ""));
+    const esTyD = (asigId, critId) => /^3ESO_A_TYD$/i.test(String(asigId || "")) || /^TYD\./i.test(String(critId || ""));
+    const esLengua3B = (asigId, critId) => /^3ESO_B_LCL$/i.test(String(asigId || "")) || /^LCL\.3\./i.test(String(critId || ""));
+    const esGH4A = (asigId, critId) => /^4ESO_A_GH$/i.test(String(asigId || "")) || /^GH\.4\./i.test(String(critId || ""));
+    const esDocenteManuel = (id) => /^(manuel_pozo|mpozo)$/i.test(String(id || ""));
+
+    const limpiarNotasAlumnoMap = (notasObj, asigId, soloManuelGH = false) => {
+      if (!notasObj || typeof notasObj !== "object") return false;
+      let mod = false;
+      Object.keys(notasObj).forEach(al => {
+        if (esAitana(al) && !/^3ESO_A_TYD$/i.test(String(asigId || ""))) {
+          const crits = notasObj[al];
+          if (crits && typeof crits === "object") {
+            Object.keys(crits).forEach(cId => {
+              if (!esTyD(asigId, cId)) {
+                delete crits[cId];
+                mod = true;
+              }
+            });
+            if (Object.keys(crits).length === 0) delete notasObj[al];
+          }
+        } else if (esSaraBeas(al) && /^3ESO_B_LCL$/i.test(String(asigId || ""))) {
+          delete notasObj[al];
+          mod = true;
+        } else if (soloManuelGH && esNahyra(al) && /^4ESO_A_GH$/i.test(String(asigId || ""))) {
+          delete notasObj[al];
+          mod = true;
+        }
+      });
+      return mod;
+    };
+
+    // A. Purgar en evaluador_directo_pruebas
+    if (snapED) {
+      for (const doc of snapED.docs) {
+        const data = doc.data();
+        if (!data || !data.estadoPruebas) continue;
+        let cambiado = false;
+        const ep = JSON.parse(JSON.stringify(data.estadoPruebas));
+        Object.entries(ep).forEach(([asigId, trims]) => {
+          if (!trims || typeof trims !== "object") return;
+          Object.entries(trims).forEach(([tr, arr]) => {
+            if (!Array.isArray(arr)) return;
+            arr.forEach(p => {
+              if (p && p.notas && limpiarNotasAlumnoMap(p.notas, asigId, false)) {
+                cambiado = true;
+              }
+            });
+          });
+        });
+        if (cambiado) {
+          const docId = data.docenteId || doc.id;
+          localStorage.setItem(`evaluador_directo_pruebas_v9_${docId}`, JSON.stringify(ep));
+          try {
+            await db.collection("evaluador_directo_pruebas").doc(doc.id).set({ estadoPruebas: ep }, { merge: true });
+          } catch (e) { console.warn("Purga ED Firestore:", doc.id, e); }
+        }
+      }
+    }
+
+    // B. Purgar en sdas_docentes (incluye SdA — wef, Aitana != TyD, Sara Beas LCL, Nahyra GH Manuel)
+    if (snapSdA) {
+      for (const doc of snapSdA.docs) {
+        const data = doc.data();
+        if (!data) continue;
+        const docId = data.docenteId || doc.id;
+        const esManu = esDocenteManuel(docId) || esDocenteManuel(doc.id);
+        let cambiado = false;
+        const limpiarListaSdAs = (lista, asigFallback = "") => {
+          if (!Array.isArray(lista)) return lista;
+          return lista.filter(s => {
+            if (!s || typeof s !== "object") return false;
+            const tit = s.titulo || s.nombre || "";
+            const aId = s.asigId || s.asignaturaId || asigFallback;
+            if (esWef(tit)) { cambiado = true; return false; }
+            if (esManu && /^4ESO_A_GH$/i.test(String(aId)) && s.notas && Object.keys(s.notas).some(al => esNahyra(al))) {
+              delete s.notas["Arazo Pérez, Nahyra"];
+              Object.keys(s.notas).forEach(al => { if (esNahyra(al)) delete s.notas[al]; });
+              if (s.evaluaciones) Object.keys(s.evaluaciones).forEach(al => { if (esNahyra(al)) delete s.evaluaciones[al]; });
+              cambiado = true;
+            }
+            if (s.notas && limpiarNotasAlumnoMap(s.notas, aId, esManu)) {
+              cambiado = true;
+            }
+            if (s.evaluaciones && limpiarNotasAlumnoMap(s.evaluaciones, aId, esManu)) {
+              cambiado = true;
+            }
+            return true;
+          });
+        };
+
+        const rawPayload = data.sdas || data.estadoSdAs;
+        if (Array.isArray(rawPayload)) {
+          const nuevaLista = limpiarListaSdAs(JSON.parse(JSON.stringify(rawPayload)));
+          if (cambiado) {
+            localStorage.setItem(`sda_lomloe_v1_${docId}`, JSON.stringify(nuevaLista));
+            try {
+              const upd = data.sdas ? { sdas: nuevaLista } : { estadoSdAs: nuevaLista };
+              await db.collection("sdas_docentes").doc(doc.id).set(upd, { merge: true });
+            } catch (e) { console.warn("Purga SdA Firestore:", doc.id, e); }
+          }
+        } else if (rawPayload && typeof rawPayload === "object") {
+          const nuevoObj = JSON.parse(JSON.stringify(rawPayload));
+          Object.keys(nuevoObj).forEach(k1 => {
+            if (Array.isArray(nuevoObj[k1])) {
+              nuevoObj[k1] = limpiarListaSdAs(nuevoObj[k1], k1);
+            } else if (nuevoObj[k1] && typeof nuevoObj[k1] === "object") {
+              Object.keys(nuevoObj[k1]).forEach(k2 => {
+                if (Array.isArray(nuevoObj[k1][k2])) {
+                  nuevoObj[k1][k2] = limpiarListaSdAs(nuevoObj[k1][k2], k1);
+                }
+              });
+            }
+          });
+          if (cambiado) {
+            localStorage.setItem(`sda_lomloe_v1_${docId}`, JSON.stringify(nuevoObj));
+            try {
+              const upd = data.sdas ? { sdas: nuevoObj } : { estadoSdAs: nuevoObj };
+              await db.collection("sdas_docentes").doc(doc.id).set(upd, { merge: true });
+            } catch (e) { console.warn("Purga SdA obj Firestore:", doc.id, e); }
+          }
+        }
+      }
+    }
+
+    // C. Purgar en cuaderno_seguimiento y cuadernoNotasLocal
+    let cuadernoModificado = false;
+    if (snapCuaderno) {
+      for (const doc of snapCuaderno.docs) {
+        const d = doc.data();
+        if (!d || !d.asigId || !d.trimestre || !d.alumno || !d.criterios) continue;
+        let docMod = false;
+        const critsCopy = JSON.parse(JSON.stringify(d.criterios));
+        Object.entries(critsCopy).forEach(([critId, lista]) => {
+          if (!Array.isArray(lista)) return;
+          const filtrada = lista.filter(item => {
+            const orig = (item && item.origen) || "";
+            if (esWef(orig)) return false;
+            if (esAitana(d.alumno) && !esTyD(d.asigId, critId)) return false;
+            if (esSaraBeas(d.alumno) && esLengua3B(d.asigId, critId)) return false;
+            if (esNahyra(d.alumno) && esGH4A(d.asigId, critId) && /manuel/i.test(orig)) return false;
+            return true;
+          });
+          if (filtrada.length !== lista.length) {
+            docMod = true;
+            if (filtrada.length > 0) critsCopy[critId] = filtrada;
+            else delete critsCopy[critId];
+          }
+        });
+        if (docMod) {
+          cuadernoModificado = true;
+          if (cuadernoNotasLocal[d.asigId] && cuadernoNotasLocal[d.asigId][d.trimestre] && cuadernoNotasLocal[d.asigId][d.trimestre][d.alumno]) {
+            if (Object.keys(critsCopy).length > 0) {
+              cuadernoNotasLocal[d.asigId][d.trimestre][d.alumno] = critsCopy;
+            } else {
+              delete cuadernoNotasLocal[d.asigId][d.trimestre][d.alumno];
+            }
+          }
+          try {
+            if (Object.keys(critsCopy).length > 0) {
+              await db.collection("cuaderno_seguimiento").doc(doc.id).set({ criterios: critsCopy }, { merge: true });
+            } else {
+              await db.collection("cuaderno_seguimiento").doc(doc.id).delete();
+            }
+          } catch (e) { console.warn("Purga cuaderno Firestore:", doc.id, e); }
+        }
+      }
+    }
+
+    // Limpiar también cualquier remanente en cuadernoNotasLocal
+    Object.entries(cuadernoNotasLocal || {}).forEach(([asigId, trObj]) => {
+      Object.entries(trObj || {}).forEach(([tr, alObj]) => {
+        Object.entries(alObj || {}).forEach(([al, crObj]) => {
+          Object.entries(crObj || {}).forEach(([cId, lista]) => {
+            if (!Array.isArray(lista)) return;
+            const filtrada = lista.filter(item => {
+              const orig = (item && item.origen) || "";
+              if (esWef(orig)) return false;
+              if (esAitana(al) && !esTyD(asigId, cId)) return false;
+              if (esSaraBeas(al) && esLengua3B(asigId, cId)) return false;
+              if (esNahyra(al) && esGH4A(asigId, cId) && /manuel/i.test(orig)) return false;
+              return true;
+            });
+            if (filtrada.length !== lista.length) {
+              cuadernoModificado = true;
+              if (filtrada.length > 0) crObj[cId] = filtrada;
+              else delete crObj[cId];
+            }
+          });
+        });
+      });
+    });
+    if (cuadernoModificado) guardarCuadernoLocal();
+  }
+
   async function sincronizarNubeHaciaLocal() {
     if (!db) return;
     try {
@@ -1020,7 +1215,7 @@
         }
       }
 
-      // 1. Volcar pruebas del Evaluador Directo de todos los docentes (Firebase reemplaza caché local)
+      // 1. Volcar pruebas del Evaluador Directo de todos los docentes
       snapED.forEach(doc => {
         const data = doc.data();
         if (data && data.estadoPruebas) {
@@ -1029,34 +1224,19 @@
         }
       });
 
-      // 2. Volcar Situaciones de Aprendizaje de todos los docentes (Firebase reemplaza caché local y filtra eliminadasIds)
+      // 2. Volcar Situaciones de Aprendizaje de todos los docentes (soporta data.sdas y data.estadoSdAs)
       snapSdA.forEach(doc => {
         const data = doc.data();
         if (!data) return;
-        const docId = data.docenteId || doc.id;
-        const eliminadasSet = new Set(Array.isArray(data.eliminadasIds) ? data.eliminadasIds.map(String) : []);
         const payloadSdAs = data.sdas || data.estadoSdAs || (Array.isArray(data) ? data : null);
-
-        if (payloadSdAs && typeof payloadSdAs === "object" && !Array.isArray(payloadSdAs)) {
-          const limpio = {};
-          Object.entries(payloadSdAs).forEach(([aId, lista]) => {
-            if (Array.isArray(lista)) {
-              limpio[aId] = lista.filter(s => s && !eliminadasSet.has(String(s.id)));
-            }
-          });
-          localStorage.setItem(`sda_lomloe_v1_${docId}`, JSON.stringify(limpio));
-          if (docId === "manuel_pozo") {
-            localStorage.setItem("sda_lomloe_v1_mpozo", JSON.stringify(limpio));
-          }
-        } else if (Array.isArray(payloadSdAs)) {
-          const limpioArr = payloadSdAs.filter(s => s && !eliminadasSet.has(String(s.id)));
-          localStorage.setItem(`sda_lomloe_v1_${docId}`, JSON.stringify(limpioArr));
+        if (payloadSdAs) {
+          const docId = data.docenteId || doc.id;
+          localStorage.setItem(`sda_lomloe_v1_${docId}`, JSON.stringify(payloadSdAs));
         }
       });
 
-      // 3. FIREBASE-FIRST REAL para el Cuaderno de Seguimiento:
-      // Reconstruir cuadernoNotasLocal desde cero a partir de Firestore para que las notas borradas en la nube no sobrevivan en local
-      cuadernoNotasLocal = {};
+      // 3. Volcar notas manuales del Cuaderno de Seguimiento evitando duplicados por origen
+      cargarCuadernoLocal();
       snapCuaderno.forEach(doc => {
         const d = doc.data();
         if (!d || !d.asigId || !d.trimestre || !d.alumno || !d.criterios) return;
@@ -1069,7 +1249,6 @@
           });
         });
       });
-      guardarCuadernoLocal();
 
       // 4. Volcar listas personalizadas de agrupamientos (optativas / apoyo)
       snapListas.forEach(doc => {
@@ -1090,6 +1269,9 @@
           }
         }
       });
+
+      // 4b. Purgar definitivamente registros ficticios de pruebas
+      await purgarRegistrosPruebaFicticios(snapED, snapSdA, snapCuaderno);
 
       // 5. Volcar censo y fichas de Atención a la Diversidad (NEE / ACS / Apoyo)
       const snapNee = await db.collection("atencion_diversidad").get().catch(() => null);
