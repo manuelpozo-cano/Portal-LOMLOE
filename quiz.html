@@ -4904,7 +4904,7 @@
       try { await auth.signInAnonymously(); } catch (e) {}
     }
 
-    // Resolver perfil docente con HispanidadCore (soporta titulares, sustitutos y supervisión admin)
+    // Resolver perfil docente con HispanidadCore + respaldo del claustro oficial y perfil Firestore
     if (docenteEmail || perfilDocente) {
       try {
         const { titulares, sustituciones } = await HispanidadCore.cargarClaustroDinamico(db);
@@ -4912,8 +4912,45 @@
         if (resuelto && resuelto.storageEmail) {
           docenteEmail = resuelto.storageEmail.toLowerCase().trim();
           perfilDocente = resuelto;
+        } else if (docenteEmail && Array.isArray(titulares)) {
+          const emailBusq = docenteEmail.toLowerCase().trim();
+          const encontrado = titulares.find(t =>
+            (t.email || "").toLowerCase().trim() === emailBusq ||
+            (t.legacyEmail || "").toLowerCase().trim() === emailBusq
+          );
+          if (encontrado) {
+            docenteEmail = (encontrado.legacyEmail || encontrado.email).toLowerCase().trim();
+            perfilDocente = {
+              storageEmail: docenteEmail,
+              googleEmail: encontrado.email.toLowerCase().trim(),
+              nombre: encontrado.nombre,
+              etiqueta: encontrado.etiqueta || encontrado.nombre,
+              departamento: encontrado.departamento || "",
+              areasBase: Array.isArray(encontrado.areasBase) ? encontrado.areasBase : [],
+              tutoria: encontrado.tutoria || null,
+              rolPT: Boolean(encontrado.rolPT),
+              esSustituto: false
+            };
+          }
         }
       } catch (e) {}
+
+      // Cargar asignaturas y grupos reales configurados por el docente en Firestore (perfiles_docentes)
+      if (db && docenteEmail) {
+        try {
+          const snapPerfil = await db.collection("perfiles_docentes").doc(docenteEmail).get();
+          if (snapPerfil.exists) {
+            const dataPerfil = snapPerfil.data() || {};
+            perfilDocente = Object.assign({}, perfilDocente || {}, dataPerfil, {
+              storageEmail: docenteEmail,
+              nombre: dataPerfil.nombre || (perfilDocente && perfilDocente.nombre) || docenteEmail,
+              areasBase: (Array.isArray(dataPerfil.areasBase) && dataPerfil.areasBase.length)
+                ? dataPerfil.areasBase
+                : ((perfilDocente && perfilDocente.areasBase) || [])
+            });
+          }
+        } catch (e) {}
+      }
     }
 
     if (docenteEmail) {
@@ -4938,11 +4975,75 @@
     cargarListaOficialGrupo(grp);
   }
 
+  let asignaturasRealesDocente = [];
+
+  function detectarAsignaturasRealesDocente() {
+    const mapa = new Map();
+    const candidatos = [];
+
+    if (perfilDocente && Array.isArray(perfilDocente.asignaturas)) candidatos.push(...perfilDocente.asignaturas);
+    if (perfilDocente && Array.isArray(perfilDocente.misAsignaturas)) candidatos.push(...perfilDocente.misAsignaturas);
+    if (perfilDocente && Array.isArray(perfilDocente.cursosAsignados)) candidatos.push(...perfilDocente.cursosAsignados);
+
+    const posiblesClaves = [
+      `asignaturas_docente_${docenteEmail}`,
+      `lomloe_asignaturas_${docenteEmail}`,
+      `materias_docente_${docenteEmail}`,
+      "asignaturas_docente_activas"
+    ];
+    posiblesClaves.forEach(k => {
+      try {
+        const raw = localStorage.getItem(k);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) candidatos.push(...parsed);
+      } catch (e) {}
+    });
+
+    candidatos.forEach(item => {
+      let matKey = "";
+      let grupo = "";
+      if (typeof item === "string") {
+        // Ej: "TYD_2_A" o "DIG_4_B"
+        const m = item.match(/^([A-Z0-9]+_[1-4])(?:_([AB]))?$/i);
+        if (m) {
+          matKey = m[1].toUpperCase();
+          const cursoNum = matKey.split("_")[1];
+          grupo = m[2] ? `${cursoNum}º${m[2].toUpperCase()}` : "";
+        } else if (CATALOGO_MATERIAS[item.toUpperCase()]) {
+          matKey = item.toUpperCase();
+        }
+      } else if (item && typeof item === "object") {
+        matKey = (item.materiaKey || item.key || item.codigo || item.materia || "").toUpperCase().trim();
+        grupo = (item.grupo || item.cursoGrupo || "").trim();
+        if (!matKey && item.area && item.curso) {
+          matKey = `${String(item.area).toUpperCase()}_${String(item.curso).replace(/[^1-4]/g, "")}`;
+        }
+      }
+
+      if (matKey && CATALOGO_MATERIAS[matKey]) {
+        if (!mapa.has(matKey)) mapa.set(matKey, new Set());
+        if (grupo) {
+          const gNorm = grupo.replace(/\s+/g, "").replace(/ESO/i, "");
+          if (/^[1-4]º[AB]$/i.test(gNorm)) {
+            mapa.get(matKey).add(gNorm.toUpperCase().replace("º", "º"));
+          }
+        }
+      }
+    });
+
+    asignaturasRealesDocente = Array.from(mapa.entries()).map(([matKey, gruposSet]) => ({
+      matKey,
+      grupos: Array.from(gruposSet).sort()
+    }));
+  }
+
   function iniciarVistaDocente() {
     document.getElementById("vistaAlumno").style.display = "none";
     document.getElementById("vistaDocente").style.display = "block";
     const nombre = (perfilDocente && perfilDocente.nombre) || localStorage.getItem("sesion_docente_nombre") || docenteEmail;
     document.getElementById("badgeDocenteActivo").innerText = "👤 " + nombre;
+    detectarAsignaturasRealesDocente();
     poblarSelectorMaterias();
     cargarQuizzesDocente();
   }
@@ -4966,17 +5067,21 @@
       CATALOGO_MATERIAS[a].nombre.localeCompare(CATALOGO_MATERIAS[b].nombre, "es")
     );
 
-    // Filtrar estrictamente a las materias asignadas al docente (PT ve todas por apoyo transversal)
     let filtradas = keys;
-    if (!esPT && areasDocente.length > 0) {
-      const propias = keys.filter(k => materiaPerteneceADocente(k, areasDocente));
-      if (propias.length > 0) filtradas = propias;
+    if (!esPT) {
+      if (asignaturasRealesDocente.length > 0) {
+        const realesKeys = asignaturasRealesDocente.map(x => x.matKey).filter(k => CATALOGO_MATERIAS[k]);
+        if (realesKeys.length > 0) filtradas = realesKeys;
+      } else if (areasDocente.length > 0) {
+        const propias = keys.filter(k => materiaPerteneceADocente(k, areasDocente));
+        if (propias.length > 0) filtradas = propias;
+      }
     }
 
     const grp = document.createElement("optgroup");
     grp.label = esPT
       ? "🤝 Materias de Apoyo / PT (Catálogo LOMLOE)"
-      : "⭐ Mis Materias Asignadas (Departamento)";
+      : "⭐ Mis Materias Asignadas";
     filtradas.forEach(k => {
       const opt = document.createElement("option");
       opt.value = k;
@@ -4984,6 +5089,47 @@
       grp.appendChild(opt);
     });
     sel.appendChild(grp);
+    sincronizarGruposPorMateria();
+  }
+
+  function sincronizarGruposPorMateria(grupoPreferido) {
+    const selMat = document.getElementById("editQuizMateria");
+    const selGrp = document.getElementById("editQuizGrupo");
+    if (!selMat || !selGrp) return;
+
+    const matKey = selMat.value || "";
+    const prevVal = grupoPreferido || selGrp.value || "";
+
+    // 1. Comprobar si el docente tiene grupos específicos configurados para esta materia
+    const realEntry = asignaturasRealesDocente.find(x => x.matKey === matKey);
+    let gruposDisponibles = (realEntry && realEntry.grupos && realEntry.grupos.length)
+      ? realEntry.grupos.slice()
+      : [];
+
+    // 2. Si no hay lista explícita de grupos por clase, inferir del nivel de la materia (ej. TYD_2 -> 2ºA, 2ºB)
+    if (!gruposDisponibles.length) {
+      const m = matKey.match(/_([1-4])$/);
+      if (m) {
+        const nivel = m[1];
+        gruposDisponibles = [`${nivel}ºA`, `${nivel}ºB`];
+      } else {
+        gruposDisponibles = ["1ºA", "1ºB", "2ºA", "2ºB", "3ºA", "3ºB", "4ºA", "4ºB"];
+      }
+    }
+
+    selGrp.innerHTML = "";
+    gruposDisponibles.forEach(g => {
+      const opt = document.createElement("option");
+      opt.value = g;
+      opt.textContent = g.replace("º", "º ESO ");
+      selGrp.appendChild(opt);
+    });
+
+    if (prevVal && gruposDisponibles.includes(prevVal)) {
+      selGrp.value = prevVal;
+    } else if (perfilDocente && perfilDocente.tutoria && gruposDisponibles.includes(perfilDocente.tutoria)) {
+      selGrp.value = perfilDocente.tutoria;
+    }
   }
 
   function mostrarTab(tabId) {
@@ -5103,8 +5249,10 @@
   function nuevoQuizVacio() {
     document.getElementById("editQuizId").value = "";
     document.getElementById("editQuizTitulo").value = "";
+    sincronizarGruposPorMateria();
     preguntasEditor = [];
     agregarPreguntaEditor();
+    mostrarTab("editor");
   }
 
   function editarQuiz(quizId) {
@@ -5115,7 +5263,17 @@
     if (CATALOGO_MATERIAS[q.materiaKey]) {
       document.getElementById("editQuizMateria").value = q.materiaKey;
     }
-    document.getElementById("editQuizGrupo").value = q.grupo || "2ºA";
+    sincronizarGruposPorMateria(q.grupo || "");
+    if (q.grupo) {
+      const selGrp = document.getElementById("editQuizGrupo");
+      if (!Array.from(selGrp.options).some(o => o.value === q.grupo)) {
+        const opt = document.createElement("option");
+        opt.value = q.grupo;
+        opt.textContent = q.grupo.replace("º", "º ESO ");
+        selGrp.appendChild(opt);
+      }
+      selGrp.value = q.grupo;
+    }
     document.getElementById("editQuizTrimestre").value = q.trimestre || "1";
     preguntasEditor = JSON.parse(JSON.stringify(q.preguntas || []));
     renderizarPreguntasEditor();
@@ -5123,6 +5281,7 @@
   }
 
   function alCambiarMateriaEditor() {
+    sincronizarGruposPorMateria();
     renderizarPreguntasEditor();
   }
 
