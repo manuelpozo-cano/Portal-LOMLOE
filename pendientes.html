@@ -128,6 +128,26 @@
       background: #ffffff;
     }
 
+    /* Cloud sync lock banner */
+    .sync-lock-banner {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e40af;
+      border-radius: 12px;
+      padding: 11px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+    .sync-lock-banner.offline {
+      background: #fffbeb;
+      border-color: #fde68a;
+      color: #92400e;
+    }
+
     /* KPIs */
     .kpi-grid {
       display: grid;
@@ -202,9 +222,10 @@
       align-items: center;
       gap: 6px;
       box-shadow: 0 2px 6px rgba(2, 132, 199, 0.25);
-      transition: background 0.15s;
+      transition: background 0.15s, opacity 0.15s;
     }
-    .btn-add:hover { background: var(--primary-dark); }
+    .btn-add:hover:not(:disabled) { background: var(--primary-dark); }
+    .btn-add:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-secondary {
       background: #f1f5f9;
       color: #334155;
@@ -417,6 +438,11 @@
     .nota-input:focus { border-color: var(--primary); }
     .nota-input.pass { border-color: #22c55e; background: #f0fdf4; color: #15803d; }
     .nota-input.fail { border-color: #ef4444; background: #fef2f2; color: #b91c1c; }
+    .nota-input:disabled, .obs-input:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+      background: #f1f5f9;
+    }
 
     .status-badge {
       display: inline-flex;
@@ -458,7 +484,8 @@
       border-radius: 6px;
       transition: all 0.15s;
     }
-    .btn-del:hover { background: #fee2e2; color: #dc2626; }
+    .btn-del:hover:not(:disabled) { background: #fee2e2; color: #dc2626; }
+    .btn-del:disabled { opacity: 0.4; cursor: not-allowed; }
 
     .empty-state {
       background: var(--card);
@@ -584,7 +611,7 @@
 
     @media print {
       body { background: #ffffff; padding: 0; }
-      .nav-actions, .toolbar, .btn-del, .auth-banner, .chevron-toggle { display: none !important; }
+      .nav-actions, .toolbar, .btn-del, .auth-banner, .chevron-toggle, .sync-lock-banner { display: none !important; }
       .topbar, .kpi-card, .student-card { box-shadow: none; border-color: #cbd5e1; }
       .student-card-body { display: block !important; }
       .student-card-header { border-bottom: 1px solid #cbd5e1 !important; background: #f8fafc !important; }
@@ -606,6 +633,12 @@
       <a id="linkCuaderno" href="seguimiento.html" class="btn-nav">📋 Cuaderno</a>
       <a id="linkEvaluador" href="evaluador_directo.html" class="btn-nav">📝 Evaluador Directo</a>
     </div>
+  </div>
+
+  <!-- Banner de bloqueo preventivo hasta sincronizar con Firebase -->
+  <div id="syncLockBanner" class="sync-lock-banner">
+    <span>⏳</span>
+    <span id="syncLockMsg">Conectando con Firebase (fuente principal del centro)... Edición bloqueada unos instantes para evitar sobrescrituras con caché local antigua.</span>
   </div>
 
   <!-- Banner de selección rápida si se abre sin sesión -->
@@ -673,7 +706,7 @@
     </div>
 
     <div class="cta-group">
-      <button onclick="abrirModalAñadir()" class="btn-add">➕ Añadir alumno / pendiente</button>
+      <button id="btnAddPendiente" onclick="abrirModalAñadir()" class="btn-add" disabled>➕ Añadir alumno / pendiente</button>
       <button onclick="expandirTodosVisibles(true)" class="btn-secondary" title="Desplegar todos los alumnos mostrados">📂 Expandir todo</button>
       <button onclick="expandirTodosVisibles(false)" class="btn-secondary" title="Contraer todos los alumnos mostrados">📁 Contraer todo</button>
       <button onclick="window.print()" class="btn-secondary" title="Imprimir o guardar en PDF">🖨️ Imprimir</button>
@@ -794,7 +827,8 @@
   let perfilActivo = null;
   let registros = [];
   let estadoNube = "conectando"; // "conectando" | "ok" | "warn"
-  let guardandoRemoto = false;
+  let nubeSincronizadaInicial = false; // Bloquea escritura hasta recibir el estado real de Firestore
+  const idsGuardando = new Set();
   const alumnosExpandidos = new Set();
   let alumnoDeepLink = null; // { grupo, alumno }
 
@@ -812,6 +846,28 @@
     t.classList.add("show");
     clearTimeout(window._toastTimer);
     window._toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+  }
+
+  function actualizarEstadoBloqueoNube() {
+    const banner = document.getElementById("syncLockBanner");
+    const msg = document.getElementById("syncLockMsg");
+    const btnAdd = document.getElementById("btnAddPendiente");
+
+    if (nubeSincronizadaInicial) {
+      if (estadoNube === "ok") {
+        banner.style.display = "none";
+      } else {
+        banner.style.display = "flex";
+        banner.classList.add("offline");
+        msg.innerText = "⚠️ Sin conexión con Firestore. Estás trabajando sobre la copia local; los cambios se guardarán en este navegador hasta recuperar red.";
+      }
+      if (btnAdd) btnAdd.disabled = !perfilActivo;
+    } else {
+      banner.style.display = "flex";
+      banner.classList.remove("offline");
+      msg.innerText = "⏳ Sincronizando con Firebase (fuente principal del centro)... Edición bloqueada unos instantes para evitar sobrescrituras con caché local.";
+      if (btnAdd) btnAdd.disabled = true;
+    }
   }
 
   async function detectarDocenteActivo() {
@@ -865,6 +921,7 @@
     }
 
     actualizarCabeceraBadges();
+    actualizarEstadoBloqueoNube();
   }
 
   function cambiarDocenteFallback(email) {
@@ -908,7 +965,7 @@
     }
 
     if (estadoNube === "ok") {
-      box.innerHTML += `<span class="badge badge-sync-ok">☁️ Sincronizado en tiempo real</span>`;
+      box.innerHTML += `<span class="badge badge-sync-ok">☁️ Firebase conectado (fuente principal)</span>`;
     } else if (estadoNube === "warn") {
       box.innerHTML += `<span class="badge badge-sync-warn">⚠️ Modo local (sin conexión nube)</span>`;
     } else {
@@ -935,12 +992,13 @@
     return { visible: false, tipo: "none", etiqueta: "" };
   }
 
-  function cargarDatosLocales() {
+  // Solo carga caché local como vista previa de lectura mientras Firebase responde
+  function cargarCacheLocalSoloLectura() {
     try {
       const raw = localStorage.getItem(PENDIENTES_STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed.registros)) {
+        if (Array.isArray(parsed.registros) && parsed.registros.length > 0) {
           registros = parsed.registros;
           return true;
         }
@@ -949,84 +1007,179 @@
       console.warn("Error leyendo caché local de pendientes:", e);
     }
     registros = JSON.parse(JSON.stringify(DATOS_INICIALES_SENECA));
-    localStorage.setItem(PENDIENTES_STORAGE_KEY, JSON.stringify({
-      registros: registros,
-      actualizadoEn: new Date().toISOString(),
-      origen: "seneca_pdf_inicial"
-    }));
     return false;
   }
 
-  async function persistirCambios(mensajeToast) {
-    const payload = {
-      registros: registros,
-      actualizadoEn: new Date().toISOString(),
-      actualizadoPor: perfilActivo ? perfilActivo.email : "desconocido"
-    };
-    localStorage.setItem(PENDIENTES_STORAGE_KEY, JSON.stringify(payload));
-    if (mensajeToast) mostrarToast(mensajeToast);
-
-    if (db) {
-      guardandoRemoto = true;
-      try {
-        await db.collection("pendientes_centro").doc("estado_general").set(payload);
-        estadoNube = "ok";
-        actualizarCabeceraBadges();
-      } catch (err) {
-        console.warn("Error guardando pendientes en Firestore:", err);
-        estadoNube = "warn";
-        actualizarCabeceraBadges();
-      } finally {
-        setTimeout(() => { guardandoRemoto = false; }, 350);
-      }
+  function guardarCopiaCacheLocal(extraMeta = {}) {
+    try {
+      localStorage.setItem(PENDIENTES_STORAGE_KEY, JSON.stringify({
+        registros: registros,
+        actualizadoEn: extraMeta.actualizadoEn || new Date().toISOString(),
+        actualizadoPor: extraMeta.actualizadoPor || (perfilActivo ? perfilActivo.email : "desconocido")
+      }));
+    } catch (e) {
+      console.warn("No se pudo actualizar caché local:", e);
     }
   }
 
-  function iniciarSincronizacionFirebase() {
+  /**
+   * Escritura atómica mediante transacción en Firestore:
+   * Lee el estado más reciente del documento compartido en la nube antes de aplicar
+   * únicamente la operación sobre el registro afectado, impidiendo que dos docentes
+   * se pisen las notas entre sí aunque guarden a la vez.
+   */
+  async function aplicarMutacionAtomicaNube(operacionFn, mensajeToast, lockId = null) {
+    if (!nubeSincronizadaInicial) {
+      mostrarToast("⏳ Espera a que termine de sincronizar con Firebase...");
+      return false;
+    }
+
+    if (lockId) idsGuardando.add(lockId);
+
     if (!db) {
+      // Fallback offline exclusivo si Firestore no está disponible
+      const res = operacionFn(registros);
+      if (!res.ok) {
+        if (lockId) idsGuardando.delete(lockId);
+        return false;
+      }
+      registros = res.registros;
+      guardarCopiaCacheLocal();
+      if (lockId) idsGuardando.delete(lockId);
+      if (mensajeToast) mostrarToast(mensajeToast + " (local)");
+      return true;
+    }
+
+    const docRef = db.collection("pendientes_centro").doc("estado_general");
+    const ahoraIso = new Date().toISOString();
+    const autor = perfilActivo ? perfilActivo.email : "docente";
+
+    try {
+      let resultadoOperacion = null;
+
+      await db.runTransaction(async (transaction) => {
+        const snap = await transaction.get(docRef);
+        let baseNube = [];
+
+        if (snap.exists && Array.isArray(snap.data().registros)) {
+          baseNube = snap.data().registros;
+        } else {
+          baseNube = JSON.parse(JSON.stringify(DATOS_INICIALES_SENECA));
+        }
+
+        const res = operacionFn(baseNube);
+        resultadoOperacion = res;
+        if (!res.ok) return;
+
+        transaction.set(docRef, {
+          registros: res.registros,
+          actualizadoEn: ahoraIso,
+          actualizadoPor: autor
+        }, { merge: true });
+      });
+
+      if (resultadoOperacion && resultadoOperacion.ok) {
+        registros = resultadoOperacion.registros;
+        guardarCopiaCacheLocal({ actualizadoEn: ahoraIso, actualizadoPor: autor });
+        estadoNube = "ok";
+        actualizarCabeceraBadges();
+        if (mensajeToast) mostrarToast(mensajeToast);
+        return true;
+      } else {
+        if (resultadoOperacion && resultadoOperacion.errorMsg) {
+          alert(resultadoOperacion.errorMsg);
+        }
+        return false;
+      }
+    } catch (err) {
+      console.error("Error en transacción atómica de pendientes:", err);
       estadoNube = "warn";
       actualizarCabeceraBadges();
+      alert("⚠️ No se pudo guardar en Firebase. Comprueba tu conexión a internet e inténtalo de nuevo.");
+      return false;
+    } finally {
+      if (lockId) idsGuardando.delete(lockId);
+    }
+  }
+
+  async function iniciarSincronizacionFirebase() {
+    if (!db) {
+      estadoNube = "warn";
+      nubeSincronizadaInicial = true;
+      actualizarCabeceraBadges();
+      actualizarEstadoBloqueoNube();
+      renderizarLista();
       return;
     }
 
     const docRef = db.collection("pendientes_centro").doc("estado_general");
 
-    docRef.onSnapshot(async (snap) => {
-      if (snap.exists) {
-        const data = snap.data();
-        if (Array.isArray(data.registros)) {
-          if (!guardandoRemoto) {
-            registros = data.registros;
-            localStorage.setItem(PENDIENTES_STORAGE_KEY, JSON.stringify(data));
-            // Evitar redibujar si el usuario está escribiendo dentro de un input activo
-            const activeTag = document.activeElement ? document.activeElement.tagName : "";
-            if (activeTag !== "INPUT") {
-              actualizarOpcionesFiltroMateria();
-              renderizarLista();
-            }
-          }
-        }
+    // 1. Lectura inicial prioritaria desde el servidor (Firebase manda sobre localStorage)
+    try {
+      let snapInicial = null;
+      try {
+        snapInicial = await docRef.get({ source: "server" });
+      } catch (serverErr) {
+        console.warn("Lectura directa de servidor no disponible, usando caché Firestore:", serverErr);
+        snapInicial = await docRef.get();
+      }
+
+      if (snapInicial && snapInicial.exists && Array.isArray(snapInicial.data().registros)) {
+        const data = snapInicial.data();
+        registros = data.registros;
+        guardarCopiaCacheLocal(data);
         estadoNube = "ok";
-        actualizarCabeceraBadges();
       } else {
-        // Primera vez en Firestore: sembrar automáticamente los datos oficiales de Séneca
-        try {
-          await docRef.set({
-            registros: registros,
-            actualizadoEn: new Date().toISOString(),
-            actualizadoPor: perfilActivo ? perfilActivo.email : "sistema_seneca"
-          });
-          estadoNube = "ok";
-          actualizarCabeceraBadges();
-        } catch (e) {
-          estadoNube = "warn";
-          actualizarCabeceraBadges();
-        }
+        // Solo si el documento NO existe en absoluto en Firestore, sembrar desde Séneca oficial
+        const semilla = JSON.parse(JSON.stringify(DATOS_INICIALES_SENECA));
+        const metaSemilla = {
+          registros: semilla,
+          actualizadoEn: new Date().toISOString(),
+          actualizadoPor: perfilActivo ? perfilActivo.email : "sistema_seneca"
+        };
+        await docRef.set(metaSemilla);
+        registros = semilla;
+        guardarCopiaCacheLocal(metaSemilla);
+        estadoNube = "ok";
+      }
+    } catch (initErr) {
+      console.warn("No se pudo conectar inicialmente con Firestore:", initErr);
+      estadoNube = "warn";
+    } finally {
+      nubeSincronizadaInicial = true;
+      actualizarCabeceraBadges();
+      actualizarEstadoBloqueoNube();
+      actualizarOpcionesFiltroMateria();
+      renderizarLista();
+    }
+
+    // 2. Listener en tiempo real para recibir al segundo cambios de otros compañeros
+    docRef.onSnapshot((snap) => {
+      if (!snap.exists) return;
+      const data = snap.data();
+      if (!Array.isArray(data.registros)) return;
+
+      // Si hay una transacción propia en curso, esperamos a que termine para no pisar la UI
+      if (idsGuardando.size > 0) return;
+
+      registros = data.registros;
+      guardarCopiaCacheLocal(data);
+      estadoNube = "ok";
+      actualizarCabeceraBadges();
+      actualizarEstadoBloqueoNube();
+
+      // Preservar foco si el docente está escribiendo en un input
+      const activeEl = document.activeElement;
+      const activeTag = activeEl ? activeEl.tagName : "";
+      if (activeTag !== "INPUT") {
+        actualizarOpcionesFiltroMateria();
+        renderizarLista();
       }
     }, (err) => {
       console.warn("Error en listener de pendientes_centro:", err);
       estadoNube = "warn";
       actualizarCabeceraBadges();
+      actualizarEstadoBloqueoNube();
     });
   }
 
@@ -1083,6 +1236,7 @@
     const fEstado = document.getElementById("filtroEstado").value;
     const fBusqRaw = document.getElementById("filtroBusqueda").value.trim();
     const fBusq = normalizarTextoBusqueda(fBusqRaw);
+    const bloqueadoEdicion = !nubeSincronizadaInicial;
 
     // 1. Filtrar por permisos del docente
     const visiblesBase = [];
@@ -1205,6 +1359,7 @@
                   class="nota-input ${st.inputCls}"
                   value="${m.nota !== '' && m.nota !== null ? m.nota : ''}"
                   placeholder="0–10"
+                  ${bloqueadoEdicion ? "disabled" : ""}
                   aria-label="Nota de ${escapeAttr(m.materia)} para ${escapeAttr(alumno)}"
                   onchange="actualizarNota('${escapeAttr(m.id)}', this.value)"
                 >
@@ -1218,11 +1373,12 @@
                   class="obs-input"
                   value="${escapeAttr(m.obs || '')}"
                   placeholder="Observación breve opcional..."
+                  ${bloqueadoEdicion ? "disabled" : ""}
                   onchange="actualizarObs('${escapeAttr(m.id)}', this.value)"
                 >
               </td>
               <td class="col-del">
-                <button class="btn-del" title="Quitar esta materia pendiente" onclick="eliminarPendiente('${escapeAttr(m.id)}')">🗑️</button>
+                <button class="btn-del" ${bloqueadoEdicion ? "disabled" : ""} title="Quitar esta materia pendiente" onclick="eliminarPendiente('${escapeAttr(m.id)}')">🗑️</button>
               </td>
             </tr>
           `;
@@ -1236,77 +1392,107 @@
         `;
       });
 
-    // Helper para desplegar / contraer tarjetas de alumno
-    window.toggleAlumnoCard = function(headerEl) {
-      const card = headerEl.closest(".student-card");
-      if (!card) return;
-      const key = card.getAttribute("data-student-key");
-      const abierto = card.classList.toggle("expanded");
-      headerEl.setAttribute("aria-expanded", abierto ? "true" : "false");
-      if (key) {
-        if (abierto) alumnosExpandidos.add(key);
-        else alumnosExpandidos.delete(key);
-      }
-    };
-
-    window.expandirTodosVisibles = function(expandir) {
-      document.querySelectorAll("#contenedorPrincipal .student-card").forEach(card => {
-        const key = card.getAttribute("data-student-key");
-        const header = card.querySelector(".student-card-header");
-        if (expandir) {
-          card.classList.add("expanded");
-          if (header) header.setAttribute("aria-expanded", "true");
-          if (key) alumnosExpandidos.add(key);
-        } else {
-          card.classList.remove("expanded");
-          if (header) header.setAttribute("aria-expanded", "false");
-          if (key) alumnosExpandidos.delete(key);
-        }
-      });
-    };
-
       html += `</div>`;
     });
 
     contenedor.innerHTML = html;
   }
 
-  async function actualizarNota(id, rawVal) {
-    const idx = registros.findIndex(r => r.id === id);
-    if (idx === -1) return;
+  // Helper para desplegar / contraer tarjetas de alumno
+  window.toggleAlumnoCard = function(headerEl) {
+    const card = headerEl.closest(".student-card");
+    if (!card) return;
+    const key = card.getAttribute("data-student-key");
+    const abierto = card.classList.toggle("expanded");
+    headerEl.setAttribute("aria-expanded", abierto ? "true" : "false");
+    if (key) {
+      if (abierto) alumnosExpandidos.add(key);
+      else alumnosExpandidos.delete(key);
+    }
+  };
 
+  window.expandirTodosVisibles = function(expandir) {
+    document.querySelectorAll("#contenedorPrincipal .student-card").forEach(card => {
+      const key = card.getAttribute("data-student-key");
+      const header = card.querySelector(".student-card-header");
+      if (expandir) {
+        card.classList.add("expanded");
+        if (header) header.setAttribute("aria-expanded", "true");
+        if (key) alumnosExpandidos.add(key);
+      } else {
+        card.classList.remove("expanded");
+        if (header) header.setAttribute("aria-expanded", "false");
+        if (key) alumnosExpandidos.delete(key);
+      }
+    });
+  };
+
+  async function actualizarNota(id, rawVal) {
     const limpio = String(rawVal).replace(",", ".").trim();
-    if (limpio === "") {
-      registros[idx].nota = "";
-    } else {
+    let nuevaNota = "";
+
+    if (limpio !== "") {
       const num = parseFloat(limpio);
       if (isNaN(num) || num < 0 || num > 10) {
         alert("⚠️ Introduce una calificación válida entre 0 y 10.");
         renderizarLista();
         return;
       }
-      registros[idx].nota = Math.round(num * 100) / 100;
+      nuevaNota = Math.round(num * 100) / 100;
     }
 
-    await persistirCambios("💾 Nota guardada");
+    const autor = perfilActivo ? perfilActivo.email : "docente";
+    const ahoraIso = new Date().toISOString();
+
+    await aplicarMutacionAtomicaNube((listaActualNube) => {
+      const copia = JSON.parse(JSON.stringify(listaActualNube));
+      const idx = copia.findIndex(r => r.id === id);
+      if (idx === -1) {
+        return { ok: false, errorMsg: "ℹ️ Este registro ya no existe en la base de datos del centro." };
+      }
+      copia[idx].nota = nuevaNota;
+      copia[idx].modificadoPor = autor;
+      copia[idx].modificadoEn = ahoraIso;
+      return { ok: true, registros: copia };
+    }, "☁️ Nota guardada en Firebase", id);
+
     renderizarLista();
   }
 
   async function actualizarObs(id, rawObs) {
-    const idx = registros.findIndex(r => r.id === id);
-    if (idx === -1) return;
-    registros[idx].obs = rawObs.trim();
-    await persistirCambios("💾 Observación guardada");
+    const textoObs = rawObs.trim();
+    const autor = perfilActivo ? perfilActivo.email : "docente";
+    const ahoraIso = new Date().toISOString();
+
+    await aplicarMutacionAtomicaNube((listaActualNube) => {
+      const copia = JSON.parse(JSON.stringify(listaActualNube));
+      const idx = copia.findIndex(r => r.id === id);
+      if (idx === -1) {
+        return { ok: false, errorMsg: "ℹ️ Este registro ya no existe en la base de datos del centro." };
+      }
+      copia[idx].obs = textoObs;
+      copia[idx].modificadoPor = autor;
+      copia[idx].modificadoEn = ahoraIso;
+      return { ok: true, registros: copia };
+    }, "☁️ Observación guardada en Firebase", id);
+
+    renderizarLista();
   }
 
   async function eliminarPendiente(id) {
     const reg = registros.find(r => r.id === id);
     if (!reg) return;
     if (!confirm(`🗑️ ¿Seguro que deseas quitar "${reg.materia}" de ${reg.alumno} (${reg.grupo})?`)) return;
-    registros = registros.filter(r => r.id !== id);
-    actualizarOpcionesFiltroMateria();
-    await persistirCambios("🗑️ Materia pendiente eliminada");
-    renderizarLista();
+
+    const ok = await aplicarMutacionAtomicaNube((listaActualNube) => {
+      const filtrada = listaActualNube.filter(r => r.id !== id);
+      return { ok: true, registros: filtrada };
+    }, "🗑️ Materia pendiente eliminada", id);
+
+    if (ok) {
+      actualizarOpcionesFiltroMateria();
+      renderizarLista();
+    }
   }
 
   // ============================================================================
@@ -1314,6 +1500,10 @@
   // ============================================================================
   function abrirModalAñadir() {
     if (!perfilActivo) return;
+    if (!nubeSincronizadaInicial) {
+      mostrarToast("⏳ Espera a que termine la sincronización con Firebase...");
+      return;
+    }
     const selGrupo = document.getElementById("addGrupo");
     const grupos = Object.keys(CENSO_ALUMNADO_CENTRO).sort();
     selGrupo.innerHTML = grupos.map(g => `<option value="${g}">${g} ESO</option>`).join("");
@@ -1417,13 +1607,6 @@
       materiaLabel = itemCat.label;
     }
 
-    // Evitar duplicados exactos
-    const yaExiste = registros.some(r => r.grupo === grupo && r.alumno === alumno && r.codigo === codigo);
-    if (yaExiste) {
-      alert(`ℹ️ ${alumno} (${grupo}) ya tiene registrada la materia "${materiaLabel}".`);
-      return;
-    }
-
     let notaVal = "";
     if (notaRaw !== "") {
       const num = parseFloat(notaRaw.replace(",", "."));
@@ -1434,24 +1617,39 @@
       notaVal = Math.round(num * 100) / 100;
     }
 
-    registros.push({
-      id: `${grupo}__${alumno}__${codigo}`,
-      grupo,
-      alumno,
-      codigo,
-      baseCode,
-      nivelOrigen,
-      materia: materiaLabel,
-      nota: notaVal,
-      obs: obsRaw,
-      origenDato: "manual_" + (perfilActivo ? perfilActivo.email : "docente")
-    });
+    const nuevoId = `${grupo}__${alumno}__${codigo}`;
+    const autor = perfilActivo ? perfilActivo.email : "docente";
 
-    alumnosExpandidos.add(`${grupo}__${alumno}`);
-    cerrarModalAñadir();
-    actualizarOpcionesFiltroMateria();
-    await persistirCambios("✅ Materia pendiente añadida");
-    renderizarLista();
+    const ok = await aplicarMutacionAtomicaNube((listaActualNube) => {
+      const yaExiste = listaActualNube.some(r => r.grupo === grupo && r.alumno === alumno && r.codigo === codigo);
+      if (yaExiste) {
+        return {
+          ok: false,
+          errorMsg: `ℹ️ ${alumno} (${grupo}) ya tiene registrada la materia "${materiaLabel}".`
+        };
+      }
+      const copia = JSON.parse(JSON.stringify(listaActualNube));
+      copia.push({
+        id: nuevoId,
+        grupo,
+        alumno,
+        codigo,
+        baseCode,
+        nivelOrigen,
+        materia: materiaLabel,
+        nota: notaVal,
+        obs: obsRaw,
+        origenDato: "manual_" + autor
+      });
+      return { ok: true, registros: copia };
+    }, "✅ Materia pendiente añadida en Firebase", nuevoId);
+
+    if (ok) {
+      alumnosExpandidos.add(`${grupo}__${alumno}`);
+      cerrarModalAñadir();
+      actualizarOpcionesFiltroMateria();
+      renderizarLista();
+    }
   }
 
   // ============================================================================
@@ -1459,17 +1657,22 @@
   // ============================================================================
   async function importarNuevasActasSeneca(nuevosRegistros, reemplazarTodo = false) {
     if (!Array.isArray(nuevosRegistros) || !nuevosRegistros.length) return;
-    if (reemplazarTodo) {
-      registros = nuevosRegistros;
-    } else {
-      const idsExistentes = new Set(registros.map(r => r.id));
+    const ok = await aplicarMutacionAtomicaNube((listaActualNube) => {
+      if (reemplazarTodo) {
+        return { ok: true, registros: JSON.parse(JSON.stringify(nuevosRegistros)) };
+      }
+      const copia = JSON.parse(JSON.stringify(listaActualNube));
+      const idsExistentes = new Set(copia.map(r => r.id));
       nuevosRegistros.forEach(item => {
-        if (!idsExistentes.has(item.id)) registros.push(item);
+        if (!idsExistentes.has(item.id)) copia.push(item);
       });
+      return { ok: true, registros: copia };
+    }, "📥 Nuevas actas importadas", "import_seneca");
+
+    if (ok) {
+      actualizarOpcionesFiltroMateria();
+      renderizarLista();
     }
-    actualizarOpcionesFiltroMateria();
-    await persistirCambios("📥 Nuevas actas importadas");
-    renderizarLista();
   }
 
   function escapeHtml(str) {
@@ -1535,7 +1738,7 @@
 
   window.onload = async () => {
     await detectarDocenteActivo();
-    cargarDatosLocales();
+    cargarCacheLocalSoloLectura();
     aplicarParametrosUrlAlumno();
     actualizarOpcionesFiltroMateria();
     renderizarLista();
@@ -1545,7 +1748,7 @@
         if (targetCard) targetCard.scrollIntoView({ behavior: "smooth", block: "center" });
       }, 120);
     }
-    iniciarSincronizacionFirebase();
+    await iniciarSincronizacionFirebase();
   };
 </script>
 </body>

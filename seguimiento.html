@@ -1000,7 +1000,8 @@
     const esAitana = (al) => /becerro\s+larios,\s*aitana/i.test(String(al || ""));
     const esSaraBeas = (al) => /beas\s+castilla,\s*sara/i.test(String(al || ""));
     const esNahyra = (al) => /arazo\s+p[eé]rez,\s*nahyra/i.test(String(al || ""));
-    const esWef = (txt) => /\bwef\b/i.test(String(txt || ""));
+    const esAdanBarroso = (al) => /barroso.*ad[aá]n|ad[aá]n.*barroso/i.test(String(al || ""));
+    const esWef = (txt) => /\b(wef|njkh)\b/i.test(String(txt || ""));
     const esTyD = (asigId, critId) => /^3ESO_A_TYD$/i.test(String(asigId || "")) || /^TYD\./i.test(String(critId || ""));
     const esLengua3B = (asigId, critId) => /^3ESO_B_LCL$/i.test(String(asigId || "")) || /^LCL\.3\./i.test(String(critId || ""));
     const esGH4A = (asigId, critId) => /^4ESO_A_GH$/i.test(String(asigId || "")) || /^GH\.4\./i.test(String(critId || ""));
@@ -1025,6 +1026,9 @@
           delete notasObj[al];
           mod = true;
         } else if (soloManuelGH && esNahyra(al) && /^4ESO_A_GH$/i.test(String(asigId || ""))) {
+          delete notasObj[al];
+          mod = true;
+        } else if (esAdanBarroso(al) && /^1ESO_A_EF$/i.test(String(asigId || ""))) {
           delete notasObj[al];
           mod = true;
         }
@@ -1080,6 +1084,10 @@
               Object.keys(s.notas).forEach(al => { if (esNahyra(al)) delete s.notas[al]; });
               if (s.evaluaciones) Object.keys(s.evaluaciones).forEach(al => { if (esNahyra(al)) delete s.evaluaciones[al]; });
               cambiado = true;
+            }
+            if (/^1ESO_A_EF$/i.test(String(aId))) {
+              if (s.notas) Object.keys(s.notas).forEach(al => { if (esAdanBarroso(al)) { delete s.notas[al]; cambiado = true; } });
+              if (s.evaluaciones) Object.keys(s.evaluaciones).forEach(al => { if (esAdanBarroso(al)) { delete s.evaluaciones[al]; cambiado = true; } });
             }
             if (s.notas && limpiarNotasAlumnoMap(s.notas, aId, esManu)) {
               cambiado = true;
@@ -1141,6 +1149,7 @@
             if (esAitana(d.alumno) && !esTyD(d.asigId, critId)) return false;
             if (esSaraBeas(d.alumno) && esLengua3B(d.asigId, critId)) return false;
             if (esNahyra(d.alumno) && esGH4A(d.asigId, critId) && /manuel/i.test(orig)) return false;
+            if (esAdanBarroso(d.alumno) && /^1ESO_A_EF$/i.test(String(d.asigId || ""))) return false;
             return true;
           });
           if (filtrada.length !== lista.length) {
@@ -1181,6 +1190,7 @@
               if (esAitana(al) && !esTyD(asigId, cId)) return false;
               if (esSaraBeas(al) && esLengua3B(asigId, cId)) return false;
               if (esNahyra(al) && esGH4A(asigId, cId) && /manuel/i.test(orig)) return false;
+              if (esAdanBarroso(al) && /^1ESO_A_EF$/i.test(String(asigId || ""))) return false;
               return true;
             });
             if (filtrada.length !== lista.length) {
