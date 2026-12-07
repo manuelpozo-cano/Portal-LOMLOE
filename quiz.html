@@ -852,10 +852,10 @@
           </div>
         </div>
 
-        <div id="bloqueCheckNotaLudica" style="display:none; background:#faf5ff; border:1px solid #d8b4fe; padding:10px 12px; border-radius:10px; margin-bottom:12px;">
-          <label style="display:inline-flex; align-items:center; gap:8px; font-size:0.84rem; font-weight:700; color:#5b21b6; cursor:pointer;">
-            <input type="checkbox" id="checkGuardarNotaLudico">
-            <span>Activar registro opcional de notas en Resultados LOMLOE (por defecto desactivado en modos lúdicos)</span>
+        <div id="bloqueCheckNotaLudica" style="display:block; background:#f0f9ff; border:1px solid #bae6fd; padding:10px 12px; border-radius:10px; margin-bottom:12px;">
+          <label style="display:inline-flex; align-items:center; gap:8px; font-size:0.84rem; font-weight:700; color:#0369a1; cursor:pointer;">
+            <input type="checkbox" id="checkGuardarNotaLudico" checked>
+            <span id="textoCheckVolcadoCuaderno">Volcar calificaciones al Cuaderno / Resultados LOMLOE al finalizar</span>
           </label>
         </div>
 
@@ -4977,18 +4977,114 @@
 
   let asignaturasRealesDocente = [];
 
-  function detectarAsignaturasRealesDocente() {
+  function normalizarGrupoESO(raw) {
+    if (!raw) return "";
+    const s = String(raw).toUpperCase().replace(/\s+/g, "").replace(/ESO/g, "");
+    const m = s.match(/^([1-4])[º°]?([AB])$/);
+    return m ? `${m[1]}º${m[2]}` : "";
+  }
+
+  function resolverClaveCatalogo(areaRaw, cursoRaw) {
+    if (!areaRaw) return "";
+    const area = String(areaRaw).toUpperCase().trim();
+    const curso = String(cursoRaw || "").replace(/[^1-4]/g, "");
+    if (!curso) return CATALOGO_MATERIAS[area] ? area : "";
+
+    const directos = [`${area}_${curso}`];
+    const prefijos = MAP_AREA_PREFIJO[area] || [];
+    prefijos.forEach(p => directos.push(`${p}${curso}`));
+
+    for (const k of directos) {
+      if (CATALOGO_MATERIAS[k]) return k;
+    }
+    return "";
+  }
+
+  async function detectarAsignaturasRealesDocente() {
     const mapa = new Map();
-    const candidatos = [];
+    const registrar = (matKey, grupoRaw) => {
+      if (!matKey || !CATALOGO_MATERIAS[matKey]) return;
+      if (!mapa.has(matKey)) mapa.set(matKey, new Set());
+      const gNorm = normalizarGrupoESO(grupoRaw);
+      if (gNorm) mapa.get(matKey).add(gNorm);
+    };
 
-    if (perfilDocente && Array.isArray(perfilDocente.asignaturas)) candidatos.push(...perfilDocente.asignaturas);
-    if (perfilDocente && Array.isArray(perfilDocente.misAsignaturas)) candidatos.push(...perfilDocente.misAsignaturas);
-    if (perfilDocente && Array.isArray(perfilDocente.cursosAsignados)) candidatos.push(...perfilDocente.cursosAsignados);
+    const inspeccionarObjetoOLista = (fuente) => {
+      if (!fuente) return;
+      if (Array.isArray(fuente)) {
+        fuente.forEach(item => {
+          if (typeof item === "string") {
+            const m = item.match(/^([A-Z0-9]+)[_-]([1-4])(?:[_-]([AB]))?$/i);
+            if (m) {
+              const mk = resolverClaveCatalogo(m[1], m[2]);
+              const grp = m[3] ? `${m[2]}º${m[3].toUpperCase()}` : "";
+              registrar(mk, grp);
+            } else if (CATALOGO_MATERIAS[item.toUpperCase()]) {
+              registrar(item.toUpperCase(), "");
+            }
+          } else if (item && typeof item === "object") {
+            const g = item.grupo || item.cursoGrupo || item.clase || item.grupoNombre || "";
+            const c = item.curso || item.nivel || (g ? g.charAt(0) : "");
+            const a = item.materiaKey || item.key || item.codigo || item.area || item.materia || item.asignatura || "";
+            const mk = CATALOGO_MATERIAS[String(a).toUpperCase()]
+              ? String(a).toUpperCase()
+              : resolverClaveCatalogo(a, c);
+            if (Array.isArray(item.grupos)) {
+              item.grupos.forEach(gr => registrar(mk, gr));
+            } else {
+              registrar(mk, g);
+            }
+          }
+        });
+      } else if (typeof fuente === "object") {
+        // Caso mapa por grupo o por materia (ej: { "2ºA": ["TYD"], "4ºB": ["DIG"] } o { "TYD_2": ["2ºA"] })
+        Object.entries(fuente).forEach(([clave, val]) => {
+          const gClave = normalizarGrupoESO(clave);
+          if (gClave) {
+            const lista = Array.isArray(val) ? val : (val && typeof val === "object" ? Object.keys(val) : [val]);
+            lista.forEach(mat => {
+              const mk = CATALOGO_MATERIAS[String(mat).toUpperCase()]
+                ? String(mat).toUpperCase()
+                : resolverClaveCatalogo(mat, gClave.charAt(0));
+              registrar(mk, gClave);
+            });
+          } else {
+            const m = clave.match(/^([A-Z0-9]+)[_-]([1-4])(?:[_-]([AB]))?$/i);
+            const mk = CATALOGO_MATERIAS[clave.toUpperCase()]
+              ? clave.toUpperCase()
+              : (m ? resolverClaveCatalogo(m[1], m[2]) : "");
+            if (mk) {
+              if (m && m[3]) registrar(mk, `${m[2]}º${m[3].toUpperCase()}`);
+              if (Array.isArray(val)) val.forEach(gr => registrar(mk, gr));
+              else if (typeof val === "string") registrar(mk, val);
+              else if (val && typeof val === "object") Object.keys(val).forEach(gr => registrar(mk, gr));
+              else registrar(mk, "");
+            }
+          }
+        });
+      }
+    };
 
+    // 1. Revisar todas las propiedades posibles del perfil del docente
+    if (perfilDocente) {
+      [
+        perfilDocente.asignaturas,
+        perfilDocente.misAsignaturas,
+        perfilDocente.cursosAsignados,
+        perfilDocente.materias,
+        perfilDocente.clases,
+        perfilDocente.grupos,
+        perfilDocente.asignacion,
+        perfilDocente.docencia
+      ].forEach(inspeccionarObjetoOLista);
+    }
+
+    // 2. Revisar localStorage del docente
     const posiblesClaves = [
       `asignaturas_docente_${docenteEmail}`,
       `lomloe_asignaturas_${docenteEmail}`,
       `materias_docente_${docenteEmail}`,
+      `perfil_docente_${docenteEmail}`,
       "asignaturas_docente_activas"
     ];
     posiblesClaves.forEach(k => {
@@ -4996,41 +5092,23 @@
         const raw = localStorage.getItem(k);
         if (!raw) return;
         const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) candidatos.push(...parsed);
+        inspeccionarObjetoOLista(parsed);
+        if (parsed && typeof parsed === "object") {
+          inspeccionarObjetoOLista(parsed.asignaturas || parsed.materias || parsed.grupos);
+        }
       } catch (e) {}
     });
 
-    candidatos.forEach(item => {
-      let matKey = "";
-      let grupo = "";
-      if (typeof item === "string") {
-        // Ej: "TYD_2_A" o "DIG_4_B"
-        const m = item.match(/^([A-Z0-9]+_[1-4])(?:_([AB]))?$/i);
-        if (m) {
-          matKey = m[1].toUpperCase();
-          const cursoNum = matKey.split("_")[1];
-          grupo = m[2] ? `${cursoNum}º${m[2].toUpperCase()}` : "";
-        } else if (CATALOGO_MATERIAS[item.toUpperCase()]) {
-          matKey = item.toUpperCase();
+    // 3. Si aún faltan grupos concretos, consultar en Firestore el cuaderno de evaluaciones real del docente
+    if (db && docenteEmail && mapa.size === 0) {
+      try {
+        const evalSnap = await db.collection("evaluaciones").doc(docenteEmail).get();
+        if (evalSnap.exists) {
+          const evData = evalSnap.data() || {};
+          inspeccionarObjetoOLista(evData.asignaturas || evData.materias || evData.grupos || evData);
         }
-      } else if (item && typeof item === "object") {
-        matKey = (item.materiaKey || item.key || item.codigo || item.materia || "").toUpperCase().trim();
-        grupo = (item.grupo || item.cursoGrupo || "").trim();
-        if (!matKey && item.area && item.curso) {
-          matKey = `${String(item.area).toUpperCase()}_${String(item.curso).replace(/[^1-4]/g, "")}`;
-        }
-      }
-
-      if (matKey && CATALOGO_MATERIAS[matKey]) {
-        if (!mapa.has(matKey)) mapa.set(matKey, new Set());
-        if (grupo) {
-          const gNorm = grupo.replace(/\s+/g, "").replace(/ESO/i, "");
-          if (/^[1-4]º[AB]$/i.test(gNorm)) {
-            mapa.get(matKey).add(gNorm.toUpperCase().replace("º", "º"));
-          }
-        }
-      }
-    });
+      } catch (e) {}
+    }
 
     asignaturasRealesDocente = Array.from(mapa.entries()).map(([matKey, gruposSet]) => ({
       matKey,
@@ -5038,12 +5116,12 @@
     }));
   }
 
-  function iniciarVistaDocente() {
+  async function iniciarVistaDocente() {
     document.getElementById("vistaAlumno").style.display = "none";
     document.getElementById("vistaDocente").style.display = "block";
     const nombre = (perfilDocente && perfilDocente.nombre) || localStorage.getItem("sesion_docente_nombre") || docenteEmail;
     document.getElementById("badgeDocenteActivo").innerText = "👤 " + nombre;
-    detectarAsignaturasRealesDocente();
+    await detectarAsignaturasRealesDocente();
     poblarSelectorMaterias();
     cargarQuizzesDocente();
   }
@@ -5961,7 +6039,24 @@ DEVUELVE ÚNICAMENTE UN ARRAY JSON VÁLIDO (sin texto antes ni después) con est
   function actualizarOpcionesModo() {
     const modo = document.getElementById("arenaSelectModo").value;
     const esLudico = modo !== "lomloe_live";
-    document.getElementById("bloqueCheckNotaLudica").style.display = esLudico ? "block" : "none";
+    const chk = document.getElementById("checkGuardarNotaLudico");
+    const bloque = document.getElementById("bloqueCheckNotaLudica");
+    const texto = document.getElementById("textoCheckVolcadoCuaderno");
+
+    bloque.style.display = "block";
+    if (esLudico) {
+      chk.checked = false;
+      bloque.style.background = "#faf5ff";
+      bloque.style.borderColor = "#d8b4fe";
+      texto.style.color = "#5b21b6";
+      texto.innerText = "Volcar calificaciones al Cuaderno / Resultados LOMLOE (desactivado por defecto en modos lúdicos)";
+    } else {
+      chk.checked = true;
+      bloque.style.background = "#f0f9ff";
+      bloque.style.borderColor = "#bae6fd";
+      texto.style.color = "#0369a1";
+      texto.innerText = "Volcar calificaciones al Cuaderno / Resultados LOMLOE (activado por defecto en Test LOMLOE)";
+    }
   }
 
   async function abrirSalaEnVivo() {
@@ -5971,7 +6066,7 @@ DEVUELVE ÚNICAMENTE UN ARRAY JSON VÁLIDO (sin texto antes ni después) con est
 
     const modo = document.getElementById("arenaSelectModo").value;
     const tiempo = parseInt(document.getElementById("arenaTiempoPregunta").value, 10);
-    const registrarNota = (modo === "lomloe_live") ? true : document.getElementById("checkGuardarNotaLudico").checked;
+    const registrarNota = document.getElementById("checkGuardarNotaLudico").checked;
     const pin = String(Math.floor(100000 + Math.random() * 900000));
 
     const nombresModos = {
