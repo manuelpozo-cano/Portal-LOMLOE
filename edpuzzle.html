@@ -8,7 +8,6 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="hispanidad-core.js"></script>
   <!-- YouTube IFrame Player API (carga diferida tras registrar callback) -->
 
   <style>
@@ -1180,6 +1179,7 @@
             <option value="">📂 Cargar vídeo-actividad guardada...</option>
           </select>
           <button class="btn btn-outline btn-sm" onclick="nuevaActividadLimpia()">📄 Nueva Actividad</button>
+          <button class="btn btn-danger btn-sm" onclick="eliminarActividadGuardadaActual()" title="Eliminar actividad publicada en Firestore y todos los dispositivos">🗑️ Eliminar</button>
           <button class="btn btn-purple btn-sm" onclick="abrirModalDuplicarActividad()">📋 Duplicar Actividad</button>
           <button class="btn btn-success btn-sm" onclick="publicarYGuardarActividad()">☁️ Guardar y Generar Enlace Classroom</button>
         </div>
@@ -1628,25 +1628,18 @@
   // =========================================================================
   // 1. CONFIGURACIÓN FIREBASE Y CONTROL ESTRICTO DE IDENTIDAD DOCENTE
   // =========================================================================
-  let auth = null;
-  let db = null;
-  if (typeof HispanidadCore !== "undefined") {
-    const fb = HispanidadCore.initFirebase();
-    auth = fb.auth;
-    db = fb.db;
-  } else {
-    const firebaseConfig = {
-      apiKey: "AIzaSyAFolcRjd3OxgvSYPvgpZD67lIxaIwRjK4",
-      authDomain: "evaluador-eso-lomloe.firebaseapp.com",
-      projectId: "evaluador-eso-lomloe",
-      storageBucket: "evaluador-eso-lomloe.firebasestorage.app",
-      messagingSenderId: "557691770692",
-      appId: "1:557691770692:web:4ef51e8c851b039dca2911"
-    };
-    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-    auth = firebase.auth();
-    db = firebase.firestore();
-  }
+  const firebaseConfig = {
+    apiKey: "AIzaSyAFolcRjd3OxgvSYPvgpZD67lIxaIwRjK4",
+    authDomain: "evaluador-eso-lomloe.firebaseapp.com",
+    projectId: "evaluador-eso-lomloe",
+    storageBucket: "evaluador-eso-lomloe.firebasestorage.app",
+    messagingSenderId: "557691770692",
+    appId: "1:557691770692:web:4ef51e8c851b039dca2911"
+  };
+
+  if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+  const auth = firebase.auth();
+  const db = firebase.firestore();
 
   const EMAIL_ALIASES = {
     "manuel.pozo@colegiolahispanidad.es": "mpozo@colegiolahispanidad.es",
@@ -6473,86 +6466,7 @@
     }
   }
 
-  function construirDocenteEfectivoEdpuzzle(perfilCore) {
-    if (!perfilCore) return null;
-    const candidatos = [
-      (perfilCore.storageEmail || "").toLowerCase().trim(),
-      (perfilCore.googleEmail || "").toLowerCase().trim()
-    ].map(c => EMAIL_ALIASES[c] || c).filter(Boolean);
-
-    let baseStruct = null;
-    let claveStruct = "";
-    for (const c of candidatos) {
-      const k = Object.keys(PROFESORADO_ESTRUCTURA).find(key => key.toLowerCase() === c);
-      if (k) {
-        baseStruct = PROFESORADO_ESTRUCTURA[k];
-        claveStruct = k;
-        break;
-      }
-    }
-    if (!baseStruct) return null;
-
-    if (!perfilCore.esSustituto) {
-      return { emailClave: claveStruct, perfil: baseStruct };
-    }
-
-    const areasSet = new Set((perfilCore.areasBase || []).map(a => a.toUpperCase()));
-    const MAP_AREA_CAT = {
-      TYD: ["TYD"], DIG: ["DIG"], CYR: ["CYR"], EFI: ["EF"],
-      GEH: ["GH"], ECE: ["ECO"], IAE: ["IAE"], ACC: ["ACC"], VCE: ["VAL"],
-      LCL: ["LCL"], OYD: ["ORA"], MAT: ["MAT"], MAA: ["MATA"], MAB: ["MATB"],
-      BYG: ["BG"], FYQ: ["FQ"], ING: ["ING"], FRA2: ["FRA"],
-      EPV: ["EPVA"], MUS: ["MUS"], REL: ["REL"], ATEDU: ["ATEDU"]
-    };
-    const catsPermitidas = new Set();
-    areasSet.forEach(ar => (MAP_AREA_CAT[ar] || [ar]).forEach(c => catsPermitidas.add(c)));
-
-    const asigsFiltradas = areasSet.size > 0
-      ? (baseStruct.asignaturas || []).filter(a => {
-          const pref = (a.catCrit || "").split("_")[0].toUpperCase();
-          return catsPermitidas.has(pref);
-        })
-      : (baseStruct.asignaturas || []);
-
-    return {
-      emailClave: claveStruct,
-      perfil: {
-        ...baseStruct,
-        nombre: perfilCore.nombre || baseStruct.nombre,
-        tutoria: perfilCore.tutoria !== undefined ? perfilCore.tutoria : null,
-        asignaturas: asigsFiltradas
-      }
-    };
-  }
-
-  async function resolverClaustroYSustitutosEdpuzzle() {
-    if (esModoAlumno || typeof HispanidadCore === "undefined") return;
-    try {
-      const { titulares, sustituciones } = await HispanidadCore.cargarClaustroDinamico(db);
-      const perfilCore = HispanidadCore.resolverPerfilModuloHijo(titulares, sustituciones);
-      const efectivo = construirDocenteEfectivoEdpuzzle(perfilCore);
-      if (efectivo) {
-        const cambio = !docenteActivo || docenteActivo.id !== efectivo.perfil.id || docenteActivo.nombre !== efectivo.perfil.nombre;
-        docenteActivo = efectivo.perfil;
-        localStorage.setItem("sesion_docente_activa", efectivo.emailClave);
-        localStorage.setItem("docente_email_lomloe", efectivo.emailClave);
-        aplicarIdentidadDocenteUI();
-        if (perfilCore && perfilCore.esSustituto && perfilCore.googleEmail) {
-          document.getElementById("btnVolverInicio").href = `index.html?docente=${encodeURIComponent(perfilCore.googleEmail)}`;
-        }
-        if (cambio) {
-          inicializarDesplegableDocente();
-          conectarFirebaseYSincronizar();
-        }
-      }
-    } catch (e) {
-      console.warn("No se pudo actualizar claustro dinámico en Edpuzzle:", e);
-    }
-  }
-
-  resolverClaustroYSustitutosEdpuzzle();
-
-  auth.onAuthStateChanged(async (user) => {
+  auth.onAuthStateChanged((user) => {
     if (esModoAlumno) return;
     if (user && user.email) {
       let gMail = user.email.toLowerCase().trim();
@@ -6563,8 +6477,6 @@
         aplicarIdentidadDocenteUI();
         inicializarDesplegableDocente();
         conectarFirebaseYSincronizar();
-      } else if (!docenteActivo && typeof HispanidadCore !== "undefined") {
-        await resolverClaustroYSustitutosEdpuzzle();
       }
       configurarBarraAdminSiProcede(gMail);
     } else if (!docenteActivo) {
@@ -7497,18 +7409,32 @@
 
   async function cargarListaActividadesNube() {
     const lista = [];
+    const prefix = "edpuzzle_backup_" + docenteActivo.id + "_";
     try {
       const snap = await db.collection("edpuzzle_actividades")
         .where("docenteId", "==", docenteActivo.id)
         .get();
+      const idsNube = new Set();
       snap.forEach(doc => {
         const d = doc.data();
         d.id = doc.id;
+        idsNube.add(doc.id);
         lista.push(d);
+        try {
+          localStorage.setItem(prefix + doc.id, JSON.stringify(d));
+        } catch (err) {}
       });
+      for (let i = localStorage.length - 1; i >= 0; i--) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith(prefix)) {
+          const idLocal = k.slice(prefix.length);
+          if (!idsNube.has(idLocal)) {
+            localStorage.removeItem(k);
+          }
+        }
+      }
       lista.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
     } catch (e) {
-      const prefix = "edpuzzle_backup_" + docenteActivo.id + "_";
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
         if (k && k.startsWith(prefix)) {
@@ -7521,6 +7447,35 @@
       lista.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
     }
     actividadesGuardadasCache = lista;
+  }
+
+  async function eliminarActividadGuardadaActual() {
+    if (!docenteActivo || !actividadPublicadaIdActual) {
+      return alert("⚠️ No hay ninguna actividad publicada seleccionada para eliminar.");
+    }
+    const titulo = document.getElementById("tituloActividad").value.trim() || "esta actividad";
+    if (!confirm(`🗑️ ¿Eliminar definitivamente "${titulo}" de Firestore y de este dispositivo?\n\nEsta acción borrará la actividad en todos tus dispositivos.`)) return;
+
+    const actId = actividadPublicadaIdActual;
+    const asigObj = obtenerAsignaturaSeleccionada();
+    try {
+      await db.collection("edpuzzle_actividades").doc(actId).delete();
+      localStorage.removeItem("edpuzzle_backup_" + docenteActivo.id + "_" + actId);
+      if (asigObj) {
+        delete borradoresPorAsignatura[asigObj.id];
+        localStorage.removeItem(getBorradorStorageKey(asigObj.id));
+      }
+      actualizarCajaEnlaceClassroom(null);
+      document.getElementById("tituloActividad").value = "Vídeo Interactivo";
+      document.getElementById("youtubeUrlInput").value = "";
+      preguntas = [crearPreguntaVacia(15, "multiple")];
+      await cargarListaActividadesNube();
+      poblarSelectActividadesFiltradoPorMateria();
+      renderizarPreguntas();
+      alert("✅ Actividad eliminada de Firestore y sincronizada.");
+    } catch (err) {
+      alert("❌ Error al eliminar en Firestore: " + err.message);
+    }
   }
 
   async function cargarActividadGuardada(actId) {
@@ -7831,6 +7786,7 @@
   }
 
   // VOLCADO SEGURO (CLONADO DE PLICKERS.HTML: SUMA CRITERIOS SIN BORRAR NI PISAR NOTAS PREVIAS)
+  // FIREBASE-FIRST: LEE PRIMERO EL ESTADO REAL DE FIRESTORE ANTES DE VOLCAR PARA NO PISAR CAMBIOS ENTRE DISPOSITIVOS
   async function volcarNotasEnMiEvaluadorDirecto() {
     if (!docenteActivo) return;
     const asigObj = obtenerAsignaturaSeleccionada();
@@ -7855,36 +7811,16 @@
 
     const titulo = document.getElementById("tituloActividad").value.trim() || "Vídeo Interactivo";
     const nombrePrueba = `Edpuzzle: ${titulo}`;
+    const origenLimpio = nombrePrueba.trim();
     const evalSel = document.getElementById("selectTrimestre").value;
 
     const emailDocente = Object.keys(PROFESORADO_ESTRUCTURA).find(
       k => PROFESORADO_ESTRUCTURA[k].id === docenteActivo.id
     ) || "";
 
-    // A) Preparar estructura para Evaluador Directo (evaluador_directo_pruebas)
-    const notasFormateadas = {};
-    const preguntasConfig = {};
-    criterios.forEach(cId => {
-      const numPregsCrit = preguntas.filter(q => esEventoEvaluable(q) && getCriteriosEfectivosPregunta(q).includes(cId)).length || 1;
-      preguntasConfig[cId] = numPregsCrit;
-    });
-
-    resultadosEntregados.forEach(r => {
-      notasFormateadas[r.nombre] = {};
-      criterios.forEach(cId => {
-        notasFormateadas[r.nombre][cId] = r.notasPorCriterio[cId] ?? r.nota;
-      });
-    });
-
     const storageKeyED = `evaluador_directo_pruebas_v9_${docenteActivo.id}`;
-    let estadoPruebas = {};
-    try {
-      estadoPruebas = JSON.parse(localStorage.getItem(storageKeyED) || "{}");
-    } catch (e) { estadoPruebas = {}; }
-
-    // B) Preparar estructura para Cuaderno de Seguimiento (cuaderno_seguimiento -> Matriz -> Perfil de Salida)
-    // Prevención estricta de duplicados por origen exacto (nombrePrueba.trim()) sin tocar ninguna otra nota previa
     const storageKeyCuaderno = `cuaderno_seguimiento_v1_${docenteActivo.id}`;
+
     let cuadernoLocal = {};
     try {
       cuadernoLocal = JSON.parse(localStorage.getItem(storageKeyCuaderno) || "{}");
@@ -7892,30 +7828,32 @@
     if (!cuadernoLocal[asigObj.id]) cuadernoLocal[asigObj.id] = {};
     if (!cuadernoLocal[asigObj.id][evalSel]) cuadernoLocal[asigObj.id][evalSel] = {};
 
-    const origenLimpio = nombrePrueba.trim();
-    const promesasCuaderno = [];
+    try {
+      // 1. FIREBASE-FIRST en cuaderno_seguimiento: leer estado real de Firestore por alumno antes de escribir
+      const promesasCuaderno = resultadosEntregados.map(async (r) => {
+        const docIdCuaderno = `${asigObj.id}__${evalSel}__${r.nombre.replace(/[^a-zA-Z0-9]/g, "_")}`;
+        const docRef = db.collection("cuaderno_seguimiento").doc(docIdCuaderno);
+        const snapAlumno = await docRef.get();
 
-    resultadosEntregados.forEach(r => {
-      if (!cuadernoLocal[asigObj.id][evalSel][r.nombre]) {
-        cuadernoLocal[asigObj.id][evalSel][r.nombre] = {};
-      }
-      const critsAlumno = cuadernoLocal[asigObj.id][evalSel][r.nombre];
+        const critsAlumno = (snapAlumno.exists && snapAlumno.data().criterios)
+          ? JSON.parse(JSON.stringify(snapAlumno.data().criterios))
+          : {};
 
-      criterios.forEach(cId => {
-        const notaCrit = Number((r.notasPorCriterio[cId] ?? r.nota).toFixed(2));
-        if (!Array.isArray(critsAlumno[cId])) critsAlumno[cId] = [];
-        const idxDup = critsAlumno[cId].findIndex(item => (item.origen || "").trim() === origenLimpio);
-        if (idxDup !== -1) {
-          critsAlumno[cId][idxDup].valor = notaCrit;
-          critsAlumno[cId][idxDup].peso = 1;
-        } else {
-          critsAlumno[cId].push({ origen: origenLimpio, valor: notaCrit, peso: 1 });
-        }
-      });
+        criterios.forEach(cId => {
+          const notaCrit = Number((r.notasPorCriterio[cId] ?? r.nota).toFixed(2));
+          if (!Array.isArray(critsAlumno[cId])) critsAlumno[cId] = [];
+          const idxDup = critsAlumno[cId].findIndex(item => (item.origen || "").trim() === origenLimpio);
+          if (idxDup !== -1) {
+            critsAlumno[cId][idxDup].valor = notaCrit;
+            critsAlumno[cId][idxDup].peso = 1;
+          } else {
+            critsAlumno[cId].push({ origen: origenLimpio, valor: notaCrit, peso: 1 });
+          }
+        });
 
-      const docIdCuaderno = `${asigObj.id}__${evalSel}__${r.nombre.replace(/[^a-zA-Z0-9]/g, "_")}`;
-      promesasCuaderno.push(
-        db.collection("cuaderno_seguimiento").doc(docIdCuaderno).set({
+        cuadernoLocal[asigObj.id][evalSel][r.nombre] = critsAlumno;
+
+        return docRef.set({
           asigId: asigObj.id,
           trimestre: evalSel,
           alumno: r.nombre,
@@ -7923,37 +7861,58 @@
           docenteId: docenteActivo.id,
           criterios: critsAlumno,
           updatedAt: new Date().toISOString()
-        }, { merge: true })
-      );
-    });
+        }, { merge: true });
+      });
 
-    localStorage.setItem(storageKeyCuaderno, JSON.stringify(cuadernoLocal));
+      // 2. FIREBASE-FIRST en evaluador_directo_pruebas: leer pruebas actuales de Firestore antes de actualizar
+      const notasFormateadas = {};
+      const preguntasConfig = {};
+      criterios.forEach(cId => {
+        const numPregsCrit = preguntas.filter(q => esEventoEvaluable(q) && getCriteriosEfectivosPregunta(q).includes(cId)).length || 1;
+        preguntasConfig[cId] = numPregsCrit;
+      });
+      resultadosEntregados.forEach(r => {
+        notasFormateadas[r.nombre] = {};
+        criterios.forEach(cId => {
+          notasFormateadas[r.nombre][cId] = r.notasPorCriterio[cId] ?? r.nota;
+        });
+      });
 
-    try {
       const refPruebas = db.collection("evaluador_directo_pruebas").doc(docenteActivo.id);
-      const snap = await refPruebas.get();
-      if (snap.exists && snap.data().estadoPruebas) {
-        estadoPruebas = snap.data().estadoPruebas;
-      }
+      const snapPruebas = await refPruebas.get();
+      let estadoPruebas = (snapPruebas.exists && snapPruebas.data().estadoPruebas)
+        ? snapPruebas.data().estadoPruebas
+        : JSON.parse(localStorage.getItem(storageKeyED) || "{}");
 
       if (!estadoPruebas[asigObj.id]) estadoPruebas[asigObj.id] = {};
       if (!estadoPruebas[asigObj.id][evalSel]) estadoPruebas[asigObj.id][evalSel] = [];
 
       const listaPruebas = estadoPruebas[asigObj.id][evalSel];
-      const sufijoFecha = new Date().toLocaleDateString("es-ES", { day: "2-digit", month: "2-digit" });
-      const yaExisteMismoNombre = listaPruebas.some(p => (p.nombre || "").trim().toLowerCase() === nombrePrueba.toLowerCase());
-      const nombreFinalPrueba = yaExisteMismoNombre ? `${nombrePrueba} (${sufijoFecha})` : nombrePrueba;
+      const slugOrigen = origenLimpio.toLowerCase().replace(/[^a-z0-9]/g, "_");
+      const idDeterminista = `p_edpuzzle_${asigObj.id}_${evalSel}_${slugOrigen}`;
+      const idxPruebaExistente = listaPruebas.findIndex(
+        p => p.id === idDeterminista || (p.nombre || "").trim().toLowerCase() === origenLimpio.toLowerCase()
+      );
 
-      const nuevaPrueba = {
-        id: "p_edpuzzle_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
-        nombre: nombreFinalPrueba,
-        criterios: criterios,
-        preguntasConfig: preguntasConfig,
-        notas: notasFormateadas
-      };
-      listaPruebas.push(nuevaPrueba);
-
-      localStorage.setItem(storageKeyED, JSON.stringify(estadoPruebas));
+      if (idxPruebaExistente !== -1) {
+        const prevNotas = listaPruebas[idxPruebaExistente].notas || {};
+        listaPruebas[idxPruebaExistente] = {
+          ...listaPruebas[idxPruebaExistente],
+          id: idDeterminista,
+          nombre: origenLimpio,
+          criterios: criterios,
+          preguntasConfig: preguntasConfig,
+          notas: { ...prevNotas, ...notasFormateadas }
+        };
+      } else {
+        listaPruebas.push({
+          id: idDeterminista,
+          nombre: origenLimpio,
+          criterios: criterios,
+          preguntasConfig: preguntasConfig,
+          notas: notasFormateadas
+        });
+      }
 
       await Promise.all([
         refPruebas.set({
@@ -7965,16 +7924,18 @@
         ...promesasCuaderno
       ]);
 
-      alert(`✅ ¡Notas volcadas de forma segura en tu Cuaderno de Seguimiento y Evaluador Directo!
+      localStorage.setItem(storageKeyCuaderno, JSON.stringify(cuadernoLocal));
+      localStorage.setItem(storageKeyED, JSON.stringify(estadoPruebas));
+
+      alert(`✅ ¡Notas volcadas de forma segura (Firebase-First) en Seguimiento y Evaluador Directo!
 
 • Docente: ${docenteActivo.nombre}
 • Asignatura: ${asigObj.label} (${evalSel})
-• Registro único: ${nombrePrueba}
+• Registro único: ${origenLimpio}
 • Criterios evaluados: ${criterios.join(", ")}
 • Alumnos calificados (entregados): ${resultadosEntregados.length} de ${resultadosTodos.length}`);
     } catch (err) {
-      localStorage.setItem(storageKeyED, JSON.stringify(estadoPruebas));
-      alert("💾 Guardado localmente en Seguimiento y Evaluador Directo (error de red con Firestore): " + err.message);
+      alert("❌ Error sincronizando con Firestore (no se han pisado datos en la nube): " + err.message);
     }
   }
 

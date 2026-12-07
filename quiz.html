@@ -4861,8 +4861,14 @@
   try {
     perfilDocente = JSON.parse(localStorage.getItem("sesion_docente_perfil_v1") || "null");
   } catch (e) {}
+  let docenteActivo = {
+    id: docenteEmail ? docenteEmail.replace(/[^a-zA-Z0-9]/g, "_") : "",
+    email: docenteEmail,
+    nombre: (perfilDocente && perfilDocente.nombre) || localStorage.getItem("sesion_docente_nombre") || docenteEmail
+  };
 
   let quizzesDocente = [];
+  let unsubscribeQuizzes = null;
   let preguntasEditor = [];
   let salaActivaPin = null;
   let unsubscribeSala = null;
@@ -4894,19 +4900,28 @@
       return;
     }
 
+    if (auth && !auth.currentUser) {
+      try { await auth.signInAnonymously(); } catch (e) {}
+    }
+
     // Resolver perfil docente con HispanidadCore (soporta titulares, sustitutos y supervisión admin)
     if (docenteEmail || perfilDocente) {
       try {
         const { titulares, sustituciones } = await HispanidadCore.cargarClaustroDinamico(db);
         const resuelto = HispanidadCore.resolverPerfilModuloHijo(titulares, sustituciones);
         if (resuelto && resuelto.storageEmail) {
-          docenteEmail = resuelto.storageEmail;
+          docenteEmail = resuelto.storageEmail.toLowerCase().trim();
           perfilDocente = resuelto;
         }
       } catch (e) {}
     }
 
     if (docenteEmail) {
+      docenteActivo = {
+        id: (perfilDocente && perfilDocente.id) ? perfilDocente.id : docenteEmail.replace(/[^a-zA-Z0-9]/g, "_"),
+        email: docenteEmail,
+        nombre: (perfilDocente && perfilDocente.nombre) || localStorage.getItem("sesion_docente_nombre") || docenteEmail
+      };
       document.getElementById("btnVolverInicio").href = `index.html?docente=${encodeURIComponent(docenteEmail)}`;
       iniciarVistaDocente();
     } else {
@@ -4991,30 +5006,38 @@
   }
 
   // =========================================================
-  // GESTIÓN DE CUESTIONARIOS (FIRESTORE + LOCALSTORAGE)
+  // GESTIÓN DE CUESTIONARIOS (FIREBASE-FIRST EN TIEMPO REAL)
   // =========================================================
   async function cargarQuizzesDocente() {
     const cacheKey = `lomloe_quizzes_${docenteEmail}`;
+    if (db && docenteEmail) {
+      if (unsubscribeQuizzes) unsubscribeQuizzes();
+      unsubscribeQuizzes = db.collection("quiz_cuestionarios")
+        .where("docenteEmail", "==", docenteEmail.toLowerCase())
+        .onSnapshot(snap => {
+          const nube = [];
+          snap.forEach(doc => nube.push({ id: doc.id, ...doc.data() }));
+          nube.sort((a, b) => (b.actualizadoEn || "").localeCompare(a.actualizadoEn || ""));
+          quizzesDocente = nube;
+          localStorage.setItem(cacheKey, JSON.stringify(quizzesDocente));
+          renderizarBibliotecaQuizzes();
+          sincronizarSelectoresQuizzes();
+        }, err => {
+          console.warn("Sin conexión en tiempo real, usando respaldo local:", err);
+          try {
+            const localData = JSON.parse(localStorage.getItem(cacheKey) || "[]");
+            if (Array.isArray(localData)) quizzesDocente = localData;
+          } catch (e) {}
+          renderizarBibliotecaQuizzes();
+          sincronizarSelectoresQuizzes();
+        });
+      return;
+    }
+
     try {
       const localData = JSON.parse(localStorage.getItem(cacheKey) || "[]");
       if (Array.isArray(localData)) quizzesDocente = localData;
     } catch (e) {}
-
-    if (db && docenteEmail) {
-      try {
-        const snap = await db.collection("quiz_cuestionarios")
-          .where("docenteEmail", "==", docenteEmail.toLowerCase())
-          .get();
-        const nube = [];
-        snap.forEach(doc => nube.push({ id: doc.id, ...doc.data() }));
-        if (nube.length > 0) {
-          quizzesDocente = nube;
-          localStorage.setItem(cacheKey, JSON.stringify(quizzesDocente));
-        }
-      } catch (e) {
-        console.warn("Cargando desde caché local:", e);
-      }
-    }
     renderizarBibliotecaQuizzes();
     sincronizarSelectoresQuizzes();
   }
@@ -6579,6 +6602,16 @@ DEVUELVE ÚNICAMENTE UN ARRAY JSON VÁLIDO (sin texto antes ni después) con est
     }).join("");
   }
 
+  function resolverAsignaturaIdCuaderno(materiaKey, grupo) {
+    const grp = (grupo || "").trim();
+    const numMatch = grp.match(/([1-4])/);
+    const letraMatch = grp.match(/([A-Za-z])$/);
+    const nivel = numMatch ? numMatch[1] : (materiaKey.split("_")[1] || "1");
+    const letra = letraMatch ? letraMatch[1].toUpperCase() : "A";
+    const prefijo = (materiaKey || "GEN").split("_")[0];
+    return `${prefijo}_${nivel}_${letra}`;
+  }
+
   async function sincronizarConCuadernoSeguimiento() {
     if (!resultadosActuales.length) {
       alert("⚠️ No hay calificaciones para enviar en este cuestionario.");
@@ -6588,33 +6621,146 @@ DEVUELVE ÚNICAMENTE UN ARRAY JSON VÁLIDO (sin texto antes ni después) con est
     const quiz = quizzesDocente.find(x => x.id === qid);
     if (!quiz || !db) return;
 
-    const origenUnico = `Quiz: ${quiz.titulo}`;
+    const origenUnico = `Quiz: ${quiz.titulo.trim()}`;
+    const evalSel = String(quiz.trimestre || "1").replace(/[^1-3]/g, "") || "1";
+    const asigId = resolverAsignaturaIdCuaderno(quiz.materiaKey, quiz.grupo);
+    const docenteId = docenteActivo.id || docenteEmail.replace(/[^a-zA-Z0-9]/g, "_");
+    const emailDoc = docenteEmail.toLowerCase();
+
+    // Criterios reales presentes en el cuestionario o en los resultados
+    const critsSet = new Set();
+    (quiz.preguntas || []).forEach(p => { if (p.criterioId) critsSet.add(p.criterioId); });
+    resultadosActuales.forEach(r => {
+      Object.keys(r.notasPorCriterio || {}).forEach(c => critsSet.add(c));
+    });
+    const criteriosLista = Array.from(critsSet);
+
+    const storageKeyCuaderno = `cuaderno_seguimiento_v1_${docenteId}`;
+    let cuadernoLocal = {};
+    try {
+      cuadernoLocal = JSON.parse(localStorage.getItem(storageKeyCuaderno) || "{}");
+    } catch (e) { cuadernoLocal = {}; }
+    if (!cuadernoLocal[asigId]) cuadernoLocal[asigId] = {};
+    if (!cuadernoLocal[asigId][evalSel]) cuadernoLocal[asigId][evalSel] = {};
 
     try {
-      await db.collection("quiz_sincronizacion_cuaderno").doc(`${qid}_${Date.now()}`).set({
-        docenteEmail: docenteEmail.toLowerCase(),
+      // 1. FIREBASE-FIRST: Leer cada documento de cuaderno_seguimiento desde Firestore antes de escribir
+      // para no machacar jamás notas añadidas o borradas desde otro dispositivo
+      for (const r of resultadosActuales) {
+        const alumnoNom = (r.alumnoNombre || "").trim();
+        if (!alumnoNom) continue;
+
+        const docIdCuaderno = `${asigId}__${evalSel}__${alumnoNom.replace(/[^a-zA-Z0-9]/g, "_")}`;
+        const docRef = db.collection("cuaderno_seguimiento").doc(docIdCuaderno);
+        let critsAlumno = {};
+
+        try {
+          const snapDoc = await docRef.get();
+          if (snapDoc.exists && snapDoc.data().criterios) {
+            critsAlumno = JSON.parse(JSON.stringify(snapDoc.data().criterios));
+          } else if (cuadernoLocal[asigId][evalSel][alumnoNom]) {
+            critsAlumno = JSON.parse(JSON.stringify(cuadernoLocal[asigId][evalSel][alumnoNom]));
+          }
+        } catch (readErr) {
+          if (cuadernoLocal[asigId][evalSel][alumnoNom]) {
+            critsAlumno = JSON.parse(JSON.stringify(cuadernoLocal[asigId][evalSel][alumnoNom]));
+          }
+        }
+
+        const notasCrit = r.notasPorCriterio || {};
+        const critsAplicar = Object.keys(notasCrit).length ? Object.keys(notasCrit) : criteriosLista;
+
+        critsAplicar.forEach(cId => {
+          const valorNum = Number((notasCrit[cId] !== undefined ? notasCrit[cId] : r.notaGlobal || 0).toFixed(2));
+          if (!Array.isArray(critsAlumno[cId])) critsAlumno[cId] = [];
+          const idxDup = critsAlumno[cId].findIndex(item => (item.origen || "").trim() === origenUnico);
+          if (idxDup !== -1) {
+            critsAlumno[cId][idxDup].valor = valorNum;
+            critsAlumno[cId][idxDup].peso = 1;
+          } else {
+            critsAlumno[cId].push({ origen: origenUnico, valor: valorNum, peso: 1 });
+          }
+        });
+
+        cuadernoLocal[asigId][evalSel][alumnoNom] = critsAlumno;
+
+        await docRef.set({
+          asigId,
+          trimestre: evalSel,
+          alumno: alumnoNom,
+          docenteEmail: emailDoc,
+          docenteId,
+          criterios: critsAlumno,
+          updatedAt: new Date().toISOString()
+        }, { merge: true });
+      }
+
+      localStorage.setItem(storageKeyCuaderno, JSON.stringify(cuadernoLocal));
+
+      // 2. Registrar / actualizar prueba única en evaluador_directo_pruebas (ID determinista por quizId)
+      const storageKeyED = `evaluador_directo_pruebas_v9_${docenteId}`;
+      let estadoPruebas = {};
+      try {
+        estadoPruebas = JSON.parse(localStorage.getItem(storageKeyED) || "{}");
+      } catch (e) { estadoPruebas = {}; }
+
+      const refPruebas = db.collection("evaluador_directo_pruebas").doc(docenteId);
+      const snapPruebas = await refPruebas.get();
+      if (snapPruebas.exists && snapPruebas.data().estadoPruebas) {
+        estadoPruebas = snapPruebas.data().estadoPruebas;
+      }
+
+      if (!estadoPruebas[asigId]) estadoPruebas[asigId] = {};
+      if (!estadoPruebas[asigId][evalSel]) estadoPruebas[asigId][evalSel] = [];
+
+      const pruebaIdDeterminista = `p_quiz_${qid}`;
+      const notasED = {};
+      resultadosActuales.forEach(r => {
+        const alumnoNom = (r.alumnoNombre || "").trim();
+        if (!alumnoNom) return;
+        notasED[alumnoNom] = {};
+        const notasCrit = r.notasPorCriterio || {};
+        criteriosLista.forEach(cId => {
+          notasED[alumnoNom][cId] = Number((notasCrit[cId] !== undefined ? notasCrit[cId] : r.notaGlobal || 0).toFixed(2));
+        });
+      });
+
+      const pruebaObj = {
+        id: pruebaIdDeterminista,
+        titulo: origenUnico,
+        fecha: new Date().toISOString().slice(0, 10),
+        criterios: criteriosLista,
+        notas: notasED,
+        origenApp: "quiz"
+      };
+
+      const listaPruebas = estadoPruebas[asigId][evalSel];
+      const idxPrueba = listaPruebas.findIndex(p => p.id === pruebaIdDeterminista || (p.titulo || "").trim() === origenUnico);
+      if (idxPrueba !== -1) listaPruebas[idxPrueba] = pruebaObj;
+      else listaPruebas.push(pruebaObj);
+
+      localStorage.setItem(storageKeyED, JSON.stringify(estadoPruebas));
+      await refPruebas.set({
+        docenteEmail: emailDoc,
+        docenteId,
+        estadoPruebas,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      }, { merge: true });
+
+      // 3. Mantener documento determinista en quiz_sincronizacion_cuaderno por retrocompatibilidad
+      await db.collection("quiz_sincronizacion_cuaderno").doc(`${docenteId}_${qid}`).set({
+        docenteEmail: emailDoc,
+        docenteId,
         origen: origenUnico,
+        asigId,
         materiaKey: quiz.materiaKey,
         grupo: quiz.grupo,
-        trimestre: quiz.trimestre || "1",
+        trimestre: evalSel,
         entregas: resultadosActuales,
         sincronizadoEn: new Date().toISOString()
-      });
+      }, { merge: true });
 
-      const puenteKey = "lomloe_puente_quiz_seguimiento_v1";
-      const prev = JSON.parse(localStorage.getItem(puenteKey) || "[]");
-      const filtrado = prev.filter(item => item.origen !== origenUnico);
-      filtrado.push({
-        origen: origenUnico,
-        docenteEmail: docenteEmail.toLowerCase(),
-        materiaKey: quiz.materiaKey,
-        grupo: quiz.grupo,
-        trimestre: quiz.trimestre || "1",
-        entregas: resultadosActuales
-      });
-      localStorage.setItem(puenteKey, JSON.stringify(filtrado));
-
-      alert(`✅ ¡Notas enviadas al Cuaderno de Seguimiento!\nOrigen registrado: "${origenUnico}" (${resultadosActuales.length} alumnos).`);
+      alert(`✅ ¡Notas volcadas directamente en Seguimiento y Evaluador Directo!\nOrigen registrado: "${origenUnico}" (${resultadosActuales.length} alumnos · ${asigId} · ${evalSel}ª Ev.).`);
     } catch (err) {
       alert("❌ Error sincronizando notas: " + err.message);
     }
