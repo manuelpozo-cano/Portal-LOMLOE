@@ -567,7 +567,7 @@
         </div>
         <div>
           <label class="lbl">Grupo Destinatario</label>
-          <select id="editBoGrupo">
+          <select id="editBoGrupo" onchange="alCambiarMateriaEditor()">
             <option value="1ºA">1º ESO A</option>
             <option value="1ºB">1º ESO B</option>
             <option value="2ºA">2º ESO A</option>
@@ -648,7 +648,7 @@
 
         <div style="background:#f0f9ff; border:1.5px solid #7dd3fc; padding:12px 14px; border-radius:10px; margin-bottom:14px;">
           <label style="display:inline-flex; align-items:center; gap:9px; font-size:0.86rem; font-weight:800; color:#0369a1; cursor:pointer;">
-            <input type="checkbox" id="checkVolcarCuadernoSala" checked>
+            <input type="checkbox" id="checkVolcarCuadernoSala">
             <span>📊 Registrar notas criteriales LOMLOE para enviar al Cuaderno de Seguimiento al finalizar (desmárcalo si es solo repaso lúdico)</span>
           </label>
         </div>
@@ -916,7 +916,19 @@
 </div>
 
 <script>
-  const { auth, db } = HispanidadCore.initFirebase();
+  let auth = null, db = null;
+  try {
+    if (window.HispanidadCore && typeof HispanidadCore.initFirebase === "function") {
+      const fb = HispanidadCore.initFirebase();
+      auth = fb.auth;
+      db = fb.db;
+    } else if (window.firebase && firebase.apps && firebase.apps.length) {
+      auth = firebase.auth();
+      db = firebase.firestore();
+    }
+  } catch (errInit) {
+    console.error("Error inicializando Firebase en breakout.html:", errInit);
+  }
   const params = new URLSearchParams(window.location.search);
   const paramDocente = params.get("docente");
   const paramPin = params.get("pin");
@@ -4575,12 +4587,20 @@
     perfilDocente = JSON.parse(localStorage.getItem("sesion_docente_perfil_v1") || "null");
   } catch (e) {}
 
+  let docenteActivo = {
+    id: docenteEmail ? docenteEmail.replace(/[^a-zA-Z0-9]/g, "_") : "",
+    email: docenteEmail,
+    nombre: (perfilDocente && perfilDocente.nombre) || localStorage.getItem("sesion_docente_nombre") || docenteEmail
+  };
+
   let breakoutsDocente = [];
+  let unsubscribeMisionesDocente = null;
   let retosEditor = [];
   let salaBoPin = null;
   let unsubscribeSalaBo = null;
   let relojRadarInterval = null;
   let resultadosBoActuales = [];
+  let asignaturasRealesDocente = [];
 
   // Variables Equipo / Alumno
   let equipoSession = null;
@@ -4592,28 +4612,82 @@
   // INICIALIZACIÓN (DOCENTE VS EQUIPO ALUMNADO)
   // =========================================================
   window.addEventListener("DOMContentLoaded", async () => {
-    if (paramPin) {
-      document.getElementById("inputPinEquipo").value = paramPin;
-      cambiarVistaAlumnoManual();
-      verificarPinBreakout(paramPin);
-      return;
-    }
+    try {
+      if (paramPin) {
+        document.getElementById("inputPinEquipo").value = paramPin;
+        cambiarVistaAlumnoManual();
+        verificarPinBreakout(paramPin);
+        return;
+      }
 
-    if (docenteEmail || perfilDocente) {
-      try {
-        const { titulares, sustituciones } = await HispanidadCore.cargarClaustroDinamico(db);
-        const resuelto = HispanidadCore.resolverPerfilModuloHijo(titulares, sustituciones);
-        if (resuelto && resuelto.storageEmail) {
-          docenteEmail = resuelto.storageEmail;
-          perfilDocente = resuelto;
+      if (auth && !auth.currentUser) {
+        try { await auth.signInAnonymously(); } catch (e) {}
+      }
+
+      if (docenteEmail || perfilDocente) {
+        try {
+          if (window.HispanidadCore && typeof HispanidadCore.cargarClaustroDinamico === "function") {
+            const { titulares, sustituciones } = await HispanidadCore.cargarClaustroDinamico(db);
+            const resuelto = HispanidadCore.resolverPerfilModuloHijo(titulares, sustituciones);
+            if (resuelto && resuelto.storageEmail) {
+              docenteEmail = resuelto.storageEmail.toLowerCase().trim();
+              perfilDocente = resuelto;
+            } else if (docenteEmail && Array.isArray(titulares)) {
+              const emailBusq = docenteEmail.toLowerCase().trim();
+              const encontrado = titulares.find(t =>
+                (t.email || "").toLowerCase().trim() === emailBusq ||
+                (t.legacyEmail || "").toLowerCase().trim() === emailBusq
+              );
+              if (encontrado) {
+                docenteEmail = (encontrado.legacyEmail || encontrado.email).toLowerCase().trim();
+                perfilDocente = {
+                  storageEmail: docenteEmail,
+                  googleEmail: encontrado.email.toLowerCase().trim(),
+                  nombre: encontrado.nombre,
+                  etiqueta: encontrado.etiqueta || encontrado.nombre,
+                  departamento: encontrado.departamento || "",
+                  areasBase: Array.isArray(encontrado.areasBase) ? encontrado.areasBase : [],
+                  tutoria: encontrado.tutoria || null,
+                  rolPT: Boolean(encontrado.rolPT),
+                  esSustituto: false
+                };
+              }
+            }
+          }
+        } catch (e) {
+          console.warn("Aviso resolviendo perfil docente:", e);
         }
-      } catch (e) {}
-    }
 
-    if (docenteEmail) {
-      document.getElementById("btnVolverInicio").href = `index.html?docente=${encodeURIComponent(docenteEmail)}`;
-      iniciarVistaDocente();
-    } else {
+        if (db && docenteEmail) {
+          try {
+            const snapPerfil = await db.collection("perfiles_docentes").doc(docenteEmail).get();
+            if (snapPerfil.exists) {
+              const dataPerfil = snapPerfil.data() || {};
+              perfilDocente = Object.assign({}, perfilDocente || {}, dataPerfil, {
+                storageEmail: docenteEmail,
+                nombre: dataPerfil.nombre || (perfilDocente && perfilDocente.nombre) || docenteEmail,
+                areasBase: (Array.isArray(dataPerfil.areasBase) && dataPerfil.areasBase.length)
+                  ? dataPerfil.areasBase
+                  : ((perfilDocente && perfilDocente.areasBase) || [])
+              });
+            }
+          } catch (e) {}
+        }
+      }
+
+      if (docenteEmail) {
+        docenteActivo = {
+          id: (perfilDocente && perfilDocente.id) ? perfilDocente.id : docenteEmail.replace(/[^a-zA-Z0-9]/g, "_"),
+          email: docenteEmail,
+          nombre: (perfilDocente && perfilDocente.nombre) || localStorage.getItem("sesion_docente_nombre") || docenteEmail
+        };
+        document.getElementById("btnVolverInicio").href = `index.html?docente=${encodeURIComponent(docenteEmail)}`;
+        await iniciarVistaDocente();
+      } else {
+        cambiarVistaAlumnoManual();
+      }
+    } catch (fatal) {
+      console.error("Fallo en arranque:", fatal);
       cambiarVistaAlumnoManual();
     }
   });
@@ -4626,11 +4700,169 @@
     cargarListaOficialGrupoBo(document.getElementById("selectGrupoEquipo").value);
   }
 
-  function iniciarVistaDocente() {
+  function normalizarGrupoESO(raw) {
+    if (!raw) return "";
+    const s = String(raw).toUpperCase().replace(/\s+/g, "").replace(/ESO/g, "");
+    const m = s.match(/^([1-4])[º°]?([AB])$/);
+    return m ? `${m[1]}º${m[2]}` : "";
+  }
+
+  function resolverClaveCatalogo(areaRaw, cursoRaw) {
+    if (!areaRaw) return "";
+    const area = String(areaRaw).toUpperCase().trim();
+    const curso = String(cursoRaw || "").replace(/[^1-4]/g, "");
+    if (!curso) return CATALOGO_MATERIAS[area] ? area : "";
+
+    const directos = [`${area}_${curso}`];
+    const prefijos = MAP_AREA_PREFIJO[area] || [];
+    prefijos.forEach(p => directos.push(`${p}${curso}`));
+
+    for (const k of directos) {
+      if (CATALOGO_MATERIAS[k]) return k;
+    }
+    return "";
+  }
+
+  async function detectarAsignaturasRealesDocente() {
+    const mapa = new Map();
+    const registrar = (matKey, grupoRaw) => {
+      if (!matKey || !CATALOGO_MATERIAS[matKey]) return;
+      if (!mapa.has(matKey)) mapa.set(matKey, new Set());
+      const gNorm = normalizarGrupoESO(grupoRaw);
+      if (gNorm) mapa.get(matKey).add(gNorm);
+    };
+
+    const inspeccionarObjetoOLista = (fuente) => {
+      if (!fuente) return;
+      if (Array.isArray(fuente)) {
+        fuente.forEach(item => {
+          if (typeof item === "string") {
+            const m = item.match(/^([A-Z0-9]+)[_-]([1-4])(?:[_-]([AB]))?$/i);
+            if (m) {
+              const mk = resolverClaveCatalogo(m[1], m[2]);
+              const grp = m[3] ? `${m[2]}º${m[3].toUpperCase()}` : "";
+              registrar(mk, grp);
+            } else if (CATALOGO_MATERIAS[item.toUpperCase()]) {
+              registrar(item.toUpperCase(), "");
+            }
+          } else if (item && typeof item === "object") {
+            const g = item.grupo || item.cursoGrupo || item.clase || item.grupoNombre || "";
+            const c = item.curso || item.nivel || (g ? g.charAt(0) : "");
+            const a = item.materiaKey || item.key || item.codigo || item.area || item.materia || item.asignatura || "";
+            const mk = CATALOGO_MATERIAS[String(a).toUpperCase()]
+              ? String(a).toUpperCase()
+              : resolverClaveCatalogo(a, c);
+            if (Array.isArray(item.grupos)) {
+              item.grupos.forEach(gr => registrar(mk, gr));
+            } else {
+              registrar(mk, g);
+            }
+          }
+        });
+      } else if (typeof fuente === "object") {
+        Object.entries(fuente).forEach(([clave, val]) => {
+          const gClave = normalizarGrupoESO(clave);
+          if (gClave) {
+            const lista = Array.isArray(val) ? val : (val && typeof val === "object" ? Object.keys(val) : [val]);
+            lista.forEach(mat => {
+              const mk = CATALOGO_MATERIAS[String(mat).toUpperCase()]
+                ? String(mat).toUpperCase()
+                : resolverClaveCatalogo(mat, gClave.charAt(0));
+              registrar(mk, gClave);
+            });
+          } else {
+            const m = clave.match(/^([A-Z0-9]+)[_-]([1-4])(?:[_-]([AB]))?$/i);
+            const mk = CATALOGO_MATERIAS[clave.toUpperCase()]
+              ? clave.toUpperCase()
+              : (m ? resolverClaveCatalogo(m[1], m[2]) : "");
+            if (mk) {
+              if (m && m[3]) registrar(mk, `${m[2]}º${m[3].toUpperCase()}`);
+              if (Array.isArray(val)) val.forEach(gr => registrar(mk, gr));
+              else if (typeof val === "string") registrar(mk, val);
+              else if (val && typeof val === "object") Object.keys(val).forEach(gr => registrar(mk, gr));
+              else registrar(mk, "");
+            }
+          }
+        });
+      }
+    };
+
+    if (perfilDocente) {
+      [
+        perfilDocente.asignaturas,
+        perfilDocente.misAsignaturas,
+        perfilDocente.cursosAsignados,
+        perfilDocente.materias,
+        perfilDocente.clases,
+        perfilDocente.grupos,
+        perfilDocente.asignacion,
+        perfilDocente.docencia
+      ].forEach(inspeccionarObjetoOLista);
+    }
+
+    const docIdSlug = (docenteActivo && docenteActivo.id) ? docenteActivo.id : docenteEmail.replace(/[^a-zA-Z0-9]/g, "_");
+    const posiblesClaves = [
+      `cuaderno_seguimiento_v1_${docIdSlug}`,
+      `evaluador_directo_pruebas_v9_${docIdSlug}`,
+      `asignaturas_docente_${docenteEmail}`,
+      `lomloe_asignaturas_${docenteEmail}`,
+      `materias_docente_${docenteEmail}`,
+      `perfil_docente_${docenteEmail}`,
+      "asignaturas_docente_activas"
+    ];
+    posiblesClaves.forEach(k => {
+      try {
+        const raw = localStorage.getItem(k);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        inspeccionarObjetoOLista(parsed);
+        if (parsed && typeof parsed === "object") {
+          inspeccionarObjetoOLista(parsed.asignaturas || parsed.materias || parsed.grupos || parsed.estadoPruebas);
+        }
+      } catch (e) {}
+    });
+
+    if (db && docenteEmail) {
+      try {
+        const snapSeg = await db.collection("cuaderno_seguimiento")
+          .where("docenteEmail", "==", docenteEmail)
+          .limit(200)
+          .get();
+        snapSeg.forEach(doc => {
+          const d = doc.data() || {};
+          if (d.asigId) inspeccionarObjetoOLista([d.asigId]);
+        });
+      } catch (e) {}
+
+      try {
+        const snapED = await db.collection("evaluador_directo_pruebas").doc(docIdSlug).get();
+        if (snapED.exists) {
+          const edData = snapED.data() || {};
+          inspeccionarObjetoOLista(edData.estadoPruebas || edData);
+        }
+      } catch (e) {}
+
+      try {
+        const evalSnap = await db.collection("evaluaciones").doc(docenteEmail).get();
+        if (evalSnap.exists) {
+          const evData = evalSnap.data() || {};
+          inspeccionarObjetoOLista(evData.asignaturas || evData.materias || evData.grupos || evData);
+        }
+      } catch (e) {}
+    }
+
+    asignaturasRealesDocente = Array.from(mapa.entries()).map(([matKey, gruposSet]) => ({
+      matKey,
+      grupos: Array.from(gruposSet).sort()
+    }));
+  }
+
+  async function iniciarVistaDocente() {
     document.getElementById("vistaAlumno").style.display = "none";
     document.getElementById("vistaDocente").style.display = "block";
     const nombre = (perfilDocente && perfilDocente.nombre) || localStorage.getItem("sesion_docente_nombre") || docenteEmail;
     document.getElementById("badgeDocenteActivo").innerText = "👤 " + nombre;
+    await detectarAsignaturasRealesDocente();
     poblarSelectorMaterias();
     cargarBreakoutsDocente();
   }
@@ -4644,11 +4876,12 @@
     });
   }
 
-  // FILTRO ESTRICTO: SOLO LAS ASIGNATURAS DONDE IMPARTE EL DOCENTE
   function poblarSelectorMaterias() {
     const sel = document.getElementById("editBoMateria");
     sel.innerHTML = "";
-    const areasDocente = (perfilDocente && Array.isArray(perfilDocente.areasBase)) ? perfilDocente.areasBase : [];
+    const areasDocente = (perfilDocente && Array.isArray(perfilDocente.areasBase))
+      ? perfilDocente.areasBase.filter(a => a !== "CYR")
+      : [];
     const esPT = Boolean(perfilDocente && perfilDocente.rolPT);
 
     const keys = Object.keys(CATALOGO_MATERIAS).sort((a, b) =>
@@ -4656,15 +4889,20 @@
     );
 
     let filtradas = keys;
-    if (!esPT && areasDocente.length > 0) {
-      const propias = keys.filter(k => materiaPerteneceADocente(k, areasDocente));
-      if (propias.length > 0) filtradas = propias;
+    if (!esPT) {
+      if (asignaturasRealesDocente.length > 0) {
+        const realesKeys = asignaturasRealesDocente.map(x => x.matKey).filter(k => CATALOGO_MATERIAS[k]);
+        if (realesKeys.length > 0) filtradas = realesKeys;
+      } else if (areasDocente.length > 0) {
+        const propias = keys.filter(k => materiaPerteneceADocente(k, areasDocente));
+        if (propias.length > 0) filtradas = propias;
+      }
     }
 
     const grp = document.createElement("optgroup");
     grp.label = esPT
       ? "🤝 Materias de Apoyo / PT (Catálogo LOMLOE)"
-      : "⭐ Mis Materias Asignadas (Departamento)";
+      : "⭐ Mis Materias Asignadas";
     filtradas.forEach(k => {
       const opt = document.createElement("option");
       opt.value = k;
@@ -4672,6 +4910,45 @@
       grp.appendChild(opt);
     });
     sel.appendChild(grp);
+    sincronizarGruposPorMateriaBo();
+  }
+
+  function sincronizarGruposPorMateriaBo(grupoPreferido) {
+    const selMat = document.getElementById("editBoMateria");
+    const selGrp = document.getElementById("editBoGrupo");
+    if (!selMat || !selGrp) return;
+
+    const matKey = selMat.value || "";
+    const prevVal = grupoPreferido || selGrp.value || "";
+
+    const realEntry = asignaturasRealesDocente.find(x => x.matKey === matKey);
+    let gruposDisponibles = (realEntry && realEntry.grupos && realEntry.grupos.length)
+      ? realEntry.grupos.slice()
+      : [];
+
+    if (!gruposDisponibles.length) {
+      const m = matKey.match(/_([1-4])$/);
+      if (m) {
+        const nivel = m[1];
+        gruposDisponibles = [`${nivel}ºA`, `${nivel}ºB`];
+      } else {
+        gruposDisponibles = ["1ºA", "1ºB", "2ºA", "2ºB", "3ºA", "3ºB", "4ºA", "4ºB"];
+      }
+    }
+
+    selGrp.innerHTML = "";
+    gruposDisponibles.forEach(g => {
+      const opt = document.createElement("option");
+      opt.value = g;
+      opt.textContent = g.replace("º", "º ESO ");
+      selGrp.appendChild(opt);
+    });
+
+    if (prevVal && gruposDisponibles.includes(prevVal)) {
+      selGrp.value = prevVal;
+    } else if (perfilDocente && perfilDocente.tutoria && gruposDisponibles.includes(perfilDocente.tutoria)) {
+      selGrp.value = perfilDocente.tutoria;
+    }
   }
 
   function mostrarTab(tabId) {
@@ -4689,30 +4966,59 @@
   }
 
   // =========================================================
-  // BIBLIOTECA Y PERSISTENCIA (FIRESTORE + LOCALSTORAGE)
+  // BIBLIOTECA Y PERSISTENCIA (FIREBASE-FIRST MULTI-DISPOSITIVO)
   // =========================================================
+  function ordenarMisionesRecientes(lista) {
+    return lista.slice().sort((a, b) => {
+      const fa = a.actualizadoEn || "";
+      const fb = b.actualizadoEn || "";
+      return fb.localeCompare(fa);
+    });
+  }
+
   async function cargarBreakoutsDocente() {
-    const cacheKey = `lomloe_breakouts_${docenteEmail}`;
+    const emailNorm = (docenteEmail || "").toLowerCase().trim();
+    const cacheKey = `lomloe_breakouts_${emailNorm}`;
+
+    // 1. PRIORIDAD ABSOLUTA: Escucha en tiempo real en Firestore (sincroniza PC, móvil y tablet al instante)
+    if (db && emailNorm) {
+      if (unsubscribeMisionesDocente) {
+        try { unsubscribeMisionesDocente(); } catch (e) {}
+      }
+      unsubscribeMisionesDocente = db.collection("breakout_misiones")
+        .where("docenteEmail", "==", emailNorm)
+        .onSnapshot(snap => {
+          const nube = [];
+          snap.forEach(doc => {
+            const data = doc.data() || {};
+            if (!data.eliminado) {
+              nube.push({ id: doc.id, ...data });
+            }
+          });
+          // La nube es la fuente única de verdad (incluso si está vacía tras borrar en otro dispositivo)
+          breakoutsDocente = ordenarMisionesRecientes(nube);
+          try {
+            localStorage.setItem(cacheKey, JSON.stringify(breakoutsDocente));
+          } catch (e) {}
+          renderizarBibliotecaBreakouts();
+          sincronizarSelectoresBreakouts();
+        }, err => {
+          console.warn("Sin conexión en tiempo real con Firestore, usando respaldo local:", err);
+          try {
+            const localData = JSON.parse(localStorage.getItem(cacheKey) || "[]");
+            if (Array.isArray(localData)) breakoutsDocente = ordenarMisionesRecientes(localData);
+          } catch (e) {}
+          renderizarBibliotecaBreakouts();
+          sincronizarSelectoresBreakouts();
+        });
+      return;
+    }
+
+    // 2. Respaldo offline solo si no existe instancia de Firestore
     try {
       const localData = JSON.parse(localStorage.getItem(cacheKey) || "[]");
-      if (Array.isArray(localData)) breakoutsDocente = localData;
+      if (Array.isArray(localData)) breakoutsDocente = ordenarMisionesRecientes(localData);
     } catch (e) {}
-
-    if (db && docenteEmail) {
-      try {
-        const snap = await db.collection("breakout_misiones")
-          .where("docenteEmail", "==", docenteEmail.toLowerCase())
-          .get();
-        const nube = [];
-        snap.forEach(doc => nube.push({ id: doc.id, ...doc.data() }));
-        if (nube.length > 0) {
-          breakoutsDocente = nube;
-          localStorage.setItem(cacheKey, JSON.stringify(breakoutsDocente));
-        }
-      } catch (e) {
-        console.warn("Cargando breakouts desde caché local:", e);
-      }
-    }
     renderizarBibliotecaBreakouts();
     sincronizarSelectoresBreakouts();
   }
@@ -4793,7 +5099,7 @@
     if ([...document.getElementById("editBoMateria").options].some(o => o.value === b.materiaKey)) {
       document.getElementById("editBoMateria").value = b.materiaKey;
     }
-    document.getElementById("editBoGrupo").value = b.grupo || "2ºA";
+    sincronizarGruposPorMateriaBo(b.grupo || "2ºA");
     document.getElementById("editBoTrimestre").value = b.trimestre || "1";
     document.getElementById("editBoDuracion").value = b.duracion || 40;
     document.getElementById("editBoEntorno").value = b.entorno || "digital";
@@ -4805,6 +5111,7 @@
   }
 
   function alCambiarMateriaEditor() {
+    sincronizarGruposPorMateriaBo();
     renderizarRetosEditor();
   }
 
@@ -4900,6 +5207,12 @@
   }
 
   async function guardarBreakoutActual() {
+    const emailNorm = (docenteEmail || "").toLowerCase().trim();
+    if (!emailNorm) {
+      alert("⚠️ No se ha detectado sesión docente activa. Vuelve al portal e inicia sesión.");
+      return;
+    }
+
     const titulo = document.getElementById("editBoTitulo").value.trim();
     const materiaKey = document.getElementById("editBoMateria").value;
     const grupo = document.getElementById("editBoGrupo").value;
@@ -4908,7 +5221,11 @@
     const entorno = document.getElementById("editBoEntorno").value;
     const narrativa = document.getElementById("editBoNarrativa").value.trim();
     const guiaFisica = document.getElementById("editBoGuiaFisica").value.trim();
-    let boId = document.getElementById("editBoId").value || ("bo_" + Date.now());
+
+    // ID único aislado por docente y dispositivo (cero colisiones entre docentes o pestañas)
+    const slugDoc = emailNorm.split("@")[0].replace(/[^a-z0-9]/g, "");
+    const randSuffix = Math.random().toString(36).slice(2, 7);
+    let boId = document.getElementById("editBoId").value || (`bo_${slugDoc}_${Date.now()}_${randSuffix}`);
 
     if (!titulo) { alert("⚠️ Escribe un título para la misión Breakout."); return; }
     const validos = retosEditor.filter(r => r.enunciado.trim() && r.codigoSolucion.trim());
@@ -4919,7 +5236,7 @@
 
     const payload = {
       id: boId,
-      docenteEmail: docenteEmail.toLowerCase(),
+      docenteEmail: emailNorm,
       titulo,
       materiaKey,
       grupo,
@@ -4932,33 +5249,52 @@
       actualizadoEn: new Date().toISOString()
     };
 
-    const idx = breakoutsDocente.findIndex(x => x.id === boId);
-    if (idx >= 0) breakoutsDocente[idx] = payload;
-    else breakoutsDocente.unshift(payload);
-
-    localStorage.setItem(`lomloe_breakouts_${docenteEmail}`, JSON.stringify(breakoutsDocente));
-
+    // 1. ESCRITURA PRIMERO EN FIREBASE (garantiza persistencia multi-dispositivo real)
     if (db) {
       try {
         await db.collection("breakout_misiones").doc(boId).set(payload, { merge: true });
       } catch (e) {
-        console.error("Error guardando Breakout:", e);
+        console.error("Error guardando Breakout en Firebase:", e);
+        alert("⚠️ No se pudo guardar en la nube (Firebase). Revisa tu conexión e inténtalo de nuevo:\n" + e.message);
+        return;
       }
     }
+
+    // 2. Actualización del respaldo local tras confirmar escritura en nube
+    const idx = breakoutsDocente.findIndex(x => x.id === boId);
+    if (idx >= 0) breakoutsDocente[idx] = payload;
+    else breakoutsDocente.unshift(payload);
+
+    try {
+      localStorage.setItem(`lomloe_breakouts_${emailNorm}`, JSON.stringify(breakoutsDocente));
+    } catch (e) {}
 
     document.getElementById("editBoId").value = boId;
     renderizarBibliotecaBreakouts();
     sincronizarSelectoresBreakouts();
-    alert("✅ Misión Breakout guardada correctamente.");
+    alert("✅ Misión Breakout guardada en la nube (sincronizada en todos tus dispositivos).");
   }
 
   async function eliminarBreakout(boId) {
-    if (!confirm("¿Eliminar esta misión Breakout?")) return;
-    breakoutsDocente = breakoutsDocente.filter(x => x.id !== boId);
-    localStorage.setItem(`lomloe_breakouts_${docenteEmail}`, JSON.stringify(breakoutsDocente));
+    if (!confirm("¿Eliminar esta misión Breakout de todos tus dispositivos?")) return;
+    const emailNorm = (docenteEmail || "").toLowerCase().trim();
+
+    // 1. BORRADO PRIMERO EN FIREBASE
     if (db) {
-      await db.collection("breakout_misiones").doc(boId).delete().catch(() => {});
+      try {
+        await db.collection("breakout_misiones").doc(boId).delete();
+      } catch (e) {
+        console.error("Error eliminando Breakout en Firebase:", e);
+        alert("⚠️ No se pudo borrar de la nube (Firebase). Revisa tu conexión:\n" + e.message);
+        return;
+      }
     }
+
+    // 2. Actualización del respaldo local tras confirmar borrado en nube
+    breakoutsDocente = breakoutsDocente.filter(x => x.id !== boId);
+    try {
+      localStorage.setItem(`lomloe_breakouts_${emailNorm}`, JSON.stringify(breakoutsDocente));
+    } catch (e) {}
     renderizarBibliotecaBreakouts();
     sincronizarSelectoresBreakouts();
   }
@@ -4974,8 +5310,7 @@
       <p style="margin-bottom:14px;"><strong>Grupo:</strong> ${escapeHtml(grupo)} · Colegio La Hispanidad</p>
       <div style="border:1px solid #000; padding:12px; margin-bottom:16px;">
         <strong>Instrucciones de Montaje Físico (Aula / Patio):</strong><br><br>
-        ${escapeHtml(guia || "Sin preparación física previa (100% digital).").replace(/
-/g, "<br>")}
+        ${escapeHtml(guia || "Sin preparación física previa (100% digital).").replace(/\n/g, "<br>")}
       </div>
       <h3>🔑 Solucionario y Criterios LOMLOE por Candado</h3>
       <table border="1" cellspacing="0" cellpadding="8" style="width:100%; border-collapse:collapse; margin-top:8px;">
@@ -5021,7 +5356,7 @@
 
   function deducirCriteriosBo(texto, listaCrit, maxCriterios = 4) {
     if (!Array.isArray(listaCrit) || !listaCrit.length) return [];
-    const norm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+    const norm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
     const tokens = [...new Set(norm(texto).split(/[^a-z0-9]+/).filter(w => w.length >= 4))];
     const scored = listaCrit.map((c, idx) => {
       const desc = norm(c.label + " " + c.id);
@@ -5114,8 +5449,7 @@
             const c = await p.getTextContent();
             pags.push(c.items.map(it => it.str).join(" "));
           }
-          texto = pags.join("
-");
+          texto = pags.join("\n");
         } else if (ext === "docx" && window.mammoth) {
           const res = await mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() });
           texto = res.value || "";
@@ -5147,13 +5481,11 @@
 
     const modoAuto = iaBoCriteriosSel.length === 0;
     const listaCrit = modoAuto
-      ? crits.map(c => `- ${c.id}: ${c.label}`).join("
-")
+      ? crits.map(c => `- ${c.id}: ${c.label}`).join("\n")
       : iaBoCriteriosSel.map(id => {
           const obj = crits.find(c => c.id === id);
           return `- ${id}: ${obj ? obj.label : id}`;
-        }).join("
-");
+        }).join("\n");
 
     const bloqueCrit = modoAuto
       ? `SELECCIÓN AUTOMÁTICA DE CRITERIOS LOMLOE (usa EXCLUSIVAMENTE códigos exactos de esta lista):
@@ -5164,15 +5496,10 @@ ${listaCrit}`;
     let materiales = "";
     if (iaBoApuntes.length) {
       materiales += "\nAPUNTES DEL PROFESOR (extrae los datos, fórmulas, conceptos y pistas de este material):\n";
-      iaBoApuntes.forEach(a => { materiales += `--- ${a.nombre} ---
-${a.texto}
-`; });
+      iaBoApuntes.forEach(a => { materiales += `--- ${a.nombre} ---\n${a.texto}\n`; });
     }
     const enlaces = (document.getElementById("iaBoEnlaces")?.value || "").trim();
-    if (enlaces) materiales += `
-ENLACES WEB DE REFERENCIA:
-${enlaces}
-`;
+    if (enlaces) materiales += `\nENLACES WEB DE REFERENCIA:\n${enlaces}\n`;
 
     return `Actúa como diseñador experto de Escape Rooms Educativos y docente LOMLOE (Andalucía, Orden 30/05/2023) en el Colegio "La Hispanidad", materia "${matObj ? matObj.nombre : matKey}".
 
@@ -5277,7 +5604,16 @@ DEVUELVE ÚNICAMENTE UN OBJETO JSON VÁLIDO (sin texto antes ni después) con es
     const agrupamiento = document.getElementById("radarAgrupamiento").value;
     const cartasActivas = document.getElementById("radarCartas").value === "activas";
     const volcarCuaderno = document.getElementById("checkVolcarCuadernoSala").checked;
-    const pin = String(Math.floor(100000 + Math.random() * 900000));
+    let pin = "";
+    for (let intento = 0; intento < 8; intento++) {
+      const candidato = String(Math.floor(100000 + Math.random() * 900000));
+      const existe = await db.collection("breakout_salas").doc(candidato).get();
+      if (!existe.exists || existe.data().estado === "finalizada") {
+        pin = candidato;
+        break;
+      }
+    }
+    if (!pin) pin = String(Math.floor(100000 + Math.random() * 900000));
 
     const salaPayload = {
       pin,
@@ -5879,6 +6215,16 @@ DEVUELVE ÚNICAMENTE UN OBJETO JSON VÁLIDO (sin texto antes ni después) con es
     }).join("");
   }
 
+  function resolverAsignaturaIdCuadernoBo(materiaKey, grupo) {
+    const grp = (grupo || "").trim();
+    const numMatch = grp.match(/([1-4])/);
+    const letraMatch = grp.match(/([A-Za-z])$/);
+    const nivel = numMatch ? numMatch[1] : (materiaKey.split("_")[1] || "1");
+    const letra = letraMatch ? letraMatch[1].toUpperCase() : "A";
+    const prefijo = (materiaKey || "GEN").split("_")[0];
+    return `${prefijo}_${nivel}_${letra}`;
+  }
+
   async function sincronizarBreakoutConCuaderno() {
     if (!resultadosBoActuales.length) {
       alert("⚠️ No hay calificaciones registradas para esta misión.");
@@ -5888,34 +6234,142 @@ DEVUELVE ÚNICAMENTE UN OBJETO JSON VÁLIDO (sin texto antes ni después) con es
     const bo = breakoutsDocente.find(x => x.id === boId);
     if (!bo || !db) return;
 
-    const origenUnico = `Breakout: ${bo.titulo}`;
+    const origenUnico = `Breakout: ${bo.titulo.trim()}`;
+    const evalSel = String(bo.trimestre || "1").replace(/[^1-3]/g, "") || "1";
+    const asigId = resolverAsignaturaIdCuadernoBo(bo.materiaKey, bo.grupo);
+    const docenteId = docenteActivo.id || docenteEmail.replace(/[^a-zA-Z0-9]/g, "_");
+    const emailDoc = docenteEmail.toLowerCase().trim();
+
+    const critsSet = new Set();
+    (bo.retos || []).forEach(r => { if (r.criterioId) critsSet.add(r.criterioId); });
+    resultadosBoActuales.forEach(r => {
+      Object.keys(r.notasPorCriterio || {}).forEach(c => critsSet.add(c));
+    });
+    const criteriosLista = Array.from(critsSet);
+
+    const storageKeyCuaderno = `cuaderno_seguimiento_v1_${docenteId}`;
+    let cuadernoLocal = {};
+    try {
+      cuadernoLocal = JSON.parse(localStorage.getItem(storageKeyCuaderno) || "{}");
+    } catch (e) { cuadernoLocal = {}; }
+    if (!cuadernoLocal[asigId]) cuadernoLocal[asigId] = {};
+    if (!cuadernoLocal[asigId][evalSel]) cuadernoLocal[asigId][evalSel] = {};
 
     try {
-      await db.collection("breakout_sincronizacion_cuaderno").doc(`${boId}_${Date.now()}`).set({
-        docenteEmail: docenteEmail.toLowerCase(),
+      for (const r of resultadosBoActuales) {
+        const alumnoNom = (r.alumnoNombre || "").trim();
+        if (!alumnoNom) continue;
+
+        const docIdCuaderno = `${asigId}__${evalSel}__${alumnoNom.replace(/[^a-zA-Z0-9]/g, "_")}`;
+        const docRef = db.collection("cuaderno_seguimiento").doc(docIdCuaderno);
+        let critsAlumno = {};
+
+        try {
+          const snapDoc = await docRef.get();
+          if (snapDoc.exists && snapDoc.data().criterios) {
+            critsAlumno = JSON.parse(JSON.stringify(snapDoc.data().criterios));
+          } else if (cuadernoLocal[asigId][evalSel][alumnoNom]) {
+            critsAlumno = JSON.parse(JSON.stringify(cuadernoLocal[asigId][evalSel][alumnoNom]));
+          }
+        } catch (readErr) {
+          if (cuadernoLocal[asigId][evalSel][alumnoNom]) {
+            critsAlumno = JSON.parse(JSON.stringify(cuadernoLocal[asigId][evalSel][alumnoNom]));
+          }
+        }
+
+        const notasCrit = r.notasPorCriterio || {};
+        const critsAplicar = Object.keys(notasCrit).length ? Object.keys(notasCrit) : criteriosLista;
+
+        critsAplicar.forEach(cId => {
+          const valorNum = Number((notasCrit[cId] !== undefined ? notasCrit[cId] : r.notaGlobal || 0).toFixed(2));
+          if (!Array.isArray(critsAlumno[cId])) critsAlumno[cId] = [];
+          const idxDup = critsAlumno[cId].findIndex(item => (item.origen || "").trim() === origenUnico);
+          if (idxDup !== -1) {
+            critsAlumno[cId][idxDup].valor = valorNum;
+            critsAlumno[cId][idxDup].peso = 1;
+          } else {
+            critsAlumno[cId].push({ origen: origenUnico, valor: valorNum, peso: 1 });
+          }
+        });
+
+        cuadernoLocal[asigId][evalSel][alumnoNom] = critsAlumno;
+
+        await docRef.set({
+          asigId,
+          trimestre: evalSel,
+          alumno: alumnoNom,
+          docenteEmail: emailDoc,
+          docenteId,
+          criterios: critsAlumno,
+          updatedAt: new Date().toISOString()
+        }, { merge: true });
+      }
+
+      localStorage.setItem(storageKeyCuaderno, JSON.stringify(cuadernoLocal));
+
+      // Registrar / actualizar prueba única en evaluador_directo_pruebas
+      const storageKeyED = `evaluador_directo_pruebas_v9_${docenteId}`;
+      let estadoPruebas = {};
+      try {
+        estadoPruebas = JSON.parse(localStorage.getItem(storageKeyED) || "{}");
+      } catch (e) { estadoPruebas = {}; }
+
+      const refPruebas = db.collection("evaluador_directo_pruebas").doc(docenteId);
+      const snapPruebas = await refPruebas.get();
+      if (snapPruebas.exists && snapPruebas.data().estadoPruebas) {
+        estadoPruebas = snapPruebas.data().estadoPruebas;
+      }
+
+      if (!estadoPruebas[asigId]) estadoPruebas[asigId] = {};
+      if (!estadoPruebas[asigId][evalSel]) estadoPruebas[asigId][evalSel] = [];
+
+      const pruebaIdDeterminista = `p_breakout_${boId}`;
+      const notasED = {};
+      resultadosBoActuales.forEach(r => {
+        const alumnoNom = (r.alumnoNombre || "").trim();
+        if (!alumnoNom) return;
+        notasED[alumnoNom] = {};
+        const notasCrit = r.notasPorCriterio || {};
+        criteriosLista.forEach(cId => {
+          notasED[alumnoNom][cId] = Number((notasCrit[cId] !== undefined ? notasCrit[cId] : r.notaGlobal || 0).toFixed(2));
+        });
+      });
+
+      const pruebaObj = {
+        id: pruebaIdDeterminista,
+        titulo: origenUnico,
+        fecha: new Date().toISOString().slice(0, 10),
+        criterios: criteriosLista,
+        notas: notasED,
+        origenApp: "breakout"
+      };
+
+      const listaPruebas = estadoPruebas[asigId][evalSel];
+      const idxPrueba = listaPruebas.findIndex(p => p.id === pruebaIdDeterminista || (p.titulo || "").trim() === origenUnico);
+      if (idxPrueba !== -1) listaPruebas[idxPrueba] = pruebaObj;
+      else listaPruebas.push(pruebaObj);
+
+      localStorage.setItem(storageKeyED, JSON.stringify(estadoPruebas));
+      await refPruebas.set({
+        docenteEmail: emailDoc,
+        docenteId,
+        estadoPruebas,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      }, { merge: true });
+
+      await db.collection("breakout_sincronizacion_cuaderno").doc(`${docenteId}_${boId}`).set({
+        docenteEmail: emailDoc,
+        docenteId,
         origen: origenUnico,
+        asigId,
         materiaKey: bo.materiaKey,
         grupo: bo.grupo,
-        trimestre: bo.trimestre || "1",
+        trimestre: evalSel,
         entregas: resultadosBoActuales,
         sincronizadoEn: new Date().toISOString()
-      });
+      }, { merge: true });
 
-      const puenteKey = "lomloe_puente_breakout_seguimiento_v1";
-      const prev = JSON.parse(localStorage.getItem(puenteKey) || "[]");
-      const filtrado = prev.filter(item => item.origen !== origenUnico);
-      filtrado.push({
-        origen: origenUnico,
-        docenteEmail: docenteEmail.toLowerCase(),
-        materiaKey: bo.materiaKey,
-        grupo: bo.grupo,
-        trimestre: bo.trimestre || "1",
-        entregas: resultadosBoActuales
-      });
-      localStorage.setItem(puenteKey, JSON.stringify(filtrado));
-
-      alert(`✅ ¡Notas enviadas al Cuaderno de Seguimiento!
-Origen registrado: "${origenUnico}" (${resultadosBoActuales.length} alumnos).`);
+      alert(`✅ ¡Notas volcadas directamente en Seguimiento y Evaluador Directo!\nOrigen registrado: "${origenUnico}" (${resultadosBoActuales.length} alumnos · ${asigId} · ${evalSel}ª Ev.).`);
     } catch (err) {
       alert("❌ Error sincronizando notas: " + err.message);
     }
