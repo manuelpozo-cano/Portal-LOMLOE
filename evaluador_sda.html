@@ -1056,6 +1056,156 @@
       margin-bottom: 10px;
     }
 
+
+    /* === MOTOR COMPLETO SDA (SÉNECA + EDUNEXIS + LA HISPANIDAD + NEE) === */
+    .asist-nee-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 9px;
+      padding: 9px 12px;
+      margin-bottom: 12px;
+    }
+    .asist-nee-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #166534;
+      cursor: pointer;
+    }
+    .asist-nee-label input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: #16a34a;
+      cursor: pointer;
+    }
+    .seneca-card-block {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    .seneca-card-block h4 {
+      margin: 0 0 10px 0;
+      font-size: 0.94rem;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 7px;
+    }
+    .seneca-field-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .seneca-field {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 8px 10px;
+      position: relative;
+    }
+    .seneca-field-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .seneca-field-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: #0369a1;
+    }
+    .btn-copy-mini {
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid #bae6fd;
+      border-radius: 5px;
+      padding: 2px 7px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn-copy-mini:hover {
+      background: #0284c7;
+      color: #ffffff;
+    }
+    .seneca-field-val {
+      font-size: 0.83rem;
+      color: #1e293b;
+      line-height: 1.45;
+      white-space: pre-line;
+    }
+    .seneca-act-card {
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid #0284c7;
+      border-radius: 9px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      background: #ffffff;
+    }
+    .seneca-act-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .seneca-badge-tipo {
+      background: #e0f2fe;
+      color: #0369a1;
+      font-weight: 800;
+      font-size: 0.74rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .seneca-badge-traz {
+      background: #fef3c7;
+      color: #92400e;
+      font-weight: 700;
+      font-size: 0.73rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .seneca-nee-box {
+      margin-top: 9px;
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 0.8rem;
+      color: #14532d;
+    }
+    .seneca-nee-box strong {
+      color: #166534;
+    }
+    .btn-ficha-seneca {
+      background: #ecfdf5;
+      color: #047857;
+      border: 1px solid #a7f3d0;
+    }
+    .btn-ficha-seneca:hover {
+      background: #059669;
+      color: #ffffff;
+    }
   </style>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -1508,19 +1658,20 @@
 <div id="toastSdA" class="toast-sda"></div>
 
 
-<!-- MODAL ASISTENTE NUEVA SDA (MODO RÁPIDO LOMLOE + PUENTE IA) -->
+<!-- MODAL ASISTENTE NUEVA SDA (SÉNECA + EDUNEXIS + LA HISPANIDAD + NEE) -->
 <div id="modalAsistenteSdA" class="modal-backdrop">
-  <div class="modal-box" style="max-width: 920px; max-height: 92vh;">
+  <div class="modal-box" style="max-width: 980px; max-height: 93vh;">
     <div class="modal-head" style="background: linear-gradient(135deg, #075985 0%, #0284c7 100%);">
-      <strong style="font-size:1rem;">✨ Asistente Inteligente de Situaciones de Aprendizaje (LOMLOE)</strong>
+      <strong style="font-size:1rem;">✨ Generador de SdAs LOMLOE</strong>
       <button type="button" onclick="cerrarModalAsistenteSdA()" style="background:none; border:none; color:white; font-size:1.25rem; cursor:pointer;">✕</button>
     </div>
     <div class="modal-body" style="padding: 18px 20px;">
       <div class="asist-tabs">
-        <div id="asistTabAuto" class="asist-tab active" onclick="cambiarTabAsistenteSdA('auto')">⚡ Plantilla Rápida LOMLOE</div>
-        <div id="asistTabIA" class="asist-tab" onclick="cambiarTabAsistenteSdA('ia')">🤖 Puente IA Manual</div>
+        <div id="asistTabAuto" class="asist-tab active" onclick="cambiarTabAsistenteSdA('auto')">⚡ Generador Automático</div>
+        <div id="asistTabIA" class="asist-tab" onclick="cambiarTabAsistenteSdA('ia')">🤖 Puente IA / Importar</div>
       </div>
-      <!-- SELECTOR COMÚN DE CURSO Y TRIMESTRE -->
+
+      <!-- PARÁMETROS COMUNES -->
       <div class="asist-grid-3">
         <div class="form-group">
           <label for="asistCursoDestino">Curso / Materia:</label>
@@ -1535,38 +1686,66 @@
           </select>
         </div>
         <div class="form-group">
-          <label for="asistSesiones">N.º de sesiones (editable):</label>
-          <input type="number" id="asistSesiones" class="form-control" min="1" max="60" value="8">
+          <label for="asistSesiones">N.º de sesiones:</label>
+          <input type="number" id="asistSesiones" class="form-control" min="2" max="20" value="6" onchange="generarPropuestaAsistenteSdA()">
         </div>
       </div>
 
-      <!-- PANEL A: MODO RÁPIDO LOMLOE -->
+      <!-- CHECK NEE GLOBAL -->
+      <div class="asist-nee-bar">
+        <label class="asist-nee-label" for="asistCheckNEE">
+          <input type="checkbox" id="asistCheckNEE" onchange="alCambiarCheckNEE()">
+          <span>♿ Generar adaptaciones NEE (DUA + ACNS + ACS multinivel por actividad)</span>
+        </label>
+        <span style="font-size:0.76rem; color:#15803d;">Contexto Coop. de Enseñanza La Hispanidad adaptado a la materia</span>
+      </div>
+
+      <!-- PANEL A: GENERADOR AUTOMÁTICO COMPLETO -->
       <div id="asistPanelAuto">
         <div class="asist-grid-2">
           <div class="form-group">
-            <label for="asistBloque">Bloque / Temática de la materia:</label>
+            <label for="asistBloque">Bloque / Saberes básicos de la materia:</label>
             <select id="asistBloque" class="form-control" onchange="generarPropuestaAsistenteSdA()"></select>
           </div>
           <div class="form-group">
-            <label for="asistEnfoque">Enfoque Metodológico:</label>
+            <label for="asistEnfoque">Metodología:</label>
             <select id="asistEnfoque" class="form-control" onchange="generarPropuestaAsistenteSdA()"></select>
           </div>
         </div>
 
         <div class="form-group" style="margin-bottom:10px;">
-          <label for="asistTitulo">Título de la Situación de Aprendizaje (editable):</label>
-          <input type="text" id="asistTitulo" class="form-control" placeholder="Ej: Reto de Estructuras en Taller">
+          <label for="asistIdeaLibre">Idea inicial, temática o actividad deseada (opcional — el motor adapta espacios del centro y entorno según la materia):</label>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <input type="text" id="asistIdeaLibre" class="form-control" style="flex:1; min-width:240px;" placeholder="Ej: Maqueta de puente resistente en taller, app web en Aula TIC o estudio de campo...">
+            <button type="button" class="btn btn-clone btn-sm" onclick="generarPropuestaAsistenteSdA()">🔄 Regenerar Propuesta</button>
+          </div>
         </div>
 
         <div class="form-group" style="margin-bottom:10px;">
-          <label for="asistReto">Producto Final / Reto o Justificación (editable):</label>
+          <label for="asistTitulo">Título de la Situación de Aprendizaje (editable):</label>
+          <input type="text" id="asistTitulo" class="form-control" placeholder="Ej: Ingenieros de Estructuras en La Hispanidad">
+        </div>
+
+        <div class="form-group" style="margin-bottom:10px;">
+          <label for="asistReto">Producto Final / Reto y Justificación Contextualizada (editable):</label>
           <textarea id="asistReto" class="form-control" rows="2" style="resize:vertical;"></textarea>
+        </div>
+
+        <!-- VISTA PREVIA DE SECUENCIA SÉNECA GENERADA -->
+        <div class="asist-box" style="background:#f0f9ff; border-color:#bae6fd;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <div>
+              <strong style="font-size:0.86rem; color:#0369a1;">📋 Secuencia Didáctica Generada (<span id="asistCountActsPreview">0</span> actividades)</strong>
+              <div id="asistEspacioSugeridoTxt" style="font-size:0.78rem; color:#0c4a6e; margin-top:2px;"></div>
+            </div>
+            <button type="button" class="btn btn-light btn-sm" onclick="abrirVistaPreviaSenecaDesdeAsistente()">👁️ Ver / Copiar Programación</button>
+          </div>
         </div>
 
         <!-- CRITERIOS LOMLOE SELECCIONADOS -->
         <div class="asist-box">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-            <strong style="font-size:0.86rem; color:#0369a1;">🎯 Criterios LOMLOE vinculados (Orden 30/05/2023)</strong>
+            <strong style="font-size:0.86rem; color:#0369a1;">🎯 Criterios LOMLOE vinculados (2 a 6 criterios · máx. 4 recomendados)</strong>
             <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
               <select id="asistSelectAddCriterio" class="form-control" style="max-width:290px; padding:4px 8px; font-size:0.8rem;"></select>
               <button type="button" class="btn btn-light btn-sm" onclick="agregarCriterioAsistenteSdA()">+ Añadir criterio</button>
@@ -1578,7 +1757,7 @@
         <!-- INSTRUMENTOS / EVIDENCIAS CON PORCENTAJES EDITABLES -->
         <div class="asist-box">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-            <strong style="font-size:0.86rem; color:#0f172a;">📋 Evidencias / Instrumentos evaluables y pesos (%)</strong>
+            <strong style="font-size:0.86rem; color:#0f172a;">📊 Rúbrica e Instrumentos Evaluables (Trazabilidad Oficial)</strong>
             <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
               <span id="asistSumaPesosBadge" class="asist-peso-badge asist-peso-ok">Total: 100 %</span>
               <button type="button" class="btn btn-light btn-sm" onclick="repartirPesosIgualesAsistente()" title="Repartir el 100% a partes iguales entre las evidencias">⚖️ Repartir 100%</button>
@@ -1588,42 +1767,63 @@
           <div id="asistListaEvidencias"></div>
         </div>
 
-        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px; flex-wrap:wrap;">
-          <button type="button" class="btn btn-light" onclick="cerrarModalAsistenteSdA()">Cancelar</button>
-          <button type="button" class="btn btn-primary" onclick="guardarSdADesdeAsistenteAuto()">💾 Crear SdA y Abrir en Evaluador</button>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:14px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-ficha-seneca" onclick="abrirVistaPreviaSenecaDesdeAsistente()">📄 Previsualizar Programación SdA</button>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-light" onclick="cerrarModalAsistenteSdA()">Cancelar</button>
+            <button type="button" class="btn btn-primary" onclick="guardarSdADesdeAsistenteAuto()">💾 Guardar SdA (Programación + Rúbrica)</button>
+          </div>
         </div>
       </div>
 
-      <!-- PANEL B: PUENTE IA LIBRE -->
+      <!-- PANEL B: PUENTE IA LIBRE + CONVERSOR EDUNEXIS -->
       <div id="asistPanelIA" style="display:none;">
         <div class="asist-step-info">
-          <strong>Paso 1:</strong> Describe qué SdA necesitas. Al pulsar <em>Copiar orden maestra</em>, se copiará tu idea junto con <strong>los criterios oficiales exactos de la materia seleccionada</strong> (Orden 30/05/2023) para que Gemini o ChatGPT no se inventen códigos ni redacciones.
+          <strong>Paso 1 (Prompt Enriquecido LOMLOE):</strong> Redacta libremente tu petición (puedes indicar la metodología deseada o dejar que la IA elija la más adecuada). Al pulsar <em>Copiar orden maestra</em>, se copiará tu petición junto con el contexto del centro, la estructura de fases, el bloque <strong>NEE (si lo marcaste)</strong> y los <strong>criterios LOMLOE de la materia</strong>.
         </div>
 
         <div class="form-group" style="margin-bottom:10px;">
-          <label for="asistIAIdea">Describe tu idea de SdA (temática, reto, materiales, agrupamientos...):</label>
-          <textarea id="asistIAIdea" class="form-control" rows="3" style="resize:vertical;" placeholder="Ej: Quiero una SdA donde el alumnado diseñe y construya en equipos un prototipo funcional aplicando los contenidos del trimestre, evaluando el diseño previo, la ejecución práctica y la exposición oral."></textarea>
+          <label for="asistIAIdea">Describe tu petición de SdA (temática, metodología deseada, reto, materiales, espacios...):</label>
+          <textarea id="asistIAIdea" class="form-control" rows="3" style="resize:vertical;" placeholder="Ej: Quiero una SdA de 6 sesiones basada en retos donde el alumnado diseñe y construya un prototipo funcional en el Taller de Tecnología."></textarea>
         </div>
 
         <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
-          <button type="button" class="btn btn-primary btn-sm" onclick="copiarPromptMaestroIA()">📋 Copiar orden maestra para IA</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="copiarPromptMaestroIA()">📋 Copiar orden maestra (La Hispanidad + NEE)</button>
           <a href="https://gemini.google.com/app" target="_blank" rel="noopener" class="btn btn-light btn-sm">↗ Abrir Gemini</a>
           <a href="https://chatgpt.com/" target="_blank" rel="noopener" class="btn btn-light btn-sm">↗ Abrir ChatGPT</a>
         </div>
 
-        <div class="asist-step-info">
-          <strong>Paso 2:</strong> Pega la respuesta en Gemini o ChatGPT, copia el resultado JSON que te devuelva y pégalo aquí debajo para cargarlo directo en tu gestor.
+        <div class="asist-step-info" style="background:#f0fdf4; border-color:#bbf7d0; color:#14532d;">
+          <strong>Paso 2 (Importador JSON de IA o Texto de Programación):</strong> Pega aquí el bloque JSON generado por Gemini/ChatGPT <strong>o pega directamente el texto de una Situación de Aprendizaje</strong>. El motor extraerá la programación completa y generará su rúbrica LOMLOE vinculada.
         </div>
 
         <div class="form-group" style="margin-bottom:10px;">
-          <label for="asistIARespuesta">Respuesta JSON de la IA:</label>
-          <textarea id="asistIARespuesta" class="form-control" rows="5" style="font-family:monospace; font-size:0.8rem; resize:vertical;" placeholder='Pega aquí el bloque JSON generado por Gemini o ChatGPT...'></textarea>
+          <label for="asistIARespuesta">Respuesta JSON de la IA o Texto de la SdA:</label>
+          <textarea id="asistIARespuesta" class="form-control" rows="6" style="font-family:monospace; font-size:0.8rem; resize:vertical;" placeholder='Pega aquí el JSON devuelto por Gemini/ChatGPT o el texto completo de una Situación de Aprendizaje...'></textarea>
         </div>
 
         <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px; flex-wrap:wrap;">
           <button type="button" class="btn btn-light" onclick="cerrarModalAsistenteSdA()">Cancelar</button>
-          <button type="button" class="btn btn-primary" onclick="importarSdADesdeIA()">⚡ Importar SdA desde IA</button>
+          <button type="button" class="btn btn-primary" onclick="importarSdADesdeIA()">⚡ Procesar e Importar SdA</button>
         </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL FICHA PROGRAMACIÓN SÉNECA / EDUNEXIS (COPIADO RÁPIDO E IMPRESIÓN) -->
+<div id="modalFichaSeneca" class="modal-backdrop">
+  <div class="modal-box" style="max-width: 1020px; max-height: 93vh;">
+    <div class="modal-head" style="background: linear-gradient(135deg, #065f46 0%, #059669 100%);">
+      <strong id="fichaSenecaModalTitle" style="font-size:1rem;">📄 Programación de la Situación de Aprendizaje</strong>
+      <button type="button" onclick="cerrarModalFichaSeneca()" style="background:none; border:none; color:white; font-size:1.25rem; cursor:pointer;">✕</button>
+    </div>
+    <div class="modal-body" id="fichaSenecaBody" style="padding: 18px 20px; background:#f8fafc;"></div>
+    <div class="modal-foot" style="justify-content:space-between; flex-wrap:wrap;">
+      <button type="button" class="btn btn-light btn-sm" onclick="cerrarModalFichaSeneca()">Cerrar</button>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-clone btn-sm" onclick="copiarTodaFichaSenecaTexto()">📋 Copiar programación completa</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="imprimirFichaSeneca()">🖨️ Imprimir / Guardar PDF</button>
       </div>
     </div>
   </div>
@@ -6590,7 +6790,6 @@ const ALUMNOS_OFICIALES = {
       }
     }
 
-    window.location.replace("index.html");
     return null;
   }
 
@@ -6607,6 +6806,8 @@ const ALUMNOS_OFICIALES = {
       <a href="index.html${docParam}" class="btn-banner">🏠 Inicio</a>
       <a href="evaluador_directo.html${docParam}" class="btn-banner">📝 Evaluador Directo</a>
       <a href="seguimiento.html${docParam}" class="btn-banner">📊 Seguimiento</a>
+      <button type="button" class="btn-banner" onclick="volcarSdAsASeguimiento()" title="Sincronizar todas las notas de SdAs con el Cuaderno de Seguimiento sin duplicados">📤 Volcar a Seguimiento</button>
+      <button type="button" class="btn-banner" onclick="ejecutarRescateCompletoSdAs(true)" title="Buscar y rescatar SdAs desde copias locales o alias">🛟 Rescatar SdAs</button>
     `;
   }
 
@@ -6944,13 +7145,184 @@ function fusionarMapasSdA(destino, origen, docenteIdFallback) {
     }
   }
 
-  async function volcarSdAsASeguimiento() {
-    if (!profActivo) return;
+  function normalizarClaveAlumnoDocCuaderno(nombre) {
+    return String(nombre || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-zA-Z0-9]+/g, "_")
+      .replace(/^_+|_+$/g, "")
+      .toLowerCase();
+  }
+
+  function actualizarBadgeEstadoNube(texto, tipo = "ok") {
+    let badge = document.getElementById("badgeEstadoNubeSdA");
+    if (!badge) {
+      const sub = document.getElementById("bannerSubtitulo");
+      if (sub && sub.parentElement) {
+        badge = document.createElement("span");
+        badge.id = "badgeEstadoNubeSdA";
+        badge.style.cssText = "display:inline-block; margin-left:10px; padding:2px 9px; border-radius:999px; font-size:0.74rem; font-weight:700; vertical-align:middle;";
+        sub.appendChild(badge);
+      }
+    }
+    if (!badge) return;
+    if (tipo === "sync") {
+      badge.style.background = "rgba(255,255,255,0.22)";
+      badge.style.color = "#fef08a";
+    } else if (tipo === "warn") {
+      badge.style.background = "rgba(239,68,68,0.28)";
+      badge.style.color = "#fecaca";
+    } else {
+      badge.style.background = "rgba(16,185,129,0.28)";
+      badge.style.color = "#d1fae5";
+    }
+    badge.textContent = texto;
+  }
+
+  function coincidenEntradasSdACuaderno(item, sdaIdStr, origenTag) {
+    if (!item || typeof item !== "object") return false;
+    if (sdaIdStr && item.sdaId && String(item.sdaId) === sdaIdStr) return true;
+    const org = String(item.origen || "").trim();
+    return Boolean(origenTag && org === origenTag);
+  }
+
+  async function sincronizarNotasSdAConCuaderno(opciones = {}) {
+    if (!profActivo) return { sdas: 0, notas: 0 };
+    const soloAsigId = opciones.asigId || null;
+    const soloSdaId = opciones.sdaId || null;
+    const ahoraIso = new Date().toISOString();
+    const hoyFecha = ahoraIso.slice(0, 10);
+
+    let cuadernoLocal = {};
+    try {
+      const raw = localStorage.getItem("cuaderno_seguimiento_lomloe_v1");
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") cuadernoLocal = parsed;
+      }
+    } catch (e) {
+      cuadernoLocal = {};
+    }
+
     let totalSdAs = 0;
     let totalNotas = 0;
+    let huboCambiosLocal = false;
+    const updatesRemotos = new Map();
+
+    for (const asigId in estadoSdAs) {
+      if (soloAsigId && asigId !== soloAsigId) continue;
+      const lista = estadoSdAs[asigId] || [];
+      lista.forEach(s => {
+        if (!s || (soloSdaId && String(s.id) !== String(soloSdaId))) return;
+        totalSdAs++;
+        const sdaIdStr = String(s.id || "");
+        const trimestre = s.trimestre || "1T";
+        const origenTag = `SdA: ${(s.titulo || "Situación de Aprendizaje").trim()}`;
+        const notasMap = s.notas || {};
+
+        Object.entries(notasMap).forEach(([alumno, critNotas]) => {
+          if (!critNotas || typeof critNotas !== "object") return;
+          const entriesCrit = Object.entries(critNotas).filter(([, val]) => val !== undefined && val !== null && !isNaN(val));
+          if (entriesCrit.length === 0) return;
+
+          if (!cuadernoLocal[asigId]) cuadernoLocal[asigId] = {};
+          if (!cuadernoLocal[asigId][trimestre]) cuadernoLocal[asigId][trimestre] = {};
+          if (!cuadernoLocal[asigId][trimestre][alumno]) cuadernoLocal[asigId][trimestre][alumno] = {};
+
+          const docKey = `${asigId}__${trimestre}__${normalizarClaveAlumnoDocCuaderno(alumno)}`;
+          if (!updatesRemotos.has(docKey)) {
+            updatesRemotos.set(docKey, {
+              docKey,
+              asigId,
+              trimestre,
+              alumno,
+              docenteId: profActivo.id,
+              sdaIdStr,
+              origenTag,
+              notasPorCrit: {}
+            });
+          }
+          const packRemoto = updatesRemotos.get(docKey);
+
+          entriesCrit.forEach(([critId, notaVal]) => {
+            const notaNum = Number(Number(notaVal).toFixed(2));
+            totalNotas++;
+
+            if (!Array.isArray(cuadernoLocal[asigId][trimestre][alumno][critId])) {
+              cuadernoLocal[asigId][trimestre][alumno][critId] = [];
+            }
+            const listaLocal = cuadernoLocal[asigId][trimestre][alumno][critId];
+            const idxExistente = listaLocal.findIndex(it => coincidenEntradasSdACuaderno(it, sdaIdStr, origenTag));
+            const registro = {
+              nota: notaNum,
+              origen: origenTag,
+              fecha: hoyFecha,
+              updatedAt: ahoraIso,
+              sdaId: sdaIdStr
+            };
+            if (idxExistente >= 0) {
+              listaLocal[idxExistente] = Object.assign({}, listaLocal[idxExistente], registro);
+            } else {
+              listaLocal.push(registro);
+            }
+            huboCambiosLocal = true;
+            packRemoto.notasPorCrit[critId] = registro;
+          });
+        });
+      });
+    }
+
+    if (huboCambiosLocal) {
+      try {
+        localStorage.setItem("cuaderno_seguimiento_lomloe_v1", JSON.stringify(cuadernoLocal));
+      } catch (e) {
+        console.warn("Error guardando cuaderno local desde SdA:", e);
+      }
+    }
+
+    if (db && updatesRemotos.size > 0) {
+      const promesas = [];
+      updatesRemotos.forEach(pack => {
+        const ref = db.collection("cuaderno_seguimiento").doc(pack.docKey);
+        const tarea = db.runTransaction(async tx => {
+          const snap = await tx.get(ref);
+          const dataPrev = snap.exists ? (snap.data() || {}) : {};
+          const criteriosPrev = (dataPrev.criterios && typeof dataPrev.criterios === "object")
+            ? JSON.parse(JSON.stringify(dataPrev.criterios))
+            : {};
+
+          Object.entries(pack.notasPorCrit).forEach(([critId, reg]) => {
+            if (!Array.isArray(criteriosPrev[critId])) criteriosPrev[critId] = [];
+            const idx = criteriosPrev[critId].findIndex(it => coincidenEntradasSdACuaderno(it, pack.sdaIdStr, reg.origen));
+            if (idx >= 0) {
+              criteriosPrev[critId][idx] = Object.assign({}, criteriosPrev[critId][idx], reg);
+            } else {
+              criteriosPrev[critId].push(reg);
+            }
+          });
+
+          tx.set(ref, {
+            asigId: pack.asigId,
+            trimestre: pack.trimestre,
+            alumno: pack.alumno,
+            docenteId: dataPrev.docenteId || pack.docenteId,
+            criterios: criteriosPrev,
+            updatedAt: ahoraIso
+          }, { merge: true });
+        }).catch(err => console.warn("Error sincronizando nota SdA en Firestore cuaderno:", err));
+        promesas.push(tarea);
+      });
+      await Promise.all(promesas);
+    }
+
+    return { sdas: totalSdAs, notas: totalNotas };
+  }
+
+  async function volcarSdAsASeguimiento() {
+    if (!profActivo) return;
+    actualizarBadgeEstadoNube("⏳ Volcando notas a Seguimiento...", "sync");
     for (const asigId in estadoSdAs) {
       (estadoSdAs[asigId] || []).forEach(s => {
-        totalSdAs++;
         s.docenteId = profActivo.id;
         s.asigId = asigId;
         if (s.evaluaciones && typeof s.evaluaciones === "object") {
@@ -6959,14 +7331,15 @@ function fusionarMapasSdA(destino, origen, docenteIdFallback) {
             recalcularNotasAlumnoEnSdA(s, al);
           });
         }
-        Object.values(s.notas || {}).forEach(crits => {
-          totalNotas += Object.keys(crits || {}).length;
-        });
       });
     }
-    await guardarTodo();
-    alert(`✅ Sincronización completada.\n\n• SdAs procesadas: ${totalSdAs}\n• Notas por criterio volcadas: ${totalNotas}\n\nYa puedes abrir 📊 Seguimiento para ver todas tus calificaciones.`);
+    await guardarTodo(null, { omitirAutoVolcado: true });
+    const resumen = await sincronizarNotasSdAConCuaderno();
+    actualizarBadgeEstadoNube("☁️ Nube + Seguimiento al día", "ok");
+    alert(`✅ Sincronización completada sin borrar datos previos.\n\n• SdAs procesadas: ${resumen.sdas}\n• Notas por criterio volcadas/actualizadas: ${resumen.notas}\n\nYa puedes abrir 📊 Seguimiento para ver todas tus calificaciones.`);
   }
+
+  window._sdaGuardandoEnProgreso = false;
 
   async function guardarTodo(sdaIdModificada = null, opciones = {}) {
     if (!profActivo) return;
@@ -6974,8 +7347,8 @@ function fusionarMapasSdA(destino, origen, docenteIdFallback) {
     const docIdObjetivo = profActivo.id;
     const idObjetivo = sdaIdModificada || (typeof sdaActivaId !== "undefined" ? sdaActivaId : null);
     const esBorradoExplicito = Boolean(opciones && opciones.esBorrado);
+    const omitirAutoVolcado = Boolean(opciones && opciones.omitirAutoVolcado);
 
-    // Sincronizar set de eliminadas con localStorage
     const eliminadasPersistentes = obtenerRegistroSdAsEliminadas(docIdObjetivo);
     eliminadasPersistentes.forEach(id => window._sdasEliminadasIds.add(id));
 
@@ -7013,37 +7386,87 @@ function fusionarMapasSdA(destino, origen, docenteIdFallback) {
 
     if (db) {
       const refDoc = db.collection("sdas_docentes").doc(docIdObjetivo);
+      window._sdaGuardandoEnProgreso = true;
+      actualizarBadgeEstadoNube("⏳ Guardando en nube...", "sync");
       try {
-        const mapaLimpio = JSON.parse(JSON.stringify(estadoSdAs));
         const eliminadasArray = Array.from(window._sdasEliminadasIds);
 
-        // Escritura autoritativa en Firestore (sobrescribe el mapa sdas completo sin merge destructivo de claves borradas)
-        await refDoc.set({
-          docenteId: docIdObjetivo,
-          docente: profActivo.nombre,
-          updatedAt: ahoraIso,
-          sdas: mapaLimpio,
-          equipos: equiposPorAsig,
-          eliminadasIds: eliminadasArray
+        // Transacción atómica Firebase-First: fusiona el estado remoto más reciente con los cambios locales
+        // evitando que dos dispositivos o pestañas se pisen entre sí.
+        const mapaFinalConsolidado = await db.runTransaction(async tx => {
+          const snap = await tx.get(refDoc);
+          const dataRemota = snap.exists ? (snap.data() || {}) : {};
+          const eliminadasRemotas = new Set(Array.isArray(dataRemota.eliminadasIds) ? dataRemota.eliminadasIds.map(String) : []);
+          eliminadasArray.forEach(id => eliminadasRemotas.add(String(id)));
+          eliminadasRemotas.forEach(id => window._sdasEliminadasIds.add(id));
+          guardarRegistroSdAsEliminadas(docIdObjetivo, window._sdasEliminadasIds);
+
+          const baseRemota = (dataRemota.sdas && typeof dataRemota.sdas === "object")
+            ? JSON.parse(JSON.stringify(dataRemota.sdas))
+            : {};
+          const localCopia = JSON.parse(JSON.stringify(estadoSdAs));
+
+          // Si hubo borrado explícito, aseguramos que la lista de la asignatura afectada refleje el borrado
+          if (esBorradoExplicito) {
+            Object.keys(baseRemota).forEach(aId => {
+              if (Array.isArray(baseRemota[aId])) {
+                baseRemota[aId] = baseRemota[aId].filter(s => s && !window._sdasEliminadasIds.has(String(s.id)));
+              }
+            });
+          }
+
+          fusionarMapasSdA(baseRemota, localCopia, docIdObjetivo);
+
+          // Filtrar eliminadas en todas las asignaturas
+          Object.keys(baseRemota).forEach(aId => {
+            if (Array.isArray(baseRemota[aId])) {
+              baseRemota[aId] = baseRemota[aId].filter(s => s && !window._sdasEliminadasIds.has(String(s.id)));
+            }
+          });
+
+          const equiposConsolidados = Object.assign({}, dataRemota.equipos || {}, equiposPorAsig);
+
+          tx.set(refDoc, {
+            docenteId: docIdObjetivo,
+            docente: profActivo.nombre,
+            updatedAt: ahoraIso,
+            sdas: baseRemota,
+            equipos: equiposConsolidados,
+            eliminadasIds: Array.from(window._sdasEliminadasIds)
+          });
+
+          return baseRemota;
         });
 
-        // Si el docente tiene documento legado (ej. mpozo), actualizarlo también para evitar inconsistencias
+        estadoSdAs = mapaFinalConsolidado;
+        localStorage.setItem(key, JSON.stringify(estadoSdAs));
+        if (docIdObjetivo === "manuel_pozo") {
+          localStorage.setItem("sda_lomloe_v1_mpozo", JSON.stringify(estadoSdAs));
+        }
+
         if (docIdObjetivo === "manuel_pozo") {
           await db.collection("sdas_docentes").doc("mpozo").set({
             docenteId: docIdObjetivo,
             docente: profActivo.nombre,
             updatedAt: ahoraIso,
-            sdas: mapaLimpio,
+            sdas: mapaFinalConsolidado,
             equipos: equiposPorAsig,
-            eliminadasIds: eliminadasArray
+            eliminadasIds: Array.from(window._sdasEliminadasIds)
           }).catch(() => {});
         }
 
         if (!esBorradoExplicito) {
           guardarBackupHistorialSdA(docIdObjetivo, estadoSdAs, "sync_nube_ok");
+          if (idObjetivo && !omitirAutoVolcado) {
+            await sincronizarNotasSdAConCuaderno({ sdaId: idObjetivo });
+          }
         }
+        actualizarBadgeEstadoNube("☁️ Guardado en nube y Seguimiento", "ok");
       } catch (err) {
         console.warn("Sync Firebase SdAs:", err);
+        actualizarBadgeEstadoNube("⚠️ Guardado local (sin red)", "warn");
+      } finally {
+        window._sdaGuardandoEnProgreso = false;
       }
     }
   }
@@ -7261,6 +7684,7 @@ function fusionarMapasSdA(destino, origen, docenteIdFallback) {
         }
 
         window._sdaFirebaseInicializado = true;
+        actualizarBadgeEstadoNube("☁️ Sincronizado con Firebase", "ok");
         guardarBackupHistorialSdA(docIdObjetivo, estadoSdAs, "sync_inicial_nube");
         if (data.equipos && Object.keys(data.equipos).length > 0) {
           equiposPorAsig = Object.assign({}, equiposPorAsig, data.equipos);
@@ -7331,6 +7755,43 @@ function fusionarMapasSdA(destino, origen, docenteIdFallback) {
         if (huboNuevos) {
           localStorage.setItem("docentes_custom_lomloe", JSON.stringify(docentesCustomMap));
         }
+      }
+
+      // Escucha en tiempo real (Firebase-First multi-dispositivo)
+      if (!window._sdaUnsubscribeSnapshot) {
+        window._sdaUnsubscribeSnapshot = db.collection("sdas_docentes").doc(docIdObjetivo)
+          .onSnapshot(snap => {
+            if (!snap.exists || window._sdaGuardandoEnProgreso) return;
+            const data = snap.data() || {};
+            if (Array.isArray(data.eliminadasIds)) {
+              data.eliminadasIds.forEach(id => window._sdasEliminadasIds.add(String(id)));
+              guardarRegistroSdAsEliminadas(docIdObjetivo, window._sdasEliminadasIds);
+            }
+            if (data.sdas && typeof data.sdas === "object") {
+              const estadoNube = {};
+              Object.entries(data.sdas).forEach(([asigId, lista]) => {
+                if (!Array.isArray(lista)) return;
+                estadoNube[asigId] = lista
+                  .filter(s => s && !window._sdasEliminadasIds.has(String(s.id)))
+                  .map(s => Object.assign({}, s, {
+                    docenteId: docIdObjetivo,
+                    asigId: s.asigId || asigId
+                  }));
+              });
+              const prevJson = JSON.stringify(estadoSdAs);
+              const nextJson = JSON.stringify(estadoNube);
+              if (prevJson !== nextJson) {
+                estadoSdAs = estadoNube;
+                localStorage.setItem(`sda_lomloe_v1_${docIdObjetivo}`, nextJson);
+                if (vistaActual === "gestor" && typeof renderizarListaSdAs === "function") {
+                  renderizarListaSdAs();
+                } else if (vistaActual === "evaluar" && typeof renderizarVistaEvaluacion === "function") {
+                  renderizarVistaEvaluacion();
+                }
+                actualizarBadgeEstadoNube("☁️ Actualizado desde nube", "ok");
+              }
+            }
+          }, err => console.warn("Aviso listener tiempo real SdAs:", err));
       }
     } catch (e) {
       console.warn("No se pudo leer de Firebase:", e);
@@ -7521,14 +7982,25 @@ function fusionarMapasSdA(destino, origen, docenteIdFallback) {
         const pesoTotal = (sda.rubrica || []).reduce((acc, r) => acc + Number(r.peso || 0), 0);
         const badgePesoClass = pesoTotal === 100 ? "badge-ok" : "badge-warn";
 
+        const tieneNEE = Boolean(
+          sda.programacionSeneca &&
+          (sda.programacionSeneca.incluirNEE || (sda.programacionSeneca.actividades || []).some(a => a && a.nee))
+        );
+        const esImportadaIA = Boolean(sda.programacionSeneca && sda.programacionSeneca.origenIA);
+        const badgesExtra = [
+          tieneNEE ? `<span class="badge-pill badge-ok" style="margin-left:6px;" title="Incluye medidas DUA, ACNS y ACS">♿ NEE</span>` : "",
+          esImportadaIA ? `<span class="badge-pill badge-info" style="margin-left:6px;" title="Generada/Importada con Asistente IA">🤖 Asistente IA</span>` : ""
+        ].join("");
+
         const tr = document.createElement("tr");
         tr.innerHTML = `
-          <td><strong>${escapeHtml(sda.titulo)}</strong></td>
+          <td><strong>${escapeHtml(sda.titulo)}</strong>${badgesExtra}</td>
           <td>${escapeHtml(asigObj.label)}</td>
           <td><span class="badge-pill badge-info">${escapeHtml(sda.trimestre || "1T")}</span></td>
           <td>${numCrit} ${numCrit === 1 ? "criterio" : "criterios"}</td>
           <td><span class="badge-pill ${badgePesoClass}">${pesoTotal}%</span></td>
           <td style="white-space:nowrap;">
+            ${sda.programacionSeneca ? `<button class="btn btn-ficha-seneca btn-sm" onclick="abrirModalFichaSeneca('${asigObj.id}', '${sda.id}')" title="Ver, copiar programación o imprimir ficha completa">📄 Programación</button>` : ""}
             <button class="btn btn-light btn-sm" onclick="abrirConfigurarSdA('${asigObj.id}', '${sda.id}')">⚙️ Configurar</button>
             <button class="btn btn-primary btn-sm" onclick="abrirEvaluarSdA('${asigObj.id}', '${sda.id}')">✏️ Evaluar</button>
             <button class="btn btn-clone btn-sm" onclick="abrirModalDuplicarSdA('${asigObj.id}', '${sda.id}')" title="Duplicar SdA y su rúbrica a otro grupo">📋 Duplicar</button>
@@ -7794,10 +8266,23 @@ function fusionarMapasSdA(destino, origen, docenteIdFallback) {
     let sdaDestinoFinal = null;
     let msgToast = "";
 
+    const progClonada = sdaOrigen.programacionSeneca
+      ? Object.assign(JSON.parse(JSON.stringify(sdaOrigen.programacionSeneca)), {
+          titulo: tituloDeseado,
+          materia: destAsig.label,
+          criteriosLOMLOE: criteriosUnicos
+        })
+      : null;
+    const nivelesClonados = Array.isArray(sdaOrigen.nivelesNotas)
+      ? JSON.parse(JSON.stringify(sdaOrigen.nivelesNotas))
+      : null;
+
     if (sdaExistente && modoConflicto === "overwrite") {
       sdaExistente.trimestre = sdaOrigen.trimestre || "1T";
       sdaExistente.rubrica = nuevaRubrica;
       sdaExistente.criterios = criteriosUnicos;
+      if (progClonada) sdaExistente.programacionSeneca = progClonada;
+      if (nivelesClonados) sdaExistente.nivelesNotas = nivelesClonados;
       sdaExistente.evaluaciones = {};
       sdaExistente.notas = {};
       sdaDestinoFinal = sdaExistente;
@@ -7807,6 +8292,7 @@ function fusionarMapasSdA(destino, origen, docenteIdFallback) {
         ? generarTituloUnicoSdA(destAsigId, tituloDeseado)
         : tituloDeseado;
 
+      if (progClonada) progClonada.titulo = tituloFinal;
       sdaDestinoFinal = {
         id: "sda_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
         titulo: tituloFinal,
@@ -7816,6 +8302,8 @@ function fusionarMapasSdA(destino, origen, docenteIdFallback) {
         evaluaciones: {},
         notas: {}
       };
+      if (progClonada) sdaDestinoFinal.programacionSeneca = progClonada;
+      if (nivelesClonados) sdaDestinoFinal.nivelesNotas = nivelesClonados;
       listaDest.push(sdaDestinoFinal);
       msgToast = `✅ SdA "${tituloFinal}" duplicada en ${destAsig.label}`;
     }
@@ -8273,7 +8761,7 @@ function fusionarMapasSdA(destino, origen, docenteIdFallback) {
       recalcularNotasAlumnoEnSdA(sda, al);
     });
 
-    guardarTodo();
+    guardarTodo(sdaActivaId);
     renderizarVistaEvaluacion();
   }
 
@@ -9967,275 +10455,445 @@ function fusionarMapasSdA(destino, origen, docenteIdFallback) {
   // =========================================================
   // ARRANQUE
   // =========================================================
-  window.addEventListener("DOMContentLoaded", async () => {
-    const claustroData = (window.HispanidadCore && typeof window.HispanidadCore.cargarClaustroDinamico === "function")
-      ? await window.HispanidadCore.cargarClaustroDinamico(db)
-      : { titulares: (window.HispanidadCore && window.HispanidadCore.PROFESORADO_BASE) || [], sustituciones: [] };
-    profActivo = detectarProfesor(claustroData);
-    if (!profActivo) return;
-    if (window.HispanidadCore && typeof window.HispanidadCore.activarSeguridadSesion === "function") {
-      window.HispanidadCore.activarSeguridadSesion(() => {
-        window.location.replace("index.html");
-      }, 60);
+  function resolverPerfilRespaldoSinCore() {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const paramDoc = (params.get("docente") || "").toLowerCase().trim();
+      const sesion = (
+        localStorage.getItem("sesion_docente_activa") ||
+        localStorage.getItem("docente_email_lomloe") ||
+        localStorage.getItem("teacherEmail") ||
+        ""
+      ).toLowerCase().trim();
+      const rawPerfil = localStorage.getItem("sesion_docente_perfil_v1");
+      if (rawPerfil) {
+        const p = JSON.parse(rawPerfil);
+        if (p && (p.email || p.legacyEmail)) {
+          const stEmail = (paramDoc || p.legacyEmail || p.email).toLowerCase().trim();
+          profActivoEmail = stEmail;
+          return construirPerfilDocenteDesdeClaustro({
+            email: p.email || stEmail,
+            legacyEmail: stEmail,
+            nombre: p.nombre || stEmail,
+            areasBase: Array.isArray(p.areasBase) ? p.areasBase : [],
+            tutoria: p.tutoria || null
+          }, Object.assign({}, p, { storageEmail: stEmail, googleEmail: p.email || stEmail }));
+        }
+      }
+      const clave = paramDoc || sesion;
+      if (clave && typeof ASIGNATURAS_DOCENTES_CENTRO === "object" && ASIGNATURAS_DOCENTES_CENTRO[clave]) {
+        profActivoEmail = clave;
+        return construirPerfilDocenteDesdeClaustro({
+          email: clave,
+          legacyEmail: clave,
+          nombre: localStorage.getItem("sesion_docente_nombre") || clave,
+          areasBase: [],
+          tutoria: null
+        }, null);
+      }
+    } catch (e) {
+      console.warn("Respaldo de sesión local:", e);
     }
-    cargarListasPersonalizadasLocal();
-    cargarEstadoLocal();
-    cargarRubricasPrivadasLocal();
-    mostrarVistaGestor();
+    return null;
+  }
 
-    await sincronizarDesdeFirebase();
-    if (vistaActual === "gestor") {
-      actualizarSelectorAlumnadoGestor();
-      renderizarListaSdAs();
-    } else if (vistaActual === "evaluar") {
-      poblarSelectAlumnos();
-      renderizarVistaEvaluacion();
+  function esperarAuthFirebaseInicial(timeoutMs = 2500) {
+    return new Promise(resolve => {
+      try {
+        if (typeof firebase === "undefined" || !firebase.auth) return resolve(null);
+        const current = firebase.auth().currentUser;
+        if (current) return resolve(current);
+        let resuelto = false;
+        const timer = setTimeout(() => {
+          if (!resuelto) {
+            resuelto = true;
+            resolve(firebase.auth().currentUser || null);
+          }
+        }, timeoutMs);
+        const unsub = firebase.auth().onAuthStateChanged(user => {
+          if (!resuelto) {
+            resuelto = true;
+            clearTimeout(timer);
+            try { unsub(); } catch (e) {}
+            resolve(user || null);
+          }
+        }, () => {
+          if (!resuelto) {
+            resuelto = true;
+            clearTimeout(timer);
+            resolve(null);
+          }
+        });
+      } catch (e) {
+        resolve(null);
+      }
+    });
+  }
+
+  window.addEventListener("DOMContentLoaded", async () => {
+    if (window._sdaBootIniciado) return;
+    window._sdaBootIniciado = true;
+
+    let claustroData = {
+      titulares: (window.HispanidadCore && Array.isArray(window.HispanidadCore.PROFESORADO_BASE)) ? window.HispanidadCore.PROFESORADO_BASE : [],
+      sustituciones: []
+    };
+
+    const userFirebase = await esperarAuthFirebaseInicial(2500);
+    if (userFirebase && userFirebase.email && !localStorage.getItem("sesion_docente_activa")) {
+      const mailAuth = userFirebase.email.toLowerCase().trim();
+      const matchTitular = (claustroData.titulares || []).find(t =>
+        (t.email || "").toLowerCase().trim() === mailAuth ||
+        (t.legacyEmail || "").toLowerCase().trim() === mailAuth
+      );
+      const stEmailAuth = matchTitular ? (matchTitular.legacyEmail || matchTitular.email).toLowerCase().trim() : mailAuth;
+      localStorage.setItem("sesion_docente_activa", stEmailAuth);
+      localStorage.setItem("docente_email_lomloe", stEmailAuth);
+      localStorage.setItem("teacherEmail", stEmailAuth);
+    }
+
+    try {
+      if (window.HispanidadCore && typeof window.HispanidadCore.cargarClaustroDinamico === "function") {
+        const cargado = await Promise.race([
+          window.HispanidadCore.cargarClaustroDinamico(db),
+          new Promise((_, reject) => setTimeout(() => reject(new Error("Timeout claustro")), 4000))
+        ]);
+        if (cargado && Array.isArray(cargado.titulares)) {
+          claustroData = cargado;
+        }
+      }
+    } catch (errClaustro) {
+      console.warn("Aviso cargando claustro dinámico (se usa caché/base):", errClaustro);
+    }
+
+    try {
+      profActivo = detectarProfesor(claustroData);
+    } catch (errProf) {
+      console.warn("Error en detectarProfesor, intentando respaldo local:", errProf);
+      profActivo = resolverPerfilRespaldoSinCore();
+    }
+
+    if (!profActivo) {
+      profActivo = resolverPerfilRespaldoSinCore();
+    }
+
+    if (!profActivo) {
+      const tbody = document.getElementById("tbodyListaSdAs");
+      if (tbody) {
+        tbody.innerHTML = '<tr><td colspan="6" class="empty-msg">⚠️ No se ha detectado una sesión docente activa en este navegador o visor. <a href="index.html" style="color:#0284c7; font-weight:700;">Pulsa aquí para iniciar sesión en el Portal</a>.</td></tr>';
+      }
+      return;
+    }
+
+    try {
+      if (window.HispanidadCore && typeof window.HispanidadCore.activarSeguridadSesion === "function") {
+        window.HispanidadCore.activarSeguridadSesion(() => {
+          actualizarBadgeEstadoNube("⚠️ Sesión expirada — recarga desde Inicio", "warn");
+        }, 60);
+      }
+    } catch (errSeg) {
+      console.warn("Aviso seguridad sesión:", errSeg);
+    }
+
+    try {
+      cargarListasPersonalizadasLocal();
+      cargarEstadoLocal();
+      cargarRubricasPrivadasLocal();
+      mostrarVistaGestor();
+    } catch (errLocal) {
+      console.error("Error cargando datos locales de SdAs:", errLocal);
+    }
+
+    try {
+      await sincronizarDesdeFirebase();
+      if (vistaActual === "gestor") {
+        actualizarSelectorAlumnadoGestor();
+        renderizarListaSdAs();
+      } else if (vistaActual === "evaluar") {
+        poblarSelectAlumnos();
+        renderizarVistaEvaluacion();
+      }
+    } catch (errSync) {
+      console.warn("Sincronización Firebase en segundo plano no disponible:", errSync);
     }
   });
 
   // =========================================================
-  // ASISTENTE NUEVA SDA (MODO RÁPIDO LOMLOE + PUENTE IA)
+  // MOTOR GENERADOR DE SDAS (SÉNECA + EDUNEXIS + LA HISPANIDAD + NEE)
   // =========================================================
+  const CONTEXTO_CENTRO_HISPANIDAD = {
+    centro: "Coop. de Enseñanza La Hispanidad",
+    instalaciones: {
+      taller: "Taller de Tecnología del centro (bancos de trabajo, herramientas manuales y eléctricas básicas, materiales técnicos)",
+      laboratorio: "Laboratorio de Ciencias (microscopios, material volumétrico, reactivos básicos, mesas experimentales)",
+      tic: "Aulas TIC y carros de portátiles con conexión a internet y software educativo",
+      patio: "Grandes patios exteriores y jardín interior del centro",
+      pabellon: "Pabellón polideportivo cubierto",
+      pistas: "Pista polideportiva de fútbol sala (con dos canastas transversales de baloncesto), pista de voleibol y dos pistas de pádel",
+      aula: "Aula ordinaria con pizarra digital interactiva y agrupamientos flexibles"
+    },
+    parqueMoret: {
+      general: "Parque Moret (entorno natural inmediato al centro)",
+      estructuras: "Zonas de juegos infantiles (columpios, toboganes, pasarelas de madera) y skatepark del Parque Moret para observar estructuras trianguladas, esfuerzos, planos inclinados y rozamiento",
+      naturaleza: "Lago artificial, Aula de la Naturaleza y vaguadas de antiguos huertos del Parque Moret (>400 especies mediterráneas: pinos, alcornoques, higueras y avifauna)",
+      patrimonio: "Cabezos del Conquero, túmulos de finales de la Edad del Bronce (Zona Arqueológica BIC), restos del acueducto romano y camino histórico hacia el Santuario de La Cinta",
+      deporte_mates: "Red de caminos, vías verdes, pendientes de los cabezos y zonas de merenderos del Parque Moret"
+    },
+    trazabilidadesSeneca: [
+      "CUADERNO DE CLASE",
+      "CUESTIONARIO",
+      "EXPOSICIÓN ESCRITA",
+      "EXPOSICIÓN ORAL",
+      "HERRAMIENTAS DIGITALES",
+      "LISTA DE CONTROL DE COTEJO",
+      "NOTA FINAL",
+      "PARTICIPACIÓN EN CLASE",
+      "PORTFOLIO",
+      "PRUEBA ESCRITA",
+      "RETOS"
+    ]
+  };
+
   const ASIST_PERFILES_MATERIA = {
     TYD: {
       bloques: [
-        { id: "estructuras", label: "Estructuras y esfuerzos mecánicos", titulo: "Ingenieros de Estructuras: Reto en Taller", reto: "Diseñar y construir en taller una estructura resistente capaz de soportar carga cumpliendo restricciones de peso y material." },
-        { id: "mecanismos", label: "Mecanismos y transmisión del movimiento", titulo: "Máquinas en Movimiento: Sistemas Mecánicos", reto: "Construir un prototipo funcional con poleas, engranajes o levas que transforme el movimiento para resolver una necesidad." },
-        { id: "electricidad", label: "Circuitos eléctricos y electrónica básica", titulo: "Luz y Control: Instalaciones Eléctricas", reto: "Montar una maqueta operativa con circuitos serie, paralelo y control aplicando magnitudes eléctricas y seguridad." },
-        { id: "programacion", label: "Pensamiento computacional, programación y robótica", titulo: "Automatización y Robótica Educativa", reto: "Programar una aplicación o sistema automatizado con sensores y actuadores para resolver un problema cotidiano." },
-        { id: "materiales", label: "Materiales técnicos, dibujo y sostenibilidad", titulo: "Ecodiseño y Fabricación Sostenible", reto: "Analizar propiedades de materiales técnicos, elaborar planos y fabricar un objeto útil bajo criterios de sostenibilidad." }
+        { id: "estructuras", label: "Estructuras, esfuerzos mecánicos y análisis de entorno", titulo: "Ingenieros de Estructuras: Diseño y Resistencia en Taller", reto: "Analizar estructuras reales (cubiertas del centro o estructuras del entorno) y construir en el Taller de Tecnología una maqueta resistente capaz de soportar carga cumpliendo restricciones de peso y material.", saberes: "Estructuras resistentes: elementos, esfuerzos (tracción, compresión, flexión, torsión, cortante) y triangulación. Diseño, planificación y construcción en taller con normas de seguridad." },
+        { id: "mecanismos", label: "Mecanismos y transmisión del movimiento", titulo: "Máquinas en Movimiento: Sistemas Mecánicos", reto: "Diseñar y construir en el Taller de Tecnología un prototipo funcional con poleas, engranajes o levas que transforme el movimiento para resolver una necesidad cotidiana del centro.", saberes: "Mecanismos de transmisión y transformación del movimiento. Relación de transmisión. Operadores mecánicos y montaje seguro en taller." },
+        { id: "electricidad", label: "Circuitos eléctricos y electrónica básica", titulo: "Luz y Control: Instalaciones Eléctricas Eficientes", reto: "Montar una maqueta operativa de vivienda o espacio del barrio de La Hispanidad con circuitos serie, paralelo y control aplicando magnitudes eléctricas y ahorro energético.", saberes: "Magnitudes eléctricas básicas, Ley de Ohm, circuitos serie, paralelo y mixto, simbología normalizada y seguridad eléctrica." },
+        { id: "programacion", label: "Pensamiento computacional, programación y robótica", titulo: "Automatización Inteligente para Nuestro Entorno", reto: "Programar en el Aula TIC una aplicación o sistema automatizado con sensores y actuadores para mejorar la sostenibilidad o accesibilidad en el colegio.", saberes: "Algoritmia, programación por bloques o texto, sensores, actuadores y sistemas de control programado." },
+        { id: "materiales", label: "Materiales técnicos, dibujo y sostenibilidad", titulo: "Ecodiseño y Fabricación Sostenible", reto: "Analizar propiedades de materiales técnicos, elaborar planos normalizados y fabricar un objeto útil reutilizando materiales bajo criterios de sostenibilidad.", saberes: "Propiedades de maderas, metales y plásticos. Expresión gráfica: boceto, croquis y vistas. Impacto ambiental y economía circular." }
       ],
       enfoques: [
-        { id: "taller", label: "Proyecto de Taller (Diseño + Construcción)" },
-        { id: "reto", label: "Reto Tecnológico y Resolución de Problemas" },
-        { id: "investigacion", label: "Investigación y Análisis de Objetos" },
-        { id: "digital", label: "Simulación y Prototipado Digital" }
+        { id: "taller", label: "Aprendizaje Basado en Proyectos (Taller: Diseño + Construcción)" },
+        { id: "reto", label: "Aprendizaje Basado en Retos Tecnológicos" },
+        { id: "investigacion", label: "Indagación y Análisis Técnico de Objetos" },
+        { id: "digital", label: "Pensamiento de Diseño y Prototipado Digital" }
       ],
       evidencias: {
         taller: [
-          { nombre: "Bocetos, planos y memoria técnica", critIdx: 3, peso: 25 },
-          { nombre: "Planificación y trabajo cooperativo en taller", critIdx: 2, peso: 25 },
-          { nombre: "Prototipo construido y normas de seguridad", critIdx: 3, peso: 35 },
-          { nombre: "Búsqueda previa y análisis de soluciones", critIdx: 0, peso: 15 }
+          { nombre: "Bocetos, planos y memoria técnica", critIdx: 3, peso: 25, trazabilidad: "PORTFOLIO" },
+          { nombre: "Planificación y trabajo cooperativo en taller", critIdx: 2, peso: 25, trazabilidad: "LISTA DE CONTROL DE COTEJO" },
+          { nombre: "Prototipo construido y normas de seguridad", critIdx: 3, peso: 35, trazabilidad: "RETOS" },
+          { nombre: "Búsqueda previa y análisis de soluciones", critIdx: 0, peso: 15, trazabilidad: "CUADERNO DE CLASE" }
         ],
         reto: [
-          { nombre: "Diseño creativo y viable de la solución", critIdx: 1, peso: 30 },
-          { nombre: "Ejecución técnica y superación de pruebas", critIdx: 3, peso: 40 },
-          { nombre: "Documentación digital y defensa del proyecto", critIdx: 3, peso: 30 }
+          { nombre: "Diseño creativo y viable de la solución", critIdx: 1, peso: 30, trazabilidad: "PORTFOLIO" },
+          { nombre: "Ejecución técnica y superación de pruebas", critIdx: 3, peso: 40, trazabilidad: "RETOS" },
+          { nombre: "Documentación digital y defensa del proyecto", critIdx: 3, peso: 30, trazabilidad: "EXPOSICIÓN ORAL" }
         ],
         investigacion: [
-          { nombre: "Búsqueda y contraste de fuentes fiables", critIdx: 0, peso: 35 },
-          { nombre: "Análisis técnico de objetos o sistemas", critIdx: 1, peso: 40 },
-          { nombre: "Informe técnico y presentación digital", critIdx: 3, peso: 25 }
+          { nombre: "Búsqueda y contraste de fuentes fiables", critIdx: 0, peso: 35, trazabilidad: "HERRAMIENTAS DIGITALES" },
+          { nombre: "Análisis técnico de objetos o sistemas", critIdx: 1, peso: 40, trazabilidad: "CUADERNO DE CLASE" },
+          { nombre: "Informe técnico y presentación digital", critIdx: 3, peso: 25, trazabilidad: "EXPOSICIÓN ESCRITA" }
         ],
         digital: [
-          { nombre: "Diseño y simulación digital previa", critIdx: 1, peso: 35 },
-          { nombre: "Desarrollo del prototipo o programa", critIdx: 2, peso: 40 },
-          { nombre: "Difusión y documentación técnica", critIdx: 3, peso: 25 }
+          { nombre: "Diseño y simulación digital previa", critIdx: 1, peso: 35, trazabilidad: "HERRAMIENTAS DIGITALES" },
+          { nombre: "Desarrollo del prototipo o programa", critIdx: 2, peso: 40, trazabilidad: "RETOS" },
+          { nombre: "Difusión y documentación técnica", critIdx: 3, peso: 25, trazabilidad: "EXPOSICIÓN ORAL" }
         ]
       }
     },
     DIG: {
       bloques: [
-        { id: "dispositivos", label: "Arquitectura de ordenadores, redes y sistemas operativos", titulo: "Arquitectura y Conectividad Digital", reto: "Analizar, configurar y diagnosticar equipos y redes domésticas o de aula optimizando su rendimiento." },
-        { id: "seguridad", label: "Ciberseguridad, protección de datos y bienestar digital", titulo: "Escudo Digital: Auditoría de Ciberseguridad", reto: "Realizar una auditoría de privacidad y seguridad digital elaborando una guía preventiva para el centro." },
-        { id: "creacion", label: "Creación de contenidos multimedia, web y edición", titulo: "Creadores Digitales: Proyecto Web y Multimedia", reto: "Diseñar, producir y publicar un recurso digital interactivo respetando licencias y accesibilidad." },
-        { id: "ciudadania", label: "Ciudadanía digital crítica, IA y huella ecológica", titulo: "Ciudadanía Crítica e Inteligencia Artificial", reto: "Investigar el impacto ético, social y ambiental de las tecnologías emergentes presentando propuestas responsables." }
+        { id: "dispositivos", label: "Arquitectura de ordenadores, redes y sistemas operativos", titulo: "Arquitectura y Conectividad en el Aula TIC", reto: "Analizar, configurar y diagnosticar equipos y redes domésticas o del Aula TIC optimizando su rendimiento y consumo energético.", saberes: "Hardware, arquitectura de Von Neumann, sistemas operativos, redes locales, direccionamiento y mantenimiento básico." },
+        { id: "seguridad", label: "Ciberseguridad, protección de datos y bienestar digital", titulo: "Escudo Digital: Auditoría de Ciberseguridad Escolar", reto: "Realizar una auditoría de privacidad y seguridad digital elaborando una campaña preventiva para el alumnado y familias de La Hispanidad.", saberes: "Amenazas digitales, contraseñas robustas, verificación en dos pasos, privacidad, identidad digital y bienestar digital." },
+        { id: "creacion", label: "Creación de contenidos multimedia, web y edición", titulo: "Creadores Digitales: Guía Interactiva de Huelva", reto: "Diseñar, producir y publicar un recurso web o multimedia interactivo sobre un tema relevante para el centro y su entorno respetando licencias Creative Commons.", saberes: "Edición de imagen, audio y vídeo, diseño web, accesibilidad digital y licencias de propiedad intelectual." },
+        { id: "ciudadania", label: "Ciudadanía digital crítica, IA y huella ecológica", titulo: "Ciudadanía Crítica e Inteligencia Artificial Responsable", reto: "Investigar el impacto ético, social y ambiental de la IA y las tecnologías emergentes presentando propuestas de uso responsable.", saberes: "Inteligencia artificial generativa, sesgos algorítmicos, desinformación, huella ecológica digital y etiqueta en la red." }
       ],
       enfoques: [
-        { id: "proyecto_web", label: "Proyecto Digital / Creación Multimedia" },
-        { id: "auditoria", label: "Auditoría Técnica y Resolución de Casos" },
-        { id: "debate", label: "Investigación Crítica y Campaña de Difusión" }
+        { id: "proyecto_web", label: "Aprendizaje Basado en Proyectos Digitales / Multimedia" },
+        { id: "auditoria", label: "Aprendizaje Basado en Problemas y Auditoría Técnica" },
+        { id: "debate", label: "Indagación Crítica y Campaña de Difusión" }
       ],
       evidencias: {
         proyecto_web: [
-          { nombre: "Planificación y arquitectura del contenido", critIdx: 0, peso: 25 },
-          { nombre: "Producción técnica y acabado multimedia", critIdx: 2, peso: 45 },
-          { nombre: "Licencias, etiqueta digital y presentación", critIdx: 3, peso: 30 }
+          { nombre: "Planificación y arquitectura del contenido", critIdx: 0, peso: 25, trazabilidad: "PORTFOLIO" },
+          { nombre: "Producción técnica y acabado multimedia", critIdx: 2, peso: 45, trazabilidad: "HERRAMIENTAS DIGITALES" },
+          { nombre: "Licencias, etiqueta digital y presentación", critIdx: 3, peso: 30, trazabilidad: "EXPOSICIÓN ORAL" }
         ],
         auditoria: [
-          { nombre: "Diagnóstico técnico de riesgos y vulnerabilidades", critIdx: 0, peso: 40 },
-          { nombre: "Aplicación de medidas de protección y configuración", critIdx: 1, peso: 35 },
-          { nombre: "Informe de buenas prácticas", critIdx: 2, peso: 25 }
+          { nombre: "Diagnóstico técnico de riesgos y vulnerabilidades", critIdx: 0, peso: 40, trazabilidad: "CUESTIONARIO" },
+          { nombre: "Aplicación de medidas de protección y configuración", critIdx: 1, peso: 35, trazabilidad: "LISTA DE CONTROL DE COTEJO" },
+          { nombre: "Informe de buenas prácticas", critIdx: 2, peso: 25, trazabilidad: "EXPOSICIÓN ESCRITA" }
         ],
         debate: [
-          { nombre: "Búsqueda contrastada y análisis crítico", critIdx: 0, peso: 35 },
-          { nombre: "Argumentación y exposición oral/digital", critIdx: 2, peso: 35 },
-          { nombre: "Producto final de sensibilización", critIdx: 3, peso: 30 }
+          { nombre: "Búsqueda contrastada y análisis crítico", critIdx: 0, peso: 35, trazabilidad: "CUADERNO DE CLASE" },
+          { nombre: "Argumentación y exposición oral/digital", critIdx: 2, peso: 35, trazabilidad: "EXPOSICIÓN ORAL" },
+          { nombre: "Producto final de sensibilización", critIdx: 3, peso: 30, trazabilidad: "HERRAMIENTAS DIGITALES" }
         ]
       }
     },
     MAT: {
       bloques: [
-        { id: "numeros", label: "Sentido numérico y proporcionalidad", titulo: "Matemáticas en la Vida Real: Presupuestos y Escalas", reto: "Resolver un estudio económico o de escalas reales aplicando operaciones, porcentajes y proporcionalidad." },
-        { id: "algebra", label: "Sentido algebraico y modelización", titulo: "Modelizando Problemas con Álgebra", reto: "Traducir situaciones cotidianas a lenguaje algebraico para optimizar decisiones y comparar escenarios." },
-        { id: "geometria", label: "Sentido espacial, medida y geometría", titulo: "Arquitectura y Geometría Aplicada", reto: "Calcular áreas, volúmenes y dimensiones reales para diseñar un espacio o maqueta a escala." },
-        { id: "estadistica", label: "Sentido estocástico: estadística y probabilidad", titulo: "Análisis de Datos y Toma de Decisiones", reto: "Recoger datos reales del entorno, representarlos gráficamente y extraer conclusiones estadísticas rigurosas." }
+        { id: "numeros", label: "Sentido numérico y proporcionalidad", titulo: "Matemáticas en el Barrio: Presupuestos y Escalas", reto: "Resolver un estudio económico o de planos a escala del entorno de La Hispanidad aplicando operaciones, porcentajes y proporcionalidad directa e inversa.", saberes: "Números racionales, porcentajes, aumentos y disminuciones, proporcionalidad directa e inversa y escalas." },
+        { id: "algebra", label: "Sentido algebraico y modelización", titulo: "Modelizando Decisiones con Álgebra", reto: "Traducir situaciones reales (tarifas, desplazamientos, optimización de recursos) a lenguaje algebraico para comparar escenarios y tomar decisiones.", saberes: "Expresiones algebraicas, ecuaciones de primer y segundo grado, sistemas y modelización de problemas." },
+        { id: "geometria", label: "Sentido espacial, medida y geometría", titulo: "Geometría Aplicada: Medición Real de Espacios", reto: "Calcular áreas, perímetros, pendientes y volúmenes reales de pistas, patios y edificios del centro para elaborar un plano técnico acotado.", saberes: "Teorema de Pitágoras, semejanza, áreas y volúmenes de cuerpos geométricos, trigonometría básica y medida indirecta." },
+        { id: "estadistica", label: "Sentido estocástico: estadística y probabilidad", titulo: "Análisis Estadístico de Hábitos en La Hispanidad", reto: "Recoger datos reales mediante encuestas en el centro, representarlos gráficamente y extraer conclusiones estadísticas rigurosas.", saberes: "Variables estadísticas, tablas de frecuencias, gráficos estadísticos, medidas de centralización y dispersión, probabilidad." }
       ],
       enfoques: [
-        { id: "resolucion", label: "Resolución de Problemas Contextualizados" },
-        { id: "investigacion_datos", label: "Investigación Estadística y Modelización" },
-        { id: "taller_mat", label: "Taller Manipulativo y Geométrico" }
+        { id: "resolucion", label: "Aprendizaje Basado en Problemas Contextualizados" },
+        { id: "investigacion_datos", label: "Indagación Estadística y Modelización" },
+        { id: "taller_mat", label: "Proyecto Manipulativo y Geométrico" }
       ],
       evidencias: {
         resolucion: [
-          { nombre: "Comprensión y planteamiento matemático", critIdx: 0, peso: 30 },
-          { nombre: "Ejecución de cálculos y estrategias", critIdx: 1, peso: 45 },
-          { nombre: "Interpretación y comunicación de resultados", critIdx: 2, peso: 25 }
+          { nombre: "Comprensión y planteamiento matemático", critIdx: 0, peso: 30, trazabilidad: "CUADERNO DE CLASE" },
+          { nombre: "Ejecución de cálculos y estrategias", critIdx: 1, peso: 45, trazabilidad: "PRUEBA ESCRITA" },
+          { nombre: "Interpretación y comunicación de resultados", critIdx: 2, peso: 25, trazabilidad: "EXPOSICIÓN ESCRITA" }
         ],
         investigacion_datos: [
-          { nombre: "Recogida y organización de datos", critIdx: 0, peso: 30 },
-          { nombre: "Cálculo de parámetros y gráficos", critIdx: 1, peso: 40 },
-          { nombre: "Informe de conclusiones matemáticas", critIdx: 3, peso: 30 }
+          { nombre: "Recogida y organización de datos", critIdx: 0, peso: 30, trazabilidad: "HERRAMIENTAS DIGITALES" },
+          { nombre: "Cálculo de parámetros y gráficos", critIdx: 1, peso: 40, trazabilidad: "PORTFOLIO" },
+          { nombre: "Informe de conclusiones matemáticas", critIdx: 3, peso: 30, trazabilidad: "EXPOSICIÓN ORAL" }
         ],
         taller_mat: [
-          { nombre: "Diseño geométrico y mediciones", critIdx: 0, peso: 35 },
-          { nombre: "Construcción y precisión del modelo", critIdx: 2, peso: 40 },
-          { nombre: "Justificación matemática del proceso", critIdx: 3, peso: 25 }
+          { nombre: "Diseño geométrico y mediciones de campo", critIdx: 0, peso: 35, trazabilidad: "LISTA DE CONTROL DE COTEJO" },
+          { nombre: "Construcción y precisión del modelo", critIdx: 2, peso: 40, trazabilidad: "RETOS" },
+          { nombre: "Justificación matemática del proceso", critIdx: 3, peso: 25, trazabilidad: "EXPOSICIÓN ESCRITA" }
         ]
       }
     },
     LCL: {
       bloques: [
-        { id: "oral", label: "Comunicación oral: debate, podcast y exposición", titulo: "Voces del Aula: Podcast y Debate Argumentado", reto: "Planificar, guionizar y grabar un programa o debate sobre un tema de actualidad con rigor expresivo." },
-        { id: "escrita", label: "Comprensión y producción de textos escritos", titulo: "Taller de Escritura Creativa y Periodística", reto: "Elaborar una publicación o reportaje aplicando las propiedades textuales y la corrección ortográfica." },
-        { id: "literatura", label: "Educación literaria y patrimonio cultural", titulo: "Itinerario Literario y Creación Artística", reto: "Analizar obras representativas y crear una reinterpretación creativa vinculada al contexto cultural." },
-        { id: "reflexion", label: "Reflexión sobre la lengua y alfabetización informacional", titulo: "Detectives de la Lengua y las Fuentes", reto: "Contrastar noticias, detectar bulos y analizar el uso adecuado y ético del lenguaje." }
+        { id: "oral", label: "Comunicación oral: debate, podcast y exposición", titulo: "Radio La Hispanidad: Podcast y Debate Argumentado", reto: "Planificar, guionizar y grabar un programa de radio escolar o debate sobre temas del barrio y actualidad juvenil con rigor expresivo.", saberes: "Géneros orales formales e informales, argumentación, prosodia, escucha activa y producción radiofónica/podcast." },
+        { id: "escrita", label: "Comprensión y producción de textos escritos", titulo: "Crónicas de Huelva: Taller Periodístico", reto: "Elaborar una revista digital o reportaje sobre la historia y vida cotidiana de La Hispanidad aplicando propiedades textuales y corrección ortográfica.", saberes: "Tipologías textuales, coherencia, cohesión, adecuación, géneros periodísticos y normas ortográficas." },
+        { id: "literatura", label: "Educación literaria y patrimonio cultural", titulo: "Itinerario Literario por Huelva y Andalucía", reto: "Analizar textos literarios representativos (Juan Ramón Jiménez, autores andaluces) y crear una reinterpretación creativa vinculada a nuestro entorno.", saberes: "Lectura guiada, recursos literarios, contextualización histórico-literaria y creación literaria." },
+        { id: "reflexion", label: "Reflexión sobre la lengua y alfabetización informacional", titulo: "Detectives de Bulos y Uso Ético de la Lengua", reto: "Contrastar noticias reales y bulos en redes sociales analizando mecanismos lingüísticos de manipulación y rigor informativo.", saberes: "Categorías gramaticales, análisis sintáctico, semántica, registro lingüístico y verificación de fuentes." }
       ],
       enfoques: [
-        { id: "taller_escritura", label: "Taller de Producción Textual / Editorial" },
+        { id: "taller_escritura", label: "Aprendizaje Basado en Proyectos (Taller Editorial)" },
         { id: "oralidad", label: "Proyecto de Oralidad, Teatro o Podcast" },
-        { id: "analisis_lit", label: "Tertulia Dialógica e Investigación Literaria" }
+        { id: "analisis_lit", label: "Indagación Literaria y Tertulia Dialógica" }
       ],
       evidencias: {
         taller_escritura: [
-          { nombre: "Búsqueda de información y planificación (borrador)", critIdx: 0, peso: 25 },
-          { nombre: "Redacción final: coherencia, cohesión y corrección", critIdx: 2, peso: 50 },
-          { nombre: "Presentación y edición del producto", critIdx: 3, peso: 25 }
+          { nombre: "Búsqueda de información y planificación (borrador)", critIdx: 0, peso: 25, trazabilidad: "CUADERNO DE CLASE" },
+          { nombre: "Redacción final: coherencia, cohesión y corrección", critIdx: 2, peso: 50, trazabilidad: "EXPOSICIÓN ESCRITA" },
+          { nombre: "Presentación y edición del producto", critIdx: 3, peso: 25, trazabilidad: "PORTFOLIO" }
         ],
         oralidad: [
-          { nombre: "Guionización y estructuración del discurso", critIdx: 1, peso: 35 },
-          { nombre: "Expresión oral, entonación y adecuación", critIdx: 1, peso: 45 },
-          { nombre: "Escucha activa y valoración crítica", critIdx: 0, peso: 20 }
+          { nombre: "Guionización y estructuración del discurso", critIdx: 1, peso: 35, trazabilidad: "EXPOSICIÓN ESCRITA" },
+          { nombre: "Expresión oral, entonación y adecuación", critIdx: 1, peso: 45, trazabilidad: "EXPOSICIÓN ORAL" },
+          { nombre: "Escucha activa y valoración crítica", critIdx: 0, peso: 20, trazabilidad: "PARTICIPACIÓN EN CLASE" }
         ],
         analisis_lit: [
-          { nombre: "Comprensión e interpretación de textos", critIdx: 0, peso: 40 },
-          { nombre: "Creación literaria o comentario crítico", critIdx: 2, peso: 40 },
-          { nombre: "Exposición compartida", critIdx: 3, peso: 20 }
+          { nombre: "Comprensión e interpretación de textos", critIdx: 0, peso: 40, trazabilidad: "CUADERNO DE CLASE" },
+          { nombre: "Creación literaria o comentario crítico", critIdx: 2, peso: 40, trazabilidad: "EXPOSICIÓN ESCRITA" },
+          { nombre: "Exposición compartida", critIdx: 3, peso: 20, trazabilidad: "EXPOSICIÓN ORAL" }
         ]
       }
     },
     GH: {
       bloques: [
-        { id: "geografia", label: "Retos ecosociales, territorio y sostenibilidad", titulo: "Diagnóstico Territorial y Sostenibilidad", reto: "Analizar un problema demográfico o medioambiental mediante mapas y datos proponiendo medidas sostenibles." },
-        { id: "historia", label: "Sociedades en el tiempo y fuentes históricas", titulo: "Viaje a las Fuentes: Investigación Histórica", reto: "Reconstruir un periodo o acontecimiento histórico contrastando fuentes primarias y secundarias." },
-        { id: "patrimonio", label: "Patrimonio cultural, arte y ciudadanía democrática", titulo: "Guardianes del Patrimonio Local y Andaluz", reto: "Diseñar una guía o itinerario interpretativo para poner en valor el patrimonio histórico-artístico." }
+        { id: "geografia", label: "Retos ecosociales, territorio y sostenibilidad", titulo: "Diagnóstico Ecosocial: El Parque Moret y Huelva", reto: "Analizar los retos medioambientales y urbanísticos del entorno de los Cabezos y el Parque Moret mediante mapas y datos proponiendo medidas sostenibles.", saberes: "Relieve, clima, hidrografía, espacios naturales urbanos, desarrollo sostenible y retos ecosociales." },
+        { id: "historia", label: "Sociedades en el tiempo y fuentes históricas", titulo: "Viaje al Pasado de Huelva: Del Bronce al Acueducto Romano", reto: "Reconstruir la evolución histórica de los asentamientos de Huelva (túmulos del Conquero, restos romanos) contrastando fuentes primarias y secundarias.", saberes: "Fuentes históricas, cronología, civilizaciones antiguas, evolución social y patrimonio arqueológico local." },
+        { id: "patrimonio", label: "Patrimonio cultural, arte y ciudadanía democrática", titulo: "Guardianes del Patrimonio de Huelva y Andalucía", reto: "Diseñar una audioguía o itinerario cultural desde La Hispanidad hasta el Santuario de La Cinta y el Parque Moret.", saberes: "Patrimonio histórico-artístico de Andalucía y Huelva, conservación patrimonial y participación ciudadana." }
       ],
       enfoques: [
-        { id: "fuentes", label: "Comentario e Investigación con Fuentes" },
-        { id: "estudio_caso", label: "Estudio de Caso Ecosocial / Geográfico" },
-        { id: "patrimonio_proy", label: "Proyecto de Difusión Patrimonial" }
+        { id: "fuentes", label: "Indagación Histórica y Comentario de Fuentes" },
+        { id: "estudio_caso", label: "Aprendizaje Basado en Problemas Ecosociales" },
+        { id: "patrimonio_proy", label: "Aprendizaje Basado en Proyectos Patrimoniales" }
       ],
       evidencias: {
         fuentes: [
-          { nombre: "Selección y crítica de fuentes históricas", critIdx: 0, peso: 35 },
-          { nombre: "Contextualización y rigor histórico", critIdx: 1, peso: 40 },
-          { nombre: "Elaboración del informe o línea del tiempo", critIdx: 2, peso: 25 }
+          { nombre: "Selección y crítica de fuentes históricas", critIdx: 0, peso: 35, trazabilidad: "CUADERNO DE CLASE" },
+          { nombre: "Contextualización y rigor histórico", critIdx: 1, peso: 40, trazabilidad: "EXPOSICIÓN ESCRITA" },
+          { nombre: "Elaboración del informe o línea del tiempo", critIdx: 2, peso: 25, trazabilidad: "PORTFOLIO" }
         ],
         estudio_caso: [
-          { nombre: "Análisis de mapas, gráficos y datos", critIdx: 0, peso: 35 },
-          { nombre: "Diagnóstico de causas y consecuencias", critIdx: 2, peso: 40 },
-          { nombre: "Propuestas de mejora y exposición", critIdx: 3, peso: 25 }
+          { nombre: "Análisis de mapas, gráficos y datos", critIdx: 0, peso: 35, trazabilidad: "CUADERNO DE CLASE" },
+          { nombre: "Diagnóstico de causas y consecuencias", critIdx: 2, peso: 40, trazabilidad: "EXPOSICIÓN ESCRITA" },
+          { nombre: "Propuestas de mejora y exposición", critIdx: 3, peso: 25, trazabilidad: "EXPOSICIÓN ORAL" }
         ],
         patrimonio_proy: [
-          { nombre: "Documentación histórica y artística", critIdx: 1, peso: 35 },
-          { nombre: "Diseño de la guía o recurso divulgativo", critIdx: 2, peso: 40 },
-          { nombre: "Defensa oral del itinerario", critIdx: 3, peso: 25 }
+          { nombre: "Documentación histórica y artística", critIdx: 1, peso: 35, trazabilidad: "PORTFOLIO" },
+          { nombre: "Diseño de la guía o recurso divulgativo", critIdx: 2, peso: 40, trazabilidad: "HERRAMIENTAS DIGITALES" },
+          { nombre: "Defensa oral del itinerario", critIdx: 3, peso: 25, trazabilidad: "EXPOSICIÓN ORAL" }
         ]
       }
     },
     CIENCIAS: {
       bloques: [
-        { id: "metodo", label: "Proyecto científico e investigación experimental", titulo: "Laboratorio Abierto: Investigación Científica", reto: "Formular hipótesis, diseñar un experimento controlado, recoger datos y redactar un informe científico." },
-        { id: "materia_energia", label: "Materia, energía, salud y medio ambiente", titulo: "Ciencia Sostenible y Salud", reto: "Analizar fenómenos naturales o hábitos saludables mediante modelos científicos y propuestas de acción." },
-        { id: "seres_vivos", label: "Biodiversidad, ecosistemas y geología", titulo: "Exploradores de la Biodiversidad y el Entorno", reto: "Catalogar y analizar elementos del medio natural proponiendo medidas de conservación." }
+        { id: "metodo", label: "Proyecto científico e investigación experimental", titulo: "Laboratorio Abierto: Método Científico en Acción", reto: "Formular hipótesis, diseñar un experimento controlado en el Laboratorio de Ciencias, recoger datos y redactar un informe científico riguroso.", saberes: "Fases del método científico, variables, instrumentación de laboratorio, seguridad, análisis de datos e informe científico." },
+        { id: "materia_energia", label: "Materia, energía, salud y medio ambiente", titulo: "Ciencia Sostenible, Energía y Salud", reto: "Analizar fenómenos físicos, químicos o hábitos saludables mediante experiencias prácticas y propuestas de mejora para nuestra comunidad educativa.", saberes: "Propiedades de la materia, cambios físicos y químicos, energía, fuerzas y movimiento, hábitos saludables." },
+        { id: "seres_vivos", label: "Biodiversidad, ecosistemas y geología del Parque Moret", titulo: "Exploradores de la Biodiversidad en el Parque Moret", reto: "Catalogar y analizar especies de flora mediterránea, avifauna y calidad del agua del lago del Parque Moret proponiendo medidas de conservación.", saberes: "Ecosistemas terrestres y acuáticos, biodiversidad autóctona, adaptaciones, factores abióticos y conservación ambiental." }
       ],
       enfoques: [
-        { id: "laboratorio", label: "Práctica de Laboratorio y Método Científico" },
-        { id: "investigacion_cient", label: "Investigación Documental y Divulgación" },
-        { id: "campo", label: "Estudio de Campo y Resolución de Retos" }
+        { id: "laboratorio", label: "Indagación Experimental y Práctica de Laboratorio" },
+        { id: "investigacion_cient", label: "Aprendizaje Basado en Proyectos Científicos" },
+        { id: "campo", label: "Estudio de Campo (Parque Moret) y Resolución de Retos" }
       ],
       evidencias: {
         laboratorio: [
-          { nombre: "Planteamiento de hipótesis y diseño experimental", critIdx: 0, peso: 30 },
-          { nombre: "Trabajo en laboratorio, medición y seguridad", critIdx: 1, peso: 40 },
-          { nombre: "Informe científico y análisis de resultados", critIdx: 2, peso: 30 }
+          { nombre: "Planteamiento de hipótesis y diseño experimental", critIdx: 0, peso: 30, trazabilidad: "CUADERNO DE CLASE" },
+          { nombre: "Trabajo en laboratorio, medición y seguridad", critIdx: 1, peso: 40, trazabilidad: "LISTA DE CONTROL DE COTEJO" },
+          { nombre: "Informe científico y análisis de resultados", critIdx: 2, peso: 30, trazabilidad: "EXPOSICIÓN ESCRITA" }
         ],
         investigacion_cient: [
-          { nombre: "Búsqueda y selección de fuentes científicas", critIdx: 0, peso: 35 },
-          { nombre: "Rigor conceptual y argumentación", critIdx: 2, peso: 40 },
-          { nombre: "Póster o presentación divulgativa", critIdx: 3, peso: 25 }
+          { nombre: "Búsqueda y selección de fuentes científicas", critIdx: 0, peso: 35, trazabilidad: "CUADERNO DE CLASE" },
+          { nombre: "Rigor conceptual y argumentación", critIdx: 2, peso: 40, trazabilidad: "PRUEBA ESCRITA" },
+          { nombre: "Póster o presentación divulgativa", critIdx: 3, peso: 25, trazabilidad: "EXPOSICIÓN ORAL" }
         ],
         campo: [
-          { nombre: "Observación y toma de muestras/datos", critIdx: 1, peso: 40 },
-          { nombre: "Interpretación científica del entorno", critIdx: 2, peso: 35 },
-          { nombre: "Propuestas de conservación y memoria", critIdx: 3, peso: 25 }
+          { nombre: "Observación y toma de muestras/datos en campo", critIdx: 1, peso: 40, trazabilidad: "LISTA DE CONTROL DE COTEJO" },
+          { nombre: "Interpretación científica del entorno", critIdx: 2, peso: 35, trazabilidad: "PORTFOLIO" },
+          { nombre: "Propuestas de conservación y memoria", critIdx: 3, peso: 25, trazabilidad: "EXPOSICIÓN ORAL" }
         ]
       }
     },
     IDIOMAS: {
       bloques: [
-        { id: "comunicacion", label: "Comprensión y expresión oral/escrita en contexto real", titulo: "Real-Life Communication Task", reto: "Desenvolverse en una situación comunicativa real produciendo mensajes orales y escritos comprensibles." },
-        { id: "mediacion", label: "Mediación lingüística e interculturalidad", titulo: "Cultural Bridge: Mediación y Cultura", reto: "Resumir, traducir o adaptar información cultural para facilitar la comunicación entre interlocutores." }
+        { id: "comunicacion", label: "Comprensión y expresión oral/escrita en contexto real", titulo: "Welcome to Huelva: Real-Life Communication Task", reto: "Desenvolverse en una situación comunicativa real presentando nuestro colegio, nuestra ciudad y nuestra cultura a alumnado europeo de intercambio.", saberes: "Funciones comunicativas, léxico cotidiano, estructuras gramaticales, pronunciación y producción oral y escrita." },
+        { id: "mediacion", label: "Mediación lingüística e interculturalidad", titulo: "Cultural Bridge: Mediación y Tradiciones de Huelva", reto: "Resumir, traducir y adaptar información sobre tradiciones y lugares de interés de Huelva para visitantes extranjeros.", saberes: "Estrategias de mediación interlingüística e intralingüística, aspectos socioculturales y respeto intercultural." }
       ],
       enfoques: [
-        { id: "tarea_com", label: "Aprendizaje Basado en Tareas Comunicativas" },
-        { id: "roleplay", label: "Simulación / Role-Play y Producción Oral" },
-        { id: "proyecto_cult", label: "Proyecto Intercultural Multimedia" }
+        { id: "tarea_com", label: "Aprendizaje Basado en Proyectos Comunicativos" },
+        { id: "roleplay", label: "Aprendizaje Basado en Retos / Role-Play Oral" },
+        { id: "proyecto_cult", label: "Indagación Intercultural Multimedia" }
       ],
       evidencias: {
         tarea_com: [
-          { nombre: "Comprensión de textos orales y escritos", critIdx: 0, peso: 30 },
-          { nombre: "Producción escrita estructurada", critIdx: 1, peso: 40 },
-          { nombre: "Interacción y expresión oral", critIdx: 2, peso: 30 }
+          { nombre: "Comprensión de textos orales y escritos", critIdx: 0, peso: 30, trazabilidad: "CUESTIONARIO" },
+          { nombre: "Producción escrita estructurada", critIdx: 1, peso: 40, trazabilidad: "EXPOSICIÓN ESCRITA" },
+          { nombre: "Interacción y expresión oral", critIdx: 2, peso: 30, trazabilidad: "EXPOSICIÓN ORAL" }
         ],
         roleplay: [
-          { nombre: "Preparación del guion y vocabulario", critIdx: 1, peso: 30 },
-          { nombre: "Fluidez, pronunciación e interacción oral", critIdx: 2, peso: 50 },
-          { nombre: "Estrategias de mediación", critIdx: 3, peso: 20 }
+          { nombre: "Preparación del guion y vocabulario", critIdx: 1, peso: 30, trazabilidad: "CUADERNO DE CLASE" },
+          { nombre: "Fluidez, pronunciación e interacción oral", critIdx: 2, peso: 50, trazabilidad: "EXPOSICIÓN ORAL" },
+          { nombre: "Estrategias de mediación", critIdx: 3, peso: 20, trazabilidad: "PARTICIPACIÓN EN CLASE" }
         ],
         proyecto_cult: [
-          { nombre: "Investigación y selección de información", critIdx: 0, peso: 30 },
-          { nombre: "Producto final multimedia en lengua extranjera", critIdx: 1, peso: 40 },
-          { nombre: "Presentación oral al grupo", critIdx: 2, peso: 30 }
+          { nombre: "Investigación y selección de información", critIdx: 0, peso: 30, trazabilidad: "PORTFOLIO" },
+          { nombre: "Producto final multimedia en lengua extranjera", critIdx: 1, peso: 40, trazabilidad: "HERRAMIENTAS DIGITALES" },
+          { nombre: "Presentación oral al grupo", critIdx: 2, peso: 30, trazabilidad: "EXPOSICIÓN ORAL" }
         ]
       }
     },
     GENERAL: {
       bloques: [
-        { id: "nucleo", label: "Contenidos nucleares y aplicación práctica", titulo: "Proyecto Aplicado de Materia", reto: "Desarrollar un producto o investigación aplicando los saberes básicos de la materia a un contexto real." },
-        { id: "investigacion_gen", label: "Análisis crítico, investigación y creación", titulo: "Reto de Investigación y Creación", reto: "Indagar sobre una cuestión relevante, elaborar una propuesta fundamentada y defenderla ante el grupo." }
+        { id: "nucleo", label: "Contenidos nucleares y aplicación práctica en el centro", titulo: "Proyecto Aplicado en La Hispanidad", reto: "Desarrollar un producto o intervención práctica aplicando los saberes básicos de la materia a la vida del centro y su entorno cercano.", saberes: "Saberes básicos nucleares del trimestre aplicados a situaciones prácticas, cooperativas y contextualizadas." },
+        { id: "investigacion_gen", label: "Análisis crítico, investigación y creación", titulo: "Reto de Investigación y Creación Competencial", reto: "Indagar sobre una cuestión relevante para el alumnado, elaborar una propuesta fundamentada y defenderla ante el grupo.", saberes: "Búsqueda crítica de información, planificación cooperativa, ejecución creativa y comunicación efectiva." }
       ],
       enfoques: [
         { id: "proyecto", label: "Aprendizaje Basado en Proyectos (ABP)" },
-        { id: "reto_gen", label: "Resolución de Retos y Estudio de Casos" },
-        { id: "taller_gen", label: "Taller Práctico y Cooperativo" }
+        { id: "reto_gen", label: "Aprendizaje Basado en Retos" },
+        { id: "taller_gen", label: "Indagación y Taller Práctico Cooperativo" }
       ],
       evidencias: {
         proyecto: [
-          { nombre: "Planificación, búsqueda y diseño inicial", critIdx: 0, peso: 25 },
-          { nombre: "Desarrollo técnico y ejecución del producto", critIdx: 1, peso: 45 },
-          { nombre: "Documentación, exposición y autoevaluación", critIdx: 2, peso: 30 }
+          { nombre: "Planificación, búsqueda y diseño inicial", critIdx: 0, peso: 25, trazabilidad: "CUADERNO DE CLASE" },
+          { nombre: "Desarrollo técnico y ejecución del producto", critIdx: 1, peso: 45, trazabilidad: "RETOS" },
+          { nombre: "Documentación, exposición y autoevaluación", critIdx: 2, peso: 30, trazabilidad: "EXPOSICIÓN ORAL" }
         ],
         reto_gen: [
-          { nombre: "Análisis del problema y propuesta de solución", critIdx: 0, peso: 35 },
-          { nombre: "Ejecución práctica del reto", critIdx: 1, peso: 40 },
-          { nombre: "Comunicación de conclusiones", critIdx: 2, peso: 25 }
+          { nombre: "Análisis del problema y propuesta de solución", critIdx: 0, peso: 35, trazabilidad: "PORTFOLIO" },
+          { nombre: "Ejecución práctica del reto", critIdx: 1, peso: 40, trazabilidad: "LISTA DE CONTROL DE COTEJO" },
+          { nombre: "Comunicación de conclusiones", critIdx: 2, peso: 25, trazabilidad: "EXPOSICIÓN ORAL" }
         ],
         taller_gen: [
-          { nombre: "Organización y trabajo cooperativo", critIdx: 0, peso: 30 },
-          { nombre: "Elaboración práctica en aula/taller", critIdx: 1, peso: 45 },
-          { nombre: "Memoria o portfolio de evidencias", critIdx: 2, peso: 25 }
+          { nombre: "Organización y trabajo cooperativo", critIdx: 0, peso: 30, trazabilidad: "PARTICIPACIÓN EN CLASE" },
+          { nombre: "Elaboración práctica en aula o instalaciones", critIdx: 1, peso: 45, trazabilidad: "RETOS" },
+          { nombre: "Memoria o portfolio de evidencias", critIdx: 2, peso: 25, trazabilidad: "PORTFOLIO" }
         ]
       }
     }
@@ -10243,7 +10901,8 @@ function fusionarMapasSdA(destino, origen, docenteIdFallback) {
 
   let asistEstado = {
     criteriosSeleccionados: [],
-    evidencias: []
+    evidencias: [],
+    programacionActual: null
   };
 
   function obtenerPerfilAsistenteParaCat(catCrit) {
@@ -10256,6 +10915,318 @@ function fusionarMapasSdA(destino, origen, docenteIdFallback) {
     if (catCrit.startsWith("BG_") || catCrit.startsWith("FQ_")) return ASIST_PERFILES_MATERIA.CIENCIAS;
     if (catCrit.startsWith("ING_") || catCrit.startsWith("FRA_")) return ASIST_PERFILES_MATERIA.IDIOMAS;
     return ASIST_PERFILES_MATERIA.GENERAL;
+  }
+
+  function deducirEspacioCentroYParque(catCrit, bloqueId, ideaTexto) {
+    const txt = `${catCrit || ""} ${bloqueId || ""} ${ideaTexto || ""}`.toLowerCase();
+    const pideParqueExplicito = /(parque\s*moret|moret|cabezo|conquero|acueducto|estanque|lago\s+artificial|sendero|orientaci[oó]n\s+natural)/.test(txt);
+    const esDigitalOAula = /(programaci[oó]n|web|html|app|inform[aá]tica|ordenador|tic|ciberseguridad|ia\b|inteligencia\s+artificial|multimedia|podcast|radio|debate|literari|ortograf|sintax|bulo|idioma|ingl[eé]s|franc[eé]s|oratoria|estad[ií]stica|encuesta|[aá]lgebra|ecuaci[oó]n)/.test(txt);
+
+    if (esDigitalOAula && !pideParqueExplicito) {
+      if (catCrit && catCrit.startsWith("TYD_")) {
+        return { espacioPrincipal: `${CONTEXTO_CENTRO_HISPANIDAD.instalaciones.tic} y ${CONTEXTO_CENTRO_HISPANIDAD.instalaciones.taller}`, usaParque: false, resumen: "Aula TIC y Taller de Tecnología del centro." };
+      }
+      if (catCrit && catCrit.startsWith("DIG_")) {
+        return { espacioPrincipal: CONTEXTO_CENTRO_HISPANIDAD.instalaciones.tic, usaParque: false, resumen: "Aulas TIC y equipos informáticos del centro." };
+      }
+      return {
+        espacioPrincipal: `${CONTEXTO_CENTRO_HISPANIDAD.instalaciones.aula} y ${CONTEXTO_CENTRO_HISPANIDAD.instalaciones.tic}`,
+        usaParque: false,
+        resumen: "Aula ordinaria y Aula TIC del centro."
+      };
+    }
+
+    if (catCrit && catCrit.startsWith("EF_")) {
+      if (/(p[aá]del)/.test(txt)) return { espacioPrincipal: CONTEXTO_CENTRO_HISPANIDAD.instalaciones.pistas, usaParque: false, resumen: "Pistas de pádel y pistas polideportivas del centro." };
+      if (/(voleibol|voley)/.test(txt)) return { espacioPrincipal: CONTEXTO_CENTRO_HISPANIDAD.instalaciones.pistas, usaParque: false, resumen: "Pista de voleibol y pabellón cubierto del centro." };
+      if (/(baloncesto|f[uú]tbol|pabell[oó]n|deporte\s+colectivo|expresi[oó]n\s+corporal|condici[oó]n\s+f[ií]sica\s+en\s+pabell[oó]n)/.test(txt) && !pideParqueExplicito) {
+        return { espacioPrincipal: CONTEXTO_CENTRO_HISPANIDAD.instalaciones.pabellon, usaParque: false, resumen: "Pabellón cubierto y pista polideportiva (fútbol sala / baloncesto)." };
+      }
+      if (pideParqueExplicito || /(orientaci[oó]n|senderismo|resistencia|campo\s+a\s+trav[eé]s|naturaleza)/.test(txt)) {
+        return {
+          espacioPrincipal: `${CONTEXTO_CENTRO_HISPANIDAD.instalaciones.pabellon} y ${CONTEXTO_CENTRO_HISPANIDAD.parqueMoret.deporte_mates}`,
+          usaParque: true,
+          resumen: "Pabellón cubierto / pistas del centro y red de caminos/senderos del Parque Moret."
+        };
+      }
+      return { espacioPrincipal: CONTEXTO_CENTRO_HISPANIDAD.instalaciones.pabellon, usaParque: false, resumen: "Pabellón cubierto y pistas polideportivas del centro." };
+    }
+
+    if (catCrit && catCrit.startsWith("TYD_")) {
+      if ((bloqueId === "estructuras" && /(columpio|skate|parque|moret|exterior)/.test(txt)) || (pideParqueExplicito && /(estructura|fuerza|esfuerzo|puente|pasarela|skate)/.test(txt))) {
+        return {
+          espacioPrincipal: `${CONTEXTO_CENTRO_HISPANIDAD.instalaciones.taller} y ${CONTEXTO_CENTRO_HISPANIDAD.parqueMoret.estructuras}`,
+          usaParque: true,
+          resumen: "Taller de Tecnología del centro y observación de estructuras reales (juegos infantiles / skatepark) en el Parque Moret."
+        };
+      }
+      return { espacioPrincipal: CONTEXTO_CENTRO_HISPANIDAD.instalaciones.taller, usaParque: false, resumen: "Taller de Tecnología del centro." };
+    }
+
+    if (catCrit && catCrit.startsWith("DIG_")) {
+      return { espacioPrincipal: CONTEXTO_CENTRO_HISPANIDAD.instalaciones.tic, usaParque: false, resumen: "Aulas TIC y equipos informáticos del centro." };
+    }
+
+    if (catCrit && (catCrit.startsWith("BG_") || catCrit.startsWith("FQ_"))) {
+      if (bloqueId === "seres_vivos" || pideParqueExplicito || /(ecosistema|biodiversidad|flora|fauna|estanque|lago|bot[aá]nica|geolog[ií]a)/.test(txt)) {
+        return {
+          espacioPrincipal: `${CONTEXTO_CENTRO_HISPANIDAD.instalaciones.laboratorio} y ${CONTEXTO_CENTRO_HISPANIDAD.parqueMoret.naturaleza}`,
+          usaParque: true,
+          resumen: "Laboratorio de Ciencias y estudio de campo en el estanque/flora mediterránea del Parque Moret."
+        };
+      }
+      return { espacioPrincipal: CONTEXTO_CENTRO_HISPANIDAD.instalaciones.laboratorio, usaParque: false, resumen: "Laboratorio de Ciencias y aula ordinaria." };
+    }
+
+    if (catCrit && catCrit.startsWith("GH_")) {
+      if (bloqueId === "patrimonio" || pideParqueExplicito || /(arqueol[oó]g|t[uú]mulo|acueducto|conquero|relieve|paisaje\s+natural)/.test(txt)) {
+        return {
+          espacioPrincipal: `${CONTEXTO_CENTRO_HISPANIDAD.instalaciones.aula} y ${CONTEXTO_CENTRO_HISPANIDAD.parqueMoret.patrimonio}`,
+          usaParque: true,
+          resumen: "Aula ordinaria / TIC e itinerario patrimonial por los Cabezos del Conquero y entorno del Parque Moret."
+        };
+      }
+      return { espacioPrincipal: `${CONTEXTO_CENTRO_HISPANIDAD.instalaciones.aula} y ${CONTEXTO_CENTRO_HISPANIDAD.instalaciones.tic}`, usaParque: false, resumen: "Aula ordinaria y Aula TIC." };
+    }
+
+    if (catCrit && catCrit.startsWith("MAT")) {
+      if (pideParqueExplicito || /(pendiente|desnivel|topograf|trabajo\s+de\s+campo\s+exterior)/.test(txt)) {
+        return {
+          espacioPrincipal: `${CONTEXTO_CENTRO_HISPANIDAD.instalaciones.patio} y ${CONTEXTO_CENTRO_HISPANIDAD.parqueMoret.deporte_mates}`,
+          usaParque: true,
+          resumen: "Patios del centro y medición de pendientes/caminos en el Parque Moret."
+        };
+      }
+      if (bloqueId === "geometria") {
+        return { espacioPrincipal: `${CONTEXTO_CENTRO_HISPANIDAD.instalaciones.aula} y ${CONTEXTO_CENTRO_HISPANIDAD.instalaciones.patio}`, usaParque: false, resumen: "Aula ordinaria y mediciones geométricas en patios/pistas del centro." };
+      }
+      return { espacioPrincipal: `${CONTEXTO_CENTRO_HISPANIDAD.instalaciones.aula} y ${CONTEXTO_CENTRO_HISPANIDAD.instalaciones.tic}`, usaParque: false, resumen: "Aula ordinaria y Aula TIC." };
+    }
+
+    if (pideParqueExplicito) {
+      return {
+        espacioPrincipal: `${CONTEXTO_CENTRO_HISPANIDAD.instalaciones.aula} y ${CONTEXTO_CENTRO_HISPANIDAD.parqueMoret.general}`,
+        usaParque: true,
+        resumen: "Aula ordinaria y actividad de campo en el Parque Moret."
+      };
+    }
+
+    return {
+      espacioPrincipal: `${CONTEXTO_CENTRO_HISPANIDAD.instalaciones.aula} y ${CONTEXTO_CENTRO_HISPANIDAD.instalaciones.tic}`,
+      usaParque: false,
+      resumen: "Aula ordinaria con pizarra digital y apoyo de Aula TIC."
+    };
+  }
+
+  function construirDescriptoresOperativosDesdeCriterios(criteriosIds) {
+    const mapa = new Set();
+    criteriosIds.forEach(cid => {
+      if (cid.startsWith("TYD") || cid.startsWith("DIG")) {
+        ["STEM1", "STEM2", "STEM3", "CD1", "CD2", "CD3", "CPSAA3", "CE3"].forEach(d => mapa.add(d));
+      } else if (cid.startsWith("MAT")) {
+        ["STEM1", "STEM2", "STEM4", "CD2", "CPSAA1", "CPSAA5"].forEach(d => mapa.add(d));
+      } else if (cid.startsWith("LCL") || cid.startsWith("ORA")) {
+        ["CCL1", "CCL2", "CCL3", "CCL5", "CD2", "CCEC1", "CCEC3"].forEach(d => mapa.add(d));
+      } else if (cid.startsWith("ING") || cid.startsWith("FRA")) {
+        ["CCL1", "CCL2", "CCL5", "CP1", "CP2", "CP3", "CC1"].forEach(d => mapa.add(d));
+      } else if (cid.startsWith("GH") || cid.startsWith("ECO")) {
+        ["CCL3", "STEM5", "CD1", "CC1", "CC2", "CC3", "CC4", "CCEC1"].forEach(d => mapa.add(d));
+      } else if (cid.startsWith("BG") || cid.startsWith("FQ")) {
+        ["STEM1", "STEM2", "STEM3", "STEM4", "STEM5", "CD1", "CPSAA4"].forEach(d => mapa.add(d));
+      } else {
+        ["CCL1", "STEM1", "CD1", "CPSAA1", "CPSAA3", "CC3"].forEach(d => mapa.add(d));
+      }
+    });
+    return Array.from(mapa).join(", ");
+  }
+
+  function generarProgramacionSenecaCompleta(params) {
+    const {
+      asigObj,
+      trimestre,
+      sesiones,
+      titulo,
+      reto,
+      saberes,
+      metodologiaLabel,
+      ideaLibre,
+      bloqueId,
+      criteriosIds,
+      evidencias,
+      incluirNEE
+    } = params;
+
+    const catCrit = asigObj ? asigObj.catCrit : "TYD_2";
+    const materiaNombre = asigObj ? asigObj.label : catCrit;
+    const espacioInfo = deducirEspacioCentroYParque(catCrit, bloqueId, `${ideaLibre || ""} ${titulo} ${reto}`);
+    const descOperativos = construirDescriptoresOperativosDesdeCriterios(criteriosIds);
+    const numSes = Math.max(2, Math.min(20, Number(sesiones) || 6));
+
+    const justificacion = `Esta Situación de Aprendizaje, diseñada para el alumnado de ${materiaNombre} del ${CONTEXTO_CENTRO_HISPANIDAD.centro}, parte de un reto próximo a su realidad cotidiana en su entorno cercano. A través de la metodología de ${metodologiaLabel}, el alumnado moviliza los saberes básicos de forma activa y cooperativa utilizando ${espacioInfo.resumen.toLowerCase()}, fomentando el pensamiento crítico, la autonomía y la transferencia a problemas reales.`;
+
+    // Distribución de sesiones entre las 6 fases oficiales de Séneca
+    const fasesBase = [
+      {
+        tipo: "Motivación",
+        abrev: "MOT-01",
+        tituloAct: `Planteamiento del reto: ${titulo}`,
+        desc: `Presentación audiovisual y diálogo guiado en gran grupo sobre el reto propuesto (${reto}). Análisis de ejemplos reales del entorno de La Hispanidad y Huelva para despertar el interés y acordar los objetivos del producto final.`,
+        recursos: "Pizarra digital interactiva, presentación guía, cuaderno de clase.",
+        trazabilidad: "PARTICIPACIÓN EN CLASE",
+        ejercicio: "Lluvia de ideas inicial y ficha de comprensión del reto en el cuaderno.",
+        nee: {
+          dua: "Presentación multimodal (vídeo corto, imágenes reales del entorno y esquema visual de metas).",
+          acns: "Entrega de hoja de ruta visual con pictogramas/iconos de las fases y vocabulario clave destacado.",
+          acs: "Identificación guiada del objetivo principal mediante preguntas cerradas y ejemplos visuales concretos."
+        }
+      },
+      {
+        tipo: "Activación",
+        abrev: "ACT-02",
+        tituloAct: "Activación de conocimientos previos y diagnóstico inicial",
+        desc: "Dinámica interactiva por equipos heterogéneos para rescatar ideas previas, conceptos base y experiencias del alumnado relacionadas con la temática. Detección de concepciones erróneas y reparto de roles cooperativos.",
+        recursos: "Cuestionario digital interactivo, tarjetas de roles cooperativos, aula ordinaria.",
+        trazabilidad: "CUESTIONARIO",
+        ejercicio: "Cuestionario diagnóstico inicial y mapa mental grupal de partida.",
+        nee: {
+          dua: "Agrupamientos heterogéneos con roles definidos (coordinador, secretario, portavoz, responsable de material).",
+          acns: "Cuestionario adaptado con enunciados breves, apoyo gráfico y tiempo flexible.",
+          acs: "Actividad de emparejamiento concepto-imagen con apoyo directo del docente o compañero tutor."
+        }
+      },
+      {
+        tipo: "Exploración",
+        abrev: "EXP-03",
+        tituloAct: espacioInfo.usaParque ? "Exploración de campo en Parque Moret / entorno y búsqueda guiada" : "Indagación técnica y exploración guiada de fuentes",
+        desc: espacioInfo.usaParque
+          ? `Actividad práctica de campo (${espacioInfo.espacioPrincipal}) para observar, medir y registrar datos reales mediante ficha de campo, seguida de contraste de información fiable.`
+          : `Búsqueda guiada, observación y análisis de casos o modelos reales utilizando ${espacioInfo.espacioPrincipal}. Registro estructurado de hallazgos y selección de información relevante.`,
+        recursos: `${espacioInfo.espacioPrincipal}, ficha de observación/campo, dispositivos TIC.`,
+        trazabilidad: "CUADERNO DE CLASE",
+        ejercicio: "Ficha de observación y recogida de datos / análisis de casos.",
+        nee: {
+          dua: "Guía de observación estructurada paso a paso con lista de verificación.",
+          acns: "Plantilla semiestructurada con tablas pre-diseñadas para anotar datos y ejemplos resueltos.",
+          acs: "Ficha simplificada de observación directa con 3-4 ítems guiados de respuesta corta."
+        }
+      },
+      {
+        tipo: "Estructuración",
+        abrev: "EST-04",
+        tituloAct: "Sistematización de saberes y planificación del producto",
+        desc: "Síntesis conceptual guiada por el docente para formalizar los saberes básicos necesarios. Cada equipo elabora el diseño, boceto, guion o plan de trabajo detallado previo a la ejecución.",
+        recursos: "Material de consulta, plantillas de planificación, Aula TIC / Taller / Laboratorio.",
+        trazabilidad: "PORTFOLIO",
+        ejercicio: "Esquema síntesis de contenidos y plan de trabajo / diseño previo del equipo.",
+        nee: {
+          dua: "Organizadores gráficos (mapas conceptuales, infografías resumen) y modelado por parte del docente.",
+          acns: "Esquema conceptual con huecos clave para completar y plantilla guiada de planificación.",
+          acs: "Secuenciación de la tarea en micro-pasos verificables uno a uno antes de pasar al siguiente."
+        }
+      },
+      {
+        tipo: "Aplicación",
+        abrev: "APL-05",
+        tituloAct: `Desarrollo práctico y construcción del producto final`,
+        desc: `Ejecución práctica del reto en ${espacioInfo.espacioPrincipal}. El alumnado aplica los conocimientos adquiridos para elaborar, probar y mejorar su producto final aplicando normas de seguridad, rigor técnico y cooperación.`,
+        recursos: `${espacioInfo.espacioPrincipal}, materiales específicos de la materia, lista de cotejo de seguimiento.`,
+        trazabilidad: evidencias[0] ? evidencias[0].trazabilidad : "RETOS",
+        ejercicio: "Elaboración práctica del producto final y registro del proceso de mejora.",
+        nee: {
+          dua: "Diferentes vías de ejecución y expresión del producto; tutoría entre iguales.",
+          acns: "Acompañamiento cercano en los puntos críticos, comprobaciones intermedias y refuerzo positivo.",
+          acs: "Producto final adaptado en extensión o complejidad manteniendo la participación activa dentro del equipo."
+        }
+      },
+      {
+        tipo: "Conclusión",
+        abrev: "CON-06",
+        tituloAct: "Presentación, difusión y autoevaluación competencial",
+        desc: "Exposición y demostración de los productos finales ante el grupo clase. Coevaluación entre equipos mediante la rúbrica de la SdA y reflexión metacognitiva individual sobre lo aprendido.",
+        recursos: "Rúbrica de evaluación, soporte de proyección, diana de autoevaluación.",
+        trazabilidad: "EXPOSICIÓN ORAL",
+        ejercicio: "Defensa oral del producto final, coevaluación y ficha de metacognición.",
+        nee: {
+          dua: "Posibilidad de apoyar la exposición con soporte visual, maqueta o grabación previa.",
+          acns: "Guion de apoyo con frases iniciales para estructurar su intervención oral.",
+          acs: "Exposición breve centrada en mostrar su parte del trabajo práctico con preguntas guía del docente."
+        }
+      }
+    ];
+
+    // Repartir el número total de sesiones entre las 6 actividades (mínimo 1 sesión cada una si numSes >= 6, o ajustado)
+    const actividades = [];
+    if (numSes >= 6) {
+      const base = Math.floor(numSes / 6);
+      let resto = numSes % 6;
+      // Priorizar sesiones extra en Aplicación y Estructuración
+      const prioridadExtra = [4, 3, 2, 1, 5, 0];
+      const sesPorAct = new Array(6).fill(base);
+      for (let i = 0; i < resto; i++) {
+        sesPorAct[prioridadExtra[i % 6]]++;
+      }
+      fasesBase.forEach((f, idx) => {
+        const sCount = sesPorAct[idx];
+        const critAsignado = criteriosIds[idx % criteriosIds.length] || criteriosIds[0] || "";
+        const evRel = evidencias[idx % Math.max(1, evidencias.length)];
+        actividades.push({
+          orden: idx + 1,
+          tipo: f.tipo,
+          abreviatura: f.abrev,
+          titulo: f.tituloAct,
+          descripcion: f.desc,
+          temporalizacion: sCount === 1 ? "1 sesión (60 min)" : `${sCount} sesiones (${sCount} × 60 min)`,
+          recursos: f.recursos,
+          descriptores: descOperativos,
+          trazabilidad: evRel ? evRel.trazabilidad : f.trazabilidad,
+          criterios: criteriosIds.join(", "),
+          criterioPrincipal: critAsignado,
+          ejercicio: f.ejercicio,
+          nee: incluirNEE ? f.nee : null
+        });
+      });
+    } else {
+      // Si el docente puso entre 2 y 5 sesiones, seleccionamos las fases esenciales y ajustamos a 1 sesión cada una
+      const indicesSeleccion = numSes === 2 ? [0, 4] : numSes === 3 ? [0, 3, 5] : numSes === 4 ? [0, 2, 4, 5] : [0, 1, 3, 4, 5];
+      indicesSeleccion.forEach((fIdx, idx) => {
+        const f = fasesBase[fIdx];
+        const critAsignado = criteriosIds[idx % criteriosIds.length] || criteriosIds[0] || "";
+        const evRel = evidencias[idx % Math.max(1, evidencias.length)];
+        actividades.push({
+          orden: idx + 1,
+          tipo: f.tipo,
+          abreviatura: `ACT-0${idx + 1}`,
+          titulo: f.tituloAct,
+          descripcion: f.desc,
+          temporalizacion: "1 sesión (60 min)",
+          recursos: f.recursos,
+          descriptores: descOperativos,
+          trazabilidad: evRel ? evRel.trazabilidad : f.trazabilidad,
+          criterios: criteriosIds.join(", "),
+          criterioPrincipal: critAsignado,
+          ejercicio: f.ejercicio,
+          nee: incluirNEE ? f.nee : null
+        });
+      });
+    }
+
+    return {
+      version: "seneca_edunexis_v1",
+      centro: CONTEXTO_CENTRO_HISPANIDAD.centro,
+      materia: materiaNombre,
+      trimestre: trimestre,
+      sesionesTotales: numSes,
+      metodologia: metodologiaLabel,
+      titulo: titulo,
+      justificacion: justificacion,
+      productoFinal: reto,
+      saberesBasicos: saberes,
+      descriptoresOperativos: descOperativos,
+      criteriosLOMLOE: criteriosIds,
+      espaciosPropuestos: espacioInfo.resumen,
+      incluirNEE: Boolean(incluirNEE),
+      actividades: actividades
+    };
   }
 
   function abrirModalAsistenteSdA() {
@@ -10293,6 +11264,10 @@ function fusionarMapasSdA(destino, origen, docenteIdFallback) {
     if (panelIA) panelIA.style.display = tab === "ia" ? "block" : "none";
   }
 
+  function alCambiarCheckNEE() {
+    actualizarPreviewSenecaAsistente();
+  }
+
   function alCambiarCursoAsistenteSdA() {
     const asigId = document.getElementById("asistCursoDestino").value;
     const asigObj = getAsigObj(asigId);
@@ -10305,7 +11280,6 @@ function fusionarMapasSdA(destino, origen, docenteIdFallback) {
     const selEnfoque = document.getElementById("asistEnfoque");
     selEnfoque.innerHTML = perfil.enfoques.map(e => `<option value="${e.id}">${escapeHtml(e.label)}</option>`).join("");
 
-    // Poblar desplegable de añadir criterio oficial
     const listaCrit = BANK_CRITERIOS[catCrit] || [];
     const selAddCrit = document.getElementById("asistSelectAddCriterio");
     selAddCrit.innerHTML = listaCrit.map(c => `<option value="${c.id}">${c.id} · ${escapeHtml(c.label.substring(0, 75))}...</option>`).join("");
@@ -10322,12 +11296,21 @@ function fusionarMapasSdA(destino, origen, docenteIdFallback) {
 
     const bloqueId = document.getElementById("asistBloque").value;
     const enfoqueId = document.getElementById("asistEnfoque").value;
+    const ideaLibre = (document.getElementById("asistIdeaLibre")?.value || "").trim();
     const bloqueObj = perfil.bloques.find(b => b.id === bloqueId) || perfil.bloques[0];
 
-    document.getElementById("asistTitulo").value = bloqueObj ? bloqueObj.titulo : "Nueva Situación de Aprendizaje";
-    document.getElementById("asistReto").value = bloqueObj ? bloqueObj.reto : "";
+    let tituloGenerado = bloqueObj ? bloqueObj.titulo : "Nueva Situación de Aprendizaje";
+    let retoGenerado = bloqueObj ? bloqueObj.reto : "";
 
-    // Selección inteligente de 4 criterios distribuidos por el catálogo oficial
+    if (ideaLibre) {
+      const capIdea = ideaLibre.charAt(0).toUpperCase() + ideaLibre.slice(1);
+      tituloGenerado = capIdea.length <= 68 ? capIdea : `${bloqueObj ? bloqueObj.titulo.split(":")[0] : "SdA"}: ${capIdea.substring(0, 52)}...`;
+      retoGenerado = `${capIdea}. ${retoGenerado}`;
+    }
+
+    document.getElementById("asistTitulo").value = tituloGenerado;
+    document.getElementById("asistReto").value = retoGenerado;
+
     const seleccionados = [];
     if (listaCrit.length > 0) {
       const paso = Math.max(1, Math.floor(listaCrit.length / 4));
@@ -10347,12 +11330,56 @@ function fusionarMapasSdA(destino, origen, docenteIdFallback) {
       return {
         nombre: ev.nombre,
         critId: seleccionados[idx] || (listaCrit[0] ? listaCrit[0].id : ""),
-        peso: ev.peso
+        peso: ev.peso,
+        trazabilidad: ev.trazabilidad || "CUADERNO DE CLASE"
       };
     });
 
     renderCriteriosAsistenteSdA();
     renderEvidenciasAsistenteSdA();
+    actualizarPreviewSenecaAsistente();
+  }
+
+  function actualizarPreviewSenecaAsistente() {
+    const asigId = document.getElementById("asistCursoDestino").value;
+    const asigObj = getAsigObj(asigId);
+    const catCrit = asigObj ? asigObj.catCrit : "TYD_2";
+    const perfil = obtenerPerfilAsistenteParaCat(catCrit);
+    const bloqueId = document.getElementById("asistBloque").value;
+    const bloqueObj = perfil.bloques.find(b => b.id === bloqueId) || perfil.bloques[0];
+    const selEnf = document.getElementById("asistEnfoque");
+    const metLabel = selEnf && selEnf.options[selEnf.selectedIndex] ? selEnf.options[selEnf.selectedIndex].text : "Aprendizaje Basado en Proyectos";
+    const sesiones = Math.max(2, parseInt(document.getElementById("asistSesiones").value, 10) || 6);
+    const trimestre = document.getElementById("asistTrimestre").value || "1T";
+    const titulo = (document.getElementById("asistTitulo").value || "").trim() || (bloqueObj ? bloqueObj.titulo : "Situación de Aprendizaje");
+    const reto = (document.getElementById("asistReto").value || "").trim() || (bloqueObj ? bloqueObj.reto : "");
+    const ideaLibre = (document.getElementById("asistIdeaLibre")?.value || "").trim();
+    const incluirNEE = Boolean(document.getElementById("asistCheckNEE")?.checked);
+
+    const prog = generarProgramacionSenecaCompleta({
+      asigObj,
+      trimestre,
+      sesiones,
+      titulo,
+      reto,
+      saberes: bloqueObj ? bloqueObj.saberes : "Saberes básicos oficiales de la materia.",
+      metodologiaLabel: metLabel,
+      ideaLibre,
+      bloqueId,
+      criteriosIds: asistEstado.criteriosSeleccionados,
+      evidencias: asistEstado.evidencias,
+      incluirNEE
+    });
+
+    asistEstado.programacionActual = prog;
+
+    const countEl = document.getElementById("asistCountActsPreview");
+    if (countEl) countEl.textContent = prog.actividades.length;
+    const espEl = document.getElementById("asistEspacioSugeridoTxt");
+    if (espEl) {
+      espEl.innerHTML = `📍 <strong>Espacios sugeridos:</strong> ${escapeHtml(prog.espaciosPropuestos)}${incluirNEE ? ' · <span style="color:#15803d; font-weight:700;">♿ NEE (ACNS/ACS) incluido</span>' : ""}`;
+    }
+    return prog;
   }
 
   function renderCriteriosAsistenteSdA() {
@@ -10382,18 +11409,26 @@ function fusionarMapasSdA(destino, origen, docenteIdFallback) {
   function agregarCriterioAsistenteSdA() {
     const cid = document.getElementById("asistSelectAddCriterio").value;
     if (!cid) return;
-    if (!asistEstado.criteriosSeleccionados.includes(cid)) {
-      asistEstado.criteriosSeleccionados.push(cid);
-      renderCriteriosAsistenteSdA();
-      renderEvidenciasAsistenteSdA();
-    } else {
+    if (asistEstado.criteriosSeleccionados.includes(cid)) {
       mostrarToastSdA("ℹ️ Ese criterio ya está incluido en la SdA");
+      return;
+    }
+    if (asistEstado.criteriosSeleccionados.length >= 6) {
+      mostrarToastSdA("⚠️ El máximo permitido es de 6 criterios por SdA");
+      return;
+    }
+    asistEstado.criteriosSeleccionados.push(cid);
+    renderCriteriosAsistenteSdA();
+    renderEvidenciasAsistenteSdA();
+    actualizarPreviewSenecaAsistente();
+    if (asistEstado.criteriosSeleccionados.length > 4) {
+      mostrarToastSdA("ℹ️ Has superado los 4 criterios recomendados (máx. 6 para proyectos amplios)");
     }
   }
 
   function quitarCriterioAsistenteSdA(cid) {
-    if (asistEstado.criteriosSeleccionados.length <= 1) {
-      mostrarToastSdA("⚠️ Debe haber al menos un criterio vinculado");
+    if (asistEstado.criteriosSeleccionados.length <= 2) {
+      mostrarToastSdA("⚠️ Se recomiendan al menos 2 criterios vinculados por SdA");
       return;
     }
     asistEstado.criteriosSeleccionados = asistEstado.criteriosSeleccionados.filter(c => c !== cid);
@@ -10403,6 +11438,7 @@ function fusionarMapasSdA(destino, origen, docenteIdFallback) {
     });
     renderCriteriosAsistenteSdA();
     renderEvidenciasAsistenteSdA();
+    actualizarPreviewSenecaAsistente();
   }
 
   function renderEvidenciasAsistenteSdA() {
@@ -10412,7 +11448,6 @@ function fusionarMapasSdA(destino, origen, docenteIdFallback) {
     const listaCrit = BANK_CRITERIOS[catCrit] || [];
     const cont = document.getElementById("asistListaEvidencias");
 
-    // Opciones del desplegable: prioriza los criterios vinculados y luego el resto de la materia
     const vinculadosSet = new Set(asistEstado.criteriosSeleccionados);
     const opcionesCrit = [
       ...listaCrit.filter(c => vinculadosSet.has(c.id)),
@@ -10454,8 +11489,10 @@ function fusionarMapasSdA(destino, origen, docenteIdFallback) {
         asistEstado.criteriosSeleccionados.push(valor);
         renderCriteriosAsistenteSdA();
       }
+      actualizarPreviewSenecaAsistente();
     } else {
       asistEstado.evidencias[idx][campo] = valor;
+      actualizarPreviewSenecaAsistente();
     }
   }
 
@@ -10464,9 +11501,11 @@ function fusionarMapasSdA(destino, origen, docenteIdFallback) {
     asistEstado.evidencias.push({
       nombre: "Nueva evidencia evaluable",
       critId: critDef,
-      peso: 0
+      peso: 0,
+      trazabilidad: "CUADERNO DE CLASE"
     });
     renderEvidenciasAsistenteSdA();
+    actualizarPreviewSenecaAsistente();
   }
 
   function eliminarEvidenciaAsistente(idx) {
@@ -10476,6 +11515,7 @@ function fusionarMapasSdA(destino, origen, docenteIdFallback) {
     }
     asistEstado.evidencias.splice(idx, 1);
     renderEvidenciasAsistenteSdA();
+    actualizarPreviewSenecaAsistente();
   }
 
   function repartirPesosIgualesAsistente() {
@@ -10504,15 +11544,13 @@ function fusionarMapasSdA(destino, origen, docenteIdFallback) {
   function construirYGuardarSdADesdeAsistente(datos) {
     const asigId = document.getElementById("asistCursoDestino").value;
     const trimestre = document.getElementById("asistTrimestre").value;
-    const sesiones = Math.max(1, parseInt(document.getElementById("asistSesiones").value, 10) || 8);
+    const sesiones = Math.max(1, parseInt(document.getElementById("asistSesiones").value, 10) || 6);
     const asigObj = getAsigObj(asigId);
     const catCrit = asigObj ? asigObj.catCrit : "TYD_2";
     const listaCrit = BANK_CRITERIOS[catCrit] || [];
 
     if (asigObj && asigObj.editable && obtenerAlumnosAsignatura(asigObj).length === 0) {
-      alert(`Este grupo (${asigObj.label}) es un agrupamiento o grupo de apoyo y aún no tiene alumnado seleccionado.
-
-Selecciona primero los alumnos en el gestor principal.`);
+      alert(`Este grupo (${asigObj.label}) es un agrupamiento o grupo de apoyo y aún no tiene alumnado seleccionado.\n\nSelecciona primero los alumnos en el gestor principal.`);
       return;
     }
 
@@ -10520,17 +11558,18 @@ Selecciona primero los alumnos en el gestor principal.`);
     const rubricaInterna = datos.items.map((it, idx) => {
       const cObj = listaCrit.find(c => c.id === it.critId);
       const descOficial = cObj ? cObj.label : "";
+      const auto = generarDescriptoresDesdeCriterio(descOficial);
       return {
         uid: `rub_${baseTs}_${idx}_${Math.floor(Math.random() * 10000)}`,
         critId: it.critId,
         tituloBreve: (it.nombre || `Evidencia ${idx + 1}`).trim(),
         descripcion: it.descripcion || descOficial,
         peso: Number(it.peso || 0),
-        descInsuficiente: it.descInsuficiente || "No alcanza los desempeños mínimos esperados ni resuelve las tareas propuestas.",
-        descEnProceso: it.descEnProceso || "Realiza los desempeños básicos de forma parcial o con ayuda constante.",
-        descConseguido: it.descConseguido || "Alcanza adecuadamente los desempeños previstos de forma autónoma.",
-        descAvanzado: it.descAvanzado || "Domina los desempeños con rigor, precisión y buena capacidad de transferencia.",
-        descExcelente: it.descExcelente || "Sobresale por su excelencia técnica, creatividad, rigor y autonomía plena."
+        descInsuficiente: it.descInsuficiente || auto.insuficiente,
+        descEnProceso: it.descEnProceso || auto.en_proceso,
+        descConseguido: it.descConseguido || auto.conseguido,
+        descAvanzado: it.descAvanzado || auto.avanzado,
+        descExcelente: it.descExcelente || auto.excelente
       };
     });
 
@@ -10547,6 +11586,7 @@ Selecciona primero los alumnos en el gestor principal.`);
       trimestre: trimestre,
       sesiones: sesiones,
       reto: (datos.reto || "").trim(),
+      programacionSeneca: datos.programacionSeneca || null,
       criterios: criteriosUnicos,
       rubrica: rubricaInterna,
       evaluaciones: {},
@@ -10558,7 +11598,7 @@ Selecciona primero los alumnos en el gestor principal.`);
     guardarTodo(nuevaSdA.id);
     cerrarModalAsistenteSdA();
     abrirEvaluarSdA(asigId, nuevaSdA.id);
-    mostrarToastSdA(`✨ SdA "${nuevaSdA.titulo}" creada (${sesiones} sesiones) y sincronizada`);
+    mostrarToastSdA(`✨ SdA "${nuevaSdA.titulo}" guardada con Programación y Rúbrica LOMLOE`);
   }
 
   function guardarSdADesdeAsistenteAuto() {
@@ -10574,15 +11614,16 @@ Selecciona primero los alumnos en el gestor principal.`);
     }
     const sumaPesos = asistEstado.evidencias.reduce((acc, ev) => acc + Number(ev.peso || 0), 0);
     if (sumaPesos !== 100) {
-      const continuar = confirm(`La suma de los porcentajes es del ${sumaPesos}% (lo recomendable es 100%).
-
-¿Quieres crearla igualmente con estos porcentajes?`);
+      const continuar = confirm(`La suma de los porcentajes es del ${sumaPesos}% (lo recomendable es 100%).\n\n¿Quieres crearla igualmente con estos porcentajes?`);
       if (!continuar) return;
     }
+
+    const progSeneca = actualizarPreviewSenecaAsistente();
 
     construirYGuardarSdADesdeAsistente({
       titulo: titulo,
       reto: document.getElementById("asistReto").value,
+      programacionSeneca: progSeneca,
       items: asistEstado.evidencias.map(ev => ({
         nombre: ev.nombre,
         critId: ev.critId,
@@ -10601,21 +11642,56 @@ Selecciona primero los alumnos en el gestor principal.`);
     const asigId = document.getElementById("asistCursoDestino").value;
     const asigObj = getAsigObj(asigId);
     const catCrit = asigObj ? asigObj.catCrit : "TYD_2";
-    const sesiones = Math.max(1, parseInt(document.getElementById("asistSesiones").value, 10) || 8);
+    const sesiones = Math.max(2, parseInt(document.getElementById("asistSesiones").value, 10) || 6);
+    const incluirNEE = Boolean(document.getElementById("asistCheckNEE")?.checked);
     const listaCrit = BANK_CRITERIOS[catCrit] || [];
     const criteriosTexto = listaCrit.map(c => `- ${c.id}: ${c.label}`).join("\n");
 
-    const promptMaestro = `Actúa como experto en diseño curricular LOMLOE en Andalucía (Orden de 30 de mayo de 2023) para la materia "${asigObj ? asigObj.label : catCrit}".
-Diseña una Situación de Aprendizaje de ${sesiones} sesiones basada en esta petición del docente:
-"${idea}"
+    const bloqueInstruccionNEE = incluirNEE
+      ? `\n- Incluye obligatoriamente en cada actividad el objeto "nee" con medidas concretas de "dua", "acns" (apoyo visual, pasos guiados, mismos criterios) y "acs" (tarea multinivel simplificada).`
+      : `\n- Puedes dejar "nee": null en las actividades.`;
 
-Usa EXCLUSIVAMENTE los códigos de criterios oficiales de esta lista (no inventes códigos):
+    const promptMaestro = `Actúa como experto en diseño curricular LOMLOE en Andalucía para la materia "${asigObj ? asigObj.label : catCrit}" en la ${CONTEXTO_CENTRO_HISPANIDAD.centro} (Huelva).
+
+CONTEXTO REAL DEL CENTRO Y ENTORNO (adapta los espacios exclusivamente a la naturaleza de la materia y actividad; NO incluyas el Parque Moret salvo que la temática concreta requiera realmente trabajo de campo exterior):
+- Instalaciones propias del centro: Aulas ordinarias, Taller de Tecnología, Laboratorio de Ciencias, Aulas TIC, Biblioteca, grandes patios y jardín interior, Pabellón cubierto, pista de fútbol sala/baloncesto, pista de voleibol y pistas de pádel.
+- Entorno inmediato (solo si encaja de forma real con la actividad): Parque Moret (estructuras de juegos/skatepark para física/tecnología; estanque/flora mediterránea para biología; Cabezos del Conquero/restos arqueológicos para historia/patrimonio; caminos y desniveles para educación física).
+- Redacción: Utiliza el nombre "${CONTEXTO_CENTRO_HISPANIDAD.centro}" de forma natural sin coletillas administrativas repetitivas.
+
+PETICIÓN Y METODOLOGÍA DEL DOCENTE (${sesiones} sesiones):
+"${idea}"
+(Si el docente indica una metodología concreta en su petición, aplícala; si no la especifica, selecciona la más adecuada al reto: Proyectos, Retos, Problemas, Indagación o Pensamiento de diseño).
+
+CRITERIOS LOMLOE DISPONIBLES (usa EXCLUSIVAMENTE códigos exactos de esta lista; selecciona entre 2 y 4 criterios para una evaluación ágil, o hasta 5-6 únicamente si la petición abarca un proyecto muy amplio o interdisciplinar):
 ${criteriosTexto}
 
-Devuelve ÚNICAMENTE un objeto JSON válido (sin texto explicativo antes ni después) con esta estructura exacta para importarlo directamente en mi cuaderno de evaluación:
+TIPOS DE ACTIVIDAD: "Motivación", "Activación", "Exploración", "Estructuración", "Aplicación", "Conclusión".
+TRAZABILIDADES OFICIALES: "CUADERNO DE CLASE", "CUESTIONARIO", "EXPOSICIÓN ESCRITA", "EXPOSICIÓN ORAL", "HERRAMIENTAS DIGITALES", "LISTA DE CONTROL DE COTEJO", "NOTA FINAL", "PARTICIPACIÓN EN CLASE", "PORTFOLIO", "PRUEBA ESCRITA", "RETOS".
+${bloqueInstruccionNEE}
+
+Devuelve ÚNICAMENTE un objeto JSON válido (sin texto ni markdown antes ni después) con esta estructura exacta:
 {
-  "titulo": "Título atractivo de la Situación de Aprendizaje",
-  "reto": "Descripción clara del producto final o reto competencial",
+  "titulo": "Título atractivo de la SdA",
+  "metodologia": "Metodología aplicada",
+  "justificacion": "Justificación contextualizada en la Coop. de Enseñanza La Hispanidad",
+  "reto": "Descripción clara del producto final",
+  "saberesBasicos": "Saberes básicos trabajados",
+  "espaciosPropuestos": "Espacios del centro (o entorno si procede) realmente empleados",
+  "actividades": [
+    {
+      "orden": 1,
+      "tipo": "Motivación",
+      "abreviatura": "MOT-01",
+      "titulo": "Título breve de la actividad",
+      "descripcion": "Desarrollo detallado de la actividad",
+      "temporalizacion": "1 sesión",
+      "recursos": "Recursos necesarios",
+      "trazabilidad": "PARTICIPACIÓN EN CLASE",
+      "criterios": "CÓDIGOS_CRITERIOS",
+      "ejercicio": "Ejercicio evaluable asociado",
+      "nee": ${incluirNEE ? '{"dua": "...", "acns": "...", "acs": "..."}' : 'null'}
+    }
+  ],
   "items": [
     {
       "nombre": "Nombre breve del instrumento o evidencia 1",
@@ -10629,63 +11705,456 @@ Devuelve ÚNICAMENTE un objeto JSON válido (sin texto explicativo antes ni desp
     }
   ]
 }
-Asegúrate de incluir entre 3 y 6 evidencias/instrumentos y de que la suma exacta de "peso" sea 100.`;
+Asegúrate de incluir entre 2 y 6 items de rúbrica (preferiblemente 3 o 4) cuya suma exacta de "peso" sea 100.`;
 
     navigator.clipboard.writeText(promptMaestro).then(() => {
-      mostrarToastSdA("📋 Orden maestra copiada con los criterios oficiales. Pégala en Gemini o ChatGPT.");
+      mostrarToastSdA("📋 Orden maestra copiada al portapapeles. Pégala en Gemini o ChatGPT.");
     }).catch(() => {
       alert("No se pudo acceder automáticamente al portapapeles. Revisa los permisos del navegador.");
     });
   }
 
+  function parsearTextoEdunexisASdA(rawText, asigObj, sesiones, incluirNEE) {
+    const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    const catCrit = asigObj ? asigObj.catCrit : "TYD_2";
+    const listaCrit = BANK_CRITERIOS[catCrit] || [];
+
+    // Extraer título (primera línea significativa o tras "Título:" / "Situación de Aprendizaje:")
+    let titulo = "";
+    for (const l of lines.slice(0, 8)) {
+      const mTit = l.match(/^(?:t[ií]tulo|situaci[oó]n\s+de\s+aprendizaje|sda)\s*[:\-–]\s*(.+)/i);
+      if (mTit && mTit[1].trim().length > 3) {
+        titulo = mTit[1].trim();
+        break;
+      }
+    }
+    if (!titulo) {
+      const cand = lines.find(l => l.length >= 6 && l.length <= 110 && !/^(curso|materia|etapa|justificaci|producto|saberes|criterios|secuencia)/i.test(l));
+      titulo = cand || `SdA Importada Edunexis (${new Date().toLocaleDateString("es-ES")})`;
+    }
+
+    // Extraer secciones por palabras clave habituales en Edunexis
+    function extraerBloqueSeccion(regexInicio, regexFin) {
+      let capturando = false;
+      const buf = [];
+      for (const l of lines) {
+        if (!capturando && regexInicio.test(l)) {
+          capturando = true;
+          const resto = l.replace(regexInicio, "").replace(/^[:\-–\s]+/, "").trim();
+          if (resto) buf.push(resto);
+          continue;
+        }
+        if (capturando) {
+          if (regexFin.test(l)) break;
+          buf.push(l);
+        }
+      }
+      return buf.join(" ").trim();
+    }
+
+    const finSecciones = /^(?:justificaci[oó]n|contextualizaci[oó]n|producto\s+final|reto|saberes\s+b[aá]sicos|contenidos|competencias|criterios\s+de\s+evaluaci[oó]n|secuencia\s+did[aá]ctica|actividades|sesi[oó]n\s+1|evaluaci[oó]n|r[uú]brica|atenci[oó]n\s+a\s+la\s+diversidad)/i;
+    const justificacion = extraerBloqueSeccion(/^(?:justificaci[oó]n|contextualizaci[oó]n|introducci[oó]n)\b/i, finSecciones);
+    const productoFinal = extraerBloqueSeccion(/^(?:producto\s+final|reto\s+competencial|tarea\s+final)\b/i, finSecciones);
+    const saberes = extraerBloqueSeccion(/^(?:saberes\s+b[aá]sicos|contenidos)\b/i, finSecciones);
+
+    // Detectar códigos de criterios presentes en el texto o deducirlos
+    const codigosDetectados = new Set();
+    const matchesCod = rawText.match(/\b[A-Z]{2,5}\.\d+\.\d+(?:\.\d+)?\b/gi) || [];
+    matchesCod.forEach(m => {
+      const idMatch = deducirCriterioLOMLOE(m, listaCrit);
+      if (idMatch) codigosDetectados.add(idMatch);
+    });
+
+    if (codigosDetectados.size === 0 && listaCrit.length > 0) {
+      const paso = Math.max(1, Math.floor(listaCrit.length / 4));
+      for (let i = 0; i < listaCrit.length && codigosDetectados.size < 4; i += paso) {
+        codigosDetectados.add(listaCrit[i].id);
+      }
+    }
+    const criteriosIds = Array.from(codigosDetectados);
+
+    const baseProg = generarProgramacionSenecaCompleta({
+      asigObj,
+      trimestre: document.getElementById("asistTrimestre").value || "1T",
+      sesiones,
+      titulo,
+      reto: productoFinal || `Desarrollo del producto final propuesto en "${titulo}" adaptado al contexto del ${CONTEXTO_CENTRO_HISPANIDAD.centro}.`,
+      saberes: saberes || "Saberes básicos vinculados a la Situación de Aprendizaje importada.",
+      metodologiaLabel: "Aprendizaje Basado en Proyectos / Secuencia Edunexis",
+      ideaLibre: rawText.slice(0, 400),
+      bloqueId: "",
+      criteriosIds,
+      evidencias: [],
+      incluirNEE
+    });
+
+    if (justificacion) baseProg.justificacion = justificacion;
+
+    // Generar ítems de rúbrica equilibrados a partir de los criterios vinculados
+    const basePeso = Math.floor(100 / criteriosIds.length);
+    let resto = 100 - basePeso * criteriosIds.length;
+    const items = criteriosIds.map((cid, idx) => {
+      const cObj = listaCrit.find(c => c.id === cid);
+      const peso = basePeso + (idx < resto ? 1 : 0);
+      return {
+        nombre: cObj ? `${cid} · ${cObj.label.substring(0, 55)}...` : `Evidencia ${idx + 1}`,
+        critId: cid,
+        peso: peso
+      };
+    });
+
+    return {
+      titulo,
+      reto: baseProg.productoFinal,
+      programacionSeneca: baseProg,
+      items
+    };
+  }
+
   function importarSdADesdeIA() {
     let raw = document.getElementById("asistIARespuesta").value.trim();
     if (!raw) {
-      mostrarToastSdA("⚠️ Pega primero la respuesta JSON de Gemini o ChatGPT");
+      mostrarToastSdA("⚠️ Pega primero la respuesta JSON de la IA o el texto de la SdA");
       return;
     }
-    try {
-      raw = raw.replace(/^```json/i, "").replace(/^```/i, "").replace(/```$/i, "").trim();
-      const firstBrace = raw.indexOf("{");
-      const lastBrace = raw.lastIndexOf("}");
-      if (firstBrace !== -1 && lastBrace !== -1) {
-        raw = raw.slice(firstBrace, lastBrace + 1);
+
+    const asigId = document.getElementById("asistCursoDestino").value;
+    const asigObj = getAsigObj(asigId);
+    const catCrit = asigObj ? asigObj.catCrit : "TYD_2";
+    const listaCrit = BANK_CRITERIOS[catCrit] || [];
+    const fallbackCrit = listaCrit[0] ? listaCrit[0].id : "";
+    const sesiones = Math.max(2, parseInt(document.getElementById("asistSesiones").value, 10) || 6);
+    const trimestre = document.getElementById("asistTrimestre").value || "1T";
+    const incluirNEE = Boolean(document.getElementById("asistCheckNEE")?.checked);
+
+    // Detectar si viene en formato JSON o como texto plano de Edunexis
+    const limpioJson = raw.replace(/^```json/i, "").replace(/^```/i, "").replace(/```$/i, "").trim();
+    const firstBrace = limpioJson.indexOf("{");
+    const lastBrace = limpioJson.lastIndexOf("}");
+
+    if (firstBrace !== -1 && lastBrace !== -1 && lastBrace > firstBrace) {
+      try {
+        const data = JSON.parse(limpioJson.slice(firstBrace, lastBrace + 1));
+        if (!data.titulo || !Array.isArray(data.items) || data.items.length === 0) {
+          throw new Error("Estructura JSON incompleta");
+        }
+
+        const itemsValidados = data.items.map(it => {
+          const codigoRaw = (it.critId || it.criterio || "").trim();
+          const existe = listaCrit.some(c => c.id === codigoRaw);
+          const critFinal = existe ? codigoRaw : (deducirCriterioLOMLOE(codigoRaw + " " + (it.nombre || ""), listaCrit) || fallbackCrit);
+          return {
+            nombre: (it.nombre || "Evidencia evaluable").trim(),
+            critId: critFinal,
+            peso: Number(it.peso || 0),
+            descInsuficiente: it.descInsuficiente || "",
+            descEnProceso: it.descEnProceso || "",
+            descConseguido: it.descConseguido || "",
+            descAvanzado: it.descAvanzado || "",
+            descExcelente: it.descExcelente || ""
+          };
+        });
+
+        const criteriosUnicos = [...new Set(itemsValidados.map(i => i.critId).filter(Boolean))];
+        const descOperativos = construirDescriptoresOperativosDesdeCriterios(criteriosUnicos);
+
+        let progSeneca = null;
+        if (Array.isArray(data.actividades) && data.actividades.length > 0) {
+          progSeneca = {
+            version: "seneca_edunexis_v1",
+            centro: CONTEXTO_CENTRO_HISPANIDAD.centro,
+            materia: asigObj ? asigObj.label : catCrit,
+            trimestre: trimestre,
+            sesionesTotales: sesiones,
+            metodologia: data.metodologia || "Aprendizaje Basado en Proyectos",
+            titulo: data.titulo.trim(),
+            justificacion: data.justificacion || `Situación de aprendizaje contextualizada en el ${CONTEXTO_CENTRO_HISPANIDAD.centro}.`,
+            productoFinal: data.reto || "",
+            saberesBasicos: data.saberesBasicos || "Saberes básicos oficiales de la materia.",
+            descriptoresOperativos: descOperativos,
+            criteriosLOMLOE: criteriosUnicos,
+            espaciosPropuestos: data.espaciosPropuestos || "Aulas y espacios de la Coop. de Enseñanza La Hispanidad",
+            incluirNEE: incluirNEE || data.actividades.some(a => Boolean(a.nee)),
+            actividades: data.actividades.map((a, idx) => ({
+              orden: a.orden || (idx + 1),
+              tipo: a.tipo || "Aplicación",
+              abreviatura: a.abreviatura || `ACT-0${idx + 1}`,
+              titulo: a.titulo || `Actividad ${idx + 1}`,
+              descripcion: a.descripcion || "",
+              temporalizacion: a.temporalizacion || "1 sesión (60 min)",
+              recursos: a.recursos || "Recursos del aula / centro",
+              descriptores: a.descriptores || descOperativos,
+              trazabilidad: a.trazabilidad || "CUADERNO DE CLASE",
+              criterios: a.criterios || criteriosUnicos.join(", "),
+              ejercicio: a.ejercicio || "",
+              nee: a.nee || null
+            }))
+          };
+        } else {
+          progSeneca = generarProgramacionSenecaCompleta({
+            asigObj,
+            trimestre,
+            sesiones,
+            titulo: data.titulo.trim(),
+            reto: data.reto || "",
+            saberes: data.saberesBasicos || "Saberes básicos oficiales de la materia.",
+            metodologiaLabel: data.metodologia || "Aprendizaje Basado en Proyectos",
+            ideaLibre: data.titulo + " " + (data.reto || ""),
+            bloqueId: "",
+            criteriosIds: criteriosUnicos,
+            evidencias: itemsValidados,
+            incluirNEE
+          });
+        }
+
+        document.getElementById("asistIARespuesta").value = "";
+        construirYGuardarSdADesdeAsistente({
+          titulo: data.titulo,
+          reto: data.reto || "",
+          programacionSeneca: progSeneca,
+          items: itemsValidados
+        });
+        return;
+      } catch (err) {
+        alert("El bloque JSON tiene un error de sintaxis. Revisa que hayas copiado el JSON completo de Gemini o ChatGPT.");
+        return;
       }
-      const data = JSON.parse(raw);
-      if (!data.titulo || !Array.isArray(data.items) || data.items.length === 0) {
-        throw new Error("Estructura JSON incompleta");
-      }
-
-      const asigId = document.getElementById("asistCursoDestino").value;
-      const asigObj = getAsigObj(asigId);
-      const catCrit = asigObj ? asigObj.catCrit : "TYD_2";
-      const listaCrit = BANK_CRITERIOS[catCrit] || [];
-      const fallbackCrit = listaCrit[0] ? listaCrit[0].id : "";
-
-      const itemsValidados = data.items.map(it => {
-        const codigoRaw = (it.critId || it.criterio || "").trim();
-        const existe = listaCrit.some(c => c.id === codigoRaw);
-        return {
-          nombre: (it.nombre || "Evidencia evaluable").trim(),
-          critId: existe ? codigoRaw : fallbackCrit,
-          peso: Number(it.peso || 0),
-          descInsuficiente: it.descInsuficiente || "",
-          descEnProceso: it.descEnProceso || "",
-          descConseguido: it.descConseguido || "",
-          descAvanzado: it.descAvanzado || "",
-          descExcelente: it.descExcelente || ""
-        };
-      });
-
-      document.getElementById("asistIARespuesta").value = "";
-      construirYGuardarSdADesdeAsistente({
-        titulo: data.titulo,
-        reto: data.reto || "",
-        items: itemsValidados
-      });
-    } catch (err) {
-      alert("No se pudo interpretar el JSON de la IA. Asegúrate de copiar únicamente el bloque de código generado por Gemini o ChatGPT.");
     }
+
+    // Si no era JSON, procesarlo como texto copiado directamente desde Edunexis
+    const parsedEdunexis = parsearTextoEdunexisASdA(raw, asigObj, sesiones, incluirNEE);
+    document.getElementById("asistIARespuesta").value = "";
+    construirYGuardarSdADesdeAsistente(parsedEdunexis);
+  }
+
+  // =========================================================
+  // VISOR INTERACTIVO DE FICHA SÉNECA / EDUNEXIS (COPIAR E IMPRIMIR)
+  // =========================================================
+  let fichaSenecaEnVisor = null;
+
+  function abrirVistaPreviaSenecaDesdeAsistente() {
+    const prog = actualizarPreviewSenecaAsistente();
+    mostrarModalConProgramacionSeneca(prog);
+  }
+
+  function abrirModalFichaSeneca(asigId, sdaId) {
+    const sda = getSdAObj(asigId, sdaId);
+    if (!sda || !sda.programacionSeneca) {
+      mostrarToastSdA("ℹ️ Esta SdA no tiene ficha de programación Séneca asociada.");
+      return;
+    }
+    mostrarModalConProgramacionSeneca(sda.programacionSeneca);
+  }
+
+  function cerrarModalFichaSeneca() {
+    document.getElementById("modalFichaSeneca").classList.remove("open");
+  }
+
+  function copiarCampoSeneca(texto, etiqueta) {
+    navigator.clipboard.writeText(texto || "").then(() => {
+      mostrarToastSdA(`📋 Copiado: ${etiqueta}`);
+    }).catch(() => {
+      alert("No se pudo copiar automáticamente.");
+    });
+  }
+
+  function actualizarCampoFichaSeneca(safeId, el) {
+    if (!window._fichaCamposMap) window._fichaCamposMap = {};
+    window._fichaCamposMap[safeId] = el ? el.innerText : "";
+  }
+
+  function renderCampoCopiableSeneca(etiqueta, valor) {
+    const safeId = "ficha_fld_" + Math.random().toString(36).slice(2, 9);
+    window._fichaCamposMap = window._fichaCamposMap || {};
+    window._fichaCamposMap[safeId] = valor || "";
+    return `
+      <div class="seneca-field">
+        <div class="seneca-field-head">
+          <span class="seneca-field-label">${escapeHtml(etiqueta)}</span>
+          <button type="button" class="btn-copy-mini" onclick="copiarCampoSeneca(window._fichaCamposMap['${safeId}'], '${escapeHtml(etiqueta)}')">📋 Copiar</button>
+        </div>
+        <div class="seneca-field-val" contenteditable="true" spellcheck="true" oninput="actualizarCampoFichaSeneca('${safeId}', this)" title="Haz clic para editar este texto antes de copiarlo">${escapeHtml(valor || "-")}</div>
+      </div>
+    `;
+  }
+
+  function mostrarModalConProgramacionSeneca(prog) {
+    fichaSenecaEnVisor = prog;
+    window._fichaCamposMap = {};
+    document.getElementById("fichaSenecaModalTitle").textContent = `📄 Programación SdA · ${prog.titulo}`;
+
+    const body = document.getElementById("fichaSenecaBody");
+    let htmlFicha = `
+      <div class="seneca-card-block">
+        <h4>
+          <span>1. Datos Identificativos y Concreción Curricular</span>
+          <span class="badge-pill badge-info">${escapeHtml(prog.materia)} · ${escapeHtml(prog.trimestre)} · ${prog.sesionesTotales} sesiones</span>
+        </h4>
+        <div class="seneca-field-grid">
+          ${renderCampoCopiableSeneca("Título de la SdA", prog.titulo)}
+          ${renderCampoCopiableSeneca("Metodología", prog.metodologia)}
+          ${renderCampoCopiableSeneca("Espacios y Recursos del Centro / Entorno", prog.espaciosPropuestos)}
+        </div>
+        <div style="display:grid; gap:10px;">
+          ${renderCampoCopiableSeneca("Justificación y Contextualización", prog.justificacion)}
+          ${renderCampoCopiableSeneca("Producto Final / Reto Competencial", prog.productoFinal)}
+          ${renderCampoCopiableSeneca("Saberes Básicos", prog.saberesBasicos)}
+          <div class="seneca-field-grid">
+            ${renderCampoCopiableSeneca("Criterios de Evaluación LOMLOE", (prog.criteriosLOMLOE || []).join(", "))}
+            ${renderCampoCopiableSeneca("Descriptores Operativos", prog.descriptoresOperativos)}
+          </div>
+        </div>
+      </div>
+
+      <div class="seneca-card-block">
+        <h4>
+          <span>2. Secuencia Didáctica de Actividades</span>
+          <span class="badge-pill badge-ok">${(prog.actividades || []).length} actividades</span>
+        </h4>
+    `;
+
+    (prog.actividades || []).forEach(act => {
+      htmlFicha += `
+        <div class="seneca-act-card">
+          <div class="seneca-act-header">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <strong style="font-size:0.9rem; color:#0f172a;">#${act.orden} · ${escapeHtml(act.titulo)}</strong>
+              <span class="seneca-badge-tipo">Tipo: ${escapeHtml(act.tipo)}</span>
+              <span class="badge-pill badge-gray">Abrev: ${escapeHtml(act.abreviatura)}</span>
+              <span class="badge-pill badge-info">⏱️ ${escapeHtml(act.temporalizacion)}</span>
+            </div>
+            <span class="seneca-badge-traz">Trazabilidad: ${escapeHtml(act.trazabilidad)}</span>
+          </div>
+          <div style="display:grid; gap:8px;">
+            ${renderCampoCopiableSeneca("Descripción de la actividad", act.descripcion)}
+            <div class="seneca-field-grid">
+              ${renderCampoCopiableSeneca("Recursos", act.recursos)}
+              ${renderCampoCopiableSeneca("Ejercicio evaluable", act.ejercicio)}
+              ${renderCampoCopiableSeneca("Criterios y Descriptores", `${act.criterios} | ${act.descriptores}`)}
+            </div>
+          </div>
+          ${act.nee ? `
+            <div class="seneca-nee-box">
+              <div style="font-weight:800; margin-bottom:4px;">♿ Atención a la Diversidad y Medidas NEE (Actividad #${act.orden})</div>
+              <div><strong>• Pautas DUA:</strong> ${escapeHtml(act.nee.dua || "")}</div>
+              <div><strong>• ACNS (Mismos criterios, apoyo visual/guiado):</strong> ${escapeHtml(act.nee.acns || "")}</div>
+              <div><strong>• ACS (Tarea multinivel adaptada):</strong> ${escapeHtml(act.nee.acs || "")}</div>
+            </div>
+          ` : ""}
+        </div>
+      `;
+    });
+
+    htmlFicha += `</div>`;
+    body.innerHTML = htmlFicha;
+    document.getElementById("modalFichaSeneca").classList.add("open");
+  }
+
+  function generarTextoPlanoFichaSeneca(prog) {
+    if (!prog) return "";
+    const out = [
+      `SITUACIÓN DE APRENDIZAJE: ${prog.titulo}`,
+      `Centro: ${prog.centro}`,
+      `Materia: ${prog.materia} | Trimestre: ${prog.trimestre} | Duración: ${prog.sesionesTotales} sesiones`,
+      `Metodología: ${prog.metodologia}`,
+      `Espacios: ${prog.espaciosPropuestos}`,
+      ``,
+      `1. JUSTIFICACIÓN Y CONTEXTUALIZACIÓN:`,
+      prog.justificacion,
+      ``,
+      `2. PRODUCTO FINAL / RETO:`,
+      prog.productoFinal,
+      ``,
+      `3. SABERES BÁSICOS:`,
+      prog.saberesBasicos,
+      ``,
+      `4. CRITERIOS LOMLOE: ${(prog.criteriosLOMLOE || []).join(", ")}`,
+      `   DESCRIPTORES OPERATIVOS: ${prog.descriptoresOperativos}`,
+      ``,
+      `5. SECUENCIA DIDÁCTICA DE ACTIVIDADES:`
+    ];
+    (prog.actividades || []).forEach(a => {
+      out.push(`--------------------------------------------------`);
+      out.push(`Orden ${a.orden} | Tipo: ${a.tipo} | Abreviatura: ${a.abreviatura} | Temporalización: ${a.temporalizacion}`);
+      out.push(`Título: ${a.titulo}`);
+      out.push(`Descripción: ${a.descripcion}`);
+      out.push(`Recursos: ${a.recursos}`);
+      out.push(`Trazabilidad oficial: ${a.trazabilidad} | Ejercicio: ${a.ejercicio}`);
+      out.push(`Criterios: ${a.criterios} | Descriptores: ${a.descriptores}`);
+      if (a.nee) {
+        out.push(`  [NEE - DUA]: ${a.nee.dua}`);
+        out.push(`  [NEE - ACNS]: ${a.nee.acns}`);
+        out.push(`  [NEE - ACS]: ${a.nee.acs}`);
+      }
+    });
+    return out.join("\n");
+  }
+
+  function copiarTodaFichaSenecaTexto() {
+    if (!fichaSenecaEnVisor) return;
+    const txt = generarTextoPlanoFichaSeneca(fichaSenecaEnVisor);
+    navigator.clipboard.writeText(txt).then(() => {
+      mostrarToastSdA("📋 Programación completa copiada al portapapeles");
+    }).catch(() => {
+      alert("No se pudo copiar automáticamente.");
+    });
+  }
+
+  function imprimirFichaSeneca() {
+    if (!fichaSenecaEnVisor) return;
+    const p = fichaSenecaEnVisor;
+    const win = window.open("", "_blank");
+    if (!win) {
+      alert("Permite las ventanas emergentes para imprimir o guardar en PDF.");
+      return;
+    }
+    const actsHtml = (p.actividades || []).map(a => `
+      <div style="border:1px solid #cbd5e1; border-left:4px solid #0284c7; border-radius:6px; padding:10px 12px; margin-bottom:10px; page-break-inside:avoid;">
+        <div style="font-weight:bold; font-size:13px; margin-bottom:4px;">
+          #${a.orden} · ${escapeHtml(a.titulo)} <span style="color:#0369a1;">[${escapeHtml(a.tipo)} · ${escapeHtml(a.abreviatura)} · ${escapeHtml(a.temporalizacion)}]</span>
+        </div>
+        <div style="font-size:12px; margin-bottom:5px;"><strong>Descripción:</strong> ${escapeHtml(a.descripcion)}</div>
+        <div style="font-size:11.5px; color:#334155;">
+          <strong>Recursos:</strong> ${escapeHtml(a.recursos)} | <strong>Trazabilidad:</strong> ${escapeHtml(a.trazabilidad)} | <strong>Ejercicio:</strong> ${escapeHtml(a.ejercicio)}<br>
+          <strong>Criterios:</strong> ${escapeHtml(a.criterios)} | <strong>Descriptores:</strong> ${escapeHtml(a.descriptores)}
+        </div>
+        ${a.nee ? `
+          <div style="margin-top:6px; background:#f0fdf4; border:1px solid #86efac; padding:6px 8px; border-radius:4px; font-size:11px; color:#14532d;">
+            <strong>♿ Adaptaciones NEE:</strong> DUA: ${escapeHtml(a.nee.dua)} | ACNS: ${escapeHtml(a.nee.acns)} | ACS: ${escapeHtml(a.nee.acs)}
+          </div>
+        ` : ""}
+      </div>
+    `).join("");
+
+    win.document.write(`
+      <!DOCTYPE html>
+      <html lang="es">
+      <head>
+        <meta charset="UTF-8">
+        <title>Programación SdA - ${escapeHtml(p.titulo)}</title>
+        <style>
+          body { font-family: Arial, sans-serif; color: #0f172a; margin: 22px; line-height: 1.4; }
+          h1 { font-size: 18px; color: #075985; border-bottom: 2px solid #0284c7; padding-bottom: 6px; margin-bottom: 8px; }
+          .meta { font-size: 12px; color: #475569; margin-bottom: 14px; }
+          .box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 10px 12px; margin-bottom: 10px; font-size: 12px; }
+          h2 { font-size: 14px; color: #0f172a; margin: 14px 0 8px 0; }
+        </style>
+      </head>
+      <body>
+        <h1>Situación de Aprendizaje: ${escapeHtml(p.titulo)}</h1>
+        <div class="meta"><strong>${escapeHtml(p.centro)}</strong> · ${escapeHtml(p.materia)} · ${escapeHtml(p.trimestre)} · ${p.sesionesTotales} sesiones · Metodología: ${escapeHtml(p.metodologia)}</div>
+        <div class="box"><strong>Justificación y Contextualización:</strong> ${escapeHtml(p.justificacion)}</div>
+        <div class="box"><strong>Producto Final / Reto:</strong> ${escapeHtml(p.productoFinal)}</div>
+        <div class="box"><strong>Saberes Básicos:</strong> ${escapeHtml(p.saberesBasicos)}<br><strong>Espacios:</strong> ${escapeHtml(p.espaciosPropuestos)}</div>
+        <div class="box"><strong>Criterios LOMLOE:</strong> ${escapeHtml((p.criteriosLOMLOE || []).join(", "))}<br><strong>Descriptores Operativos:</strong> ${escapeHtml(p.descriptoresOperativos)}</div>
+        <h2>Secuencia Didáctica de Actividades</h2>
+        ${actsHtml}
+      </body>
+      </html>
+    `);
+    win.document.close();
+    win.focus();
+    setTimeout(() => win.print(), 250);
   }
 
 </script>
