@@ -4751,8 +4751,6 @@
     TYD_2: "Tecnología y Digitalización (2º ESO)",
     TYD_3: "Tecnología y Digitalización (3º ESO)",
     DIG_4: "Digitalización (4º ESO)",
-    CYR_2: "Computación y Robótica (2º ESO)",
-    CYR_3: "Computación y Robótica (3º ESO)",
     LCL_1: "Lengua Castellana y Literatura (1º ESO)",
     LCL_2: "Lengua Castellana y Literatura (2º ESO)",
     LCL_3: "Lengua Castellana y Literatura (3º ESO)",
@@ -4808,10 +4806,8 @@
     COMP_APOYO: "Programas de Refuerzo / Apoyo PT"
   };
 
-  // Alias curriculares compartidos (como CYR 2/3 -> TYD 2/3 si no hay banco separado, FRA2 -> FRA_1, OYD -> ORA)
+  // Alias curriculares compartidos (FRA2 -> FRA_1, OYD -> ORA)
   const ALIAS_CRITERIOS = {
-    CYR_2: "TYD_2",
-    CYR_3: "TYD_3",
     OYD_1: "ORA_1",
     OYD_2: "ORA_2",
     FRA2_1: "FRA_1",
@@ -4851,8 +4847,7 @@
     GEH: ["GH_"],
     OYD: ["ORA_", "OYD_"],
     FRA2: ["FRA_", "FRA2_"],
-    TYD: ["TYD_", "CYR_", "DIG_"],
-    CYR: ["CYR_", "TYD_"],
+    TYD: ["TYD_", "DIG_"],
     DIG: ["DIG_"]
   };
 
@@ -5079,8 +5074,11 @@
       ].forEach(inspeccionarObjetoOLista);
     }
 
-    // 2. Revisar localStorage del docente
+    // 2. Revisar localStorage real del Cuaderno de Seguimiento y Evaluador Directo del docente
+    const docIdSlug = (docenteActivo && docenteActivo.id) ? docenteActivo.id : docenteEmail.replace(/[^a-zA-Z0-9]/g, "_");
     const posiblesClaves = [
+      `cuaderno_seguimiento_v1_${docIdSlug}`,
+      `evaluador_directo_pruebas_v9_${docIdSlug}`,
       `asignaturas_docente_${docenteEmail}`,
       `lomloe_asignaturas_${docenteEmail}`,
       `materias_docente_${docenteEmail}`,
@@ -5094,13 +5092,32 @@
         const parsed = JSON.parse(raw);
         inspeccionarObjetoOLista(parsed);
         if (parsed && typeof parsed === "object") {
-          inspeccionarObjetoOLista(parsed.asignaturas || parsed.materias || parsed.grupos);
+          inspeccionarObjetoOLista(parsed.asignaturas || parsed.materias || parsed.grupos || parsed.estadoPruebas);
         }
       } catch (e) {}
     });
 
-    // 3. Si aún faltan grupos concretos, consultar en Firestore el cuaderno de evaluaciones real del docente
-    if (db && docenteEmail && mapa.size === 0) {
+    // 3. Consultar en Firestore las asignaturas/grupos REALES que el docente tiene dados de alta en su Cuaderno de Seguimiento y Evaluador Directo
+    if (db && docenteEmail) {
+      try {
+        const snapSeg = await db.collection("cuaderno_seguimiento")
+          .where("docenteEmail", "==", docenteEmail)
+          .limit(200)
+          .get();
+        snapSeg.forEach(doc => {
+          const d = doc.data() || {};
+          if (d.asigId) inspeccionarObjetoOLista([d.asigId]);
+        });
+      } catch (e) {}
+
+      try {
+        const snapED = await db.collection("evaluador_directo_pruebas").doc(docIdSlug).get();
+        if (snapED.exists) {
+          const edData = snapED.data() || {};
+          inspeccionarObjetoOLista(edData.estadoPruebas || edData);
+        }
+      } catch (e) {}
+
       try {
         const evalSnap = await db.collection("evaluaciones").doc(docenteEmail).get();
         if (evalSnap.exists) {
@@ -5138,7 +5155,9 @@
   function poblarSelectorMaterias() {
     const sel = document.getElementById("editQuizMateria");
     sel.innerHTML = "";
-    const areasDocente = (perfilDocente && Array.isArray(perfilDocente.areasBase)) ? perfilDocente.areasBase : [];
+    const areasDocente = (perfilDocente && Array.isArray(perfilDocente.areasBase))
+      ? perfilDocente.areasBase.filter(a => a !== "CYR")
+      : [];
     const esPT = Boolean(perfilDocente && perfilDocente.rolPT);
 
     const keys = Object.keys(CATALOGO_MATERIAS).sort((a, b) =>
