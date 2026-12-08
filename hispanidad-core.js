@@ -54,7 +54,7 @@
       etiqueta: "Manuel Pozo Cano (Tecnología / Digitalización)",
       icono: "🧑‍🏫",
       departamento: "Tecnología y Digitalización",
-      areasBase: ["TYD", "DIG", "CYR"],
+      areasBase: ["TYD", "DIG"],
       tutoria: "4ºB",
       rolPT: false
     },
@@ -90,7 +90,7 @@
       etiqueta: "Cristina Báez Garrido (PT / Orientación y Apoyo)",
       icono: "🤝",
       departamento: "PT / Orientación y Apoyo",
-      areasBase: ["LCL","MAT","MAA","MAB","BYG","FYQ","GEH","ING","FRA2","TYD","CYR","DIG","EFI","EPV","MUS","REL","VCE","OYD","IAE","ECE","ACC","ATEDU"],
+      areasBase: ["LCL","MAT","MAA","MAB","BYG","FYQ","GEH","ING","FRA2","TYD","DIG","EFI","EPV","MUS","REL","VCE","OYD","IAE","ECE","ACC","ATEDU"],
       tutoria: null,
       rolPT: true
     },
