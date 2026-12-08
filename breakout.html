@@ -4890,12 +4890,19 @@
 
     let filtradas = keys;
     if (!esPT) {
-      if (asignaturasRealesDocente.length > 0) {
+      if (areasDocente.length > 0) {
+        const propias = keys.filter(k => materiaPerteneceADocente(k, areasDocente));
+        const realesPropias = asignaturasRealesDocente
+          .map(x => x.matKey)
+          .filter(k => CATALOGO_MATERIAS[k] && materiaPerteneceADocente(k, areasDocente));
+        if (realesPropias.length > 0) {
+          filtradas = realesPropias;
+        } else if (propias.length > 0) {
+          filtradas = propias;
+        }
+      } else if (asignaturasRealesDocente.length > 0) {
         const realesKeys = asignaturasRealesDocente.map(x => x.matKey).filter(k => CATALOGO_MATERIAS[k]);
         if (realesKeys.length > 0) filtradas = realesKeys;
-      } else if (areasDocente.length > 0) {
-        const propias = keys.filter(k => materiaPerteneceADocente(k, areasDocente));
-        if (propias.length > 0) filtradas = propias;
       }
     }
 
