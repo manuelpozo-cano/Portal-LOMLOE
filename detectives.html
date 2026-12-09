@@ -156,10 +156,12 @@
       justify-content: space-between;
     }
     .hero-block-1 {
-      border: 2px solid #be185d;
+      border: 2px solid #0284c7;
+      background: linear-gradient(180deg, #f0f9ff 0%, #ffffff 36%);
     }
     .hero-block-2 {
       border: 2px solid #9333ea;
+      background: linear-gradient(180deg, #faf5ff 0%, #ffffff 36%);
     }
     .hero-pill {
       display: inline-block;
@@ -172,7 +174,7 @@
       margin-bottom: 10px;
       width: fit-content;
     }
-    .hero-pill-1 { background: #be185d; color: #ffffff; }
+    .hero-pill-1 { background: #0284c7; color: #ffffff; }
     .hero-pill-2 { background: #9333ea; color: #ffffff; }
     .hero-block h2 {
       font-size: 1.08rem;
@@ -225,10 +227,10 @@
     }
     .subtab-btn:hover { background: #f1f5f9; color: #0f172a; }
     .subtab-btn.active {
-      background: #131c2e;
+      background: #0284c7;
       color: #ffffff;
       font-weight: 800;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.16);
+      box-shadow: 0 2px 6px rgba(2, 132, 199, 0.28);
     }
 
     /* =========================================================
@@ -259,8 +261,8 @@
     .btn-accent:hover { background: #0369a1; }
     .btn-nee { background: var(--nee); color: #ffffff; }
     .btn-nee:hover { background: #5b21b6; }
-    .btn-ok { background: var(--ok); color: #ffffff; }
-    .btn-ok:hover { background: #166534; }
+    .btn-ok { background: #16a34a; color: #ffffff; }
+    .btn-ok:hover { background: #15803d; }
     .btn-amber { background: #f59e0b; color: #0f172a; }
     .btn-amber:hover { background: #d97706; }
     .btn-outline { background: #ffffff; color: #334155; border-color: #cbd5e1; }
@@ -302,6 +304,24 @@
       gap: 8px;
     }
 
+    /* Cabecera estilo Editor de Quiz (Título + Botones de acción arriba a la derecha) */
+    .editor-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .editor-top-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
     /* Subtabs internos (Generador Directo vs Puente IA) */
     .inner-subtabs {
       display: flex;
@@ -329,8 +349,16 @@
 
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .grid-4-quiz {
+      display: grid;
+      grid-template-columns: 1.4fr 1.6fr 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 920px) {
+      .grid-4-quiz { grid-template-columns: 1fr 1fr; }
+    }
     @media (max-width: 760px) {
-      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .grid-2, .grid-3, .grid-4-quiz { grid-template-columns: 1fr; }
     }
 
     .field { margin-bottom: 12px; }
@@ -348,7 +376,7 @@
       padding: 9px 12px;
       border-radius: 10px;
       border: 1.5px solid #cbd5e1;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       background: #ffffff;
       color: #0f172a;
       outline: none;
@@ -441,6 +469,31 @@
       border-radius: 6px;
       background: #131c2e;
       color: #38bdf8;
+    }
+
+    /* Sala en Vivo (Proyector) */
+    .projector-banner {
+      background: linear-gradient(135deg, #131c2e 0%, #1e293b 100%);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .pin-gigante {
+      font-family: monospace;
+      font-size: 2.3rem;
+      font-weight: 900;
+      letter-spacing: 4px;
+      background: #0f172a;
+      color: #facc15;
+      padding: 10px 20px;
+      border-radius: 12px;
+      border: 2px dashed #eab308;
     }
 
     .table-wrap { overflow-x: auto; }
@@ -589,13 +642,13 @@
 <body>
 
   <!-- =========================================================
-       CABECERA OSCURA UNIFICADA (ESTILO QUIZ LOMLOE & ARENA)
+       CABECERA OSCURA UNIFICADA (IDÉNTICA A QUIZ LOMLOE & ARENA)
        ========================================================= -->
   <header class="quiz-navbar">
     <div class="quiz-nav-left">
       <a id="btnVolverInicio" href="index.html" class="btn-nav-home">🏠 Volver al Inicio</a>
       <div class="quiz-nav-title">
-        <span>🕵️</span> Detectives de Errores y Cazadores de Mitos
+        <span>🕵️</span> Detectives de Errores &amp; Cazadores de Mitos
       </div>
     </div>
     <div class="quiz-nav-right">
@@ -619,27 +672,27 @@
       <div id="avisoSinSesion" class="card" style="display:none; border-left:5px solid #dc2626;">
         <div class="card-title">🔒 Sesión docente no detectada</div>
         <p style="font-size:0.9rem; color:#475569; margin-bottom:12px;">
-          Para cargar únicamente tus asignaturas y sincronizar con tu cuaderno, entra primero desde el Portal Principal o pulsa en <strong>Entrar como Alumno (PIN)</strong>.
+          Para cargar únicamente tus asignaturas y grupos reales y sincronizar con tu cuaderno, entra primero desde el Portal Principal o pulsa en <strong>Entrar como Alumno (PIN)</strong>.
         </p>
         <a href="index.html" class="btn btn-primary">Ir al Portal Principal</a>
       </div>
 
       <div id="contenidoDocente">
-        <!-- DOBLE TARJETA SUPERIOR (BLOQUE 1: EVALUACIÓN LOMLOE | BLOQUE 2: CAZADORES DE MITOS / REPASO) -->
+        <!-- DOBLE TARJETA SUPERIOR (ESTILO QUIZ LOMLOE & ARENA) -->
         <div class="dual-hero-grid">
           <div class="hero-block hero-block-1">
             <div>
               <span class="hero-pill hero-pill-1">BLOQUE 1 · EVALUACIÓN RIGUROSA</span>
-              <h2>🕵️ Modo Detective de Errores (Evaluación LOMLOE)</h2>
+              <h2>🕵️ Modo Detective de Errores (Limpio · Sin Sabotajes)</h2>
               <p>
-                Diseñado para auditar, cazar fallos y justificar: <strong>En Vivo (Clase)</strong> individual y riguroso, o <strong>Tarea / Classroom (Asíncrono)</strong> con pistas progresivas NEE y envío directo de notas criteriales al Cuaderno de Seguimiento (<code>Detectives: &lt;Título&gt;</code>).
+                Diseñado para auditar, cazar fallos y justificar sin nervios de juego: <strong>En Vivo (Clase)</strong> individual y limpio, o <strong>Tarea / Classroom (Asíncrono)</strong> con pistas progresivas NEE y envío directo de notas criteriales al Cuaderno de Seguimiento (<code>Detectives: &lt;Título&gt;</code>).
               </p>
             </div>
             <div class="hero-actions">
               <button type="button" class="btn btn-primary" onclick="iniciarNuevaMisionRapida('detectives')">
                 ➕ Crear Misión LOMLOE
               </button>
-              <button type="button" class="btn btn-outline" onclick="abrirSubtabDocente('tabMisiones'); mostrarToast('📋 Copia el código de tu misión y compártelo en Classroom.');">
+              <button type="button" class="btn btn-outline" onclick="abrirSubtabDocente('tabMisiones'); mostrarToast('📋 Copia el enlace o código de tu misión para Classroom.');">
                 🔗 Generar Enlace Classroom
               </button>
             </div>
@@ -647,10 +700,10 @@
 
           <div class="hero-block hero-block-2">
             <div>
-              <span class="hero-pill hero-pill-2">BLOQUE 2 · CAZADORES DE MITOS · REPASO</span>
-              <h2>🧪 Modo Cazadores de Mitos (Pizarra Digital)</h2>
+              <span class="hero-pill hero-pill-2">BLOQUE 2 · GAMIFICACIÓN PURA · REPASO</span>
+              <h2>🧪 Cazadores de Mitos (Pizarra Digital)</h2>
               <p>
-                Para desmontar bulos y pseudociencias en equipos: <strong>1. ⚔️ Torneo de Sabuesos</strong> (frente a frente con radar), <strong>2. 🔍 Laboratorio de Pruebas</strong> (evidencias cruzadas) y <strong>3. 🎯 Gran Juicio al Bulo Final</strong>. Por defecto modo formativo / lúdico.
+                Para desmontar bulos y pseudociencias antes de un examen en equipos: <strong>1. ⚔️ Torneo de Sabuesos</strong> (frente a frente con radar), <strong>2. 🔍 Laboratorio de Pruebas</strong> (evidencias cruzadas) y <strong>3. 🎯 Gran Juicio al Bulo Final</strong>. Por defecto no envía notas al cuaderno.
               </p>
             </div>
             <div class="hero-actions">
@@ -661,24 +714,27 @@
           </div>
         </div>
 
-        <!-- BARRA DE PESTAÑAS HORIZONTALES (ESTILO QUIZ LOMLOE) -->
+        <!-- BARRA DE 4 PESTAÑAS HORIZONTALES (IDÉNTICA A QUIZ LOMLOE) -->
         <div class="quiz-tabs-bar">
           <button type="button" class="subtab-btn active" data-tab="tabMisiones" onclick="abrirSubtabDocente('tabMisiones')">
-            📂 Mis Misiones
+            🗂️ Mis Misiones
           </button>
           <button type="button" class="subtab-btn" data-tab="tabCrear" onclick="abrirSubtabDocente('tabCrear')">
             ✏️ Editor &amp; Generador IA
+          </button>
+          <button type="button" class="subtab-btn" data-tab="tabSalaVivo" onclick="abrirSubtabDocente('tabSalaVivo')">
+            📡 Sala en Vivo (Proyector)
           </button>
           <button type="button" class="subtab-btn" data-tab="tabResultados" onclick="abrirSubtabDocente('tabResultados')">
             📊 Resultados y Cuaderno LOMLOE
           </button>
         </div>
 
-        <!-- SUBTAB 1 (POR DEFECTO ACTIVA COMO EN QUIZ): BIBLIOTECA DE MISIONES DEL DOCENTE -->
+        <!-- SUBTAB 1: BIBLIOTECA DE MISIONES DEL DOCENTE -->
         <div id="tabMisiones" class="subtab-panel">
           <div class="card">
             <div class="card-title">
-              <span>🕵️ Biblioteca de Misiones del Docente</span>
+              <span>🗂️ Mis Misiones y Casos Guardados</span>
               <div style="display:flex; gap:8px; flex-wrap:wrap;">
                 <button type="button" class="btn btn-outline btn-sm" onclick="cargarMisionesDocente()">🔄 Actualizar</button>
                 <button type="button" class="btn btn-primary btn-sm" onclick="iniciarNuevaMisionRapida('detectives')">+ Nueva Misión / Reto</button>
@@ -690,49 +746,76 @@
           </div>
         </div>
 
-        <!-- SUBTAB 2: EDITOR & GENERADOR IA -->
+        <!-- SUBTAB 2: EDITOR & GENERADOR IA (ESTILO QUIZ LOMLOE CON ASIGNATURAS REALES DEL CLAUSTRO) -->
         <div id="tabCrear" class="subtab-panel" style="display:none;">
           <div class="card">
-            <div class="card-title">
-              <span>1. Configuración de la Misión y Aislamiento Curricular</span>
-              <span id="badgeMateriasDocente" class="badge badge-blue">📚 Cargando tus materias...</span>
+            <!-- Cabecera estilo Quiz LOMLOE -->
+            <div class="editor-top-bar">
+              <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                <span style="font-size:1.08rem; font-weight:800; color:#0f172a;">✏️ Editor de Misión LOMLOE</span>
+                <span id="badgeMateriasDocente" class="badge badge-blue">📚 Cargando tus materias...</span>
+              </div>
+              <div class="editor-top-actions">
+                <button type="button" class="btn btn-purple btn-sm" onclick="generarCasoAutomatico()">
+                  ✨ Generar Evidencias con IA
+                </button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="clonarDesdeEditorActual()">
+                  📋 Clonar a otro curso
+                </button>
+                <button type="button" id="btnGuardarMisionTop" class="btn btn-ok btn-sm" onclick="guardarMisionEnNube()">
+                  💾 Guardar Misión
+                </button>
+              </div>
             </div>
 
-            <div class="grid-3">
+            <!-- 4 CAMPOS EN LÍNEA COMO EN QUIZ LOMLOE (Título | Materia y Curso Real | Grupo Destinatario Real | Trimestre Cuaderno) -->
+            <div class="grid-4-quiz">
               <div class="field">
-                <label for="selCurso">Curso / Grupo</label>
-                <select id="selCurso" onchange="actualizarSelectorCriterios()">
-                  <option value="1º ESO">1º ESO</option>
-                  <option value="2º ESO" selected>2º ESO</option>
-                  <option value="3º ESO">3º ESO</option>
-                  <option value="4º ESO">4º ESO</option>
-                </select>
+                <label for="inpTituloMision">Título de la Misión</label>
+                <input type="text" id="inpTituloMision" placeholder="Ej. UD3 - Estructuras y Mecanismos">
               </div>
               <div class="field">
-                <label for="selAsignatura">Tu Asignatura (filtrada por perfil)</label>
-                <select id="selAsignatura" onchange="actualizarSelectorCriterios()"></select>
+                <label for="selAsignaturaReal">Materia y Curso (LOMLOE)</label>
+                <select id="selAsignaturaReal" onchange="onCambioAsignaturaReal()"></select>
               </div>
               <div class="field">
-                <label for="selModalidad">Modalidad del Reto</label>
-                <select id="selModalidad">
-                  <option value="detectives">🕵️ Detective de Errores (cazar fallos y justificar)</option>
-                  <option value="mitos">🧪 Cazadores de Mitos (Verdad vs. Bulo + prueba)</option>
+                <label for="selGrupoDestinatario">Grupo Destinatario</label>
+                <select id="selGrupoDestinatario"></select>
+              </div>
+              <div class="field">
+                <label for="selTrimestreCuaderno">Trimestre Cuaderno</label>
+                <select id="selTrimestreCuaderno">
+                  <option value="1ª Evaluación" selected>1ª Evaluación</option>
+                  <option value="2ª Evaluación">2ª Evaluación</option>
+                  <option value="3ª Evaluación">3ª Evaluación</option>
                 </select>
               </div>
             </div>
 
             <div class="grid-2">
               <div class="field">
-                <label for="inpTituloMision">Título de la Misión</label>
-                <input type="text" id="inpTituloMision" placeholder="Ej. Expediente Ley de Ohm: Caza los 4 fallos del circuito">
+                <label for="inpTematica">Temática / Saberes Básicos del caso</label>
+                <input type="text" id="inpTematica" placeholder="Ej. Esfuerzos estructurales, engranajes, poleas y palancas">
               </div>
-              <div class="field">
-                <label for="inpTematica">Temática / Saberes Básicos</label>
-                <input type="text" id="inpTematica" placeholder="Ej. Circuitos serie y paralelo, unidades SI y potencia eléctrica">
+              <div class="grid-2" style="gap:10px;">
+                <div class="field">
+                  <label for="selModalidad">Modalidad</label>
+                  <select id="selModalidad">
+                    <option value="detectives">🕵️ Detective de Errores (LOMLOE)</option>
+                    <option value="mitos">🧪 Cazadores de Mitos (Verdad/Bulo)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="selFinalidad">Finalidad en Cuaderno</label>
+                  <select id="selFinalidad">
+                    <option value="evaluable" selected>📊 Evaluable (Seguimiento)</option>
+                    <option value="ludico">🎮 Solo Lúdico (Repaso)</option>
+                  </select>
+                </div>
               </div>
             </div>
 
-            <!-- Criterios LOMLOE de la asignatura del docente -->
+            <!-- Criterios LOMLOE vinculados a la materia real seleccionada -->
             <div class="field">
               <label>
                 Criterios LOMLOE vinculados <span style="font-weight:500; color:#64748b;">(Selecciona entre 2 y 6; recomendación habitual: máx. 4)</span>
@@ -767,44 +850,28 @@
                   <span style="font-size:0.8rem; font-weight:800; color:#5b21b6;">
                     👤 Asignación silenciosa por alumno (opcional · el grupo no ve etiquetas):
                   </span>
-                  <div style="display:flex; gap:6px;">
-                    <input type="text" id="inpGrupoRoster" placeholder="Grupo ej. 2A" style="width:110px; padding:4px 8px; border-radius:7px; border:1px solid #c4b5fd; font-size:0.8rem;">
-                    <button type="button" class="btn btn-nee btn-sm" onclick="cargarAlumnadoParaNEE()">Cargar lista del grupo</button>
-                  </div>
+                  <button type="button" class="btn btn-nee btn-sm" onclick="cargarAlumnadoParaNEE()">Cargar lista del grupo seleccionado</button>
                 </div>
                 <div id="listaAlumnosNEE" class="nee-roster-grid" style="display:none;"></div>
               </div>
-            </div>
-
-            <!-- Modo Lúdico vs Evaluable -->
-            <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:12px; padding:12px 14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-              <div>
-                <strong style="font-size:0.88rem; color:#0f172a;">🎮 Finalidad de la actividad:</strong>
-                <span style="font-size:0.82rem; color:#475569; display:block;">Por defecto es lúdica/formativa; puedes volcar notas a Seguimiento después (toda la clase o solo alumnos seleccionados).</span>
-              </div>
-              <select id="selFinalidad" style="padding:8px 12px; border-radius:9px; border:1.5px solid #cbd5e1; font-weight:800; font-size:0.84rem;">
-                <option value="ludico">🎮 Solo Modo Lúdico (sin volcado automático)</option>
-                <option value="evaluable">📊 Evaluable (preparada para volcar a Seguimiento)</option>
-              </select>
             </div>
           </div>
 
           <!-- DOBLE ASISTENTE IA: DIRECTO + PUENTE IA -->
           <div class="card">
             <div class="card-title">
-              <span>2. Asistente IA de Creación (Dos Vías)</span>
+              <span>🤖 Asistente IA de Generación (Directo o Puente IA Externo)</span>
             </div>
 
             <div class="inner-subtabs">
               <button type="button" class="inner-subtab-btn active" data-iatab="iaDirecto" onclick="abrirSubtabIA('iaDirecto')">⚡ Generador Automático (Directo)</button>
-              <button type="button" class="inner-subtab-btn" data-iatab="iaPuente" onclick="abrirSubtabIA('iaPuente')">🤖 Puente IA / Importar JSON</button>
+              <button type="button" class="inner-subtab-btn" data-iatab="iaPuente" onclick="abrirSubtabIA('iaPuente')">📋 Puente IA / Importar JSON</button>
             </div>
 
-            <!-- VÍA 1: GENERADOR AUTOMÁTICO DIRECTO -->
             <div id="iaDirecto" class="iatab-panel">
               <div class="grid-2">
                 <div class="field">
-                  <label for="selNumEvidencias">Número de pistas / afirmaciones del caso</label>
+                  <label for="selNumEvidencias">Número de evidencias / pistas del caso</label>
                   <select id="selNumEvidencias">
                     <option value="4">4 evidencias (Misión rápida · 15 min)</option>
                     <option value="5" selected>5 evidencias (Estándar · 25 min)</option>
@@ -820,15 +887,14 @@
                   </select>
                 </div>
               </div>
-              <button type="button" class="btn btn-primary" onclick="generarCasoAutomatico()">
-                ⚡ Generar Misión Automáticamente Ahora
+              <button type="button" class="btn btn-purple" onclick="generarCasoAutomatico()">
+                ✨ Generar Evidencias Automáticamente Ahora
               </button>
             </div>
 
-            <!-- VÍA 2: PUENTE IA / IMPORTAR -->
             <div id="iaPuente" class="iatab-panel" style="display:none;">
               <p style="font-size:0.84rem; color:#475569; margin-bottom:10px;">
-                Copia este prompt preparado con tu asignatura, criterios LOMLOE y parámetros NEE, pégalo en Gemini o ChatGPT y trae aquí el JSON generado:
+                Copia este prompt preparado con tu asignatura real, grupo, criterios LOMLOE y parámetros NEE, pégalo en Gemini o ChatGPT y trae aquí el JSON generado:
               </p>
               <div style="display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
                 <button type="button" class="btn btn-accent btn-sm" onclick="construirYCopiarPromptIA()">📋 Generar y Copiar Prompt IA</button>
@@ -848,8 +914,8 @@
           <!-- EDITOR DE EVIDENCIAS / ITEMS DEL CASO -->
           <div class="card">
             <div class="card-title">
-              <span>3. Revisión y Edición de Evidencias del Caso</span>
-              <button type="button" class="btn btn-outline btn-sm" onclick="agregarEvidenciaManual()">➕ Añadir Evidencia</button>
+              <span>Evidencias del Caso (<span id="contadorEvidenciasEditor">0</span>)</span>
+              <button type="button" class="btn btn-outline btn-sm" onclick="agregarEvidenciaManual()">+ Añadir Evidencia Manual</button>
             </div>
 
             <div class="field">
@@ -861,18 +927,51 @@
 
             <div style="display:flex; justify-content:flex-end; gap:10px; flex-wrap:wrap; margin-top:16px;">
               <button type="button" class="btn btn-outline" onclick="previsualizarEnModoAlumno()">👁️ Probar como Alumno</button>
-              <button type="button" id="btnGuardarMision" class="btn btn-primary" onclick="guardarMisionEnNube()">
+              <button type="button" id="btnGuardarMision" class="btn btn-ok" onclick="guardarMisionEnNube()">
                 💾 Guardar Misión y Generar Código de Sala
               </button>
             </div>
           </div>
         </div>
 
-        <!-- SUBTAB 3: RESULTADOS Y VOLCADO OPCIONAL A SEGUIMIENTO -->
+        <!-- SUBTAB 3: SALA EN VIVO (PROYECTOR) -->
+        <div id="tabSalaVivo" class="subtab-panel" style="display:none;">
+          <div class="projector-banner">
+            <div>
+              <span class="badge badge-blue" style="margin-bottom:8px;">📡 PIZARRA DIGITAL · CONEXIÓN EN DIRECTO</span>
+              <h2 style="font-size:1.35rem; font-weight:800; margin-bottom:6px;">Sala de Misión en Vivo</h2>
+              <p style="font-size:0.88rem; color:#cbd5e1; max-width:560px;">
+                Proyecta este código en clase o compártelo en Google Classroom. El alumnado entra pulsando en <strong>Entrar como Alumno (PIN)</strong>.
+              </p>
+            </div>
+            <div style="text-align:center;">
+              <div style="font-size:0.75rem; text-transform:uppercase; letter-spacing:1px; color:#94a3b8; margin-bottom:4px;">PIN DE LA MISIÓN ACTIVA</div>
+              <div id="pinSalaProyector" class="pin-gigante">DET-—</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>Seleccionar Misión a Proyectar</span>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="copiarEnlaceClassroomVivo()">🔗 Copiar Enlace Classroom</button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="actualizarRadarEnVivo()">🔄 Refrescar Radar</button>
+              </div>
+            </div>
+            <div class="field">
+              <select id="selMisionProyector" onchange="actualizarRadarEnVivo()"></select>
+            </div>
+            <div id="radarEntregasVivo" style="margin-top:12px;">
+              <p style="color:#64748b; font-size:0.88rem;">Selecciona una misión para ver en tiempo real qué alumnos han enviado su informe.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUBTAB 4: RESULTADOS Y VOLCADO OPCIONAL A SEGUIMIENTO -->
         <div id="tabResultados" class="subtab-panel" style="display:none;">
           <div class="card">
             <div class="card-title">
-              <span>📊 Resultados del Alumnado y Volcado Opcional a Seguimiento</span>
+              <span>📊 Resultados del Alumnado y Volcado al Cuaderno LOMLOE</span>
             </div>
 
             <div class="grid-2" style="align-items:end;">
@@ -947,14 +1046,14 @@
               <div class="field">
                 <label for="inpGrupoAlumno">Tu Grupo</label>
                 <select id="inpGrupoAlumno">
-                  <option value="1A">1º ESO A</option>
-                  <option value="1B">1º ESO B</option>
-                  <option value="2A" selected>2º ESO A</option>
-                  <option value="2B">2º ESO B</option>
-                  <option value="3A">3º ESO A</option>
-                  <option value="3B">3º ESO B</option>
-                  <option value="4A">4º ESO A</option>
-                  <option value="4B">4º ESO B</option>
+                  <option value="1º ESO A">1º ESO A</option>
+                  <option value="1º ESO B">1º ESO B</option>
+                  <option value="2º ESO A" selected>2º ESO A</option>
+                  <option value="2º ESO B">2º ESO B</option>
+                  <option value="3º ESO A">3º ESO A</option>
+                  <option value="3º ESO B">3º ESO B</option>
+                  <option value="4º ESO A">4º ESO A</option>
+                  <option value="4º ESO B">4º ESO B</option>
                 </select>
               </div>
               <div class="field">
@@ -1011,35 +1110,24 @@
     </div>
   </div>
 
-    <!-- MODAL PARA CLONAR MISIÓN ENTRE CURSOS / GRUPOS -->
+  <!-- MODAL PARA CLONAR MISIÓN ENTRE ASIGNATURAS / CURSOS REALES -->
   <div id="modalClonarMision" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.55); z-index:9998; align-items:center; justify-content:center; padding:16px;">
-    <div style="background:#ffffff; border-radius:16px; max-width:480px; width:100%; padding:22px 24px; box-shadow:0 20px 40px rgba(15,23,42,0.28); border:1px solid #cbd5e1;">
+    <div style="background:#ffffff; border-radius:16px; max-width:500px; width:100%; padding:22px 24px; box-shadow:0 20px 40px rgba(15,23,42,0.28); border:1px solid #cbd5e1;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <h3 style="font-size:1.05rem; font-weight:800; color:#0f172a;">📋 Clonar Misión a Otro Curso</h3>
+        <h3 style="font-size:1.05rem; font-weight:800; color:#0f172a;">📋 Clonar Misión a Otro Curso / Grupo</h3>
         <button type="button" onclick="cerrarModalClonar()" style="background:none; border:none; font-size:1.2rem; cursor:pointer; color:#64748b;">✕</button>
       </div>
       <p style="font-size:0.83rem; color:#475569; margin-bottom:14px;">
-        Se duplicarán todas las evidencias, pistas NEE y soluciones con un nuevo código de sala independiente y criterios adaptados al curso destino.
+        Se duplicarán todas las evidencias, pistas NEE y soluciones con un nuevo código de sala independiente y los criterios LOMLOE exactos de la materia destino.
       </p>
       <input type="hidden" id="clonarCodigoOrigen">
       <div class="field">
         <label for="inpClonarTitulo">Título de la misión clonada</label>
         <input type="text" id="inpClonarTitulo">
       </div>
-      <div class="grid-2">
-        <div class="field">
-          <label for="selClonarCurso">Curso destino</label>
-          <select id="selClonarCurso">
-            <option value="1º ESO">1º ESO</option>
-            <option value="2º ESO">2º ESO</option>
-            <option value="3º ESO">3º ESO</option>
-            <option value="4º ESO">4º ESO</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="selClonarArea">Asignatura destino</label>
-          <select id="selClonarArea"></select>
-        </div>
+      <div class="field">
+        <label for="selClonarAsignaturaReal">Materia y Grupo destino</label>
+        <select id="selClonarAsignaturaReal"></select>
       </div>
       <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
         <button type="button" class="btn btn-outline" onclick="cerrarModalClonar()">Cancelar</button>
@@ -1051,6 +1139,229 @@
   <div id="toast" class="toast"></div>
 <script>
   const { auth, db } = HispanidadCore.initFirebase();
+
+  // =========================================================
+  // MAPA OFICIAL DE ASIGNATURAS REALES DEL CLAUSTRO (LA HISPANIDAD)
+  // =========================================================
+  const CLAUSTRO_ASIGNATURAS_REALES = {
+    "mpozo@colegiolahispanidad.es": {
+      "id": "manuel_pozo",
+      "nombre": "Manuel Pozo Cano",
+      "tutoria": "4ºB",
+      "asignaturas_impartidas": [
+        { "id": "2ESO_A_TYD", "label": "Tecnología y Digitalización 2ºA", "editable": false, "baseGrupos": ["2ESO_A"], "catCrit": "TYD_2" },
+        { "id": "2ESO_B_TYD", "label": "Tecnología y Digitalización 2ºB", "editable": false, "baseGrupos": ["2ESO_B"], "catCrit": "TYD_2" },
+        { "id": "3ESO_A_TYD", "label": "Tecnología y Digitalización 3ºA", "editable": false, "baseGrupos": ["3ESO_A"], "catCrit": "TYD_3" },
+        { "id": "3ESO_B_TYD", "label": "Tecnología y Digitalización 3ºB", "editable": false, "baseGrupos": ["3ESO_B"], "catCrit": "TYD_3" },
+        { "id": "4ESO_A_DIG", "label": "Digitalización 4ºA", "editable": false, "baseGrupos": ["4ESO_A"], "catCrit": "DIG_4" },
+        { "id": "4ESO_B_DIG", "label": "Digitalización 4ºB", "editable": false, "baseGrupos": ["4ESO_B"], "catCrit": "DIG_4" }
+      ]
+    },
+    "cristina_baez@colegiolahispanidad.es": {
+      "id": "cristina_baez",
+      "nombre": "Cristina Báez Garrido",
+      "tutoria": null,
+      "asignaturas_impartidas": [
+        { "id": "3ESO_AB_LCL_APOYO", "label": "Lengua 3º A-B (Grupo Apoyo)", "editable": true, "baseGrupos": ["3ESO_A", "3ESO_B"], "catCrit": "LCL_3" },
+        { "id": "3ESO_AB_MAT_APOYO", "label": "Matemáticas 3º A-B (Grupo Apoyo)", "editable": true, "baseGrupos": ["3ESO_A", "3ESO_B"], "catCrit": "MAT_3" },
+        { "id": "4ESO_B_LCL_APOYO", "label": "Lengua 4ºB (Grupo Apoyo)", "editable": true, "baseGrupos": ["4ESO_B"], "catCrit": "LCL_4" },
+        { "id": "4ESO_B_MATA_APOYO", "label": "Matemáticas A 4ºB (Grupo Apoyo)", "editable": true, "baseGrupos": ["4ESO_B"], "catCrit": "MATA_4" }
+      ]
+    },
+    "ana_garrido@colegiolahispanidad.es": {
+      "id": "ana_garrido",
+      "nombre": "Ana Garrido Fargas",
+      "tutoria": null,
+      "asignaturas_impartidas": [
+        { "id": "1ESO_AB_REL", "label": "Religión 1º A-B", "editable": true, "baseGrupos": ["1ESO_A", "1ESO_B"], "catCrit": "REL_1" },
+        { "id": "2ESO_AB_REL", "label": "Religión 2º A-B", "editable": true, "baseGrupos": ["2ESO_A", "2ESO_B"], "catCrit": "REL_2" },
+        { "id": "3ESO_AB_REL", "label": "Religión 3º A-B", "editable": true, "baseGrupos": ["3ESO_A", "3ESO_B"], "catCrit": "REL_3" },
+        { "id": "4ESO_AB_REL", "label": "Religión 4º A-B", "editable": true, "baseGrupos": ["4ESO_A", "4ESO_B"], "catCrit": "REL_4" }
+      ]
+    },
+    "ana_palma@colegiolahispanidad.es": {
+      "id": "ana_palma",
+      "nombre": "Ana Mª Palma Morgado",
+      "tutoria": "3ºB",
+      "asignaturas_impartidas": [
+        { "id": "3ESO_A_MAT", "label": "Matemáticas 3ºA", "editable": false, "baseGrupos": ["3ESO_A"], "catCrit": "MAT_3" },
+        { "id": "3ESO_B_MAT", "label": "Matemáticas 3ºB", "editable": false, "baseGrupos": ["3ESO_B"], "catCrit": "MAT_3" },
+        { "id": "4ESO_A_MATB", "label": "Matemáticas B 4ºA", "editable": false, "baseGrupos": ["4ESO_A"], "catCrit": "MATB_4" },
+        { "id": "4ESO_B_MATA", "label": "Matemáticas A 4ºB", "editable": false, "baseGrupos": ["4ESO_B"], "catCrit": "MATA_4" }
+      ]
+    },
+    "carmen_gomez@colegiolahispanidad.es": {
+      "id": "carmen_gomez",
+      "nombre": "Carmen Gómez Rodríguez",
+      "tutoria": "4ºA",
+      "asignaturas_impartidas": [
+        { "id": "3ESO_A_GH", "label": "Geografía e Historia 3ºA", "editable": false, "baseGrupos": ["3ESO_A"], "catCrit": "GH_3" },
+        { "id": "3ESO_B_GH", "label": "Geografía e Historia 3ºB", "editable": false, "baseGrupos": ["3ESO_B"], "catCrit": "GH_3" },
+        { "id": "4ESO_A_GH", "label": "Geografía e Historia 4ºA", "editable": false, "baseGrupos": ["4ESO_A"], "catCrit": "GH_4" },
+        { "id": "4ESO_B_GH", "label": "Geografía e Historia 4ºB", "editable": false, "baseGrupos": ["4ESO_B"], "catCrit": "GH_4" },
+        { "id": "4ESO_AB_ECO", "label": "Economía 4º A-B", "editable": true, "baseGrupos": ["4ESO_A", "4ESO_B"], "catCrit": "ECO_4" }
+      ]
+    },
+    "francisco_marquez@colegiolahispanidad.es": {
+      "id": "francisco_marquez",
+      "nombre": "Francisco Márquez Arroyo",
+      "tutoria": null,
+      "asignaturas_impartidas": [
+        { "id": "1ESO_A_ING", "label": "Inglés 1ºA", "editable": false, "baseGrupos": ["1ESO_A"], "catCrit": "ING_1" },
+        { "id": "1ESO_B_ING", "label": "Inglés 1ºB", "editable": false, "baseGrupos": ["1ESO_B"], "catCrit": "ING_1" },
+        { "id": "3ESO_A_ING", "label": "Inglés 3ºA", "editable": false, "baseGrupos": ["3ESO_A"], "catCrit": "ING_3" },
+        { "id": "3ESO_B_ING", "label": "Inglés 3ºB", "editable": false, "baseGrupos": ["3ESO_B"], "catCrit": "ING_3" },
+        { "id": "1ESO_AB_ATEDU", "label": "Atención Educativa 1º A-B", "editable": true, "baseGrupos": ["1ESO_A", "1ESO_B"], "catCrit": "ATEDU_1" },
+        { "id": "2ESO_AB_ATEDU", "label": "Atención Educativa 2º A-B", "editable": true, "baseGrupos": ["2ESO_A", "2ESO_B"], "catCrit": "ATEDU_2" }
+      ]
+    },
+    "isabel_manga@colegiolahispanidad.es": {
+      "id": "isabel_manga",
+      "nombre": "Isabel Manga Gómez",
+      "tutoria": null,
+      "asignaturas_impartidas": [
+        { "id": "2ESO_A_ING", "label": "Inglés 2ºA", "editable": false, "baseGrupos": ["2ESO_A"], "catCrit": "ING_2" },
+        { "id": "2ESO_B_ING", "label": "Inglés 2ºB", "editable": false, "baseGrupos": ["2ESO_B"], "catCrit": "ING_2" },
+        { "id": "4ESO_A_ING", "label": "Inglés 4ºA", "editable": false, "baseGrupos": ["4ESO_A"], "catCrit": "ING_4" },
+        { "id": "4ESO_B_ING", "label": "Inglés 4ºB", "editable": false, "baseGrupos": ["4ESO_B"], "catCrit": "ING_4" }
+      ]
+    },
+    "isabel_riquelme@colegiolahispanidad.es": {
+      "id": "isabel_riquelme",
+      "nombre": "Isabel Riquelme Llompart",
+      "tutoria": "3ºA",
+      "asignaturas_impartidas": [
+        { "id": "3ESO_A_LCL", "label": "Lengua 3ºA", "editable": false, "baseGrupos": ["3ESO_A"], "catCrit": "LCL_3" },
+        { "id": "3ESO_B_LCL", "label": "Lengua 3ºB", "editable": false, "baseGrupos": ["3ESO_B"], "catCrit": "LCL_3" },
+        { "id": "4ESO_A_LCL", "label": "Lengua 4ºA", "editable": false, "baseGrupos": ["4ESO_A"], "catCrit": "LCL_4" },
+        { "id": "4ESO_B_LCL", "label": "Lengua 4ºB", "editable": false, "baseGrupos": ["4ESO_B"], "catCrit": "LCL_4" },
+        { "id": "3ESO_AB_ATEDU", "label": "Atención Educativa 3º A-B", "editable": true, "baseGrupos": ["3ESO_A", "3ESO_B"], "catCrit": "ATEDU_3" },
+        { "id": "4ESO_AB_ATEDU", "label": "Atención Educativa 4º A-B", "editable": true, "baseGrupos": ["4ESO_A", "4ESO_B"], "catCrit": "ATEDU_4" }
+      ]
+    },
+    "leandro_flores@colegiolahispanidad.es": {
+      "id": "leandro_flores",
+      "nombre": "Leandro Flores Pérez",
+      "tutoria": "1ºA",
+      "asignaturas_impartidas": [
+        { "id": "1ESO_A_EF", "label": "Educación Física 1ºA", "editable": false, "baseGrupos": ["1ESO_A"], "catCrit": "EF_1" },
+        { "id": "1ESO_B_EF", "label": "Educación Física 1ºB", "editable": false, "baseGrupos": ["1ESO_B"], "catCrit": "EF_1" },
+        { "id": "2ESO_A_EF", "label": "Educación Física 2ºA", "editable": false, "baseGrupos": ["2ESO_A"], "catCrit": "EF_2" },
+        { "id": "2ESO_B_EF", "label": "Educación Física 2ºB", "editable": false, "baseGrupos": ["2ESO_B"], "catCrit": "EF_2" },
+        { "id": "3ESO_A_EF", "label": "Educación Física 3ºA", "editable": false, "baseGrupos": ["3ESO_A"], "catCrit": "EF_3" },
+        { "id": "3ESO_B_EF", "label": "Educación Física 3ºB", "editable": false, "baseGrupos": ["3ESO_B"], "catCrit": "EF_3" },
+        { "id": "4ESO_A_EF", "label": "Educación Física 4ºA", "editable": false, "baseGrupos": ["4ESO_A"], "catCrit": "EF_4" },
+        { "id": "4ESO_B_EF", "label": "Educación Física 4ºB", "editable": false, "baseGrupos": ["4ESO_B"], "catCrit": "EF_4" }
+      ]
+    },
+    "lidia_calvo@colegiolahispanidad.es": {
+      "id": "lidia_calvo",
+      "nombre": "Lidia Calvo Lagares",
+      "tutoria": null,
+      "asignaturas_impartidas": [
+        { "id": "1ESO_A_EPVA", "label": "Plástica 1ºA", "editable": false, "baseGrupos": ["1ESO_A"], "catCrit": "EPVA_1" },
+        { "id": "1ESO_B_EPVA", "label": "Plástica 1ºB", "editable": false, "baseGrupos": ["1ESO_B"], "catCrit": "EPVA_1" },
+        { "id": "3ESO_A_EPVA", "label": "Plástica 3ºA", "editable": false, "baseGrupos": ["3ESO_A"], "catCrit": "EPVA_3" },
+        { "id": "3ESO_B_EPVA", "label": "Plástica 3ºB", "editable": false, "baseGrupos": ["3ESO_B"], "catCrit": "EPVA_3" }
+      ]
+    },
+    "lorena_quintero@colegiolahispanidad.es": {
+      "id": "lorena_quintero",
+      "nombre": "Lorena Quintero Domínguez",
+      "tutoria": null,
+      "asignaturas_impartidas": [
+        { "id": "1ESO_A_MUS", "label": "Música 1ºA", "editable": false, "baseGrupos": ["1ESO_A"], "catCrit": "MUS_1" },
+        { "id": "1ESO_B_MUS", "label": "Música 1ºB", "editable": false, "baseGrupos": ["1ESO_B"], "catCrit": "MUS_1" },
+        { "id": "2ESO_A_MUS", "label": "Música 2ºA", "editable": false, "baseGrupos": ["2ESO_A"], "catCrit": "MUS_2" },
+        { "id": "2ESO_B_MUS", "label": "Música 2ºB", "editable": false, "baseGrupos": ["2ESO_B"], "catCrit": "MUS_2" }
+      ]
+    },
+    "marta_garcia@colegiolahispanidad.es": {
+      "id": "marta_garcia",
+      "nombre": "Marta García Valle",
+      "tutoria": null,
+      "asignaturas_impartidas": [
+        { "id": "1ESO_A_ORA", "label": "Oratoria 1ºA", "editable": false, "baseGrupos": ["1ESO_A"], "catCrit": "ORA_1" },
+        { "id": "1ESO_B_ORA", "label": "Oratoria 1ºB", "editable": false, "baseGrupos": ["1ESO_B"], "catCrit": "ORA_1" },
+        { "id": "2ESO_A_LCL", "label": "Lengua 2ºA", "editable": false, "baseGrupos": ["2ESO_A"], "catCrit": "LCL_2" },
+        { "id": "2ESO_A_VAL", "label": "Valores 2ºA", "editable": false, "baseGrupos": ["2ESO_A"], "catCrit": "VAL_2" },
+        { "id": "2ESO_A_ORA", "label": "Oratoria 2ºA", "editable": false, "baseGrupos": ["2ESO_A"], "catCrit": "ORA_2" },
+        { "id": "2ESO_B_VAL", "label": "Valores 2ºB", "editable": false, "baseGrupos": ["2ESO_B"], "catCrit": "VAL_2" },
+        { "id": "2ESO_B_ORA", "label": "Oratoria 2ºB", "editable": false, "baseGrupos": ["2ESO_B"], "catCrit": "ORA_2" },
+        { "id": "3ESO_A_IAE", "label": "Iniciación Act. Emp. 3ºA", "editable": false, "baseGrupos": ["3ESO_A"], "catCrit": "IAE_3" },
+        { "id": "3ESO_B_IAE", "label": "Iniciación Act. Emp. 3ºB", "editable": false, "baseGrupos": ["3ESO_B"], "catCrit": "IAE_3" }
+      ]
+    },
+    "eugenia_beltran@colegiolahispanidad.es": {
+      "id": "eugenia_beltran",
+      "nombre": "Mª Eugenia Beltrán Becerril",
+      "tutoria": "2ºB",
+      "asignaturas_impartidas": [
+        { "id": "1ESO_A_BG", "label": "Biología y Geología 1ºA", "editable": false, "baseGrupos": ["1ESO_A"], "catCrit": "BG_1" },
+        { "id": "1ESO_B_BG", "label": "Biología y Geología 1ºB", "editable": false, "baseGrupos": ["1ESO_B"], "catCrit": "BG_1" },
+        { "id": "2ESO_A_FQ", "label": "Física y Química 2ºA", "editable": false, "baseGrupos": ["2ESO_A"], "catCrit": "FQ_2" },
+        { "id": "2ESO_B_FQ", "label": "Física y Química 2ºB", "editable": false, "baseGrupos": ["2ESO_B"], "catCrit": "FQ_2" },
+        { "id": "2ESO_B_LCL", "label": "Lengua 2ºB", "editable": false, "baseGrupos": ["2ESO_B"], "catCrit": "LCL_2" },
+        { "id": "3ESO_A_BG", "label": "Biología y Geología 3ºA", "editable": false, "baseGrupos": ["3ESO_A"], "catCrit": "BG_3" },
+        { "id": "3ESO_B_BG", "label": "Biología y Geología 3ºB", "editable": false, "baseGrupos": ["3ESO_B"], "catCrit": "BG_3" }
+      ]
+    },
+    "pedro_oliveira@colegiolahispanidad.es": {
+      "id": "pedro_oliveira",
+      "nombre": "Pedro Oliveira Asensi",
+      "tutoria": null,
+      "asignaturas_impartidas": [
+        { "id": "3ESO_A_FQ", "label": "Física y Química 3ºA", "editable": false, "baseGrupos": ["3ESO_A"], "catCrit": "FQ_3" },
+        { "id": "3ESO_B_FQ", "label": "Física y Química 3ºB", "editable": false, "baseGrupos": ["3ESO_B"], "catCrit": "FQ_3" },
+        { "id": "4ESO_A_BG", "label": "Biología y Geología 4ºA", "editable": false, "baseGrupos": ["4ESO_A"], "catCrit": "BG_4" },
+        { "id": "4ESO_B_BG", "label": "Biología y Geología 4ºB", "editable": false, "baseGrupos": ["4ESO_B"], "catCrit": "BG_4" },
+        { "id": "4ESO_AB_FQ", "label": "Física y Química 4º A-B", "editable": true, "baseGrupos": ["4ESO_A", "4ESO_B"], "catCrit": "FQ_4" }
+      ]
+    },
+    "ramon_calles@colegiolahispanidad.es": {
+      "id": "ramon_calles",
+      "nombre": "Ramón Calles Rodríguez",
+      "tutoria": "2ºA",
+      "asignaturas_impartidas": [
+        { "id": "1ESO_A_MAT", "label": "Matemáticas 1ºA", "editable": false, "baseGrupos": ["1ESO_A"], "catCrit": "MAT_1" },
+        { "id": "1ESO_B_MAT", "label": "Matemáticas 1ºB", "editable": false, "baseGrupos": ["1ESO_B"], "catCrit": "MAT_1" },
+        { "id": "2ESO_A_MAT", "label": "Matemáticas 2ºA", "editable": false, "baseGrupos": ["2ESO_A"], "catCrit": "MAT_2" },
+        { "id": "2ESO_B_MAT", "label": "Matemáticas 2ºB", "editable": false, "baseGrupos": ["2ESO_B"], "catCrit": "MAT_2" }
+      ]
+    },
+    "rocio_arias@colegiolahispanidad.es": {
+      "id": "rocio_arias",
+      "nombre": "Rocío Arias Márquez",
+      "tutoria": "1ºB",
+      "asignaturas_impartidas": [
+        { "id": "1ESO_A_LCL", "label": "Lengua 1ºA", "editable": false, "baseGrupos": ["1ESO_A"], "catCrit": "LCL_1" },
+        { "id": "1ESO_A_FRA", "label": "Francés 1ºA", "editable": false, "baseGrupos": ["1ESO_A"], "catCrit": "FRA_1" },
+        { "id": "1ESO_B_LCL", "label": "Lengua 1ºB", "editable": false, "baseGrupos": ["1ESO_B"], "catCrit": "LCL_1" },
+        { "id": "1ESO_B_FRA", "label": "Francés 1ºB", "editable": false, "baseGrupos": ["1ESO_B"], "catCrit": "FRA_1" },
+        { "id": "2ESO_B_LCL", "label": "Lengua 2ºB", "editable": false, "baseGrupos": ["2ESO_B"], "catCrit": "LCL_2" }
+      ]
+    },
+    "rosario_dominguez@colegiolahispanidad.es": {
+      "id": "rosario_dominguez",
+      "nombre": "Rosario Domínguez Díaz",
+      "tutoria": null,
+      "asignaturas_impartidas": [
+        { "id": "1ESO_A_GH", "label": "Geografía e Historia 1ºA", "editable": false, "baseGrupos": ["1ESO_A"], "catCrit": "GH_1" },
+        { "id": "1ESO_B_GH", "label": "Geografía e Historia 1ºB", "editable": false, "baseGrupos": ["1ESO_B"], "catCrit": "GH_1" },
+        { "id": "2ESO_A_GH", "label": "Geografía e Historia 2ºA", "editable": false, "baseGrupos": ["2ESO_A"], "catCrit": "GH_2" },
+        { "id": "2ESO_B_GH", "label": "Geografía e Historia 2ºB", "editable": false, "baseGrupos": ["2ESO_B"], "catCrit": "GH_2" },
+        { "id": "4ESO_A_ACC", "label": "Ampliación Cultura Clásica 4ºA", "editable": false, "baseGrupos": ["4ESO_A"], "catCrit": "ACC_4" },
+        { "id": "4ESO_B_ACC", "label": "Ampliación Cultura Clásica 4ºB", "editable": false, "baseGrupos": ["4ESO_B"], "catCrit": "ACC_4" }
+      ]
+    }
+  };
+
+  const ALIAS_EMAIL_CLAUSTRO = {
+    "manuel.pozo@colegiolahispanidad.es": "mpozo@colegiolahispanidad.es",
+    "mpozo@colegiolahispanidad.es": "mpozo@colegiolahispanidad.es",
+    "anamaria.palma@colegiolahispanidad.es": "ana_palma@colegiolahispanidad.es",
+    "mariaeugenia.beltran@colegiolahispanidad.es": "eugenia_beltran@colegiolahispanidad.es"
+  };
 
   // =========================================================
   // CATÁLOGO OFICIAL DE CRITERIOS LOMLOE (ORDEN 30/05/2023)
@@ -1096,21 +1407,6 @@
       { id: "DIG.4.3.2", label: "Configurar y actualizar contraseñas, sistemas operativos y antivirus de forma periódica." },
       { id: "DIG.4.3.3", label: "Identificar y saber reaccionar ante situaciones que representan una amenaza en la red, escogiendo la mejor solución." },
       { id: "DIG.4.4.3", label: "Analizar de forma crítica los mensajes que se reciben y transmiten teniendo en cuenta su objetividad, ideología, intencionalidad, sesgos y caducidad." }
-    ],
-    "CYR_1": [
-      { id: "CYR.1.1.1", label: "Comprender el funcionamiento de los sistemas de computación física y robótica, identificando sensores, actuadores y controladores." },
-      { id: "CYR.1.2.1", label: "Diseñar y depurar algoritmos y programas sencillos mediante estructuras de control básicas (secuencia, selección e iteración)." },
-      { id: "CYR.1.3.1", label: "Analizar datos sencillos e identificar patrones para resolver problemas cotidianos con pensamiento computacional." }
-    ],
-    "CYR_2": [
-      { id: "CYR.2.1.1", label: "Integrar sensores y actuadores en sistemas robóticos sencillos, verificando su conexionado y respuesta." },
-      { id: "CYR.2.2.1", label: "Programar soluciones mediante variables, condicionales y bucles, detectando y corrigiendo errores lógicos (depuración)." },
-      { id: "CYR.2.3.1", label: "Evaluar el impacto de la inteligencia artificial y la automatización en la vida cotidiana con criterio ético." }
-    ],
-    "CYR_3": [
-      { id: "CYR.3.1.1", label: "Desarrollar prototipos de computación física y robótica resolviendo fallos de hardware y software de forma sistemática." },
-      { id: "CYR.3.2.1", label: "Diseñar programas modulares y depurar errores de sintaxis y lógica en entornos textuales o por bloques." },
-      { id: "CYR.3.3.1", label: "Analizar críticamente sesgos y funcionamiento básico de modelos de inteligencia artificial." }
     ],
     "LCL_1": [
       { id: "LCL.1.2.1", label: "Comprender el sentido global, la estructura y la información más relevante de textos escritos y multimodales sencillos." },
@@ -1236,6 +1532,99 @@
       { id: "ING.4.2.1", label: "Elaborar y depurar textos bien cohesionados con precisión gramatical." },
       { id: "ING.4.5.1", label: "Detectar y justificar correcciones lingüísticas y pragmáticas en inglés." }
     ],
+    "FRA_1": [
+      { id: "FRA.1.1.1", label: "Comprender el sentido global e información específica de textos breves en lengua francesa." },
+      { id: "FRA.1.2.1", label: "Producir y corregir mensajes sencillos en francés aplicando estructuras básicas." },
+      { id: "FRA.1.5.1", label: "Identificar y corregir errores frecuentes de ortografía, concordancia y léxico en francés." }
+    ],
+    "EF_1": [
+      { id: "EF.1.1.1", label: "Gestionar hábitos saludables y actividad física identificando prácticas seguras y desmontando mitos deportivos." },
+      { id: "EF.1.2.1", label: "Aplicar principios tácticos y reglamentarios en situaciones motrices individuales y colectivas." }
+    ],
+    "EF_2": [
+      { id: "EF.2.1.1", label: "Planificar actividad física saludable evaluando críticamente mitos sobre ejercicio y alimentación." },
+      { id: "EF.2.2.1", label: "Resolver situaciones motrices aplicando reglas y estrategias de cooperación y oposición." }
+    ],
+    "EF_3": [
+      { id: "EF.3.1.1", label: "Autorregular la condición física y salud contrastando información científica frente a bulos fitness." },
+      { id: "EF.3.2.1", label: "Analizar y corregir errores técnicos y reglamentarios en prácticas deportivas." }
+    ],
+    "EF_4": [
+      { id: "EF.4.1.1", label: "Diseñar planes de actividad física saludable con rigor científico y actitud crítica." },
+      { id: "EF.4.2.1", label: "Evaluar reglamentación, arbitraje y ejecución motriz detectando incorrecciones." }
+    ],
+    "EPVA_1": [
+      { id: "EPVA.1.1.1", label: "Analizar mensajes visuales y audiovisuales identificando elementos plásticos y posibles manipulaciones." },
+      { id: "EPVA.1.3.1", label: "Aplicar trazados geométricos básicos y técnicas gráfico-plásticas con precisión." }
+    ],
+    "EPVA_3": [
+      { id: "EPVA.3.1.1", label: "Analizar críticamente imágenes mediáticas, publicidad y sesgos visuales." },
+      { id: "EPVA.3.3.1", label: "Resolver construcciones geométricas y sistemas de representación detectando errores de trazado." }
+    ],
+    "MUS_1": [
+      { id: "MUS.1.1.1", label: "Identificar elementos del lenguaje musical y características de obras de distintos estilos." },
+      { id: "MUS.1.2.1", label: "Analizar audiciones y partituras sencillas detectando errores rítmicos o melódicos." }
+    ],
+    "MUS_2": [
+      { id: "MUS.2.1.1", label: "Analizar críticamente propuestas musicales y contextos históricos." },
+      { id: "MUS.2.2.1", label: "Revisar interpretaciones y estructuras musicales identificando desajustes." }
+    ],
+    "ECO_4": [
+      { id: "ECO.4.1.1", label: "Analizar decisiones económicas cotidianas y financieras detectando sesgos y publicidad engañosa." },
+      { id: "ECO.4.2.1", label: "Interpretar indicadores económicos básicos y presupuestos verificando su coherencia." }
+    ],
+    "IAE_3": [
+      { id: "IAE.3.1.1", label: "Evaluar proyectos emprendedores y viabilidad económica identificando fallos de planificación." },
+      { id: "IAE.3.2.1", label: "Analizar fuentes de financiación y consumo responsable con sentido crítico." }
+    ],
+    "VAL_2": [
+      { id: "VAL.2.1.1", label: "Argumentar éticamente sobre dilemas cívicos y derechos humanos detectando falacias y prejuicios." },
+      { id: "VAL.2.2.1", label: "Analizar críticamente noticias y discursos sociales promoviendo la convivencia democrática." }
+    ],
+    "ORA_1": [
+      { id: "ORA.1.1.1", label: "Identificar tesis, argumentos y falacias sencillas en discursos orales." },
+      { id: "ORA.1.2.1", label: "Elaborar y revisar intervenciones orales con coherencia y rigor." }
+    ],
+    "ORA_2": [
+      { id: "ORA.2.1.1", label: "Analizar debates y discursos detectando falacias argumentativas y manipulación." },
+      { id: "ORA.2.2.1", label: "Argumentar y refutar posturas con evidencias contrastadas." }
+    ],
+    "ACC_4": [
+      { id: "ACC.4.1.1", label: "Reconocer la pervivencia del mundo clásico en la cultura actual distinguiendo hechos históricos de mitos." },
+      { id: "ACC.4.2.1", label: "Analizar etimologías y textos clásicos identificando errores de interpretación." }
+    ],
+    "REL_1": [
+      { id: "REL.1.1.1", label: "Identificar manifestaciones culturales y religiosas en el entorno con rigor y respeto." },
+      { id: "REL.1.2.1", label: "Analizar relatos y valores éticos distinguiendo su sentido histórico y simbólico." }
+    ],
+    "REL_2": [
+      { id: "REL.2.1.1", label: "Comprender el patrimonio cultural y artístico religioso contextualizando sus elementos." },
+      { id: "REL.2.2.1", label: "Dialogar sobre valores universales y convivencia contrastando ideas." }
+    ],
+    "REL_3": [
+      { id: "REL.3.1.1", label: "Analizar el hecho religioso en la historia y la cultura actual con sentido crítico." },
+      { id: "REL.3.2.1", label: "Argumentar sobre compromiso social, justicia y dignidad humana." }
+    ],
+    "REL_4": [
+      { id: "REL.4.1.1", label: "Evaluar el diálogo entre fe, cultura y ciencia desmontando tópicos históricos." },
+      { id: "REL.4.2.1", label: "Reflexionar éticamente sobre retos contemporáneos con rigor argumentativo." }
+    ],
+    "ATEDU_1": [
+      { id: "ATEDU.1.1.1", label: "Desarrollar hábitos de pensamiento crítico, verificación de información y convivencia positiva." },
+      { id: "ATEDU.1.2.1", label: "Participar en dinámicas cooperativas respetando normas y turnos de palabra." }
+    ],
+    "ATEDU_2": [
+      { id: "ATEDU.2.1.1", label: "Analizar situaciones cotidianas y digitales detectando bulos y fomentando la empatía." },
+      { id: "ATEDU.2.2.1", label: "Resolver conflictos mediante el diálogo razonado y la cooperación." }
+    ],
+    "ATEDU_3": [
+      { id: "ATEDU.3.1.1", label: "Evaluar críticamente mensajes mediáticos y redes sociales con responsabilidad." },
+      { id: "ATEDU.3.2.1", label: "Desarrollar proyectos de participación cívica y bienestar emocional." }
+    ],
+    "ATEDU_4": [
+      { id: "ATEDU.4.1.1", label: "Ejercer una ciudadanía digital crítica y responsable frente a la desinformación." },
+      { id: "ATEDU.4.2.1", label: "Tomar decisiones autónomas y éticas fundamentadas en el respeto." }
+    ],
     "COMP_APOYO": [
       { id: "APOYO.COM.1", label: "[ACS] Comprender ideas principales de textos o enunciados breves con apoyo visual o guiado." },
       { id: "APOYO.MAT.1", label: "[ACS] Identificar datos relevantes y comprobar resultados sencillos en situaciones cotidianas." },
@@ -1244,35 +1633,12 @@
     ]
   };
 
-  const ALIAS_AREAS_CRITERIOS = {
-    "GEH": "GH",
-    "BYG": "BG",
-    "FYQ": "FQ",
-    "EPV": "EPVA",
-    "FRA2": "FRA",
-    "MAA": "MATA",
-    "MAB": "MATB",
-    "ECE": "ECO",
-    "VCE": "VAL",
-    "OYD": "ORA",
-    "EFI": "EF"
-  };
-
-  function obtenerCriteriosPara(areaCode, cursoStr, incluirACS) {
-    if (!areaCode) return [];
-    const numCurso = (cursoStr || "2").replace(/[^1-4]/g, "") || "2";
-    const areaNorm = ALIAS_AREAS_CRITERIOS[areaCode] || areaCode;
-    let key = `${areaNorm}_${numCurso}`;
-    let lista = CATALOGO_CRITERIOS[key] || CATALOGO_CRITERIOS[`${areaCode}_${numCurso}`];
-    if (!lista) {
-      // Buscar cualquier curso disponible de esa área
-      const fallbackKey = Object.keys(CATALOGO_CRITERIOS).find(k => k.startsWith(areaCode + "_"));
-      lista = fallbackKey ? CATALOGO_CRITERIOS[fallbackKey] : [
-        { id: `${areaCode}.${numCurso}.1.1`, label: `Analizar información y detectar errores conceptuales en ${HispanidadCore.NOMBRES_AREAS[areaCode] || areaCode}.` },
-        { id: `${areaCode}.${numCurso}.2.1`, label: `Argumentar y justificar correcciones utilizando vocabulario técnico de la materia.` },
-        { id: `${areaCode}.${numCurso}.3.1`, label: `Evaluar críticamente afirmaciones y fuentes aplicando los saberes del curso.` }
-      ];
-    }
+  function obtenerCriteriosPorCatCrit(catCrit, incluirACS) {
+    const lista = CATALOGO_CRITERIOS[catCrit] || [
+      { id: `${catCrit || "LOMLOE"}.1.1`, label: "Analizar información y detectar errores conceptuales o de procedimiento en la materia." },
+      { id: `${catCrit || "LOMLOE"}.2.1`, label: "Argumentar y justificar correcciones utilizando vocabulario técnico adecuado." },
+      { id: `${catCrit || "LOMLOE"}.3.1`, label: "Evaluar críticamente afirmaciones y fuentes aplicando los saberes del curso." }
+    ];
     const res = [...lista];
     if (incluirACS) {
       res.push(...CATALOGO_CRITERIOS["COMP_APOYO"]);
@@ -1280,11 +1646,28 @@
     return res;
   }
 
+  function formatearGrupoBonito(rawGrupo) {
+    // "2ESO_A" -> "2º ESO A"
+    const m = /^([1-4])ESO_([AB])$/i.exec((rawGrupo || "").trim());
+    if (m) return `${m[1]}º ESO ${m[2].toUpperCase()}`;
+    return rawGrupo || "2º ESO A";
+  }
+
+  function extraerCursoDesdeCatCrit(catCrit, idAsignatura) {
+    const m = /_([1-4])$/.exec(catCrit || "") || /^([1-4])ESO/i.exec(idAsignatura || "");
+    return m ? `${m[1]}º ESO` : "2º ESO";
+  }
+
+  function extraerAreaCodeDesdeCatCrit(catCrit) {
+    return (catCrit || "TYD_2").split("_")[0];
+  }
+
   // =========================================================
   // ESTADO GLOBAL DE LA APLICACIÓN
   // =========================================================
   let perfilDocente = null;
   let storageEmailActivo = "";
+  let asignaturasRealesDocente = [];
   let evidenciasActuales = [];
   let misionesGuardadas = [];
   let misionActivaResultados = null;
@@ -1292,9 +1675,9 @@
 
   // Estado del alumno jugando
   let misionAlumnoActual = null;
-  let perfilNEEAlumno = "ordinario"; // "ordinario" | "ACNS" | "ACS"
+  let perfilNEEAlumno = "ordinario";
   let lupaActivaAlumno = false;
-  let respuestasAlumno = {}; // { idx: { veredicto: "error"|"ok", justificacion: "", opcionElegida: -1, nivelPista: 0 } }
+  let respuestasAlumno = {};
 
   function mostrarToast(msg) {
     const t = document.getElementById("toast");
@@ -1310,125 +1693,21 @@
     b.innerText = texto;
   }
 
+  function resolverEmailCanonicoClaustro(emailRaw) {
+    const limpio = (emailRaw || "").trim().toLowerCase();
+    if (!limpio) return "";
+    if (CLAUSTRO_ASIGNATURAS_REALES[limpio]) return limpio;
+    if (ALIAS_EMAIL_CLAUSTRO[limpio]) return ALIAS_EMAIL_CLAUSTRO[limpio];
+    return limpio;
+  }
+
   // =========================================================
-  // INICIALIZACIÓN DE SESIÓN Y AISLAMIENTO ESTRICTO DE ASIGNATURAS
+  // INICIALIZACIÓN DE SESIÓN Y CARGA DE ASIGNATURAS REALES
   // =========================================================
-  const CODIGOS_AREAS_VALIDOS = new Set(Object.keys(HispanidadCore.NOMBRES_AREAS || {}));
-
-  function normalizarCodigoArea(raw) {
-    if (!raw || typeof raw !== "string") return null;
-    const limpio = raw.trim().toUpperCase();
-    // Caso directo (ej. "TYD", "GEH", "DIG", "MAT")
-    if (CODIGOS_AREAS_VALIDOS.has(limpio)) return limpio;
-    // Caso clave compuesta (ej. "TYD_2", "GEH_4", "TYD-2A", "BYG_1_A")
-    const prefijo = limpio.split(/[_\-\s\.]/)[0];
-    if (CODIGOS_AREAS_VALIDOS.has(prefijo)) return prefijo;
-    return null;
-  }
-
-  function extraerAreasDesdeObjeto(obj, destinoSet) {
-    if (!obj || typeof obj !== "object") return;
-    if (Array.isArray(obj)) {
-      obj.forEach(item => {
-        if (typeof item === "string") {
-          const c = normalizarCodigoArea(item);
-          if (c) destinoSet.add(c);
-        } else if (item && typeof item === "object") {
-          extraerAreasDesdeObjeto(item, destinoSet);
-        }
-      });
-      return;
-    }
-    for (const [k, v] of Object.entries(obj)) {
-      const cKey = normalizarCodigoArea(k);
-      if (cKey) destinoSet.add(cKey);
-      if (["asignatura", "area", "areaCode", "materia", "codigoAsignatura", "baseCode"].includes(k) && typeof v === "string") {
-        const cVal = normalizarCodigoArea(v);
-        if (cVal) destinoSet.add(cVal);
-      } else if (["asignaturas", "areasActivas", "materias", "asignaturasImpartidas"].includes(k)) {
-        extraerAreasDesdeObjeto(v, destinoSet);
-      } else if (v && typeof v === "object" && !Array.isArray(v)) {
-        for (const subK of Object.keys(v)) {
-          const cSub = normalizarCodigoArea(subK);
-          if (cSub) destinoSet.add(cSub);
-        }
-      }
-    }
-  }
-
-  async function detectarAsignaturasRealesDocente(storageEmail, legacyEmail, esSustituto, areasSustitucion) {
-    // Si es sustituto/cotitular con materias específicas asignadas en el claustro, respetar estrictamente esas
-    if (esSustituto && Array.isArray(areasSustitucion) && areasSustitucion.length > 0) {
-      return Array.from(new Set(areasSustitucion.map(normalizarCodigoArea).filter(Boolean)));
-    }
-
-    const reales = new Set();
-    const emailsBuscar = Array.from(new Set([storageEmail, legacyEmail].filter(Boolean).map(e => e.toLowerCase().trim())));
-
-    // 1. Revisar localStorage (claves reales de seguimiento, evaluador directo, perfiles, etc.)
-    try {
-      for (let i = 0; i < localStorage.length; i++) {
-        const k = localStorage.key(i) || "";
-        if (/(evaluacion|seguimiento|lomloe|directo|sda|cuaderno|notas|materia|asignatura)/i.test(k)) {
-          const raw = localStorage.getItem(k);
-          if (!raw) continue;
-          try {
-            const parsed = JSON.parse(raw);
-            if (Array.isArray(parsed)) {
-              parsed.forEach(reg => {
-                if (!reg || typeof reg !== "object") return;
-                const mailReg = (reg.docenteEmail || reg.email || "").toLowerCase().trim();
-                if (!mailReg || emailsBuscar.includes(mailReg)) {
-                  extraerAreasDesdeObjeto(reg, reales);
-                }
-              });
-            } else if (parsed && typeof parsed === "object") {
-              const mailObj = (parsed.docenteEmail || parsed.email || "").toLowerCase().trim();
-              if (!mailObj || emailsBuscar.includes(mailObj) || emailsBuscar.some(em => k.toLowerCase().includes(em))) {
-                extraerAreasDesdeObjeto(parsed, reales);
-              }
-            }
-          } catch (e) {}
-        }
-      }
-    } catch (e) {}
-
-    // 2. Consultar Firestore (cuaderno oficial `evaluaciones`, `evaluacion_directa` y `perfiles_docentes`)
-    if (db && emailsBuscar.length > 0) {
-      for (const em of emailsBuscar) {
-        try {
-          const docEval = await db.collection("evaluaciones").doc(em).get();
-          if (docEval.exists) extraerAreasDesdeObjeto(docEval.data(), reales);
-        } catch (e) {}
-
-        try {
-          const qEval = await db.collection("evaluaciones").where("docenteEmail", "==", em).limit(150).get();
-          qEval.forEach(d => extraerAreasDesdeObjeto(d.data(), reales));
-        } catch (e) {}
-
-        try {
-          const docDir = await db.collection("evaluacion_directa").doc(em).get();
-          if (docDir.exists) extraerAreasDesdeObjeto(docDir.data(), reales);
-        } catch (e) {}
-
-        try {
-          const docPerf = await db.collection("perfiles_docentes").doc(em).get();
-          if (docPerf.exists) {
-            const dp = docPerf.data() || {};
-            if (Array.isArray(dp.asignaturasActivas) && dp.asignaturasActivas.length) {
-              dp.asignaturasActivas.forEach(a => { const c = normalizarCodigoArea(a); if (c) reales.add(c); });
-            }
-          }
-        } catch (e) {}
-      }
-    }
-
-    return Array.from(reales);
-  }
-
   async function inicializarPerfilDocente() {
     const params = new URLSearchParams(window.location.search);
     const paramDocente = (params.get("docente") || "").trim().toLowerCase();
+    const paramPin = (params.get("pin") || "").trim().toUpperCase();
 
     if (paramDocente) {
       const btnHome = document.getElementById("btnVolverInicio");
@@ -1443,7 +1722,6 @@
       if (claustro && Array.isArray(claustro.sustituciones)) sustituciones = claustro.sustituciones;
     } catch (e) {}
 
-    // 1. Resolver perfil oficial mediante HispanidadCore
     const resuelto = HispanidadCore.resolverPerfilModuloHijo(titulares, sustituciones);
     if (resuelto) {
       perfilDocente = resuelto;
@@ -1461,77 +1739,131 @@
       }
     }
 
+    // Si entra un alumno directamente con ?pin=DET-XXX
+    if (paramPin) {
+      cambiarVistaPrincipal("alumno");
+      document.getElementById("inpCodigoSalaAlumno").value = paramPin;
+      buscarMisionPorCodigoAlumno();
+      return;
+    }
+
     if (!perfilDocente && !storageEmailActivo) {
       document.getElementById("avisoSinSesion").style.display = "block";
       document.getElementById("contenidoDocente").style.display = "none";
       return;
     }
 
-    // 2. Detectar las asignaturas REALES que imparte este profesor (en vez de cargar todo el departamento de areasBase)
-    if (perfilDocente && !perfilDocente.rolPT) {
-      const legacy = perfilDocente.legacyEmail || "";
-      const areasReales = await detectarAsignaturasRealesDocente(
-        storageEmailActivo,
-        legacy,
-        Boolean(perfilDocente.esSustituto),
-        perfilDocente.areasBase
-      );
-      if (areasReales.length > 0) {
-        const filtradas = Array.isArray(perfilDocente.areasBase) && perfilDocente.areasBase.length > 0
-          ? areasReales.filter(a => perfilDocente.areasBase.includes(a))
-          : areasReales;
-        perfilDocente.areasBase = filtradas.length > 0 ? filtradas : areasReales;
+    // Obtener las asignaturas reales del docente desde CLAUSTRO_ASIGNATURAS_REALES
+    const emailCanonico = resolverEmailCanonicoClaustro(storageEmailActivo) ||
+      (perfilDocente && resolverEmailCanonicoClaustro(perfilDocente.legacyEmail)) ||
+      (perfilDocente && resolverEmailCanonicoClaustro(perfilDocente.email));
+
+    const registroClaustro = CLAUSTRO_ASIGNATURAS_REALES[emailCanonico];
+
+    if (registroClaustro && Array.isArray(registroClaustro.asignaturas_impartidas)) {
+      asignaturasRealesDocente = registroClaustro.asignaturas_impartidas;
+      if (!perfilDocente) {
+        perfilDocente = { nombre: registroClaustro.nombre, tutoria: registroClaustro.tutoria, storageEmail: emailCanonico };
+      } else if (!perfilDocente.nombre) {
+        perfilDocente.nombre = registroClaustro.nombre;
       }
+    } else if (perfilDocente && perfilDocente.rolPT) {
+      // Rol PT: reúne todas las asignaturas del claustro
+      const todas = [];
+      Object.values(CLAUSTRO_ASIGNATURAS_REALES).forEach(doc => {
+        (doc.asignaturas_impartidas || []).forEach(asig => todas.push(asig));
+      });
+      asignaturasRealesDocente = todas;
+    } else {
+      asignaturasRealesDocente = [];
     }
 
     document.getElementById("avisoSinSesion").style.display = "none";
     document.getElementById("contenidoDocente").style.display = "block";
 
-    const nombreMostrar = (perfilDocente && perfilDocente.nombre) || storageEmailActivo;
+    const nombreMostrar = (registroClaustro && registroClaustro.nombre) || (perfilDocente && perfilDocente.nombre) || storageEmailActivo;
     const elNombre = document.getElementById("headerDocenteNombre");
     if (elNombre) elNombre.innerText = nombreMostrar;
 
-    poblarSelectorAsignaturasDocente();
-    actualizarSelectorCriterios();
+    poblarSelectorAsignaturasReales();
     inicializarEvidenciasPorDefecto();
     cargarMisionesDocente();
   }
 
-  function poblarSelectorAsignaturasDocente() {
-    const sel = document.getElementById("selAsignatura");
+  function poblarSelectorAsignaturasReales() {
+    const selAsig = document.getElementById("selAsignaturaReal");
+    const selClonar = document.getElementById("selClonarAsignaturaReal");
     const badge = document.getElementById("badgeMateriasDocente");
-    sel.innerHTML = "";
+    selAsig.innerHTML = "";
+    if (selClonar) selClonar.innerHTML = "";
 
-    let codigosPermitidos = [];
-    if (perfilDocente && perfilDocente.rolPT) {
-      codigosPermitidos = Object.keys(HispanidadCore.NOMBRES_AREAS);
-      badge.innerText = "🤝 Rol PT: Acceso a todas las áreas";
-    } else if (perfilDocente && Array.isArray(perfilDocente.areasBase) && perfilDocente.areasBase.length) {
-      codigosPermitidos = Array.from(new Set(perfilDocente.areasBase));
-      badge.innerText = `📚 Tus materias activas: ${codigosPermitidos.join(", ")}`;
-    } else {
-      badge.innerText = "⚠️ Sin materias asignadas en tu perfil";
+    if (!asignaturasRealesDocente.length) {
+      badge.innerText = "⚠️ Sin asignaturas asignadas en el claustro";
       const opt = document.createElement("option");
       opt.value = "";
       opt.textContent = "— Selecciona tu perfil en el Portal Principal —";
-      sel.appendChild(opt);
+      selAsig.appendChild(opt);
       return;
     }
 
-    codigosPermitidos.forEach(code => {
+    badge.innerText = `📚 ${asignaturasRealesDocente.length} materia(s)/grupo(s) reales`;
+
+    asignaturasRealesDocente.forEach(asig => {
       const opt = document.createElement("option");
-      opt.value = code;
-      opt.textContent = `${code} — ${HispanidadCore.NOMBRES_AREAS[code] || code}`;
-      sel.appendChild(opt);
+      opt.value = asig.id;
+      opt.textContent = asig.label;
+      selAsig.appendChild(opt);
+
+      if (selClonar) {
+        const optC = document.createElement("option");
+        optC.value = asig.id;
+        optC.textContent = asig.label;
+        selClonar.appendChild(optC);
+      }
     });
+
+    onCambioAsignaturaReal();
+  }
+
+  function obtenerAsignaturaRealSeleccionada() {
+    const idSel = document.getElementById("selAsignaturaReal").value;
+    return asignaturasRealesDocente.find(a => a.id === idSel) || asignaturasRealesDocente[0] || null;
+  }
+
+  function onCambioAsignaturaReal() {
+    const asig = obtenerAsignaturaRealSeleccionada();
+    const selGrupo = document.getElementById("selGrupoDestinatario");
+    selGrupo.innerHTML = "";
+
+    if (!asig) return;
+
+    const grupos = Array.isArray(asig.baseGrupos) && asig.baseGrupos.length ? asig.baseGrupos : ["2ESO_A"];
+    grupos.forEach(g => {
+      const opt = document.createElement("option");
+      opt.value = formatearGrupoBonito(g);
+      opt.textContent = formatearGrupoBonito(g);
+      selGrupo.appendChild(opt);
+    });
+
+    // Si es un grupo combinado (ej. 3º A-B o 4º A-B), ofrecer también opción conjunta
+    if (grupos.length > 1) {
+      const optConj = document.createElement("option");
+      const labelConj = grupos.map(formatearGrupoBonito).join(" y ");
+      optConj.value = labelConj;
+      optConj.textContent = `${labelConj} (Ambos grupos)`;
+      selGrupo.insertBefore(optConj, selGrupo.firstChild);
+      selGrupo.value = labelConj;
+    }
+
+    actualizarSelectorCriterios();
   }
 
   function actualizarSelectorCriterios() {
-    const area = document.getElementById("selAsignatura").value;
-    const curso = document.getElementById("selCurso").value;
+    const asig = obtenerAsignaturaRealSeleccionada();
     const incluirACS = document.getElementById("chkIncluirACS").checked;
     const box = document.getElementById("boxCriterios");
-    const criterios = obtenerCriteriosPara(area, curso, incluirACS);
+    const catCrit = asig ? asig.catCrit : "TYD_2";
+    const criterios = obtenerCriteriosPorCatCrit(catCrit, incluirACS);
 
     box.innerHTML = "";
     criterios.forEach((c, idx) => {
@@ -1579,7 +1911,7 @@
     document.querySelectorAll(".subtab-panel").forEach(p => {
       p.style.display = p.id === tabId ? "block" : "none";
     });
-    if (tabId === "tabMisiones" || tabId === "tabResultados") {
+    if (tabId === "tabMisiones" || tabId === "tabResultados" || tabId === "tabSalaVivo") {
       cargarMisionesDocente();
     }
   }
@@ -1605,21 +1937,19 @@
   // =========================================================
   // ASIGNACIÓN SILENCIOSA DE ALUMNADO NEE DESDE SEGUIMIENTO
   // =========================================================
-  let mapaPerfilNEEAlumnos = {}; // { "nombre normalizado": "ACNS" | "ACS" }
+  let mapaPerfilNEEAlumnos = {};
 
   async function cargarAlumnadoParaNEE() {
-    const grupo = (document.getElementById("inpGrupoRoster").value || "").trim().toUpperCase().replace("º", "");
+    const grupoSel = (document.getElementById("selGrupoDestinatario").value || "").trim().toUpperCase().replace("º", "");
     const cont = document.getElementById("listaAlumnosNEE");
     cont.style.display = "grid";
-    cont.innerHTML = `<span style="font-size:0.8rem; color:#64748b;">Buscando alumnado de ${grupo || "tus grupos"}...</span>`;
+    cont.innerHTML = `<span style="font-size:0.8rem; color:#64748b;">Buscando alumnado de ${grupoSel || "tus grupos"}...</span>`;
 
     let nombres = new Set();
     try {
       const localEval = JSON.parse(localStorage.getItem("seguimiento_notas_v1") || "[]");
       localEval.forEach(r => {
-        if (r.alumno && (!grupo || (r.grupo || "").toUpperCase().replace("º", "") === grupo)) {
-          nombres.add(r.alumno.trim());
-        }
+        if (r.alumno) nombres.add(r.alumno.trim());
       });
     } catch (e) {}
 
@@ -1628,15 +1958,13 @@
         const snap = await db.collection("evaluaciones").where("docenteEmail", "==", storageEmailActivo).limit(200).get();
         snap.forEach(doc => {
           const d = doc.data();
-          if (d.alumno && (!grupo || (d.grupo || "").toUpperCase().replace("º", "") === grupo)) {
-            nombres.add(d.alumno.trim());
-          }
+          if (d.alumno) nombres.add(d.alumno.trim());
         });
       } catch (e) {}
     }
 
     if (!nombres.size) {
-      cont.innerHTML = `<span style="font-size:0.8rem; color:#64748b; grid-column:1/-1;">No se encontraron alumnos guardados para ese grupo aún. Puedes usar la "Lupa de Ayuda" libre o cargar cuando haya notas en Seguimiento.</span>`;
+      cont.innerHTML = `<span style="font-size:0.8rem; color:#64748b; grid-column:1/-1;">No se encontraron alumnos guardados aún. Puedes usar la "Lupa de Ayuda" libre o cargar cuando haya notas en Seguimiento.</span>`;
       return;
     }
 
@@ -1696,22 +2024,24 @@
   }
 
   function generarCasoAutomatico() {
-    const area = document.getElementById("selAsignatura").value;
-    const curso = document.getElementById("selCurso").value;
+    const asig = obtenerAsignaturaRealSeleccionada();
+    const catCrit = asig ? asig.catCrit : "TYD_2";
+    const area = extraerAreaCodeDesdeCatCrit(catCrit);
+    const curso = extraerCursoDesdeCatCrit(catCrit, asig ? asig.id : "");
+    const areaNombre = asig ? asig.label : (HispanidadCore.NOMBRES_AREAS[area] || area);
     const modalidad = document.getElementById("selModalidad").value;
     const tema = (document.getElementById("inpTematica").value || "Contenidos fundamentales de la unidad").trim();
     const num = parseInt(document.getElementById("selNumEvidencias").value, 10) || 5;
-    const areaNombre = HispanidadCore.NOMBRES_AREAS[area] || area;
 
     if (!document.getElementById("inpTituloMision").value.trim()) {
       document.getElementById("inpTituloMision").value = modalidad === "detectives"
-        ? `Expediente ${area}: Caza los errores sobre ${tema}`
-        : `Cazadores de Mitos (${area}): Verdad o Bulo sobre ${tema}`;
+        ? `Expediente ${areaNombre}: Caza los errores sobre ${tema}`
+        : `Cazadores de Mitos (${areaNombre}): Verdad o Bulo sobre ${tema}`;
     }
 
     document.getElementById("txtNarrativaCaso").value = modalidad === "detectives"
-      ? `¡Atención, equipo de investigación de ${curso} (${areaNombre})! Hemos recibido ${num} informes técnicos sobre "${tema}". Algunos contienen errores conceptuales o de procedimiento ocultos. Analiza cada evidencia, marca cuáles tienen fallo y justifica el motivo.`
-      : `¡Bienvenidos a Cazadores de Mitos de ${curso} (${areaNombre})! Circulan ${num} afirmaciones virales sobre "${tema}". Vuestra misión es verificar cuáles son científicamente ciertas y cuáles son mitos o bulos, aportando la prueba correcta.`;
+      ? `¡Atención, equipo de investigación de ${areaNombre}! Hemos recibido ${num} informes técnicos sobre "${tema}". Algunos contienen errores conceptuales o de procedimiento ocultos. Analiza cada evidencia, marca cuáles tienen fallo y justifica el motivo.`
+      : `¡Bienvenidos a Cazadores de Mitos de ${areaNombre}! Circulan ${num} afirmaciones virales sobre "${tema}". Vuestra misión es verificar cuáles son científicamente ciertas y cuáles son mitos o bulos, aportando la prueba correcta.`;
 
     const bancosPorArea = {
       "TYD": [
@@ -1893,7 +2223,7 @@
         texto: `Evidencia #1 (${tema}): En el análisis inicial de "${tema}", se afirma que todos los factores intervienen exactamente con el mismo peso sin excepción.`,
         textoNEE: `Evidencia #1: En "${tema}", todos los factores influyen exactamente igual siempre.`,
         esError: true,
-        explicacion: `Error conceptual: en ${areaNombre} (${curso}), cada variable o elemento tiene condiciones específicas que modifican el resultado.`,
+        explicacion: `Error conceptual: en ${areaNombre}, cada variable o elemento tiene condiciones específicas que modifican el resultado.`,
         pista1: "Desconfía de las afirmaciones absolutas ('todos', 'siempre', 'sin excepción').",
         pista2: "Revisa cómo varía el fenómeno cuando cambia la variable principal.",
         opcionesNEE: [
@@ -1982,16 +2312,16 @@
   }
 
   function construirPromptTexto() {
-    const area = document.getElementById("selAsignatura").value;
-    const areaNombre = HispanidadCore.NOMBRES_AREAS[area] || area;
-    const curso = document.getElementById("selCurso").value;
+    const asig = obtenerAsignaturaRealSeleccionada();
+    const areaNombre = asig ? asig.label : "Asignatura ESO";
+    const grupo = document.getElementById("selGrupoDestinatario").value;
     const modalidad = document.getElementById("selModalidad").value;
     const tema = (document.getElementById("inpTematica").value || "Tema de la unidad").trim();
     const num = document.getElementById("selNumEvidencias").value;
     const incluirNEE = document.getElementById("chkIncluirNEE").checked;
     const criterios = obtenerCriteriosSeleccionados().map(c => `${c.id}: ${c.label}`).join(" | ");
 
-    const prompt = `Actúa como docente experto de Secundaria en Andalucía (LOMLOE). Crea una actividad gamificada de "${modalidad === "detectives" ? "Detective de Errores" : "Cazadores de Mitos"}" para ${curso} en la materia ${areaNombre} (${area}) sobre "${tema}".
+    const prompt = `Actúa como docente experto de Secundaria en Andalucía (LOMLOE). Crea una actividad gamificada de "${modalidad === "detectives" ? "Detective de Errores" : "Cazadores de Mitos"}" para ${areaNombre} (Grupo: ${grupo}) sobre "${tema}".
 Criterios LOMLOE vinculados: ${criterios || "Criterios del curso"}.
 Genera exactamente ${num} evidencias/afirmaciones (mezclando aproximadamente 60% con error/mito sutil y 40% verdaderas/correctas).
 ${incluirNEE ? "IMPORTANTE (Atención a la diversidad NEE - ACNS/ACS): Incluye para CADA evidencia una versión redactada de forma más clara y directa ('textoNEE'), 2 pistas escalonadas ('pista1' de foco y 'pista2' de andamiaje) y 3 opciones cerradas de justificación ('opcionesNEE' + índice 'opcionCorrectaNEE' 0-2) para evitar el bloqueo ante el folio en blanco." : ""}
@@ -2090,6 +2420,8 @@ Devuelve EXCLUSIVAMENTE un objeto JSON válido sin texto adicional ni bloques ma
   function renderizarEditorEvidencias() {
     const cont = document.getElementById("contenedorEvidenciasEditor");
     const verNEE = document.getElementById("chkIncluirNEE").checked;
+    const elCount = document.getElementById("contadorEvidenciasEditor");
+    if (elCount) elCount.innerText = evidenciasActuales.length;
     cont.innerHTML = "";
 
     evidenciasActuales.forEach((ev, idx) => {
@@ -2172,15 +2504,27 @@ Devuelve EXCLUSIVAMENTE un objeto JSON válido sin texto adicional ni bloques ma
       return;
     }
 
+    const asig = obtenerAsignaturaRealSeleccionada();
+    const catCrit = asig ? asig.catCrit : "TYD_2";
+    const areaCode = extraerAreaCodeDesdeCatCrit(catCrit);
+    const curso = extraerCursoDesdeCatCrit(catCrit, asig ? asig.id : "");
+    const grupoDest = document.getElementById("selGrupoDestinatario").value;
+    const trimestre = document.getElementById("selTrimestreCuaderno").value;
+
     const codigo = generarCodigoMision();
     const misionObj = {
       id: "det_" + Date.now(),
       codigo,
       docenteEmail: storageEmailActivo || "docente@colegiolahispanidad.es",
       docenteNombre: (perfilDocente && perfilDocente.nombre) || storageEmailActivo,
-      curso: document.getElementById("selCurso").value,
-      areaCode: document.getElementById("selAsignatura").value,
-      areaNombre: HispanidadCore.NOMBRES_AREAS[document.getElementById("selAsignatura").value] || document.getElementById("selAsignatura").value,
+      asignaturaRealId: asig ? asig.id : "",
+      asignaturaRealLabel: asig ? asig.label : areaCode,
+      catCrit,
+      curso,
+      grupoDestinatario: grupoDest,
+      trimestre,
+      areaCode,
+      areaNombre: asig ? asig.label : (HispanidadCore.NOMBRES_AREAS[areaCode] || areaCode),
       modalidad: document.getElementById("selModalidad").value,
       titulo,
       tematica: (document.getElementById("inpTematica").value || "").trim(),
@@ -2196,16 +2540,15 @@ Devuelve EXCLUSIVAMENTE un objeto JSON válido sin texto adicional ni bloques ma
     };
 
     const btn = document.getElementById("btnGuardarMision");
-    btn.disabled = true;
-    btn.innerText = "⏳ Guardando misión...";
+    const btnTop = document.getElementById("btnGuardarMisionTop");
+    if (btn) { btn.disabled = true; btn.innerText = "⏳ Guardando misión..."; }
+    if (btnTop) { btnTop.disabled = true; btnTop.innerText = "⏳ Guardando..."; }
 
     try {
-      // Caché local
       const localList = JSON.parse(localStorage.getItem("detectives_misiones_v1") || "[]");
       localList.unshift(misionObj);
       localStorage.setItem("detectives_misiones_v1", JSON.stringify(localList));
 
-      // Firestore
       if (db) {
         await db.collection("detectives_misiones").doc(codigo).set(misionObj);
       }
@@ -2215,14 +2558,15 @@ Devuelve EXCLUSIVAMENTE un objeto JSON válido sin texto adicional ni bloques ma
     } catch (e) {
       alert("❌ Error guardando en Firestore: " + e.message);
     } finally {
-      btn.disabled = false;
-      btn.innerText = "💾 Guardar Misión y Generar Código de Sala";
+      if (btn) { btn.disabled = false; btn.innerText = "💾 Guardar Misión y Generar Código de Sala"; }
+      if (btnTop) { btnTop.disabled = false; btnTop.innerText = "💾 Guardar Misión"; }
     }
   }
 
   async function cargarMisionesDocente() {
     const cont = document.getElementById("listaMisionesDocente");
     const selRes = document.getElementById("selMisionResultados");
+    const selProy = document.getElementById("selMisionProyector");
     let lista = [];
 
     try {
@@ -2246,17 +2590,22 @@ Devuelve EXCLUSIVAMENTE un objeto JSON válido sin texto adicional ni bloques ma
 
     misionesGuardadas = lista;
 
-    // Rellenar selector de resultados
     selRes.innerHTML = "";
+    if (selProy) selProy.innerHTML = "";
     lista.forEach(m => {
       const opt = document.createElement("option");
       opt.value = m.codigo;
-      opt.textContent = `[${m.codigo}] ${m.titulo} (${m.curso} · ${m.areaCode})`;
+      opt.textContent = `[${m.codigo}] ${m.titulo} (${m.asignaturaRealLabel || m.areaNombre})`;
       selRes.appendChild(opt);
+      if (selProy) selProy.appendChild(opt.cloneNode(true));
     });
 
+    if (lista.length && selProy) {
+      actualizarRadarEnVivo();
+    }
+
     if (!lista.length) {
-      cont.innerHTML = `<p style="color:#64748b; font-size:0.88rem;">Todavía no has creado ninguna misión. Usa la pestaña <strong>✨ Crear / Asistente IA</strong> para montar la primera en 30 segundos.</p>`;
+      cont.innerHTML = `<p style="color:#64748b; font-size:0.88rem;">Todavía no has creado ninguna misión. Usa la pestaña <strong>✏️ Editor &amp; Generador IA</strong> para montar la primera en 30 segundos.</p>`;
       return;
     }
 
@@ -2271,7 +2620,7 @@ Devuelve EXCLUSIVAMENTE un objeto JSON válido sin texto adicional ni bloques ma
             <strong style="font-size:0.98rem; color:#0f172a;">${m.titulo}</strong>
           </div>
           <div style="font-size:0.8rem; color:#475569; display:flex; gap:8px; flex-wrap:wrap;">
-            <span>📚 ${m.curso} · ${m.areaNombre}</span>
+            <span>📚 ${m.asignaturaRealLabel || (m.curso + " · " + m.areaNombre)}</span>
             <span>· 🔍 ${(m.items || []).length} evidencias</span>
             <span>· 🎯 ${(m.criterios || []).map(c => c.id).join(", ")}</span>
             ${m.incluirNEE ? `<span class="badge badge-nee">♿ Soporte NEE activo</span>` : ""}
@@ -2282,8 +2631,8 @@ Devuelve EXCLUSIVAMENTE un objeto JSON válido sin texto adicional ni bloques ma
         </div>
         <div style="display:flex; gap:7px; flex-wrap:wrap; align-items:center;">
           <button type="button" class="btn btn-primary btn-sm" onclick="lanzarMisionDirectaAlumno('${m.codigo}')">🕵️ Lanzar Misión</button>
-          <button type="button" class="btn btn-purple btn-sm" onclick="lanzarMisionDirectaAlumno('${m.codigo}')">🎮 Modo Lúdico</button>
-          <button type="button" class="btn btn-outline btn-sm" onclick="copiarCodigoSala('${m.codigo}')">🔗 Classroom</button>
+          <button type="button" class="btn btn-purple btn-sm" onclick="proyectarMisionEnVivo('${m.codigo}')">📡 Proyectar</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="copiarEnlaceClassroom('${m.codigo}')">🔗 Classroom</button>
           <button type="button" class="btn btn-outline btn-sm" onclick="abrirModalClonarMision('${m.codigo}')">📋 Clonar</button>
           <button type="button" class="btn btn-amber btn-sm" onclick="verResultadosDeMision('${m.codigo}')">📊 Resultados</button>
         </div>
@@ -2292,22 +2641,90 @@ Devuelve EXCLUSIVAMENTE un objeto JSON válido sin texto adicional ni bloques ma
     });
   }
 
+  function proyectarMisionEnVivo(codigo) {
+    abrirSubtabDocente("tabSalaVivo");
+    const selProy = document.getElementById("selMisionProyector");
+    if (selProy) selProy.value = codigo;
+    actualizarRadarEnVivo();
+  }
+
+  async function actualizarRadarEnVivo() {
+    const selProy = document.getElementById("selMisionProyector");
+    const codigo = selProy ? selProy.value : "";
+    const pinEl = document.getElementById("pinSalaProyector");
+    const radarEl = document.getElementById("radarEntregasVivo");
+    if (!codigo) {
+      if (pinEl) pinEl.innerText = "DET-—";
+      return;
+    }
+    if (pinEl) pinEl.innerText = codigo;
+
+    let entregas = [];
+    try {
+      const localEnt = JSON.parse(localStorage.getItem("detectives_entregas_v1") || "[]");
+      entregas = localEnt.filter(e => e.codigoMision === codigo);
+    } catch (e) {}
+
+    if (db) {
+      try {
+        const snap = await db.collection("detectives_entregas").where("codigoMision", "==", codigo).get();
+        const nube = [];
+        snap.forEach(d => nube.push(d.data()));
+        if (nube.length) entregas = nube;
+      } catch (e) {}
+    }
+
+    if (!entregas.length) {
+      radarEl.innerHTML = `<p style="color:#64748b; font-size:0.88rem;">Esperando investigadores en sala <strong>${codigo}</strong>... Ninguna entrega recibida todavía.</p>`;
+      return;
+    }
+
+    radarEl.innerHTML = `
+      <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:10px;">
+        ${entregas.map(e => `
+          <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:10px 12px;">
+            <div style="font-weight:800; color:#0f172a; font-size:0.88rem;">🕵️ ${e.alumno}</div>
+            <div style="font-size:0.78rem; color:#475569;">${e.grupo} · Nota: <strong>${e.notaFinal}/10</strong></div>
+          </div>
+        `).join("")}
+      </div>
+    `;
+  }
+
+  function copiarEnlaceClassroom(codigo) {
+    const baseUrl = window.location.href.split("?")[0];
+    const url = `${baseUrl}?pin=${encodeURIComponent(codigo)}`;
+    navigator.clipboard.writeText(url).then(() => mostrarToast(`🔗 Enlace directo para Classroom copiado (${codigo}).`));
+  }
+
+  function copiarEnlaceClassroomVivo() {
+    const codigo = document.getElementById("selMisionProyector").value;
+    if (codigo) copiarEnlaceClassroom(codigo);
+  }
+
+  function clonarDesdeEditorActual() {
+    if (!asignaturasRealesDocente.length) return;
+    document.getElementById("clonarCodigoOrigen").value = "__EDITOR_ACTUAL__";
+    const tit = (document.getElementById("inpTituloMision").value || "Misión").trim();
+    document.getElementById("inpClonarTitulo").value = `${tit} (Copia)`;
+
+    const selAsigActual = document.getElementById("selAsignaturaReal").value;
+    const selClonar = document.getElementById("selClonarAsignaturaReal");
+    const otra = asignaturasRealesDocente.find(a => a.id !== selAsigActual);
+    if (otra && selClonar) selClonar.value = otra.id;
+
+    document.getElementById("modalClonarMision").style.display = "flex";
+  }
+
   function abrirModalClonarMision(codigo) {
     const m = misionesGuardadas.find(x => x.codigo === codigo);
     if (!m) return;
     document.getElementById("clonarCodigoOrigen").value = codigo;
     document.getElementById("inpClonarTitulo").value = `${m.titulo} (Copia)`;
 
-    const selCurso = document.getElementById("selClonarCurso");
-    const cursos = ["1º ESO", "2º ESO", "3º ESO", "4º ESO"];
-    const siguienteCurso = cursos[(cursos.indexOf(m.curso) + 1) % cursos.length];
-    selCurso.value = siguienteCurso;
-
-    const selArea = document.getElementById("selClonarArea");
-    selArea.innerHTML = document.getElementById("selAsignatura").innerHTML;
-    if (m.areaCode && Array.from(selArea.options).some(o => o.value === m.areaCode)) {
-      selArea.value = m.areaCode;
-    }
+    const selClonar = document.getElementById("selClonarAsignaturaReal");
+    const otra = asignaturasRealesDocente.find(a => a.id !== m.asignaturaRealId);
+    if (otra && selClonar) selClonar.value = otra.id;
 
     document.getElementById("modalClonarMision").style.display = "flex";
   }
@@ -2318,31 +2735,58 @@ Devuelve EXCLUSIVAMENTE un objeto JSON válido sin texto adicional ni bloques ma
 
   async function confirmarClonacionMision() {
     const codigoOrigen = document.getElementById("clonarCodigoOrigen").value;
-    const orig = misionesGuardadas.find(x => x.codigo === codigoOrigen);
-    if (!orig) return;
+    const idAsigDest = document.getElementById("selClonarAsignaturaReal").value;
+    const asigDest = asignaturasRealesDocente.find(a => a.id === idAsigDest);
+    if (!asigDest) return;
 
-    const nuevoTitulo = (document.getElementById("inpClonarTitulo").value || "").trim() || `${orig.titulo} (Copia)`;
-    const nuevoCurso = document.getElementById("selClonarCurso").value;
-    const nuevaArea = document.getElementById("selClonarArea").value || orig.areaCode;
+    const nuevoTitulo = (document.getElementById("inpClonarTitulo").value || "").trim() || "Misión Clonada";
     const nuevoCodigo = generarCodigoMision();
+    const nuevoCurso = extraerCursoDesdeCatCrit(asigDest.catCrit, asigDest.id);
+    const nuevaArea = extraerAreaCodeDesdeCatCrit(asigDest.catCrit);
+    const gruposDest = Array.isArray(asigDest.baseGrupos) && asigDest.baseGrupos.length ? asigDest.baseGrupos : ["2ESO_A"];
+    const grupoBonitoDest = gruposDest.length > 1
+      ? `${gruposDest.map(formatearGrupoBonito).join(" y ")} (Ambos grupos)`
+      : formatearGrupoBonito(gruposDest[0]);
 
-    // Adaptar criterios al curso/asignatura destino si cambió de curso o materia
-    let nuevosCriterios = JSON.parse(JSON.stringify(orig.criterios || []));
-    if (nuevoCurso !== orig.curso || nuevaArea !== orig.areaCode) {
-      const critDestino = obtenerCriteriosPara(nuevaArea, nuevoCurso, Boolean(orig.incluirACS));
-      if (critDestino.length) {
-        nuevosCriterios = critDestino.slice(0, Math.max(2, Math.min(4, nuevosCriterios.length || 3)));
-      }
+    let baseObj = null;
+    if (codigoOrigen === "__EDITOR_ACTUAL__") {
+      baseObj = {
+        docenteEmail: storageEmailActivo || "docente@colegiolahispanidad.es",
+        docenteNombre: (perfilDocente && perfilDocente.nombre) || storageEmailActivo,
+        trimestre: document.getElementById("selTrimestreCuaderno").value,
+        modalidad: document.getElementById("selModalidad").value,
+        tematica: (document.getElementById("inpTematica").value || "").trim(),
+        narrativa: (document.getElementById("txtNarrativaCaso").value || "").trim(),
+        criterios: obtenerCriteriosSeleccionados(),
+        incluirNEE: document.getElementById("chkIncluirNEE").checked,
+        incluirACS: document.getElementById("chkIncluirACS").checked,
+        lupaLibre: document.getElementById("chkLupaLibre").checked,
+        perfilesNEE: mapaPerfilNEEAlumnos,
+        finalidad: document.getElementById("selFinalidad").value,
+        items: evidenciasActuales
+      };
+    } else {
+      baseObj = misionesGuardadas.find(x => x.codigo === codigoOrigen);
     }
+    if (!baseObj) return;
+
+    const critDestino = obtenerCriteriosPorCatCrit(asigDest.catCrit, Boolean(baseObj.incluirACS));
+    const nuevosCriterios = critDestino.length
+      ? critDestino.slice(0, Math.max(2, Math.min(4, (baseObj.criterios || []).length || 3)))
+      : JSON.parse(JSON.stringify(baseObj.criterios || []));
 
     const clon = {
-      ...JSON.parse(JSON.stringify(orig)),
+      ...JSON.parse(JSON.stringify(baseObj)),
       id: "det_" + Date.now(),
       codigo: nuevoCodigo,
       titulo: nuevoTitulo,
+      asignaturaRealId: asigDest.id,
+      asignaturaRealLabel: asigDest.label,
+      catCrit: asigDest.catCrit,
       curso: nuevoCurso,
+      grupoDestinatario: grupoBonitoDest,
       areaCode: nuevaArea,
-      areaNombre: HispanidadCore.NOMBRES_AREAS[nuevaArea] || nuevaArea,
+      areaNombre: asigDest.label,
       criterios: nuevosCriterios,
       creadaEn: new Date().toISOString()
     };
@@ -2361,18 +2805,14 @@ Devuelve EXCLUSIVAMENTE un objeto JSON válido sin texto adicional ni bloques ma
       }
 
       cerrarModalClonar();
-      mostrarToast(`✅ Misión clonada para ${nuevoCurso} con código ${nuevoCodigo}`);
-      await cargarMisionesDocente();
+      mostrarToast(`✅ Misión clonada a ${asigDest.label} con código ${nuevoCodigo}`);
+      abrirSubtabDocente("tabMisiones");
     } catch (e) {
       alert("❌ Error al clonar misión: " + e.message);
     } finally {
       btn.disabled = false;
       btn.innerText = "📋 Clonar Misión Ahora";
     }
-  }
-
-  function copiarCodigoSala(codigo) {
-    navigator.clipboard.writeText(codigo).then(() => mostrarToast(`📋 Código ${codigo} copiado.`));
   }
 
   function verResultadosDeMision(codigo) {
@@ -2498,6 +2938,8 @@ Devuelve EXCLUSIVAMENTE un objeto JSON válido sin texto adicional ni bloques ma
             grupo: ent.grupo,
             curso: misionActivaResultados.curso,
             asignatura: misionActivaResultados.areaCode,
+            asignaturaRealId: misionActivaResultados.asignaturaRealId || "",
+            trimestre: misionActivaResultados.trimestre || "1ª Evaluación",
             criterio: critId,
             nota: notaNum,
             origen: origenUnico,
@@ -2507,7 +2949,6 @@ Devuelve EXCLUSIVAMENTE un objeto JSON válido sin texto adicional ni bloques ma
             actualizadoEn: new Date().toISOString()
           };
 
-          // Evitar duplicados locales por (alumno + grupo + asignatura + criterio + origen)
           const idxExist = localSeguimiento.findIndex(r =>
             r.alumno === registro.alumno &&
             r.grupo === registro.grupo &&
@@ -2562,7 +3003,7 @@ Devuelve EXCLUSIVAMENTE un objeto JSON válido sin texto adicional ni bloques ma
     cambiarVistaPrincipal("alumno");
     misionAlumnoActual = tempMision;
     document.getElementById("pantallaAccesoAlumno").style.display = "none";
-    iniciarInterfazJuego("Alumno de Prueba", "2A", "ACNS");
+    iniciarInterfazJuego("Alumno de Prueba", "2º ESO A", "ACNS");
   }
 
   function lanzarMisionDirectaAlumno(codigo) {
@@ -2599,6 +3040,11 @@ Devuelve EXCLUSIVAMENTE un objeto JSON válido sin texto adicional ni bloques ma
 
     misionAlumnoActual = encontrada;
     document.getElementById("tituloMisionEncontrada").innerText = `📁 Misión localizada: ${encontrada.titulo}`;
+    if (encontrada.grupoDestinatario) {
+      const selG = document.getElementById("inpGrupoAlumno");
+      const matchOpt = Array.from(selG.options).find(o => encontrada.grupoDestinatario.includes(o.value));
+      if (matchOpt) selG.value = matchOpt.value;
+    }
     document.getElementById("pasoIdentificacionAlumno").style.display = "block";
   }
 
@@ -2610,7 +3056,6 @@ Devuelve EXCLUSIVAMENTE un objeto JSON válido sin texto adicional ni bloques ma
       return;
     }
 
-    // Detección silenciosa del perfil NEE configurado por el docente
     const keyNombre = nombre.toLowerCase();
     const perfilDetectado = (misionAlumnoActual.perfilesNEE && misionAlumnoActual.perfilesNEE[keyNombre]) || "ordinario";
 
@@ -2634,7 +3079,6 @@ Devuelve EXCLUSIVAMENTE un objeto JSON válido sin texto adicional ni bloques ma
       : "🧪 Cazadores de Mitos";
     document.getElementById("badgeAlumnoIdentidad").innerText = `👤 ${nombre} (${grupo})`;
 
-    // Botón Lupa de Ayuda (visible si el profe permitió lupa libre o si el alumno ya tiene perfil NEE silencioso)
     const btnLupa = document.getElementById("btnActivarLupaLibre");
     if (misionAlumnoActual.incluirNEE && (misionAlumnoActual.lupaLibre || lupaActivaAlumno)) {
       btnLupa.style.display = "inline-flex";
@@ -2714,7 +3158,6 @@ Devuelve EXCLUSIVAMENTE un objeto JSON válido sin texto adicional ni bloques ma
         pistasHtml += `<div class="hint-box"><strong>🧭 Pista 2 (Guía):</strong> ${item.pista2}</div>`;
       }
 
-      // Justificación: si nivelPista >= 3 o lupaActivaAlumno, muestra tarjetas guiadas (NEE) además o en lugar del texto libre
       let justificacionHtml = "";
       if (st.veredicto) {
         if (st.nivelPista >= 3 || lupaActivaAlumno) {
@@ -2809,7 +3252,6 @@ Devuelve EXCLUSIVAMENTE un objeto JSON válido sin texto adicional ni bloques ma
       `;
     });
 
-    // Cálculo equilibrado: 50% detección + 50% justificación (sin penalización de pistas si es perfil NEE)
     const pctDet = items.length ? (aciertosDeteccion / items.length) : 0;
     const pctJus = items.length ? (aciertosJustificacion / items.length) : 0;
     let notaBruta = (pctDet * 5) + (pctJus * 5);
@@ -2819,7 +3261,7 @@ Devuelve EXCLUSIVAMENTE un objeto JSON válido sin texto adicional ni bloques ma
       id: `${misionAlumnoActual.codigo}_${Date.now()}`,
       codigoMision: misionAlumnoActual.codigo,
       alumno: (document.getElementById("inpNombreAlumno").value || "Alumno").trim(),
-      grupo: document.getElementById("inpGrupoAlumno").value || "2A",
+      grupo: document.getElementById("inpGrupoAlumno").value || "2º ESO A",
       perfilNEE: perfilNEEAlumno,
       aciertosDeteccion,
       aciertosJustificacion,

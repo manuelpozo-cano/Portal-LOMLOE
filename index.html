@@ -655,7 +655,7 @@
       <div role="button" tabindex="0" onclick="abrirModalAppsEvaluadoras()" onkeydown="if(event.key==='Enter'||event.key===' ')abrirModalAppsEvaluadoras()" class="tool-card apps-card">
         <div class="tool-icon">🎮</div>
         <div class="tool-title">Apps Evaluadoras</div>
-        <div class="tool-desc">Herramientas interactivas de evaluación en el aula (Plickers ArUco, Edpuzzle, Quiz y Breakout) vinculadas al cuaderno.</div>
+        <div class="tool-desc">Herramientas interactivas de evaluación en el aula (Plickers ArUco, Edpuzzle, Quiz, Breakout y Detectives) vinculadas al cuaderno.</div>
       </div>
     </div>
   </div>
@@ -756,7 +756,68 @@
   const PENDIENTES_STORAGE_KEY = HispanidadCore.PENDIENTES_STORAGE_KEY;
   const ADMIN_TARGET_KEY = HispanidadCore.ADMIN_TARGET_KEY;
 
-  let titularesClaustro = JSON.parse(JSON.stringify(HispanidadCore.PROFESORADO_BASE));
+  const AREAS_REALES_POR_DOCENTE = {
+    "manuel.pozo@colegiolahispanidad.es": ["TYD", "DIG"],
+    "mpozo@colegiolahispanidad.es": ["TYD", "DIG"],
+    "cristina_baez@colegiolahispanidad.es": ["LCL", "MAT"],
+    "ana_garrido@colegiolahispanidad.es": ["REL"],
+    "ana_palma@colegiolahispanidad.es": ["MAT", "MATA", "MATB"],
+    "anamaria.palma@colegiolahispanidad.es": ["MAT", "MATA", "MATB"],
+    "carmen_gomez@colegiolahispanidad.es": ["GEH", "ECO"],
+    "francisco_marquez@colegiolahispanidad.es": ["ING", "ATEDU"],
+    "isabel_manga@colegiolahispanidad.es": ["ING"],
+    "isabel_riquelme@colegiolahispanidad.es": ["LCL", "ATEDU"],
+    "leandro_flores@colegiolahispanidad.es": ["EFI"],
+    "lidia_calvo@colegiolahispanidad.es": ["EPVA"],
+    "lorena_quintero@colegiolahispanidad.es": ["MUS"],
+    "marta_garcia@colegiolahispanidad.es": ["LCL", "ORA", "VAL", "IAE"],
+    "eugenia_beltran@colegiolahispanidad.es": ["BYG", "FYQ", "LCL"],
+    "mariaeugenia.beltran@colegiolahispanidad.es": ["BYG", "FYQ", "LCL"],
+    "pedro_oliveira@colegiolahispanidad.es": ["BYG", "FYQ"],
+    "ramon_calles@colegiolahispanidad.es": ["MAT"],
+    "rocio_arias@colegiolahispanidad.es": ["LCL", "FRA"],
+    "rosario_dominguez@colegiolahispanidad.es": ["GEH", "ACC"]
+  };
+
+  const NOMBRES_MATERIAS_INDEX = {
+    TYD: "Tecnología y Digitalización",
+    DIG: "Digitalización",
+    LCL: "Lengua",
+    MAT: "Matemáticas",
+    MATA: "Matemáticas A",
+    MATB: "Matemáticas B",
+    REL: "Religión",
+    GEH: "Geografía e Historia",
+    ECO: "Economía",
+    ECE: "Economía",
+    ING: "Inglés",
+    ATEDU: "Atención Educativa",
+    EFI: "Educación Física",
+    EPVA: "Plástica",
+    MUS: "Música",
+    ORA: "Oratoria",
+    OYD: "Oratoria",
+    VAL: "Valores",
+    VCE: "Valores",
+    IAE: "Iniciación Act. Emp.",
+    BYG: "Biología y Geología",
+    FYQ: "Física y Química",
+    FRA: "Francés",
+    FRA2: "Francés",
+    ACC: "Ampliación Cultura Clásica"
+  };
+
+  function aplicarAreasRealesClaustro(lista) {
+    return (lista || []).map(p => {
+      const em = (p.email || "").toLowerCase().trim();
+      if (AREAS_REALES_POR_DOCENTE[em]) {
+        return { ...p, areasBase: [...AREAS_REALES_POR_DOCENTE[em]] };
+      }
+      return p;
+    });
+  }
+
+  let titularesClaustro = aplicarAreasRealesClaustro(JSON.parse(JSON.stringify(HispanidadCore.PROFESORADO_BASE)));
   let sustitucionesClaustro = [];
   let accesosUsuarioActual = [];
   let storageEmailActivo = "";
@@ -844,6 +905,12 @@
   }
 
   function activarEspacioDocente(prof, esSustituto, modoSupervisionAdmin, sustitucionInfo) {
+    if (!esSustituto && prof && prof.email) {
+      const emReal = prof.email.toLowerCase().trim();
+      if (AREAS_REALES_POR_DOCENTE[emReal]) {
+        prof = { ...prof, areasBase: [...AREAS_REALES_POR_DOCENTE[emReal]] };
+      }
+    }
     const googleMail = usuarioGoogleActual ? usuarioGoogleActual.email : prof.email;
     const { storageEmail, payload } = HispanidadCore.sincronizarSesionLocal(
       prof,
@@ -895,7 +962,8 @@
       badgesBox.innerHTML += `<span class="role-badge role-dept">🏢 Dpto. ${prof.departamento}</span>`;
     }
     if (Array.isArray(prof.areasBase) && prof.areasBase.length) {
-      badgesBox.innerHTML += `<span class="role-badge role-dept">📚 Materias: ${prof.areasBase.join(", ")}</span>`;
+      const nombresLegibles = prof.areasBase.map(cod => NOMBRES_MATERIAS_INDEX[cod] || (HispanidadCore.NOMBRES_AREAS && HispanidadCore.NOMBRES_AREAS[cod]) || cod);
+      badgesBox.innerHTML += `<span class="role-badge role-dept">📚 Materias: ${nombresLegibles.join(", ")}</span>`;
     }
     if (prof.tutoria) {
       badgesBox.innerHTML += `<span class="role-badge role-tutor">🎓 Tutoría: ${prof.tutoria} ESO</span>`;
@@ -999,7 +1067,7 @@
     actualizarBadgeNube("", "⏳ Cargando claustro y permisos...");
 
     const claustroData = await HispanidadCore.cargarClaustroDinamico(db);
-    titularesClaustro = claustroData.titulares;
+    titularesClaustro = aplicarAreasRealesClaustro(claustroData.titulares);
     sustitucionesClaustro = claustroData.sustituciones;
 
     accesosUsuarioActual = HispanidadCore.resolverAccesoDocente(
