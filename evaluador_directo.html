@@ -7022,7 +7022,7 @@
         }).slice(0, 3);
         copia.opciones = filtradas.map((op, i) => op.replace(/^[a-d]\)/i, ["a)", "b)", "c)"][i]));
       }
-      } else if (modoAdapt === "acns") {
+      if (modoAdapt === "acns") {
         copia.enunciado = `📌 [Lectura clara] ${copia.enunciado}`;
         copia.apoyoVisual = "💡 Pista: Subraya los datos clave del enunciado antes de responder.";
         copia.lineasRespuesta = 0;
