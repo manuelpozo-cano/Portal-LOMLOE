@@ -1,0 +1,2597 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Detectives de Errores y Cazadores de Mitos - Colegio La Hispanidad</title>
+  <!-- Firebase SDK (App, Auth y Firestore) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <!-- Núcleo compartido del Centro -->
+  <script src="hispanidad-core.js"></script>
+  <style>
+    :root {
+      --bg: #eef2f6;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #be185d;
+      --primary-dark: #9d174d;
+      --primary-soft: #fce7f3;
+      --accent: #0284c7;
+      --purple: #7c3aed;
+      --purple-dark: #6d28d9;
+      --purple-soft: #f3e8ff;
+      --ok: #15803d;
+      --ok-soft: #dcfce7;
+      --warn: #b45309;
+      --warn-soft: #fef3c7;
+      --nee: #6d28d9;
+      --nee-soft: #ede9fe;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 56px;
+      line-height: 1.5;
+    }
+
+    /* =========================================================
+       1. CABECERA SUPERIOR OSCURA (ESTILO QUIZ LOMLOE & ARENA)
+       ========================================================= */
+    .quiz-navbar {
+      background: #131c2e;
+      color: #ffffff;
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.18);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .quiz-nav-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .btn-nav-home {
+      background: #273449;
+      color: #f8fafc;
+      border: 1px solid #3b4a63;
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s;
+    }
+    .btn-nav-home:hover { background: #33435c; }
+    .quiz-nav-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #ffffff;
+    }
+    .quiz-nav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .pill-docente {
+      background: #0284c7;
+      color: #ffffff;
+      padding: 6px 13px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-alumno-pin {
+      background: #eab308;
+      color: #0f172a;
+      border: none;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.12s, background 0.15s;
+    }
+    .btn-alumno-pin:hover { background: #facc15; transform: translateY(-1px); }
+    .btn-docente-back {
+      background: #334155;
+      color: #ffffff;
+      border: 1px solid #475569;
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-docente-back:hover { background: #475569; }
+
+    .container { max-width: 1120px; margin: 22px auto 0; padding: 0 16px; }
+
+    /* =========================================================
+       2. DOBLE TARJETA SUPERIOR (BLOQUE 1 vs BLOQUE 2)
+       ========================================================= */
+    .dual-hero-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 820px) {
+      .dual-hero-grid { grid-template-columns: 1fr; }
+    }
+    .hero-block {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 20px 22px;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .hero-block-1 {
+      border: 2px solid #be185d;
+    }
+    .hero-block-2 {
+      border: 2px solid #9333ea;
+    }
+    .hero-pill {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      width: fit-content;
+    }
+    .hero-pill-1 { background: #be185d; color: #ffffff; }
+    .hero-pill-2 { background: #9333ea; color: #ffffff; }
+    .hero-block h2 {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 7px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .hero-block p {
+      font-size: 0.83rem;
+      color: #475569;
+      margin-bottom: 16px;
+      line-height: 1.48;
+    }
+    .hero-actions {
+      display: flex;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+
+    /* =========================================================
+       3. BARRA DE PESTAÑAS HORIZONTALES EN CONTENEDOR BLANCO
+       ========================================================= */
+    .quiz-tabs-bar {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 8px 10px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    }
+    .subtab-btn {
+      padding: 9px 16px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #334155;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.15s;
+    }
+    .subtab-btn:hover { background: #f1f5f9; color: #0f172a; }
+    .subtab-btn.active {
+      background: #131c2e;
+      color: #ffffff;
+      font-weight: 800;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.16);
+    }
+
+    /* =========================================================
+       4. BOTONES, BADGES Y TARJETAS UNIFICADAS
+       ========================================================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: #0284c7; color: #ffffff; }
+    .btn-primary:hover { background: #0369a1; }
+    .btn-pink { background: var(--primary); color: #ffffff; }
+    .btn-pink:hover { background: var(--primary-dark); }
+    .btn-purple { background: #9333ea; color: #ffffff; }
+    .btn-purple:hover { background: #7e22ce; }
+    .btn-accent { background: #0284c7; color: #ffffff; }
+    .btn-accent:hover { background: #0369a1; }
+    .btn-nee { background: var(--nee); color: #ffffff; }
+    .btn-nee:hover { background: #5b21b6; }
+    .btn-ok { background: var(--ok); color: #ffffff; }
+    .btn-ok:hover { background: #166534; }
+    .btn-amber { background: #f59e0b; color: #0f172a; }
+    .btn-amber:hover { background: #d97706; }
+    .btn-outline { background: #ffffff; color: #334155; border-color: #cbd5e1; }
+    .btn-outline:hover { background: #f8fafc; border-color: #94a3b8; }
+    .btn-sm { padding: 6px 11px; font-size: 0.78rem; border-radius: 8px; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+    }
+    .badge-ok { background: var(--ok-soft); color: var(--ok); }
+    .badge-warn { background: var(--warn-soft); color: var(--warn); }
+    .badge-nee { background: var(--nee-soft); color: var(--nee); }
+    .badge-pink { background: var(--primary-soft); color: var(--primary); }
+    .badge-blue { background: #e0f2fe; color: #0369a1; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px 22px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+    }
+    .card-title {
+      font-size: 1.06rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Subtabs internos (Generador Directo vs Puente IA) */
+    .inner-subtabs {
+      display: flex;
+      gap: 8px;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .inner-subtab-btn {
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .inner-subtab-btn.active {
+      background: #0284c7;
+      color: #ffffff;
+      border-color: #0284c7;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    @media (max-width: 760px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #334155;
+      margin-bottom: 5px;
+    }
+    .field input[type="text"],
+    .field select,
+    .field textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1.5px solid #cbd5e1;
+      font-size: 0.88rem;
+      background: #ffffff;
+      color: #0f172a;
+      outline: none;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      border-color: #0284c7;
+    }
+
+    .crit-box {
+      max-height: 200px;
+      overflow-y: auto;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px;
+      background: #f8fafc;
+    }
+    .crit-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      margin-bottom: 6px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .crit-item input { margin-top: 3px; accent-color: var(--primary); }
+    .crit-code { font-weight: 800; color: var(--primary); white-space: nowrap; }
+
+    .nee-panel {
+      background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 100%);
+      border: 1.5px solid #c4b5fd;
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+    .nee-panel h4 {
+      color: #5b21b6;
+      font-size: 0.9rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .case-item-box {
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+      background: #f8fafc;
+    }
+    .case-item-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-weight: 800;
+      color: #1e293b;
+      font-size: 0.9rem;
+    }
+
+    /* Tarjetas de Biblioteca estilo Quiz LOMLOE */
+    .mission-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 15px 18px;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      margin-bottom: 10px;
+      background: #f8fafc;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .mission-row:hover {
+      border-color: #cbd5e1;
+      background: #ffffff;
+    }
+    .mission-code {
+      font-family: monospace;
+      font-size: 0.82rem;
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: #131c2e;
+      color: #38bdf8;
+    }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { padding: 10px 10px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+    th { background: #f8fafc; font-weight: 800; color: #334155; }
+    tr:hover td { background: #f8fafc; }
+
+    /* =========================================================
+       MODO ALUMNO (SALA DE MISIÓN / PIN)
+       ========================================================= */
+    .student-shell {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+    .student-join-box {
+      max-width: 480px;
+      margin: 24px auto;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 18px;
+      padding: 28px 24px;
+      text-align: center;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+    }
+    .code-input {
+      font-family: monospace;
+      font-size: 1.5rem !important;
+      font-weight: 900;
+      text-align: center;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+    }
+
+    .nee-accessible-mode {
+      font-size: 1.06rem;
+      line-height: 1.75;
+      letter-spacing: 0.015em;
+    }
+    .evidence-card {
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 14px;
+      transition: all 0.15s;
+    }
+    .evidence-card.selected-error {
+      border-color: var(--primary);
+      background: #fff1f2;
+    }
+    .evidence-card.selected-ok {
+      border-color: var(--ok);
+      background: #f0fdf4;
+    }
+    .tts-btn {
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid #bae6fd;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .tts-btn:hover { background: #bae6fd; }
+
+    .hint-box {
+      margin-top: 10px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      background: #f5f3ff;
+      border-left: 4px solid var(--nee);
+      color: #3b0764;
+      font-size: 0.88rem;
+    }
+    .option-card {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 11px 14px;
+      margin-top: 8px;
+      border-radius: 10px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+    .option-card:hover { border-color: var(--nee); background: #faf5ff; }
+    .option-card.chosen {
+      border-color: var(--nee);
+      background: #ede9fe;
+      color: #4c1d95;
+      font-weight: 800;
+    }
+
+    .nee-roster-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 8px;
+      max-height: 220px;
+      overflow-y: auto;
+      padding: 8px;
+      background: #ffffff;
+      border: 1px solid #ddd6fe;
+      border-radius: 10px;
+      margin-top: 8px;
+    }
+    .nee-student-chip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 9px;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      background: #f8fafc;
+    }
+    .nee-student-chip select {
+      padding: 3px 6px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      font-size: 0.75rem;
+      font-weight: 800;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #131c2e;
+      color: #ffffff;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.25);
+      z-index: 9999;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================================
+       CABECERA OSCURA UNIFICADA (ESTILO QUIZ LOMLOE & ARENA)
+       ========================================================= -->
+  <header class="quiz-navbar">
+    <div class="quiz-nav-left">
+      <a id="btnVolverInicio" href="index.html" class="btn-nav-home">🏠 Volver al Inicio</a>
+      <div class="quiz-nav-title">
+        <span>🕵️</span> Detectives de Errores y Cazadores de Mitos
+      </div>
+    </div>
+    <div class="quiz-nav-right">
+      <span id="cloudStatusBadge" class="badge badge-warn" style="font-size:0.72rem;">⏳ Conectando...</span>
+      <span class="pill-docente">👤 <span id="headerDocenteNombre">Docente</span></span>
+      <button type="button" id="btnVistaAlumno" class="btn-alumno-pin" onclick="cambiarVistaPrincipal('alumno')">
+        🕵️ Entrar como Alumno (PIN)
+      </button>
+      <button type="button" id="btnVistaDocente" class="btn-docente-back" style="display:none;" onclick="cambiarVistaPrincipal('docente')">
+        👩‍🏫 Volver a Panel Docente
+      </button>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- =========================================================
+         VISTA 1: PANEL DOCENTE
+         ========================================================= -->
+    <div id="vistaDocente">
+      <!-- Aviso si no hay sesión docente activa -->
+      <div id="avisoSinSesion" class="card" style="display:none; border-left:5px solid #dc2626;">
+        <div class="card-title">🔒 Sesión docente no detectada</div>
+        <p style="font-size:0.9rem; color:#475569; margin-bottom:12px;">
+          Para cargar únicamente tus asignaturas y sincronizar con tu cuaderno, entra primero desde el Portal Principal o pulsa en <strong>Entrar como Alumno (PIN)</strong>.
+        </p>
+        <a href="index.html" class="btn btn-primary">Ir al Portal Principal</a>
+      </div>
+
+      <div id="contenidoDocente">
+        <!-- DOBLE TARJETA SUPERIOR (BLOQUE 1: EVALUACIÓN LOMLOE | BLOQUE 2: CAZADORES DE MITOS / REPASO) -->
+        <div class="dual-hero-grid">
+          <div class="hero-block hero-block-1">
+            <div>
+              <span class="hero-pill hero-pill-1">BLOQUE 1 · EVALUACIÓN RIGUROSA</span>
+              <h2>🕵️ Modo Detective de Errores (Evaluación LOMLOE)</h2>
+              <p>
+                Diseñado para auditar, cazar fallos y justificar: <strong>En Vivo (Clase)</strong> individual y riguroso, o <strong>Tarea / Classroom (Asíncrono)</strong> con pistas progresivas NEE y envío directo de notas criteriales al Cuaderno de Seguimiento (<code>Detectives: &lt;Título&gt;</code>).
+              </p>
+            </div>
+            <div class="hero-actions">
+              <button type="button" class="btn btn-primary" onclick="iniciarNuevaMisionRapida('detectives')">
+                ➕ Crear Misión LOMLOE
+              </button>
+              <button type="button" class="btn btn-outline" onclick="abrirSubtabDocente('tabMisiones'); mostrarToast('📋 Copia el código de tu misión y compártelo en Classroom.');">
+                🔗 Generar Enlace Classroom
+              </button>
+            </div>
+          </div>
+
+          <div class="hero-block hero-block-2">
+            <div>
+              <span class="hero-pill hero-pill-2">BLOQUE 2 · CAZADORES DE MITOS · REPASO</span>
+              <h2>🧪 Modo Cazadores de Mitos (Pizarra Digital)</h2>
+              <p>
+                Para desmontar bulos y pseudociencias en equipos: <strong>1. ⚔️ Torneo de Sabuesos</strong> (frente a frente con radar), <strong>2. 🔍 Laboratorio de Pruebas</strong> (evidencias cruzadas) y <strong>3. 🎯 Gran Juicio al Bulo Final</strong>. Por defecto modo formativo / lúdico.
+              </p>
+            </div>
+            <div class="hero-actions">
+              <button type="button" class="btn btn-purple" onclick="iniciarNuevaMisionRapida('mitos')">
+                🚀 Lanzar Reto en Vivo
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- BARRA DE PESTAÑAS HORIZONTALES (ESTILO QUIZ LOMLOE) -->
+        <div class="quiz-tabs-bar">
+          <button type="button" class="subtab-btn active" data-tab="tabMisiones" onclick="abrirSubtabDocente('tabMisiones')">
+            📂 Mis Misiones
+          </button>
+          <button type="button" class="subtab-btn" data-tab="tabCrear" onclick="abrirSubtabDocente('tabCrear')">
+            ✏️ Editor &amp; Generador IA
+          </button>
+          <button type="button" class="subtab-btn" data-tab="tabResultados" onclick="abrirSubtabDocente('tabResultados')">
+            📊 Resultados y Cuaderno LOMLOE
+          </button>
+        </div>
+
+        <!-- SUBTAB 1 (POR DEFECTO ACTIVA COMO EN QUIZ): BIBLIOTECA DE MISIONES DEL DOCENTE -->
+        <div id="tabMisiones" class="subtab-panel">
+          <div class="card">
+            <div class="card-title">
+              <span>🕵️ Biblioteca de Misiones del Docente</span>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="cargarMisionesDocente()">🔄 Actualizar</button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="iniciarNuevaMisionRapida('detectives')">+ Nueva Misión / Reto</button>
+              </div>
+            </div>
+            <div id="listaMisionesDocente">
+              <p style="color:#64748b; font-size:0.88rem;">Cargando tus misiones...</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUBTAB 2: EDITOR & GENERADOR IA -->
+        <div id="tabCrear" class="subtab-panel" style="display:none;">
+          <div class="card">
+            <div class="card-title">
+              <span>1. Configuración de la Misión y Aislamiento Curricular</span>
+              <span id="badgeMateriasDocente" class="badge badge-blue">📚 Cargando tus materias...</span>
+            </div>
+
+            <div class="grid-3">
+              <div class="field">
+                <label for="selCurso">Curso / Grupo</label>
+                <select id="selCurso" onchange="actualizarSelectorCriterios()">
+                  <option value="1º ESO">1º ESO</option>
+                  <option value="2º ESO" selected>2º ESO</option>
+                  <option value="3º ESO">3º ESO</option>
+                  <option value="4º ESO">4º ESO</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="selAsignatura">Tu Asignatura (filtrada por perfil)</label>
+                <select id="selAsignatura" onchange="actualizarSelectorCriterios()"></select>
+              </div>
+              <div class="field">
+                <label for="selModalidad">Modalidad del Reto</label>
+                <select id="selModalidad">
+                  <option value="detectives">🕵️ Detective de Errores (cazar fallos y justificar)</option>
+                  <option value="mitos">🧪 Cazadores de Mitos (Verdad vs. Bulo + prueba)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label for="inpTituloMision">Título de la Misión</label>
+                <input type="text" id="inpTituloMision" placeholder="Ej. Expediente Ley de Ohm: Caza los 4 fallos del circuito">
+              </div>
+              <div class="field">
+                <label for="inpTematica">Temática / Saberes Básicos</label>
+                <input type="text" id="inpTematica" placeholder="Ej. Circuitos serie y paralelo, unidades SI y potencia eléctrica">
+              </div>
+            </div>
+
+            <!-- Criterios LOMLOE de la asignatura del docente -->
+            <div class="field">
+              <label>
+                Criterios LOMLOE vinculados <span style="font-weight:500; color:#64748b;">(Selecciona entre 2 y 6; recomendación habitual: máx. 4)</span>
+              </label>
+              <div id="boxCriterios" class="crit-box"></div>
+            </div>
+
+            <!-- Enfoque Inclusivo NEE (ACNS / ACS) -->
+            <div class="nee-panel">
+              <h4>♿ Atención a la Diversidad y Superación de Criterios (ACNS / ACS)</h4>
+              <p style="font-size:0.83rem; color:#4c1d95; margin-bottom:10px;">
+                Activando el soporte NEE, la misión genera <strong>3 niveles de pistas escalonadas sin penalización</strong>, lectura en voz alta y <strong>tarjetas de justificación guiada</strong> para evitar el bloqueo ante el folio en blanco y ayudar al alumnado NEAE/NEE a superar criterios.
+              </p>
+              <div style="display:flex; flex-wrap:wrap; gap:14px; align-items:center; margin-bottom:10px;">
+                <label style="display:inline-flex; align-items:center; gap:7px; font-size:0.85rem; font-weight:800; color:#3b0764; cursor:pointer;">
+                  <input type="checkbox" id="chkIncluirNEE" checked onchange="toggleOpcionesNEE()">
+                  Incluir capa de apoyo NEE (pistas escalonadas + opciones guiadas)
+                </label>
+                <label style="display:inline-flex; align-items:center; gap:7px; font-size:0.85rem; font-weight:800; color:#3b0764; cursor:pointer;">
+                  <input type="checkbox" id="chkIncluirACS" onchange="actualizarSelectorCriterios()">
+                  Incluir criterios de cursos inferiores / apoyo (ACS)
+                </label>
+                <label style="display:inline-flex; align-items:center; gap:7px; font-size:0.85rem; font-weight:800; color:#3b0764; cursor:pointer;">
+                  <input type="checkbox" id="chkLupaLibre" checked>
+                  Permitir "Lupa de Ayuda" libre a cualquier alumno que lo necesite
+                </label>
+              </div>
+
+              <!-- Asignación silenciosa de perfil NEE por alumno -->
+              <div id="bloqueRosterNEE">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                  <span style="font-size:0.8rem; font-weight:800; color:#5b21b6;">
+                    👤 Asignación silenciosa por alumno (opcional · el grupo no ve etiquetas):
+                  </span>
+                  <div style="display:flex; gap:6px;">
+                    <input type="text" id="inpGrupoRoster" placeholder="Grupo ej. 2A" style="width:110px; padding:4px 8px; border-radius:7px; border:1px solid #c4b5fd; font-size:0.8rem;">
+                    <button type="button" class="btn btn-nee btn-sm" onclick="cargarAlumnadoParaNEE()">Cargar lista del grupo</button>
+                  </div>
+                </div>
+                <div id="listaAlumnosNEE" class="nee-roster-grid" style="display:none;"></div>
+              </div>
+            </div>
+
+            <!-- Modo Lúdico vs Evaluable -->
+            <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:12px; padding:12px 14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+              <div>
+                <strong style="font-size:0.88rem; color:#0f172a;">🎮 Finalidad de la actividad:</strong>
+                <span style="font-size:0.82rem; color:#475569; display:block;">Por defecto es lúdica/formativa; puedes volcar notas a Seguimiento después (toda la clase o solo alumnos seleccionados).</span>
+              </div>
+              <select id="selFinalidad" style="padding:8px 12px; border-radius:9px; border:1.5px solid #cbd5e1; font-weight:800; font-size:0.84rem;">
+                <option value="ludico">🎮 Solo Modo Lúdico (sin volcado automático)</option>
+                <option value="evaluable">📊 Evaluable (preparada para volcar a Seguimiento)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- DOBLE ASISTENTE IA: DIRECTO + PUENTE IA -->
+          <div class="card">
+            <div class="card-title">
+              <span>2. Asistente IA de Creación (Dos Vías)</span>
+            </div>
+
+            <div class="inner-subtabs">
+              <button type="button" class="inner-subtab-btn active" data-iatab="iaDirecto" onclick="abrirSubtabIA('iaDirecto')">⚡ Generador Automático (Directo)</button>
+              <button type="button" class="inner-subtab-btn" data-iatab="iaPuente" onclick="abrirSubtabIA('iaPuente')">🤖 Puente IA / Importar JSON</button>
+            </div>
+
+            <!-- VÍA 1: GENERADOR AUTOMÁTICO DIRECTO -->
+            <div id="iaDirecto" class="iatab-panel">
+              <div class="grid-2">
+                <div class="field">
+                  <label for="selNumEvidencias">Número de pistas / afirmaciones del caso</label>
+                  <select id="selNumEvidencias">
+                    <option value="4">4 evidencias (Misión rápida · 15 min)</option>
+                    <option value="5" selected>5 evidencias (Estándar · 25 min)</option>
+                    <option value="6">6 evidencias (Investigación completa · 35 min)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="selDificultad">Nivel de sutileza de los errores/mitos</label>
+                  <select id="selDificultad">
+                    <option value="base">Accesible (errores claros para afianzar base y NEE)</option>
+                    <option value="medio" selected>Intermedio (gazapos habituales en exámenes)</option>
+                    <option value="retador">Detective Experto (matices conceptuales finos)</option>
+                  </select>
+                </div>
+              </div>
+              <button type="button" class="btn btn-primary" onclick="generarCasoAutomatico()">
+                ⚡ Generar Misión Automáticamente Ahora
+              </button>
+            </div>
+
+            <!-- VÍA 2: PUENTE IA / IMPORTAR -->
+            <div id="iaPuente" class="iatab-panel" style="display:none;">
+              <p style="font-size:0.84rem; color:#475569; margin-bottom:10px;">
+                Copia este prompt preparado con tu asignatura, criterios LOMLOE y parámetros NEE, pégalo en Gemini o ChatGPT y trae aquí el JSON generado:
+              </p>
+              <div style="display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-accent btn-sm" onclick="construirYCopiarPromptIA()">📋 Generar y Copiar Prompt IA</button>
+              </div>
+              <div class="field">
+                <label for="txtPromptGenerado">Prompt generado para tu IA externa</label>
+                <textarea id="txtPromptGenerado" rows="5" readonly style="background:#f8fafc; font-size:0.8rem;"></textarea>
+              </div>
+              <div class="field">
+                <label for="txtJsonImportar">Pega aquí la respuesta JSON de la IA</label>
+                <textarea id="txtJsonImportar" rows="5" placeholder='{"titulo":"...","narrativa":"...","items":[...]}'></textarea>
+              </div>
+              <button type="button" class="btn btn-ok" onclick="importarJsonMision()">📥 Importar JSON al Editor</button>
+            </div>
+          </div>
+
+          <!-- EDITOR DE EVIDENCIAS / ITEMS DEL CASO -->
+          <div class="card">
+            <div class="card-title">
+              <span>3. Revisión y Edición de Evidencias del Caso</span>
+              <button type="button" class="btn btn-outline btn-sm" onclick="agregarEvidenciaManual()">➕ Añadir Evidencia</button>
+            </div>
+
+            <div class="field">
+              <label for="txtNarrativaCaso">Contexto / Briefing inicial para el alumnado</label>
+              <textarea id="txtNarrativaCaso" rows="2" placeholder="Ej. Hemos interceptado un informe técnico con varios fallos ocultos. Analiza cada fragmento, detecta los errores y demuestra por qué son incorrectos."></textarea>
+            </div>
+
+            <div id="contenedorEvidenciasEditor"></div>
+
+            <div style="display:flex; justify-content:flex-end; gap:10px; flex-wrap:wrap; margin-top:16px;">
+              <button type="button" class="btn btn-outline" onclick="previsualizarEnModoAlumno()">👁️ Probar como Alumno</button>
+              <button type="button" id="btnGuardarMision" class="btn btn-primary" onclick="guardarMisionEnNube()">
+                💾 Guardar Misión y Generar Código de Sala
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUBTAB 3: RESULTADOS Y VOLCADO OPCIONAL A SEGUIMIENTO -->
+        <div id="tabResultados" class="subtab-panel" style="display:none;">
+          <div class="card">
+            <div class="card-title">
+              <span>📊 Resultados del Alumnado y Volcado Opcional a Seguimiento</span>
+            </div>
+
+            <div class="grid-2" style="align-items:end;">
+              <div class="field">
+                <label for="selMisionResultados">Selecciona la Misión</label>
+                <select id="selMisionResultados" onchange="cargarResultadosMisionSeleccionada()"></select>
+              </div>
+              <div class="field" style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="seleccionarTodosResultados(true)">☑️ Marcar todos</button>
+                <button type="button" class="btn btn-nee btn-sm" onclick="seleccionarSoloNEE()">♿ Marcar solo NEE</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="seleccionarTodosResultados(false)">⬜ Desmarcar</button>
+              </div>
+            </div>
+
+            <div id="infoCriteriosMisionRes" style="margin-bottom:12px;"></div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width:36px;">Volcar</th>
+                    <th>Alumno/a</th>
+                    <th>Grupo</th>
+                    <th>Perfil</th>
+                    <th>Detección</th>
+                    <th>Justificación</th>
+                    <th>Nota Final (0-10)</th>
+                    <th>Pistas usadas</th>
+                  </tr>
+                </thead>
+                <tbody id="tbodyResultados">
+                  <tr><td colspan="8" style="text-align:center; color:#64748b;">Selecciona una misión para ver las entregas.</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div style="margin-top:16px; padding-top:14px; border-top:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+              <span style="font-size:0.82rem; color:#475569;">
+                Origen registrado en Seguimiento: <strong id="previewOrigenNota">Detectives: —</strong> (no sobrescribe exámenes ni rúbricas).
+              </span>
+              <button type="button" id="btnVolcarNotas" class="btn btn-ok" onclick="volcarSeleccionadosASeguimiento()">
+                📤 Volcar Notas Marcadas a Cuaderno de Seguimiento
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         VISTA 2: SALA DE MISIÓN (ALUMNADO - PIN)
+         ========================================================= -->
+    <div id="vistaAlumno" style="display:none;">
+      <div class="student-shell">
+        <div id="pantallaAccesoAlumno" class="student-join-box">
+          <div style="font-size:2.8rem; margin-bottom:8px;">🕵️‍♂️</div>
+          <h2 style="font-size:1.35rem; font-weight:800; color:#0f172a; margin-bottom:6px;">Central de Investigación</h2>
+          <p style="font-size:0.88rem; color:#64748b; margin-bottom:18px;">Introduce el código de misión que te ha dado tu profesor/a.</p>
+
+          <div class="field">
+            <label for="inpCodigoSalaAlumno">Código de Misión</label>
+            <input type="text" id="inpCodigoSalaAlumno" class="code-input" maxlength="8" placeholder="DET-104">
+          </div>
+
+          <button type="button" class="btn btn-primary" style="width:100%; margin-bottom:10px;" onclick="buscarMisionPorCodigoAlumno()">
+            🔍 Entrar en la Misión
+          </button>
+
+          <div id="pasoIdentificacionAlumno" style="display:none; text-align:left; margin-top:16px; padding-top:16px; border-top:1px solid #e2e8f0;">
+            <div id="tituloMisionEncontrada" style="font-weight:800; color:#0f172a; margin-bottom:10px;"></div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="inpGrupoAlumno">Tu Grupo</label>
+                <select id="inpGrupoAlumno">
+                  <option value="1A">1º ESO A</option>
+                  <option value="1B">1º ESO B</option>
+                  <option value="2A" selected>2º ESO A</option>
+                  <option value="2B">2º ESO B</option>
+                  <option value="3A">3º ESO A</option>
+                  <option value="3B">3º ESO B</option>
+                  <option value="4A">4º ESO A</option>
+                  <option value="4B">4º ESO B</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="inpNombreAlumno">Tu Nombre y Apellidos</label>
+                <input type="text" id="inpNombreAlumno" placeholder="Ej. Lucía Domínguez" list="datalistAlumnosGrupo">
+                <datalist id="datalistAlumnosGrupo"></datalist>
+              </div>
+            </div>
+            <button type="button" class="btn btn-ok" style="width:100%;" onclick="comenzarInvestigacionAlumno()">
+              🚀 Comenzar Investigación
+            </button>
+          </div>
+        </div>
+
+        <div id="pantallaJuegoAlumno" style="display:none;">
+          <div class="card" id="contenedorJuegoTarjeta">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <div>
+                <span id="badgeModoJuegoAlumno" class="badge badge-pink">🕵️ Detective de Errores</span>
+                <span id="badgeAlumnoIdentidad" class="badge badge-blue">👤 Alumno</span>
+              </div>
+              <div style="display:flex; gap:6px; align-items:center;">
+                <button type="button" id="btnActivarLupaLibre" class="btn btn-nee btn-sm" style="display:none;" onclick="activarLupaApoyoAlumno()">
+                  🔍 Activar Lupa de Ayuda
+                </button>
+                <button type="button" class="tts-btn" onclick="leerTextoEnVozAlta(document.getElementById('textoBriefingAlumno').innerText)">
+                  🔊 Escuchar briefing
+                </button>
+              </div>
+            </div>
+
+            <h2 id="tituloJuegoAlumno" style="font-size:1.25rem; font-weight:800; color:#0f172a; margin-bottom:8px;"></h2>
+            <p id="textoBriefingAlumno" style="background:#f8fafc; padding:12px 14px; border-radius:10px; border:1px solid #e2e8f0; color:#334155; margin-bottom:16px;"></p>
+
+            <div id="listaEvidenciasAlumno"></div>
+
+            <div style="margin-top:18px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+              <button type="button" class="btn btn-outline" onclick="salirDeSalaAlumno()">← Cambiar de misión</button>
+              <button type="button" id="btnEnviarInformeAlumno" class="btn btn-ok" onclick="enviarInformeDetective()">
+                ✅ Entregar Informe de Investigación
+              </button>
+            </div>
+          </div>
+
+          <div id="pantallaFeedbackAlumno" class="card" style="display:none; text-align:center;">
+            <div style="font-size:3rem; margin-bottom:8px;">🏅</div>
+            <h2 style="font-size:1.35rem; font-weight:800; color:#0f172a; margin-bottom:6px;">¡Investigación Completada!</h2>
+            <p id="resumenPuntuacionAlumno" style="font-size:1.05rem; font-weight:700; color:#15803d; margin-bottom:14px;"></p>
+            <div id="desgloseCorreccionAlumno" style="text-align:left; margin-bottom:16px;"></div>
+            <button type="button" class="btn btn-primary" onclick="salirDeSalaAlumno()">Volver a la Central</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+<script>
+  const { auth, db } = HispanidadCore.initFirebase();
+
+  // =========================================================
+  // CATÁLOGO OFICIAL DE CRITERIOS LOMLOE (ORDEN 30/05/2023)
+  // =========================================================
+  const CATALOGO_CRITERIOS = {
+    "TYD_1": [
+      { id: "TYD.1.1.1", label: "Definir problemas o necesidades planteadas, buscando y contrastando información procedente de diferentes fuentes de manera crítica y segura." },
+      { id: "TYD.1.2.1", label: "Idear y diseñar soluciones eficaces, innovadoras y sostenibles a problemas definidos, aplicando conceptos, técnicas y procedimientos interdisciplinares." },
+      { id: "TYD.1.2.2", label: "Seleccionar, planificar y organizar los materiales y herramientas, así como las tareas necesarias para la construcción de una solución a un problema planteado." },
+      { id: "TYD.1.3.1", label: "Fabricar objetos o modelos mediante la manipulación y conformación de materiales, empleando herramientas y máquinas adecuadas con seguridad." },
+      { id: "TYD.1.4.1", label: "Representar y comunicar el proceso de creación de un producto desde su diseño hasta su difusión, elaborando documentación técnica y gráfica." },
+      { id: "TYD.1.5.1", label: "Describir, interpretar y diseñar soluciones a problemas informáticos a través de algoritmos y diagramas de flujo, aplicando programación por bloques." },
+      { id: "TYD.1.6.1", label: "Hacer un uso eficiente y seguro de los dispositivos digitales de uso cotidiano en la resolución de problemas sencillos." }
+    ],
+    "TYD_2": [
+      { id: "TYD.2.1.1", label: "Definir problemas o necesidades planteadas, buscando y contrastando información procedente de diferentes fuentes de manera crítica y segura." },
+      { id: "TYD.2.1.2", label: "Comprender y examinar productos tecnológicos de uso habitual a través del análisis de objetos y sistemas, empleando el método científico." },
+      { id: "TYD.2.2.1", label: "Idear y diseñar soluciones eficaces, innovadoras y sostenibles a problemas definidos, aplicando conceptos, técnicas y procedimientos interdisciplinares." },
+      { id: "TYD.2.2.2", label: "Seleccionar, planificar y organizar los materiales y herramientas, así como las tareas necesarias para la construcción de una solución a un problema planteado." },
+      { id: "TYD.2.3.1", label: "Fabricar objetos o modelos mediante la manipulación y conformación de materiales, empleando herramientas y máquinas adecuadas con seguridad." },
+      { id: "TYD.2.4.1", label: "Representar y comunicar el proceso de creación de un producto desde su diseño hasta su difusión, elaborando documentación técnica y gráfica." },
+      { id: "TYD.2.5.1", label: "Describir, interpretar y diseñar soluciones a problemas informáticos a través de algoritmos y diagramas de flujo, aplicando los elementos y técnicas de programación de manera creativa." },
+      { id: "TYD.2.6.1", label: "Hacer un uso eficiente y seguro de los dispositivos digitales de uso cotidiano en la resolución de problemas sencillos." },
+      { id: "TYD.2.7.1", label: "Reconocer la repercusión de la actividad tecnológica en la sociedad y la sostenibilidad ambiental, analizando hábitos de consumo responsable." }
+    ],
+    "TYD_3": [
+      { id: "TYD.3.1.1", label: "Definir problemas o necesidades planteadas, buscando y contrastando información procedente de diferentes fuentes de manera crítica y segura." },
+      { id: "TYD.3.1.2", label: "Comprender y examinar productos tecnológicos de uso habitual a través del análisis de objetos y sistemas, empleando el método científico." },
+      { id: "TYD.3.2.1", label: "Idear y diseñar soluciones eficaces, innovadoras y sostenibles a problemas definidos, aplicando conceptos, técnicas y procedimientos interdisciplinares." },
+      { id: "TYD.3.2.2", label: "Seleccionar, planificar y organizar los materiales y herramientas, así como las tareas necesarias para la construcción de una solución." },
+      { id: "TYD.3.3.1", label: "Fabricar objetos o modelos mediante la manipulación y conformación de materiales, empleando herramientas y máquinas adecuadas con seguridad." },
+      { id: "TYD.3.4.1", label: "Representar y comunicar el proceso de creación de un producto desde su diseño hasta su difusión, elaborando documentación técnica y gráfica." },
+      { id: "TYD.3.5.1", label: "Describir, interpretar y diseñar soluciones a problemas informáticos a través de algoritmos y diagramas de flujo, aplicando programación textual o por bloques." },
+      { id: "TYD.3.6.1", label: "Hacer un uso eficiente y seguro de los dispositivos digitales y sistemas de control/robótica en la resolución de problemas." },
+      { id: "TYD.3.7.1", label: "Analizar el impacto ecosocial del desarrollo tecnológico y evaluar soluciones sostenibles." }
+    ],
+    "DIG_4": [
+      { id: "DIG.4.1.1", label: "Conectar dispositivos y gestionar redes locales aplicando los conocimientos asociados a sistemas de comunicación alámbrica e inalámbrica." },
+      { id: "DIG.4.1.3", label: "Identificar y resolver problemas técnicos sencillos, analizando componentes y funciones de los dispositivos digitales, evaluando las soluciones de manera crítica." },
+      { id: "DIG.4.2.2", label: "Buscar, seleccionar y archivar información en función de sus necesidades con sentido crítico y siguiendo normas básicas de seguridad en la red." },
+      { id: "DIG.4.2.3", label: "Crear, programar, integrar y reelaborar contenidos digitales de forma individual o colectiva, respetando los derechos de autor y licencias." },
+      { id: "DIG.4.3.1", label: "Proteger los datos personales y la huella digital generada en internet, configurando las condiciones de privacidad." },
+      { id: "DIG.4.3.2", label: "Configurar y actualizar contraseñas, sistemas operativos y antivirus de forma periódica." },
+      { id: "DIG.4.3.3", label: "Identificar y saber reaccionar ante situaciones que representan una amenaza en la red, escogiendo la mejor solución." },
+      { id: "DIG.4.4.3", label: "Analizar de forma crítica los mensajes que se reciben y transmiten teniendo en cuenta su objetividad, ideología, intencionalidad, sesgos y caducidad." }
+    ],
+    "CYR_1": [
+      { id: "CYR.1.1.1", label: "Comprender el funcionamiento de los sistemas de computación física y robótica, identificando sensores, actuadores y controladores." },
+      { id: "CYR.1.2.1", label: "Diseñar y depurar algoritmos y programas sencillos mediante estructuras de control básicas (secuencia, selección e iteración)." },
+      { id: "CYR.1.3.1", label: "Analizar datos sencillos e identificar patrones para resolver problemas cotidianos con pensamiento computacional." }
+    ],
+    "CYR_2": [
+      { id: "CYR.2.1.1", label: "Integrar sensores y actuadores en sistemas robóticos sencillos, verificando su conexionado y respuesta." },
+      { id: "CYR.2.2.1", label: "Programar soluciones mediante variables, condicionales y bucles, detectando y corrigiendo errores lógicos (depuración)." },
+      { id: "CYR.2.3.1", label: "Evaluar el impacto de la inteligencia artificial y la automatización en la vida cotidiana con criterio ético." }
+    ],
+    "CYR_3": [
+      { id: "CYR.3.1.1", label: "Desarrollar prototipos de computación física y robótica resolviendo fallos de hardware y software de forma sistemática." },
+      { id: "CYR.3.2.1", label: "Diseñar programas modulares y depurar errores de sintaxis y lógica en entornos textuales o por bloques." },
+      { id: "CYR.3.3.1", label: "Analizar críticamente sesgos y funcionamiento básico de modelos de inteligencia artificial." }
+    ],
+    "LCL_1": [
+      { id: "LCL.1.2.1", label: "Comprender el sentido global, la estructura y la información más relevante de textos escritos y multimodales sencillos." },
+      { id: "LCL.1.3.1", label: "Realizar exposiciones y argumentaciones orales sencillas con coherencia, cohesión y registro adecuado." },
+      { id: "LCL.1.5.1", label: "Planificar, redactar y revisar textos escritos atendiendo a la coherencia, cohesión, corrección gramatical y ortográfica." },
+      { id: "LCL.1.6.1", label: "Localizar, seleccionar y contrastar información de distintas fuentes evaluando su fiabilidad y detectando bulos o sesgos." },
+      { id: "LCL.1.9.1", label: "Revisar los textos propios y ajenos identificando errores gramaticales, léxicos y ortográficos mediante metalenguaje básico." }
+    ],
+    "LCL_2": [
+      { id: "LCL.2.2.1", label: "Comprender el sentido global, la estructura y la intención comunicativa de textos escritos y multimodales." },
+      { id: "LCL.2.5.1", label: "Planificar, redactar, revisar y editar textos coherentes y cohesionados con corrección gramatical y ortográfica." },
+      { id: "LCL.2.6.1", label: "Contrastar información procedente de diversas fuentes evaluando su fiabilidad y detectando manipulación o desinformación." },
+      { id: "LCL.2.9.1", label: "Analizar y revisar textos propios y ajenos aplicando conocimientos morfológicos, sintácticos y ortográficos." }
+    ],
+    "LCL_3": [
+      { id: "LCL.3.2.1", label: "Comprender e interpretar textos escritos y multimodales de diversos ámbitos identificando tesis, argumentos y falacias." },
+      { id: "LCL.3.5.1", label: "Producir textos escritos y multimodales coherentes, cohesionados y adecuados con rigor léxico y ortográfico." },
+      { id: "LCL.3.6.1", label: "Evaluar de forma crítica la fiabilidad y calidad de fuentes digitales e impresas." },
+      { id: "LCL.3.9.1", label: "Reflexionar sobre el funcionamiento de la lengua para detectar y corregir ambigüedades e incorrecciones sintácticas." }
+    ],
+    "LCL_4": [
+      { id: "LCL.4.2.1", label: "Comprender e interpretar de forma crítica textos complejos identificando intencionalidad, sesgos y falacias argumentativas." },
+      { id: "LCL.4.5.1", label: "Elaborar y revisar textos argumentativos y expositivos con propiedad, cohesión y corrección normativa." },
+      { id: "LCL.4.6.1", label: "Contrastar críticamente fuentes de información frente a la desinformación y los bulos." },
+      { id: "LCL.4.9.1", label: "Aplicar el conocimiento metalingüístico a la mejora y depuración de producciones propias y ajenas." }
+    ],
+    "MAT_1": [
+      { id: "MAT.1.1.1", label: "Interpretar problemas matemáticos cotidianos organizando los datos dados y estableciendo relaciones entre ellos." },
+      { id: "MAT.1.2.1", label: "Comprobar la corrección matemática de las soluciones de un problema y su coherencia en el contexto planteado." },
+      { id: "MAT.1.4.1", label: "Reconocer y utilizar relaciones entre números, operaciones, álgebra y geometría para resolver situaciones." },
+      { id: "MAT.1.8.1", label: "Comunicar con precisión procesos y razonamientos matemáticos utilizando lenguaje y notación adecuados." }
+    ],
+    "MAT_2": [
+      { id: "MAT.2.1.1", label: "Interpretar problemas matemáticos organizando datos y formulando estrategias de resolución." },
+      { id: "MAT.2.2.1", label: "Verificar la validez matemática y lógica de los pasos y soluciones de un problema." },
+      { id: "MAT.2.4.1", label: "Aplicar propiedades numéricas, algebraicas, geométricas y estadísticas en la resolución de problemas." },
+      { id: "MAT.2.8.1", label: "Argumentar y justificar de forma razonada procedimientos matemáticos." }
+    ],
+    "MAT_3": [
+      { id: "MAT.3.1.1", label: "Modelizar y resolver problemas utilizando herramientas aritméticas, algebraicas, funcionales y geométricas." },
+      { id: "MAT.3.2.1", label: "Analizar críticamente soluciones y procedimientos detectando errores de cálculo o planteamiento." },
+      { id: "MAT.3.8.1", label: "Comunicar y justificar demostraciones y razonamientos matemáticos con rigor." }
+    ],
+    "MATA_4": [
+      { id: "MATA.4.1.1", label: "Modelizar situaciones cotidianas y sociales mediante herramientas matemáticas." },
+      { id: "MATA.4.2.1", label: "Evaluar la coherencia y validez de resultados y gráficos estadísticos o financieros." },
+      { id: "MATA.4.8.1", label: "Argumentar con rigor matemático decisiones basadas en datos." }
+    ],
+    "MATB_4": [
+      { id: "MATB.4.1.1", label: "Formular y resolver problemas matemáticos complejos seleccionando estrategias algebraicas, geométricas o analíticas." },
+      { id: "MATB.4.2.1", label: "Comprobar la validez lógica de demostraciones y detectar falacias o errores de procedimiento." },
+      { id: "MATB.4.8.1", label: "Comunicar razonamientos matemáticos formales con precisión." }
+    ],
+    "GH_1": [
+      { id: "GH.1.1.2", label: "Contrastar y argumentar sobre temas y acontecimientos históricos relevantes, analizando de forma crítica fuentes." },
+      { id: "GH.1.2.3", label: "Incorporar y utilizar adecuadamente términos, conceptos y acontecimientos relacionados con la Geografía y la Historia." },
+      { id: "GH.1.3.4", label: "Utilizar una secuencia cronológica con objeto de examinar la relación entre hechos y procesos históricos." },
+      { id: "GH.1.4.2", label: "Valorar el grado de sostenibilidad y equilibrio de los diferentes espacios geográficos." }
+    ],
+    "GH_2": [
+      { id: "GH.2.1.2", label: "Contrastar y argumentar sobre temas y acontecimientos históricos relevantes, analizando de forma crítica fuentes." },
+      { id: "GH.2.2.3", label: "Incorporar y utilizar adecuadamente términos, conceptos y acontecimientos históricos y geográficos." },
+      { id: "GH.2.3.4", label: "Utilizar una secuencia cronológica para examinar la relación entre hechos y procesos históricos." },
+      { id: "GH.2.6.1", label: "Situar el nacimiento y desarrollo de distintas civilizaciones en el espacio y en el tiempo." }
+    ],
+    "GH_3": [
+      { id: "GH.3.1.2", label: "Contrastar y argumentar sobre temas históricos y geográficos relevantes analizando críticamente fuentes." },
+      { id: "GH.3.2.2", label: "Argumentar de forma crítica sobre problemas de actualidad contrastando fuentes diversas." },
+      { id: "GH.3.3.3", label: "Representar e interpretar adecuadamente información geográfica y económica." }
+    ],
+    "GH_4": [
+      { id: "GH.4.1.2", label: "Contrastar y argumentar sobre acontecimientos históricos contemporáneos analizando críticamente fuentes." },
+      { id: "GH.4.2.2", label: "Argumentar de forma crítica sobre problemas del mundo actual detectando sesgos y desinformación." },
+      { id: "GH.4.3.4", label: "Utilizar secuencias cronológicas para analizar procesos de cambio histórico." }
+    ],
+    "BG_1": [
+      { id: "BG.1.1.1", label: "Analizar conceptos y procesos biológicos y geológicos interpretando información en diferentes formatos." },
+      { id: "BG.1.2.2", label: "Reconocer la información con base científica distinguiéndola de pseudociencias, bulos y creencias infundadas." },
+      { id: "BG.1.5.1", label: "Relacionar con fundamentos científicos la preservación de la biodiversidad y hábitos saludables." }
+    ],
+    "BG_3": [
+      { id: "BG.3.1.1", label: "Analizar procesos biológicos y geológicos interpretando modelos, tablas y esquemas." },
+      { id: "BG.3.2.2", label: "Distinguir información con base científica de pseudociencias, bulos y mitos sobre salud y medio ambiente." },
+      { id: "BG.3.4.1", label: "Resolver problemas sobre procesos biológicos aplicando razonamiento científico." }
+    ],
+    "BG_4": [
+      { id: "BG.4.1.1", label: "Analizar conceptos y procesos biológicos y geológicos interpretando información en diferentes formatos." },
+      { id: "BG.4.2.2", label: "Reconocer la información con base científica distinguiéndola de pseudociencias, bulos, teorías conspiratorias y creencias infundadas manteniendo actitud escéptica." },
+      { id: "BG.4.4.2", label: "Analizar críticamente la solución a un problema sobre fenómenos biológicos y geológicos." }
+    ],
+    "FQ_2": [
+      { id: "FQ.2.1.1", label: "Comprender y relacionar los motivos por los que ocurren los fenómenos fisicoquímicos explicándolos mediante leyes científicas." },
+      { id: "FQ.2.3.2", label: "Utilizar adecuadamente las reglas básicas de Física y Química, unidades de medida y formulación." },
+      { id: "FQ.2.6.1", label: "Identificar y explicar fenómenos fisicoquímicos cotidianos desmontando ideas previas erróneas." }
+    ],
+    "FQ_3": [
+      { id: "FQ.3.1.1", label: "Explicar fenómenos fisicoquímicos en términos de leyes y teorías científicas." },
+      { id: "FQ.3.3.2", label: "Aplicar correctamente unidades de medida, herramientas matemáticas y reglas de nomenclatura." },
+      { id: "FQ.3.6.2", label: "Resolver problemas fisicoquímicos cotidianos verificando la coherencia de los resultados." }
+    ],
+    "FQ_4": [
+      { id: "FQ.4.1.1", label: "Comprender y relacionar fenómenos fisicoquímicos explicándolos con rigor científico." },
+      { id: "FQ.4.3.2", label: "Utilizar con precisión unidades SI, estequiometría, formulación y leyes físicas." },
+      { id: "FQ.4.6.2", label: "Analizar y resolver problemas fisicoquímicos detectando errores de planteamiento o cálculo." }
+    ],
+    "ING_1": [
+      { id: "ING.1.1.1", label: "Comprender el sentido global y detalles específicos de textos breves en lengua extranjera." },
+      { id: "ING.1.2.1", label: "Producir y corregir textos breves y sencillos aplicando estructuras gramaticales y léxico básico." },
+      { id: "ING.1.5.1", label: "Identificar y corregir errores frecuentes de gramática, ortografía y falsos amigos." }
+    ],
+    "ING_2": [
+      { id: "ING.2.1.1", label: "Extraer y analizar información relevante de textos escritos y multimodales en inglés." },
+      { id: "ING.2.2.1", label: "Redactar y revisar mensajes coherentes aplicando tiempos verbales y vocabulario adecuado." },
+      { id: "ING.2.5.1", label: "Detectar y corregir incorrecciones morfosintácticas y léxicas en producciones escritas." }
+    ],
+    "ING_3": [
+      { id: "ING.3.1.1", label: "Comprender textos sobre temas cotidianos y culturales identificando información verdadera o falsa." },
+      { id: "ING.3.2.1", label: "Producir y revisar textos estructurados con corrección gramatical y léxica." },
+      { id: "ING.3.5.1", label: "Reflexionar sobre el uso de la lengua extranjera para depurar errores habituales." }
+    ],
+    "ING_4": [
+      { id: "ING.4.1.1", label: "Analizar críticamente textos diversos en lengua extranjera evaluando veracidad e intención." },
+      { id: "ING.4.2.1", label: "Elaborar y depurar textos bien cohesionados con precisión gramatical." },
+      { id: "ING.4.5.1", label: "Detectar y justificar correcciones lingüísticas y pragmáticas en inglés." }
+    ],
+    "COMP_APOYO": [
+      { id: "APOYO.COM.1", label: "[ACS] Comprender ideas principales de textos o enunciados breves con apoyo visual o guiado." },
+      { id: "APOYO.MAT.1", label: "[ACS] Identificar datos relevantes y comprobar resultados sencillos en situaciones cotidianas." },
+      { id: "APOYO.DIG.1", label: "[ACS] Usar herramientas digitales de forma segura y guiada para buscar o verificar información." },
+      { id: "APOYO.AUT.1", label: "[ACS] Revisar el propio trabajo siguiendo pistas escalonadas y justificar respuestas con apoyo." }
+    ]
+  };
+
+  function obtenerCriteriosPara(areaCode, cursoStr, incluirACS) {
+    const numCurso = (cursoStr || "2").replace(/[^1-4]/g, "") || "2";
+    let key = `${areaCode}_${numCurso}`;
+    let lista = CATALOGO_CRITERIOS[key];
+    if (!lista) {
+      // Buscar cualquier curso disponible de esa área
+      const fallbackKey = Object.keys(CATALOGO_CRITERIOS).find(k => k.startsWith(areaCode + "_"));
+      lista = fallbackKey ? CATALOGO_CRITERIOS[fallbackKey] : [
+        { id: `${areaCode}.${numCurso}.1.1`, label: `Analizar información y detectar errores conceptuales en ${HispanidadCore.NOMBRES_AREAS[areaCode] || areaCode}.` },
+        { id: `${areaCode}.${numCurso}.2.1`, label: `Argumentar y justificar correcciones utilizando vocabulario técnico de la materia.` },
+        { id: `${areaCode}.${numCurso}.3.1`, label: `Evaluar críticamente afirmaciones y fuentes aplicando los saberes del curso.` }
+      ];
+    }
+    const res = [...lista];
+    if (incluirACS) {
+      res.push(...CATALOGO_CRITERIOS["COMP_APOYO"]);
+    }
+    return res;
+  }
+
+  // =========================================================
+  // ESTADO GLOBAL DE LA APLICACIÓN
+  // =========================================================
+  let perfilDocente = null;
+  let storageEmailActivo = "";
+  let evidenciasActuales = [];
+  let misionesGuardadas = [];
+  let misionActivaResultados = null;
+  let entregasMisionActual = [];
+
+  // Estado del alumno jugando
+  let misionAlumnoActual = null;
+  let perfilNEEAlumno = "ordinario"; // "ordinario" | "ACNS" | "ACS"
+  let lupaActivaAlumno = false;
+  let respuestasAlumno = {}; // { idx: { veredicto: "error"|"ok", justificacion: "", opcionElegida: -1, nivelPista: 0 } }
+
+  function mostrarToast(msg) {
+    const t = document.getElementById("toast");
+    t.innerText = msg;
+    t.style.display = "block";
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => { t.style.display = "none"; }, 3400);
+  }
+
+  function actualizarBadgeNube(ok, texto) {
+    const b = document.getElementById("cloudStatusBadge");
+    b.className = "badge " + (ok ? "badge-ok" : "badge-warn");
+    b.innerText = texto;
+  }
+
+  // =========================================================
+  // INICIALIZACIÓN DE SESIÓN Y AISLAMIENTO DE ASIGNATURAS
+  // =========================================================
+  function inicializarPerfilDocente() {
+    const params = new URLSearchParams(window.location.search);
+    const paramDocente = (params.get("docente") || "").trim().toLowerCase();
+
+    if (paramDocente) {
+      const btnHome = document.getElementById("btnVolverInicio");
+      if (btnHome) btnHome.href = `index.html?docente=${encodeURIComponent(paramDocente)}`;
+    }
+
+    try {
+      const raw = localStorage.getItem(HispanidadCore.PERFIL_DOCENTE_KEY);
+      if (raw) {
+        perfilDocente = JSON.parse(raw);
+      }
+    } catch (e) {}
+
+    storageEmailActivo = paramDocente ||
+      (perfilDocente && perfilDocente.email) ||
+      localStorage.getItem("docente_email_lomloe") ||
+      localStorage.getItem("teacherEmail") ||
+      "";
+
+    if (!perfilDocente && storageEmailActivo) {
+      const encontrado = HispanidadCore.PROFESORADO_BASE.find(
+        p => p.email.toLowerCase() === storageEmailActivo || (p.legacyEmail && p.legacyEmail.toLowerCase() === storageEmailActivo)
+      );
+      if (encontrado) perfilDocente = encontrado;
+    }
+
+    if (!perfilDocente && !storageEmailActivo) {
+      document.getElementById("avisoSinSesion").style.display = "block";
+      document.getElementById("contenidoDocente").style.display = "none";
+      return;
+    }
+
+    document.getElementById("avisoSinSesion").style.display = "none";
+    document.getElementById("contenidoDocente").style.display = "block";
+
+    const nombreMostrar = (perfilDocente && perfilDocente.nombre) || storageEmailActivo;
+    const elNombre = document.getElementById("headerDocenteNombre"); if (elNombre) elNombre.innerText = nombreMostrar;
+
+    poblarSelectorAsignaturasDocente();
+    actualizarSelectorCriterios();
+    inicializarEvidenciasPorDefecto();
+  }
+
+  function poblarSelectorAsignaturasDocente() {
+    const sel = document.getElementById("selAsignatura");
+    const badge = document.getElementById("badgeMateriasDocente");
+    sel.innerHTML = "";
+
+    let codigosPermitidos = [];
+    if (perfilDocente && perfilDocente.rolPT) {
+      codigosPermitidos = Object.keys(HispanidadCore.NOMBRES_AREAS);
+      badge.innerText = "🤝 Rol PT: Acceso a todas las áreas";
+    } else if (perfilDocente && Array.isArray(perfilDocente.areasBase) && perfilDocente.areasBase.length) {
+      codigosPermitidos = perfilDocente.areasBase;
+      badge.innerText = `📚 Tus materias: ${codigosPermitidos.join(", ")}`;
+    } else {
+      codigosPermitidos = ["TYD", "DIG", "CYR"];
+      badge.innerText = "📚 Materias asignadas";
+    }
+
+    codigosPermitidos.forEach(code => {
+      const opt = document.createElement("option");
+      opt.value = code;
+      opt.textContent = `${code} — ${HispanidadCore.NOMBRES_AREAS[code] || code}`;
+      sel.appendChild(opt);
+    });
+  }
+
+  function actualizarSelectorCriterios() {
+    const area = document.getElementById("selAsignatura").value;
+    const curso = document.getElementById("selCurso").value;
+    const incluirACS = document.getElementById("chkIncluirACS").checked;
+    const box = document.getElementById("boxCriterios");
+    const criterios = obtenerCriteriosPara(area, curso, incluirACS);
+
+    box.innerHTML = "";
+    criterios.forEach((c, idx) => {
+      const div = document.createElement("label");
+      div.className = "crit-item";
+      const checkedAttr = idx < 3 ? "checked" : "";
+      div.innerHTML = `
+        <input type="checkbox" name="critMision" value="${c.id}" data-label="${c.label.replace(/"/g, '&quot;')}" ${checkedAttr}>
+        <span><span class="crit-code">${c.id}</span> · ${c.label}</span>
+      `;
+      box.appendChild(div);
+    });
+  }
+
+  function obtenerCriteriosSeleccionados() {
+    return Array.from(document.querySelectorAll('input[name="critMision"]:checked')).map(el => ({
+      id: el.value,
+      label: el.getAttribute("data-label") || el.value
+    }));
+  }
+
+  // =========================================================
+  // NAVEGACIÓN DE PESTAÑAS
+  // =========================================================
+  function cambiarVistaPrincipal(vista) {
+    document.getElementById("btnVistaDocente").style.display = vista === "alumno" ? "inline-flex" : "none";
+    document.getElementById("btnVistaAlumno").style.display = vista === "docente" ? "inline-flex" : "none";
+    document.getElementById("vistaDocente").style.display = vista === "docente" ? "block" : "none";
+    document.getElementById("vistaAlumno").style.display = vista === "alumno" ? "block" : "none";
+  }
+
+  function iniciarNuevaMisionRapida(modalidad) {
+    abrirSubtabDocente("tabCrear");
+    const selMod = document.getElementById("selModalidad");
+    if (selMod) selMod.value = modalidad;
+    const selFin = document.getElementById("selFinalidad");
+    if (selFin) selFin.value = modalidad === "detectives" ? "evaluable" : "ludico";
+    document.getElementById("inpTituloMision").focus();
+  }
+
+  function abrirSubtabDocente(tabId) {
+    document.querySelectorAll("#contenidoDocente .quiz-tabs-bar .subtab-btn").forEach(b => {
+      b.classList.toggle("active", b.getAttribute("data-tab") === tabId);
+    });
+    document.querySelectorAll(".subtab-panel").forEach(p => {
+      p.style.display = p.id === tabId ? "block" : "none";
+    });
+    if (tabId === "tabMisiones" || tabId === "tabResultados") {
+      cargarMisionesDocente();
+    }
+  }
+
+  function abrirSubtabIA(iaTabId) {
+    document.querySelectorAll("[data-iatab]").forEach(b => {
+      b.classList.toggle("active", b.getAttribute("data-iatab") === iaTabId);
+    });
+    document.querySelectorAll(".iatab-panel").forEach(p => {
+      p.style.display = p.id === iaTabId ? "block" : "none";
+    });
+    if (iaTabId === "iaPuente") {
+      construirPromptTexto();
+    }
+  }
+
+  function toggleOpcionesNEE() {
+    const activo = document.getElementById("chkIncluirNEE").checked;
+    document.getElementById("bloqueRosterNEE").style.display = activo ? "block" : "none";
+    renderizarEditorEvidencias();
+  }
+
+  // =========================================================
+  // ASIGNACIÓN SILENCIOSA DE ALUMNADO NEE DESDE SEGUIMIENTO
+  // =========================================================
+  let mapaPerfilNEEAlumnos = {}; // { "nombre normalizado": "ACNS" | "ACS" }
+
+  async function cargarAlumnadoParaNEE() {
+    const grupo = (document.getElementById("inpGrupoRoster").value || "").trim().toUpperCase().replace("º", "");
+    const cont = document.getElementById("listaAlumnosNEE");
+    cont.style.display = "grid";
+    cont.innerHTML = `<span style="font-size:0.8rem; color:#64748b;">Buscando alumnado de ${grupo || "tus grupos"}...</span>`;
+
+    let nombres = new Set();
+    try {
+      const localEval = JSON.parse(localStorage.getItem("seguimiento_notas_v1") || "[]");
+      localEval.forEach(r => {
+        if (r.alumno && (!grupo || (r.grupo || "").toUpperCase().replace("º", "") === grupo)) {
+          nombres.add(r.alumno.trim());
+        }
+      });
+    } catch (e) {}
+
+    if (db && storageEmailActivo) {
+      try {
+        const snap = await db.collection("evaluaciones").where("docenteEmail", "==", storageEmailActivo).limit(200).get();
+        snap.forEach(doc => {
+          const d = doc.data();
+          if (d.alumno && (!grupo || (d.grupo || "").toUpperCase().replace("º", "") === grupo)) {
+            nombres.add(d.alumno.trim());
+          }
+        });
+      } catch (e) {}
+    }
+
+    if (!nombres.size) {
+      cont.innerHTML = `<span style="font-size:0.8rem; color:#64748b; grid-column:1/-1;">No se encontraron alumnos guardados para ese grupo aún. Puedes usar la "Lupa de Ayuda" libre o cargar cuando haya notas en Seguimiento.</span>`;
+      return;
+    }
+
+    cont.innerHTML = "";
+    Array.from(nombres).sort().forEach(nombre => {
+      const key = nombre.toLowerCase();
+      const valActual = mapaPerfilNEEAlumnos[key] || "ordinario";
+      const chip = document.createElement("div");
+      chip.className = "nee-student-chip";
+      chip.innerHTML = `
+        <span style="font-weight:700; color:#1e293b; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${nombre}">${nombre}</span>
+        <select onchange="mapaPerfilNEEAlumnos['${key.replace(/'/g, "\\'")}'] = this.value">
+          <option value="ordinario" ${valActual === "ordinario" ? "selected" : ""}>Ordinario</option>
+          <option value="ACNS" ${valActual === "ACNS" ? "selected" : ""}>ACNS</option>
+          <option value="ACS" ${valActual === "ACS" ? "selected" : ""}>ACS</option>
+        </select>
+      `;
+      cont.appendChild(chip);
+    });
+  }
+
+  // =========================================================
+  // VÍA 1: GENERADOR AUTOMÁTICO (DIRECTO) Y VÍA 2: PUENTE IA
+  // =========================================================
+  function inicializarEvidenciasPorDefecto() {
+    evidenciasActuales = [
+      {
+        texto: "En un circuito en serie con dos bombillas iguales conectadas a una pila de 9 V, cada bombilla recibe 9 V completos.",
+        textoNEE: "En un circuito en serie con 2 bombillas iguales y una pila de 9 V, cada bombilla recibe los 9 V enteros.",
+        esError: true,
+        explicacion: "Falso: en un circuito en serie la tensión total se reparte entre los receptores, por lo que cada bombilla recibe 4,5 V.",
+        pista1: "Fíjate en cómo se comporta el voltaje (V) cuando los componentes están conectados uno detrás de otro (en serie).",
+        pista2: "En serie la corriente es la misma, pero los 9 V de la pila deben repartirse entre las dos bombillas.",
+        opcionesNEE: [
+          "Es correcto, porque la pila envía 9 V a cada elemento por separado.",
+          "Es un error: en serie el voltaje se reparte, así que cada bombilla recibe 4,5 V.",
+          "Es un error: en serie la intensidad siempre vale cero."
+        ],
+        opcionCorrectaNEE: 1
+      },
+      {
+        texto: "Si una de las bombillas de un circuito en paralelo se funde, la otra sigue encendida con normalidad.",
+        textoNEE: "Si se funde una bombilla en un circuito en paralelo, la otra sigue funcionando.",
+        esError: false,
+        explicacion: "Correcto: en paralelo cada rama tiene su propio camino independiente hacia el generador.",
+        pista1: "Piensa en las luces de una casa: si se funde la del salón, ¿se apaga la de la cocina?",
+        pista2: "En paralelo hay varios caminos cerrados independientes para los electrones.",
+        opcionesNEE: [
+          "Es correcto: cada rama tiene un camino independiente hacia la pila.",
+          "Es un error: al fundirse una, se corta la corriente de toda la casa.",
+          "Es un error: las bombillas en paralelo nunca encienden."
+        ],
+        opcionCorrectaNEE: 0
+      }
+    ];
+    renderizarEditorEvidencias();
+  }
+
+  function generarCasoAutomatico() {
+    const area = document.getElementById("selAsignatura").value;
+    const curso = document.getElementById("selCurso").value;
+    const modalidad = document.getElementById("selModalidad").value;
+    const tema = (document.getElementById("inpTematica").value || "Contenidos fundamentales de la unidad").trim();
+    const num = parseInt(document.getElementById("selNumEvidencias").value, 10) || 5;
+    const areaNombre = HispanidadCore.NOMBRES_AREAS[area] || area;
+
+    if (!document.getElementById("inpTituloMision").value.trim()) {
+      document.getElementById("inpTituloMision").value = modalidad === "detectives"
+        ? `Expediente ${area}: Caza los errores sobre ${tema}`
+        : `Cazadores de Mitos (${area}): Verdad o Bulo sobre ${tema}`;
+    }
+
+    document.getElementById("txtNarrativaCaso").value = modalidad === "detectives"
+      ? `¡Atención, equipo de investigación de ${curso} (${areaNombre})! Hemos recibido ${num} informes técnicos sobre "${tema}". Algunos contienen errores conceptuales o de procedimiento ocultos. Analiza cada evidencia, marca cuáles tienen fallo y justifica el motivo.`
+      : `¡Bienvenidos a Cazadores de Mitos de ${curso} (${areaNombre})! Circulan ${num} afirmaciones virales sobre "${tema}". Vuestra misión es verificar cuáles son científicamente ciertas y cuáles son mitos o bulos, aportando la prueba correcta.`;
+
+    const bancosPorArea = {
+      "TYD": [
+        {
+          texto: `Informe #1 (${tema}): Para medir la intensidad de corriente de un receptor debemos conectar el polímetro en paralelo con dicho componente.`,
+          textoNEE: `Informe #1: Para medir la intensidad (amperios), se conecta el polímetro en paralelo con la bombilla.`,
+          esError: true,
+          explicacion: "Error de conexionado: el amperímetro siempre se conecta en serie abriendo el circuito; en paralelo provocaría un cortocircuito.",
+          pista1: "Revisa la diferencia entre medir voltaje (voltímetro) y medir intensidad (amperímetro).",
+          pista2: "Para contar los electrones que pasan por un cable, el aparato debe intercalarse dentro del propio cable (en serie).",
+          opcionesNEE: [
+            "Es correcto, siempre se mide en paralelo.",
+            "Es un error: la intensidad se mide conectando el amperímetro en serie.",
+            "Es un error: la intensidad se mide en voltios."
+          ],
+          opcionCorrectaNEE: 1
+        },
+        {
+          texto: `Informe #2 (${tema}): En un mecanismo de transmisión por engranajes, si el engranaje motriz tiene 10 dientes y el conducido 30 dientes, el conducido gira 3 veces más despacio pero con mayor par/fuerza.`,
+          textoNEE: `Informe #2: Un engranaje pequeño (10 dientes) mueve a otro grande (30 dientes). El grande gira más despacio pero con más fuerza.`,
+          esError: false,
+          explicacion: "Correcto: la relación de transmisión es 1:3 (sistema reductor de velocidad y multiplicador de par).",
+          pista1: "Cuando pasas de un piñón pequeño a un plato grande, ¿ganas velocidad o ganas fuerza?",
+          pista2: "La rueda grande tarda 3 vueltas de la pequeña en dar 1 sola vuelta completa.",
+          opcionesNEE: [
+            "Es correcto: es un sistema reductor que gira 3 veces más despacio y gana fuerza.",
+            "Es un error: el engranaje grande gira 3 veces más rápido.",
+            "Es un error: ambos giran exactamente a la misma velocidad."
+          ],
+          opcionCorrectaNEE: 0
+        },
+        {
+          texto: `Informe #3 (${tema}): En el dibujo técnico normalizado, las líneas de cota pueden cruzarse libremente entre sí y los números se colocan debajo de la línea horizontal.`,
+          textoNEE: `Informe #3: Al acotar un plano, las líneas de cota se pueden cruzar y el número se escribe debajo de la línea.`,
+          esError: true,
+          explicacion: "Error de normalización: las líneas de cota no deben cruzarse y la cifra de cota se sitúa encima de la línea horizontal (y a la izquierda en vertical).",
+          pista1: "Fíjate en dos normas básicas de acotación: el cruce de líneas y la posición de la cifra.",
+          pista2: "Las cifras horizontales siempre descansan sobre la línea de cota, nunca colgadas por debajo.",
+          opcionesNEE: [
+            "Es correcto según la norma UNE.",
+            "Es un error: no deben cruzarse y la cifra va encima de la línea horizontal.",
+            "Es un error: las cotas siempre se expresan en metros."
+          ],
+          opcionCorrectaNEE: 1
+        },
+        {
+          texto: `Informe #4 (${tema}): Los materiales plásticos termoestables pueden fundirse y volver a moldearse tantas veces como se quiera aplicando calor.`,
+          textoNEE: `Informe #4: Los plásticos termoestables se pueden derretir y darles forma nueva muchas veces al calentarlos.`,
+          esError: true,
+          explicacion: "Error de clasificación: los que se funden y remoldean varias veces son los termoplásticos; los termoestables se degradan/queman si se recalientan.",
+          pista1: "Compara el comportamiento frente al calor de un termoplástico frente a un termoestable.",
+          pista2: "Los termoestables mantienen su forma fija tras el curado; si los calientas mucho, se carbonizan en lugar de fundirse.",
+          opcionesNEE: [
+            "Es correcto: todos los plásticos se derriten sin problema.",
+            "Es un error: los que se funden varias veces son los termoplásticos, no los termoestables.",
+            "Es un error: los termoestables son metales ligeros."
+          ],
+          opcionCorrectaNEE: 1
+        },
+        {
+          texto: `Informe #5 (${tema}): La triangulación es la técnica estructural más eficaz para lograr que una estructura de barras sea rígida e indeformable.`,
+          textoNEE: `Informe #5: Hacer triángulos con barras hace que una estructura sea rígida y no se deforme.`,
+          esError: false,
+          explicacion: "Correcto: el triángulo es el único polígono que no se deforma cuando se aplican fuerzas en sus vértices sin variar la longitud de sus lados.",
+          pista1: "Piensa en la forma geométrica que ves en grúas, puentes metálicos y torres de alta tensión.",
+          pista2: "A diferencia del cuadrado, el triángulo no puede aplastarse sin romper sus barras.",
+          opcionesNEE: [
+            "Es correcto: el triángulo es el único polígono indeformable.",
+            "Es un error: el polígono más rígido es el cuadrado.",
+            "Es un error: las estructuras nunca usan triángulos."
+          ],
+          opcionCorrectaNEE: 0
+        },
+        {
+          texto: `Informe #6 (${tema}): Un diodo LED conduce la electricidad igual en ambos sentidos, por lo que no importa cuál sea su patilla larga (ánodo) o corta (cátodo).`,
+          textoNEE: `Informe #6: Un LED da igual cómo se conecte porque deja pasar la corriente en los dos sentidos.`,
+          esError: true,
+          explicacion: "Error de polaridad: el LED es un semiconductor polarizado; solo conduce y emite luz cuando el ánodo (+) está al positivo y el cátodo (-) al negativo.",
+          pista1: "Recuerda qué significan las siglas LED (Diodo Emisor de Luz) y qué hace un diodo.",
+          pista2: "Si conectas un LED al revés, bloquea el paso de corriente y no se enciende.",
+          opcionesNEE: [
+            "Es correcto: los LED no tienen polaridad.",
+            "Es un error: el LED tiene polaridad (ánodo + y cátodo -) y solo conduce en un sentido.",
+            "Es un error: el LED funciona sin necesidad de resistencia ni pila."
+          ],
+          opcionCorrectaNEE: 1
+        }
+      ],
+      "DIG": [
+        {
+          texto: `Caso #1 (${tema}): Usar la misma contraseña robusta de 14 caracteres en todas tus cuentas es una práctica segura porque nadie puede adivinarla por fuerza bruta.`,
+          textoNEE: `Caso #1: Usar la misma contraseña larga en todas tus cuentas es totalmente seguro.`,
+          esError: true,
+          explicacion: "Error crítico de ciberseguridad: si una sola web sufre una filtración de datos, los atacantes probarán esa misma clave en tu correo y redes (credential stuffing).",
+          pista1: "¿Qué pasa si una tienda online donde usaste esa clave sufre un robo de base de datos?",
+          pista2: "La reutilización de contraseñas permite el ataque llamado 'credential stuffing'.",
+          opcionesNEE: [
+            "Es correcto si tiene mayúsculas y números.",
+            "Es un error: si filtran una web, comprometen todas tus demás cuentas.",
+            "Es un error: las contraseñas deben tener máximo 4 letras."
+          ],
+          opcionCorrectaNEE: 1
+        },
+        {
+          texto: `Caso #2 (${tema}): El protocolo HTTPS cifra la comunicación entre tu navegador y el servidor web, evitando que terceros en la misma red Wi-Fi lean los datos enviados.`,
+          textoNEE: `Caso #2: El candado HTTPS cifra los datos para que nadie en una Wi-Fi pública pueda leer lo que envías.`,
+          esError: false,
+          explicacion: "Correcto: HTTPS utiliza TLS para cifrar el tráfico en tránsito, garantizando confidencialidad e integridad frente a escuchas en la red.",
+          pista1: "Fíjate en qué aporta la 'S' final de HTTPS respecto a HTTP.",
+          pista2: "El cifrado TLS protege el canal de comunicación frente a interceptaciones.",
+          opcionesNEE: [
+            "Es correcto: HTTPS cifra la comunicación entre navegador y servidor.",
+            "Es un error: HTTPS solo sirve para descargar vídeos más rápido.",
+            "Es un error: HTTPS elimina todos los virus de tu ordenador."
+          ],
+          opcionCorrectaNEE: 0
+        },
+        {
+          texto: `Caso #3 (${tema}): Una imagen publicada en internet sin símbolo de copyright (©) es automáticamente de dominio público y puede usarse comercialmente sin permiso.`,
+          textoNEE: `Caso #3: Si una foto en Google no tiene el símbolo ©, cualquiera puede usarla gratis para vender productos.`,
+          esError: true,
+          explicacion: "Error legal: toda obra original está protegida por derechos de autor desde su creación aunque no lleve ©; para reutilizarla necesita licencia libre (como Creative Commons) o autorización.",
+          pista1: "¿Hace falta registrar o poner el símbolo © para que una obra tenga derechos de autor?",
+          pista2: "En Europa los derechos de autor nacen automáticamente al crear la obra.",
+          opcionesNEE: [
+            "Es correcto: sin el símbolo © no tiene dueño.",
+            "Es un error: toda obra tiene derechos de autor salvo que indique una licencia libre.",
+            "Es un error: solo las fotos en blanco y negro tienen copyright."
+          ],
+          opcionCorrectaNEE: 1
+        },
+        {
+          texto: `Caso #4 (${tema}): En una red local doméstica, la dirección IP privada 192.168.1.35 identifica a un dispositivo dentro de esa LAN, pero no es enrutable directamente en Internet.`,
+          textoNEE: `Caso #4: La dirección 192.168.1.35 sirve dentro de tu red de casa, no directamente en todo Internet.`,
+          esError: false,
+          explicacion: "Correcto: el rango 192.168.0.0/16 está reservado para redes privadas (RFC 1918) y el router usa NAT para salir a Internet con la IP pública.",
+          pista1: "Recuerda la diferencia entre IP privada (dentro de casa/instituto) e IP pública.",
+          pista2: "Miles de casas usan 192.168.1.35 a la vez gracias a la traducción NAT del router.",
+          opcionesNEE: [
+            "Es correcto: es una dirección IP privada de red local.",
+            "Es un error: esa es la dirección MAC física de la tarjeta de red.",
+            "Es un error: ninguna IP puede empezar por 192."
+          ],
+          opcionCorrectaNEE: 0
+        },
+        {
+          texto: `Caso #5 (${tema}): El phishing únicamente llega por correo electrónico; si recibes un enlace por SMS o WhatsApp de tu banco pidiendo tu clave, es legítimo.`,
+          textoNEE: `Caso #5: El phishing solo existe por email; los mensajes por SMS o WhatsApp del banco siempre son reales.`,
+          esError: true,
+          explicacion: "Error de seguridad: el fraude por SMS se denomina 'smishing' y es una variante muy habitual de ingeniería social; ningún banco pide claves por enlace.",
+          pista1: "¿Los ciberdelincuentes solo usan el correo electrónico para suplantar identidades?",
+          pista2: "Existe el smishing (por SMS) y el vishing (por llamada telefónica).",
+          opcionesNEE: [
+            "Es correcto: por SMS los bancos sí piden contraseñas.",
+            "Es un error: también existe phishing por SMS (smishing) y mensajería.",
+            "Es un error: los enlaces por WhatsApp nunca pueden abrir páginas falsas."
+          ],
+          opcionCorrectaNEE: 1
+        },
+        {
+          texto: `Caso #6 (${tema}): Hacer copias de seguridad siguiendo la regla 3-2-1 significa tener 3 copias, en 2 soportes distintos, y al menos 1 fuera de la ubicación física principal.`,
+          textoNEE: `Caso #6: La regla 3-2-1 de copias de seguridad significa 3 copias, en 2 dispositivos distintos y 1 fuera de casa/centro.`,
+          esError: false,
+          explicacion: "Correcto: la estrategia 3-2-1 protege frente a fallos de disco, robos, incendios o ataques de ransomware.",
+          pista1: "Analiza cada número de la regla 3-2-1: copias, soportes y ubicación externa.",
+          pista2: "Tener una copia en la nube o en otro lugar evita perder todo ante un robo o incendio.",
+          opcionesNEE: [
+            "Es correcto: define la estrategia estándar 3-2-1 de respaldo.",
+            "Es un error: significa borrar los archivos cada 3 días.",
+            "Es un error: basta con guardar 3 copias en la misma carpeta del escritorio."
+          ],
+          opcionCorrectaNEE: 0
+        }
+      ]
+    };
+
+    const plantillaGenerica = [
+      {
+        texto: `Evidencia #1 (${tema}): En el análisis inicial de "${tema}", se afirma que todos los factores intervienen exactamente con el mismo peso sin excepción.`,
+        textoNEE: `Evidencia #1: En "${tema}", todos los factores influyen exactamente igual siempre.`,
+        esError: true,
+        explicacion: `Error conceptual: en ${areaNombre} (${curso}), cada variable o elemento tiene condiciones específicas que modifican el resultado.`,
+        pista1: "Desconfía de las afirmaciones absolutas ('todos', 'siempre', 'sin excepción').",
+        pista2: "Revisa cómo varía el fenómeno cuando cambia la variable principal.",
+        opcionesNEE: [
+          "Es correcto: nunca hay excepciones ni variables distintas.",
+          "Es un error: los factores no actúan igual en todas las condiciones.",
+          "Es un error: en esta materia no existen variables."
+        ],
+        opcionCorrectaNEE: 1
+      },
+      {
+        texto: `Evidencia #2 (${tema}): Contrastar dos fuentes o comprobaciones independientes permite verificar la validez de una conclusión en ${areaNombre}.`,
+        textoNEE: `Evidencia #2: Comprobar una conclusión con dos pruebas o fuentes distintas ayuda a saber si es fiable.`,
+        esError: false,
+        explicacion: "Correcto: la verificación cruzada es un principio básico del rigor académico y científico.",
+        pista1: "¿Es mejor fiarse de un único dato aislado o contrastar varias pruebas?",
+        pista2: "Verificar por dos vías distintas reduce el margen de error.",
+        opcionesNEE: [
+          "Es correcto: contrastar fuentes/pruebas aumenta la fiabilidad.",
+          "Es un error: basta con la primera opinión que encontremos.",
+          "Es un error: contrastar datos siempre empeora el resultado."
+        ],
+        opcionCorrectaNEE: 0
+      },
+      {
+        texto: `Evidencia #3 (${tema}): El orden en que se aplican los pasos de análisis en "${tema}" nunca altera el resultado final ni la interpretación.`,
+        textoNEE: `Evidencia #3: Da igual el orden de los pasos en "${tema}", el resultado siempre es el mismo.`,
+        esError: true,
+        explicacion: "Error de procedimiento: alterar la secuencia lógica o las condiciones previas lleva a conclusiones equivocadas.",
+        pista1: "Piensa si en este tema da igual empezar por el final que por el principio.",
+        pista2: "Muchos procesos requieren cumplir primero unas condiciones previas.",
+        opcionesNEE: [
+          "Es correcto: el orden de los pasos nunca importa.",
+          "Es un error: el procedimiento exige respetar un orden lógico.",
+          "Es un error: no hace falta seguir ningún paso."
+        ],
+        opcionCorrectaNEE: 1
+      },
+      {
+        texto: `Evidencia #4 (${tema}): Utilizar la terminología específica de ${areaNombre} evita ambigüedades al justificar una solución.`,
+        textoNEE: `Evidencia #4: Usar las palabras técnicas correctas de ${areaNombre} evita confusiones.`,
+        esError: false,
+        explicacion: "Correcto: el lenguaje preciso permite comunicar con exactitud los conceptos evaluados.",
+        pista1: "¿Ayuda llamar a cada concepto por su nombre técnico?",
+        pista2: "La precisión terminológica es clave en todos los criterios LOMLOE.",
+        opcionesNEE: [
+          "Es correcto: la terminología precisa evita malentendidos.",
+          "Es un error: es mejor inventar palabras coloquiales.",
+          "Es un error: los términos técnicos están prohibidos."
+        ],
+        opcionCorrectaNEE: 0
+      },
+      {
+        texto: `Evidencia #5 (${tema}): Una correlación aparente entre dos hechos de "${tema}" demuestra automáticamente que uno es la causa directa del otro.`,
+        textoNEE: `Evidencia #5: Si dos cosas pasan a la vez en "${tema}", significa seguro que una provoca la otra.`,
+        esError: true,
+        explicacion: "Falacia lógica: correlación no implica causalidad; puede existir una tercera variable o coincidencia.",
+        pista1: "Que dos sucesos ocurran a la vez, ¿significa siempre que uno cause el otro?",
+        pista2: "Recuerda la regla: 'correlación no implica causalidad'.",
+        opcionesNEE: [
+          "Es correcto: si ocurren a la vez, uno causa el otro.",
+          "Es un error: que coincidan no demuestra causa-efecto.",
+          "Es un error: nunca existen relaciones entre sucesos."
+        ],
+        opcionCorrectaNEE: 1
+      },
+      {
+        texto: `Evidencia #6 (${tema}): Revisar las unidades, el contexto y la coherencia del resultado final permite detectar fallos antes de entregar.`,
+        textoNEE: `Evidencia #6: Revisar si el resultado tiene sentido antes de entregar ayuda a pillar fallos.`,
+        esError: false,
+        explicacion: "Correcto: la comprobación final de coherencia es una estrategia esencial de autorregulación.",
+        pista1: "¿Sirve de algo comprobar si la solución obtenida tiene sentido lógico?",
+        pista2: "La revisión final detecta errores tontos de cálculo o lectura.",
+        opcionesNEE: [
+          "Es correcto: comprobar la coherencia final detecta errores.",
+          "Es un error: nunca hay que revisar lo ya escrito.",
+          "Es un error: revisar solo sirve para perder tiempo."
+        ],
+        opcionCorrectaNEE: 0
+      }
+    ];
+
+    const origenBanco = bancosPorArea[area] || plantillaGenerica;
+    evidenciasActuales = origenBanco.slice(0, num).map(item => JSON.parse(JSON.stringify(item)));
+    renderizarEditorEvidencias();
+    mostrarToast(`⚡ Misión generada con ${evidenciasActuales.length} evidencias y capa NEE lista.`);
+  }
+
+  function construirPromptTexto() {
+    const area = document.getElementById("selAsignatura").value;
+    const areaNombre = HispanidadCore.NOMBRES_AREAS[area] || area;
+    const curso = document.getElementById("selCurso").value;
+    const modalidad = document.getElementById("selModalidad").value;
+    const tema = (document.getElementById("inpTematica").value || "Tema de la unidad").trim();
+    const num = document.getElementById("selNumEvidencias").value;
+    const incluirNEE = document.getElementById("chkIncluirNEE").checked;
+    const criterios = obtenerCriteriosSeleccionados().map(c => `${c.id}: ${c.label}`).join(" | ");
+
+    const prompt = `Actúa como docente experto de Secundaria en Andalucía (LOMLOE). Crea una actividad gamificada de "${modalidad === "detectives" ? "Detective de Errores" : "Cazadores de Mitos"}" para ${curso} en la materia ${areaNombre} (${area}) sobre "${tema}".
+Criterios LOMLOE vinculados: ${criterios || "Criterios del curso"}.
+Genera exactamente ${num} evidencias/afirmaciones (mezclando aproximadamente 60% con error/mito sutil y 40% verdaderas/correctas).
+${incluirNEE ? "IMPORTANTE (Atención a la diversidad NEE - ACNS/ACS): Incluye para CADA evidencia una versión redactada de forma más clara y directa ('textoNEE'), 2 pistas escalonadas ('pista1' de foco y 'pista2' de andamiaje) y 3 opciones cerradas de justificación ('opcionesNEE' + índice 'opcionCorrectaNEE' 0-2) para evitar el bloqueo ante el folio en blanco." : ""}
+
+Devuelve EXCLUSIVAMENTE un objeto JSON válido sin texto adicional ni bloques markdown con esta estructura exacta:
+{
+  "titulo": "Título atractivo de la misión",
+  "narrativa": "Briefing inicial motivador para el alumnado (máx 3 líneas)",
+  "items": [
+    {
+      "texto": "Enunciado o fragmento con o sin error",
+      "textoNEE": "Versión clara y accesible del enunciado",
+      "esError": true,
+      "explicacion": "Justificación rigurosa de por qué es error o por qué es correcto",
+      "pista1": "Pista suave que orienta dónde mirar",
+      "pista2": "Pista conceptual de apoyo",
+      "opcionesNEE": ["Opción A", "Opción B", "Opción C"],
+      "opcionCorrectaNEE": 1
+    }
+  ]
+}`;
+    document.getElementById("txtPromptGenerado").value = prompt;
+    return prompt;
+  }
+
+  function construirYCopiarPromptIA() {
+    const p = construirPromptTexto();
+    navigator.clipboard.writeText(p).then(() => {
+      mostrarToast("📋 Prompt IA copiado al portapapeles.");
+    }).catch(() => {
+      mostrarToast("📋 Prompt generado. Cópialo del cuadro inferior.");
+    });
+  }
+
+  function importarJsonMision() {
+    const raw = (document.getElementById("txtJsonImportar").value || "").trim();
+    if (!raw) {
+      alert("⚠️ Pega primero el JSON generado por la IA.");
+      return;
+    }
+    try {
+      const limpio = raw.replace(/^```json\s*/i, "").replace(/```\s*$/i, "").trim();
+      const data = JSON.parse(limpio);
+      if (!data || !Array.isArray(data.items) || !data.items.length) {
+        throw new Error("El JSON no contiene el array 'items'.");
+      }
+      if (data.titulo) document.getElementById("inpTituloMision").value = data.titulo;
+      if (data.narrativa) document.getElementById("txtNarrativaCaso").value = data.narrativa;
+
+      evidenciasActuales = data.items.map(it => ({
+        texto: it.texto || "",
+        textoNEE: it.textoNEE || it.texto || "",
+        esError: Boolean(it.esError),
+        explicacion: it.explicacion || "",
+        pista1: it.pista1 || "Revisa bien los datos y conceptos clave de este fragmento.",
+        pista2: it.pista2 || "Contrasta lo que dice el enunciado con la regla estudiada en clase.",
+        opcionesNEE: Array.isArray(it.opcionesNEE) && it.opcionesNEE.length >= 2
+          ? it.opcionesNEE
+          : ["Es correcto tal y como está.", "Contiene un error conceptual o de procedimiento.", "Faltan datos para saberlo."],
+        opcionCorrectaNEE: typeof it.opcionCorrectaNEE === "number" ? it.opcionCorrectaNEE : (it.esError ? 1 : 0)
+      }));
+
+      renderizarEditorEvidencias();
+      mostrarToast(`✅ Importadas ${evidenciasActuales.length} evidencias correctamente.`);
+    } catch (e) {
+      alert("❌ Error leyendo el JSON: " + e.message);
+    }
+  }
+
+  // =========================================================
+  // EDITOR DE EVIDENCIAS DEL CASO
+  // =========================================================
+  function agregarEvidenciaManual() {
+    evidenciasActuales.push({
+      texto: "",
+      textoNEE: "",
+      esError: true,
+      explicacion: "",
+      pista1: "",
+      pista2: "",
+      opcionesNEE: ["Es correcto.", "Es un error porque...", "Depende del caso."],
+      opcionCorrectaNEE: 1
+    });
+    renderizarEditorEvidencias();
+  }
+
+  function eliminarEvidencia(idx) {
+    if (evidenciasActuales.length <= 1) {
+      alert("⚠️ La misión debe tener al menos 1 evidencia.");
+      return;
+    }
+    evidenciasActuales.splice(idx, 1);
+    renderizarEditorEvidencias();
+  }
+
+  function renderizarEditorEvidencias() {
+    const cont = document.getElementById("contenedorEvidenciasEditor");
+    const verNEE = document.getElementById("chkIncluirNEE").checked;
+    cont.innerHTML = "";
+
+    evidenciasActuales.forEach((ev, idx) => {
+      const box = document.createElement("div");
+      box.className = "case-item-box";
+      box.innerHTML = `
+        <div class="case-item-header">
+          <span>🔍 Evidencia #${idx + 1}</span>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <select onchange="evidenciasActuales[${idx}].esError = (this.value === 'true')" style="padding:4px 8px; border-radius:7px; border:1px solid #cbd5e1; font-weight:800; font-size:0.8rem;">
+              <option value="true" ${ev.esError ? "selected" : ""}>🚨 Tiene Error / Es Mito</option>
+              <option value="false" ${!ev.esError ? "selected" : ""}>✅ Es Correcta / Verdad</option>
+            </select>
+            <button type="button" class="btn btn-outline btn-sm" onclick="eliminarEvidencia(${idx})">🗑️</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Texto / Evidencia para el alumnado</label>
+          <textarea rows="2" onchange="evidenciasActuales[${idx}].texto = this.value">${ev.texto || ""}</textarea>
+        </div>
+
+        <div class="field">
+          <label>Justificación oficial / Corrección esperada</label>
+          <input type="text" value="${(ev.explicacion || "").replace(/"/g, '&quot;')}" onchange="evidenciasActuales[${idx}].explicacion = this.value">
+        </div>
+
+        ${verNEE ? `
+        <div style="background:#f5f3ff; border:1px solid #ddd6fe; border-radius:9px; padding:10px; margin-top:8px;">
+          <div style="font-size:0.78rem; font-weight:800; color:#5b21b6; margin-bottom:6px;">♿ Capa de Apoyo NEE (Pistas escalonadas y tarjetas guiadas)</div>
+          <div class="field" style="margin-bottom:6px;">
+            <label>Enunciado adaptado / lectura clara (NEE)</label>
+            <input type="text" value="${(ev.textoNEE || ev.texto || "").replace(/"/g, '&quot;')}" onchange="evidenciasActuales[${idx}].textoNEE = this.value">
+          </div>
+          <div class="grid-2">
+            <div class="field" style="margin-bottom:6px;">
+              <label>Pista 1 (Foco)</label>
+              <input type="text" value="${(ev.pista1 || "").replace(/"/g, '&quot;')}" onchange="evidenciasActuales[${idx}].pista1 = this.value">
+            </div>
+            <div class="field" style="margin-bottom:6px;">
+              <label>Pista 2 (Andamiaje conceptual)</label>
+              <input type="text" value="${(ev.pista2 || "").replace(/"/g, '&quot;')}" onchange="evidenciasActuales[${idx}].pista2 = this.value">
+            </div>
+          </div>
+          <div class="grid-3">
+            ${[0, 1, 2].map(opIdx => `
+              <div class="field" style="margin-bottom:0;">
+                <label>
+                  <input type="radio" name="correctaNEE_${idx}" ${ev.opcionCorrectaNEE === opIdx ? "checked" : ""} onchange="evidenciasActuales[${idx}].opcionCorrectaNEE = ${opIdx}">
+                  Opción NEE ${opIdx + 1} ${ev.opcionCorrectaNEE === opIdx ? "(Correcta)" : ""}
+                </label>
+                <input type="text" value="${((ev.opcionesNEE && ev.opcionesNEE[opIdx]) || "").replace(/"/g, '&quot;')}" onchange="if(!evidenciasActuales[${idx}].opcionesNEE) evidenciasActuales[${idx}].opcionesNEE=['','','']; evidenciasActuales[${idx}].opcionesNEE[${opIdx}] = this.value">
+              </div>
+            `).join("")}
+          </div>
+        </div>
+        ` : ""}
+      `;
+      cont.appendChild(box);
+    });
+  }
+
+  // =========================================================
+  // GUARDADO EN FIRESTORE + LOCALSTORAGE
+  // =========================================================
+  function generarCodigoMision() {
+    const num = Math.floor(100 + Math.random() * 900);
+    return `DET-${num}`;
+  }
+
+  async function guardarMisionEnNube() {
+    const titulo = (document.getElementById("inpTituloMision").value || "").trim();
+    if (!titulo) {
+      alert("⚠️ Pon un título a la misión antes de guardar.");
+      return;
+    }
+    const criterios = obtenerCriteriosSeleccionados();
+    if (!criterios.length) {
+      alert("⚠️ Selecciona al menos un criterio LOMLOE.");
+      return;
+    }
+
+    const codigo = generarCodigoMision();
+    const misionObj = {
+      id: "det_" + Date.now(),
+      codigo,
+      docenteEmail: storageEmailActivo || "docente@colegiolahispanidad.es",
+      docenteNombre: (perfilDocente && perfilDocente.nombre) || storageEmailActivo,
+      curso: document.getElementById("selCurso").value,
+      areaCode: document.getElementById("selAsignatura").value,
+      areaNombre: HispanidadCore.NOMBRES_AREAS[document.getElementById("selAsignatura").value] || document.getElementById("selAsignatura").value,
+      modalidad: document.getElementById("selModalidad").value,
+      titulo,
+      tematica: (document.getElementById("inpTematica").value || "").trim(),
+      narrativa: (document.getElementById("txtNarrativaCaso").value || "").trim(),
+      criterios,
+      incluirNEE: document.getElementById("chkIncluirNEE").checked,
+      incluirACS: document.getElementById("chkIncluirACS").checked,
+      lupaLibre: document.getElementById("chkLupaLibre").checked,
+      perfilesNEE: mapaPerfilNEEAlumnos,
+      finalidad: document.getElementById("selFinalidad").value,
+      items: evidenciasActuales,
+      creadaEn: new Date().toISOString()
+    };
+
+    const btn = document.getElementById("btnGuardarMision");
+    btn.disabled = true;
+    btn.innerText = "⏳ Guardando misión...";
+
+    try {
+      // Caché local
+      const localList = JSON.parse(localStorage.getItem("detectives_misiones_v1") || "[]");
+      localList.unshift(misionObj);
+      localStorage.setItem("detectives_misiones_v1", JSON.stringify(localList));
+
+      // Firestore
+      if (db) {
+        await db.collection("detectives_misiones").doc(codigo).set(misionObj);
+      }
+
+      mostrarToast(`✅ Misión guardada. Código de sala: ${codigo}`);
+      abrirSubtabDocente("tabMisiones");
+    } catch (e) {
+      alert("❌ Error guardando en Firestore: " + e.message);
+    } finally {
+      btn.disabled = false;
+      btn.innerText = "💾 Guardar Misión y Generar Código de Sala";
+    }
+  }
+
+  async function cargarMisionesDocente() {
+    const cont = document.getElementById("listaMisionesDocente");
+    const selRes = document.getElementById("selMisionResultados");
+    let lista = [];
+
+    try {
+      const localList = JSON.parse(localStorage.getItem("detectives_misiones_v1") || "[]");
+      lista = localList.filter(m => !storageEmailActivo || m.docenteEmail === storageEmailActivo);
+    } catch (e) {}
+
+    if (db && storageEmailActivo) {
+      try {
+        const snap = await db.collection("detectives_misiones").where("docenteEmail", "==", storageEmailActivo).get();
+        const nube = [];
+        snap.forEach(doc => nube.push(doc.data()));
+        if (nube.length) {
+          const mapa = new Map();
+          [...nube, ...lista].forEach(m => mapa.set(m.codigo, m));
+          lista = Array.from(mapa.values()).sort((a, b) => (b.creadaEn || "").localeCompare(a.creadaEn || ""));
+          localStorage.setItem("detectives_misiones_v1", JSON.stringify(lista));
+        }
+      } catch (e) {}
+    }
+
+    misionesGuardadas = lista;
+
+    // Rellenar selector de resultados
+    selRes.innerHTML = "";
+    lista.forEach(m => {
+      const opt = document.createElement("option");
+      opt.value = m.codigo;
+      opt.textContent = `[${m.codigo}] ${m.titulo} (${m.curso} · ${m.areaCode})`;
+      selRes.appendChild(opt);
+    });
+
+    if (!lista.length) {
+      cont.innerHTML = `<p style="color:#64748b; font-size:0.88rem;">Todavía no has creado ninguna misión. Usa la pestaña <strong>✨ Crear / Asistente IA</strong> para montar la primera en 30 segundos.</p>`;
+      return;
+    }
+
+    cont.innerHTML = "";
+    lista.forEach(m => {
+      const row = document.createElement("div");
+      row.className = "mission-row";
+      row.innerHTML = `
+        <div>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
+            <span class="mission-code">${m.codigo}</span>
+            <strong style="font-size:0.98rem; color:#0f172a;">${m.titulo}</strong>
+          </div>
+          <div style="font-size:0.8rem; color:#475569; display:flex; gap:8px; flex-wrap:wrap;">
+            <span>📚 ${m.curso} · ${m.areaNombre}</span>
+            <span>· 🔍 ${(m.items || []).length} evidencias</span>
+            <span>· 🎯 ${(m.criterios || []).map(c => c.id).join(", ")}</span>
+            ${m.incluirNEE ? `<span class="badge badge-nee">♿ Soporte NEE activo</span>` : ""}
+            <span class="badge ${m.finalidad === 'evaluable' ? 'badge-ok' : 'badge-warn'}">
+              ${m.finalidad === 'evaluable' ? '📊 Evaluable' : '🎮 Lúdico'}
+            </span>
+          </div>
+        </div>
+        <div style="display:flex; gap:7px; flex-wrap:wrap; align-items:center;">
+          <button type="button" class="btn btn-primary btn-sm" onclick="lanzarMisionDirectaAlumno('${m.codigo}')">🕵️ Lanzar Misión</button>
+          <button type="button" class="btn btn-purple btn-sm" onclick="lanzarMisionDirectaAlumno('${m.codigo}')">🎮 Modo Lúdico</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="copiarCodigoSala('${m.codigo}')">🔗 Classroom</button>
+          <button type="button" class="btn btn-amber btn-sm" onclick="verResultadosDeMision('${m.codigo}')">📊 Resultados</button>
+        </div>
+      `;
+      cont.appendChild(row);
+    });
+  }
+
+  function copiarCodigoSala(codigo) {
+    navigator.clipboard.writeText(codigo).then(() => mostrarToast(`📋 Código ${codigo} copiado.`));
+  }
+
+  function verResultadosDeMision(codigo) {
+    abrirSubtabDocente("tabResultados");
+    document.getElementById("selMisionResultados").value = codigo;
+    cargarResultadosMisionSeleccionada();
+  }
+
+  // =========================================================
+  // RESULTADOS Y VOLCADO OPCIONAL / SELECTIVO A SEGUIMIENTO
+  // =========================================================
+  async function cargarResultadosMisionSeleccionada() {
+    const codigo = document.getElementById("selMisionResultados").value;
+    const mision = misionesGuardadas.find(m => m.codigo === codigo);
+    misionActivaResultados = mision || null;
+    const tbody = document.getElementById("tbodyResultados");
+    const infoCrit = document.getElementById("infoCriteriosMisionRes");
+    const previewOrigen = document.getElementById("previewOrigenNota");
+
+    if (!mision) {
+      tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:#64748b;">No hay misión seleccionada.</td></tr>`;
+      return;
+    }
+
+    previewOrigen.innerText = `Detectives: ${mision.titulo}`;
+    infoCrit.innerHTML = `
+      <span class="badge badge-blue">🎯 Criterios a calificar: ${(mision.criterios || []).map(c => c.id).join(", ")}</span>
+      <span class="badge ${mision.finalidad === 'evaluable' ? 'badge-ok' : 'badge-warn'}">
+        ${mision.finalidad === 'evaluable' ? 'Configurada como Evaluable' : 'Configurada como Lúdica (volcado 100 % voluntario)'}
+      </span>
+    `;
+
+    let entregas = [];
+    try {
+      const localEnt = JSON.parse(localStorage.getItem("detectives_entregas_v1") || "[]");
+      entregas = localEnt.filter(e => e.codigoMision === codigo);
+    } catch (e) {}
+
+    if (db) {
+      try {
+        const snap = await db.collection("detectives_entregas").where("codigoMision", "==", codigo).get();
+        const nube = [];
+        snap.forEach(doc => nube.push(doc.data()));
+        if (nube.length) {
+          const mapa = new Map();
+          [...nube, ...entregas].forEach(e => mapa.set(e.id || (e.alumno + "_" + e.grupo), e));
+          entregas = Array.from(mapa.values());
+        }
+      } catch (e) {}
+    }
+
+    entregasMisionActual = entregas;
+
+    if (!entregas.length) {
+      tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:#64748b; padding:18px;">Aún no hay entregas del alumnado para el código <strong>${codigo}</strong>.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = "";
+    entregas.forEach((ent, idx) => {
+      const esNEE = ent.perfilNEE && ent.perfilNEE !== "ordinario";
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><input type="checkbox" class="chk-volcar-alumno" data-idx="${idx}" data-nee="${esNEE ? '1' : '0'}" ${mision.finalidad === 'evaluable' ? 'checked' : ''}></td>
+        <td><strong>${ent.alumno}</strong></td>
+        <td>${ent.grupo}</td>
+        <td>${esNEE ? `<span class="badge badge-nee">♿ ${ent.perfilNEE}</span>` : `<span class="badge">Ordinario</span>`}</td>
+        <td>${ent.aciertosDeteccion} / ${ent.totalItems}</td>
+        <td>${ent.aciertosJustificacion} / ${ent.totalItems}</td>
+        <td>
+          <input type="number" step="0.1" min="0" max="10" value="${ent.notaFinal}"
+            onchange="entregasMisionActual[${idx}].notaFinal = parseFloat(this.value) || 0"
+            style="width:70px; padding:4px 6px; border-radius:6px; border:1px solid #cbd5e1; font-weight:800;">
+        </td>
+        <td>${ent.pistasUsadas || 0}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function seleccionarTodosResultados(marcar) {
+    document.querySelectorAll(".chk-volcar-alumno").forEach(c => { c.checked = marcar; });
+  }
+
+  function seleccionarSoloNEE() {
+    let count = 0;
+    document.querySelectorAll(".chk-volcar-alumno").forEach(c => {
+      const esNEE = c.getAttribute("data-nee") === "1";
+      c.checked = esNEE;
+      if (esNEE) count++;
+    });
+    mostrarToast(count ? `♿ Marcados ${count} alumnos con perfil NEE.` : "ℹ️ No hay entregas marcadas con perfil NEE en esta lista.");
+  }
+
+  async function volcarSeleccionadosASeguimiento() {
+    if (!misionActivaResultados) return;
+    const seleccionados = Array.from(document.querySelectorAll(".chk-volcar-alumno:checked"))
+      .map(c => entregasMisionActual[parseInt(c.getAttribute("data-idx"), 10)])
+      .filter(Boolean);
+
+    if (!seleccionados.length) {
+      alert("⚠️ Marca al menos un alumno en la columna 'Volcar' para enviar su nota a Seguimiento.");
+      return;
+    }
+
+    const origenUnico = `Detectives: ${misionActivaResultados.titulo}`.trim();
+    const criteriosIds = (misionActivaResultados.criterios || []).map(c => c.id);
+    const btn = document.getElementById("btnVolcarNotas");
+    btn.disabled = true;
+    btn.innerText = "⏳ Volcando notas a Seguimiento...";
+
+    try {
+      const localSeguimiento = JSON.parse(localStorage.getItem("seguimiento_notas_v1") || "[]");
+      const batch = db ? db.batch() : null;
+      const fechaHoy = new Date().toISOString().slice(0, 10);
+
+      seleccionados.forEach(ent => {
+        const notaNum = Math.max(0, Math.min(10, Number(ent.notaFinal) || 0));
+        criteriosIds.forEach(critId => {
+          const registro = {
+            docenteEmail: misionActivaResultados.docenteEmail || storageEmailActivo,
+            alumno: ent.alumno,
+            grupo: ent.grupo,
+            curso: misionActivaResultados.curso,
+            asignatura: misionActivaResultados.areaCode,
+            criterio: critId,
+            nota: notaNum,
+            origen: origenUnico,
+            modulo: "detectives",
+            perfilNEE: ent.perfilNEE || "ordinario",
+            fecha: fechaHoy,
+            actualizadoEn: new Date().toISOString()
+          };
+
+          // Evitar duplicados locales por (alumno + grupo + asignatura + criterio + origen)
+          const idxExist = localSeguimiento.findIndex(r =>
+            r.alumno === registro.alumno &&
+            r.grupo === registro.grupo &&
+            r.asignatura === registro.asignatura &&
+            r.criterio === registro.criterio &&
+            (r.origen || "").trim() === origenUnico
+          );
+          if (idxExist >= 0) {
+            localSeguimiento[idxExist] = registro;
+          } else {
+            localSeguimiento.push(registro);
+          }
+
+          if (db && batch) {
+            const safeDocId = `det_${misionActivaResultados.codigo}_${ent.grupo}_${ent.alumno}_${critId}`
+              .toLowerCase()
+              .replace(/[^a-z0-9_]/g, "_");
+            const ref = db.collection("evaluaciones").doc(safeDocId);
+            batch.set(ref, registro, { merge: true });
+          }
+        });
+      });
+
+      localStorage.setItem("seguimiento_notas_v1", JSON.stringify(localSeguimiento));
+      if (batch) {
+        await batch.commit();
+      }
+
+      mostrarToast(`✅ ${seleccionados.length} alumno(s) volcados a Seguimiento bajo "${origenUnico}".`);
+    } catch (e) {
+      alert("❌ Error al volcar notas: " + e.message);
+    } finally {
+      btn.disabled = false;
+      btn.innerText = "📤 Volcar Notas Marcadas a Cuaderno de Seguimiento";
+    }
+  }
+
+  // =========================================================
+  // SALA DE JUEGO DEL ALUMNADO (INCLUSIÓN SILENCIOSA NEE)
+  // =========================================================
+  function previsualizarEnModoAlumno() {
+    const tempMision = {
+      codigo: "VISTA-PREVIA",
+      titulo: document.getElementById("inpTituloMision").value || "Misión de Prueba",
+      narrativa: document.getElementById("txtNarrativaCaso").value || "Analiza las evidencias y detecta los fallos.",
+      modalidad: document.getElementById("selModalidad").value,
+      incluirNEE: document.getElementById("chkIncluirNEE").checked,
+      lupaLibre: true,
+      perfilesNEE: mapaPerfilNEEAlumnos,
+      items: evidenciasActuales
+    };
+    cambiarVistaPrincipal("alumno");
+    misionAlumnoActual = tempMision;
+    document.getElementById("pantallaAccesoAlumno").style.display = "none";
+    iniciarInterfazJuego("Alumno de Prueba", "2A", "ACNS");
+  }
+
+  function lanzarMisionDirectaAlumno(codigo) {
+    cambiarVistaPrincipal("alumno");
+    document.getElementById("inpCodigoSalaAlumno").value = codigo;
+    buscarMisionPorCodigoAlumno();
+  }
+
+  async function buscarMisionPorCodigoAlumno() {
+    const codigo = (document.getElementById("inpCodigoSalaAlumno").value || "").trim().toUpperCase();
+    if (!codigo) {
+      alert("⚠️ Escribe el código de la misión.");
+      return;
+    }
+
+    let encontrada = misionesGuardadas.find(m => m.codigo === codigo);
+    if (!encontrada) {
+      try {
+        const localList = JSON.parse(localStorage.getItem("detectives_misiones_v1") || "[]");
+        encontrada = localList.find(m => m.codigo === codigo);
+      } catch (e) {}
+    }
+    if (!encontrada && db) {
+      try {
+        const snap = await db.collection("detectives_misiones").doc(codigo).get();
+        if (snap.exists) encontrada = snap.data();
+      } catch (e) {}
+    }
+
+    if (!encontrada) {
+      alert(`❌ No se encontró ninguna misión activa con el código "${codigo}". Verifica con tu profesor/a.`);
+      return;
+    }
+
+    misionAlumnoActual = encontrada;
+    document.getElementById("tituloMisionEncontrada").innerText = `📁 Misión localizada: ${encontrada.titulo}`;
+    document.getElementById("pasoIdentificacionAlumno").style.display = "block";
+  }
+
+  function comenzarInvestigacionAlumno() {
+    const nombre = (document.getElementById("inpNombreAlumno").value || "").trim();
+    const grupo = document.getElementById("inpGrupoAlumno").value;
+    if (!nombre) {
+      alert("⚠️ Escribe tu nombre y apellidos para registrar tu investigación.");
+      return;
+    }
+
+    // Detección silenciosa del perfil NEE configurado por el docente
+    const keyNombre = nombre.toLowerCase();
+    const perfilDetectado = (misionAlumnoActual.perfilesNEE && misionAlumnoActual.perfilesNEE[keyNombre]) || "ordinario";
+
+    document.getElementById("pantallaAccesoAlumno").style.display = "none";
+    iniciarInterfazJuego(nombre, grupo, perfilDetectado);
+  }
+
+  function iniciarInterfazJuego(nombre, grupo, perfil) {
+    perfilNEEAlumno = perfil;
+    lupaActivaAlumno = (perfil === "ACNS" || perfil === "ACS");
+    respuestasAlumno = {};
+
+    document.getElementById("pantallaJuegoAlumno").style.display = "block";
+    document.getElementById("pantallaFeedbackAlumno").style.display = "none";
+
+    const card = document.getElementById("contenedorJuegoTarjeta");
+    card.classList.toggle("nee-accessible-mode", lupaActivaAlumno);
+
+    document.getElementById("badgeModoJuegoAlumno").innerText = misionAlumnoActual.modalidad === "detectives"
+      ? "🕵️ Detective de Errores"
+      : "🧪 Cazadores de Mitos";
+    document.getElementById("badgeAlumnoIdentidad").innerText = `👤 ${nombre} (${grupo})`;
+
+    // Botón Lupa de Ayuda (visible si el profe permitió lupa libre o si el alumno ya tiene perfil NEE silencioso)
+    const btnLupa = document.getElementById("btnActivarLupaLibre");
+    if (misionAlumnoActual.incluirNEE && (misionAlumnoActual.lupaLibre || lupaActivaAlumno)) {
+      btnLupa.style.display = "inline-flex";
+      btnLupa.innerText = lupaActivaAlumno ? "🔍 Lupa de Ayuda Activada" : "🔍 Activar Lupa de Ayuda";
+    } else {
+      btnLupa.style.display = "none";
+    }
+
+    document.getElementById("tituloJuegoAlumno").innerText = misionAlumnoActual.titulo;
+    document.getElementById("textoBriefingAlumno").innerText = misionAlumnoActual.narrativa;
+
+    renderizarEvidenciasAlumno();
+  }
+
+  function activarLupaApoyoAlumno() {
+    lupaActivaAlumno = !lupaActivaAlumno;
+    document.getElementById("contenedorJuegoTarjeta").classList.toggle("nee-accessible-mode", lupaActivaAlumno);
+    document.getElementById("btnActivarLupaLibre").innerText = lupaActivaAlumno
+      ? "🔍 Lupa de Ayuda Activada"
+      : "🔍 Activar Lupa de Ayuda";
+    renderizarEvidenciasAlumno();
+  }
+
+  function leerTextoEnVozAlta(texto) {
+    if (!("speechSynthesis" in window)) {
+      mostrarToast("ℹ️ Tu navegador no soporta lectura en voz alta.");
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(texto);
+    utter.lang = "es-ES";
+    utter.rate = 0.95;
+    window.speechSynthesis.speak(utter);
+  }
+
+  function pedirPistaEvidencia(idx) {
+    if (!respuestasAlumno[idx]) {
+      respuestasAlumno[idx] = { veredicto: null, justificacion: "", opcionElegida: -1, nivelPista: 0 };
+    }
+    if (respuestasAlumno[idx].nivelPista < 3) {
+      respuestasAlumno[idx].nivelPista += 1;
+    }
+    renderizarEvidenciasAlumno();
+  }
+
+  function renderizarEvidenciasAlumno() {
+    const cont = document.getElementById("listaEvidenciasAlumno");
+    cont.innerHTML = "";
+
+    (misionAlumnoActual.items || []).forEach((item, idx) => {
+      if (!respuestasAlumno[idx]) {
+        respuestasAlumno[idx] = {
+          veredicto: null,
+          justificacion: "",
+          opcionElegida: -1,
+          nivelPista: lupaActivaAlumno ? 1 : 0
+        };
+      }
+      const st = respuestasAlumno[idx];
+      const enunciado = (lupaActivaAlumno && item.textoNEE) ? item.textoNEE : item.texto;
+
+      const card = document.createElement("div");
+      card.className = "evidence-card" +
+        (st.veredicto === "error" ? " selected-error" : st.veredicto === "ok" ? " selected-ok" : "");
+
+      const btnPistaHtml = misionAlumnoActual.incluirNEE
+        ? `<button type="button" class="btn btn-nee btn-sm" onclick="pedirPistaEvidencia(${idx})">
+             💡 ${st.nivelPista === 0 ? "Pedir Pista (Nivel 1)" : st.nivelPista === 1 ? "Más ayuda (Nivel 2)" : st.nivelPista === 2 ? "Opciones guiadas (Nivel 3)" : "Ayuda completa activa"}
+           </button>`
+        : "";
+
+      let pistasHtml = "";
+      if (st.nivelPista >= 1 && item.pista1) {
+        pistasHtml += `<div class="hint-box"><strong>🔎 Pista 1 (Foco):</strong> ${item.pista1}</div>`;
+      }
+      if (st.nivelPista >= 2 && item.pista2) {
+        pistasHtml += `<div class="hint-box"><strong>🧭 Pista 2 (Guía):</strong> ${item.pista2}</div>`;
+      }
+
+      // Justificación: si nivelPista >= 3 o lupaActivaAlumno, muestra tarjetas guiadas (NEE) además o en lugar del texto libre
+      let justificacionHtml = "";
+      if (st.veredicto) {
+        if (st.nivelPista >= 3 || lupaActivaAlumno) {
+          const ops = item.opcionesNEE || [];
+          justificacionHtml += `
+            <div style="margin-top:12px;">
+              <label style="font-size:0.84rem; font-weight:800; color:#4c1d95; display:block; margin-bottom:4px;">
+                🧩 Elige la explicación correcta para demostrar tu hallazgo:
+              </label>
+              ${ops.map((opTxt, opIdx) => `
+                <button type="button" class="option-card ${st.opcionElegida === opIdx ? 'chosen' : ''}"
+                  onclick="respuestasAlumno[${idx}].opcionElegida = ${opIdx}; respuestasAlumno[${idx}].justificacion = '${opTxt.replace(/'/g, "\\'")}'; renderizarEvidenciasAlumno();">
+                  ${st.opcionElegida === opIdx ? "✅" : "⚪"} ${opTxt}
+                </button>
+              `).join("")}
+            </div>
+          `;
+        } else {
+          justificacionHtml += `
+            <div class="field" style="margin-top:12px; margin-bottom:0;">
+              <label>${st.veredicto === "error" ? "✍️ Explica dónde está el error y cómo se corrige:" : "✍️ Justifica brevemente por qué es correcta:"}</label>
+              <textarea rows="2" placeholder="Escribe tu argumentación técnica..." onchange="respuestasAlumno[${idx}].justificacion = this.value">${st.justificacion || ""}</textarea>
+            </div>
+          `;
+        }
+      }
+
+      card.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+          <span style="font-weight:800; color:#be185d; font-size:0.86rem;">EVIDENCIA #${idx + 1}</span>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            ${btnPistaHtml}
+            <button type="button" class="tts-btn" onclick="leerTextoEnVozAlta('${enunciado.replace(/'/g, "\\'")}')">🔊 Escuchar</button>
+          </div>
+        </div>
+
+        <p style="font-weight:600; color:#0f172a; margin-bottom:12px;">${enunciado}</p>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button type="button" class="btn ${st.veredicto === 'error' ? 'btn-primary' : 'btn-outline'}"
+            onclick="respuestasAlumno[${idx}].veredicto = 'error'; renderizarEvidenciasAlumno();">
+            🚨 ${misionAlumnoActual.modalidad === 'detectives' ? '¡Tiene un Error!' : '¡Es un Mito / Bulo!'}
+          </button>
+          <button type="button" class="btn ${st.veredicto === 'ok' ? 'btn-ok' : 'btn-outline'}"
+            onclick="respuestasAlumno[${idx}].veredicto = 'ok'; renderizarEvidenciasAlumno();">
+            ✅ ${misionAlumnoActual.modalidad === 'detectives' ? 'Es Correcta' : 'Es Verdad'}
+          </button>
+        </div>
+
+        ${pistasHtml}
+        ${justificacionHtml}
+      `;
+      cont.appendChild(card);
+    });
+  }
+
+  async function enviarInformeDetective() {
+    const items = misionAlumnoActual.items || [];
+    for (let i = 0; i < items.length; i++) {
+      if (!respuestasAlumno[i] || !respuestasAlumno[i].veredicto) {
+        alert(`⚠️ Te falta valorar la Evidencia #${i + 1} antes de entregar.`);
+        return;
+      }
+    }
+
+    let aciertosDeteccion = 0;
+    let aciertosJustificacion = 0;
+    let pistasUsadasTotal = 0;
+    let feedbackHtml = "";
+
+    items.forEach((item, idx) => {
+      const r = respuestasAlumno[idx];
+      pistasUsadasTotal += (r.nivelPista || 0);
+      const acertoVeredicto = (r.veredicto === "error") === Boolean(item.esError);
+      if (acertoVeredicto) aciertosDeteccion++;
+
+      let acertoJustif = false;
+      if (r.opcionElegida >= 0) {
+        acertoJustif = (r.opcionElegida === item.opcionCorrectaNEE);
+      } else if ((r.justificacion || "").trim().length >= 8 && acertoVeredicto) {
+        acertoJustif = true;
+      }
+      if (acertoJustif) aciertosJustificacion++;
+
+      feedbackHtml += `
+        <div style="padding:10px 12px; border-radius:10px; border:1px solid ${acertoVeredicto ? '#bbf7d0' : '#fecaca'}; background:${acertoVeredicto ? '#f0fdf4' : '#fef2f2'}; margin-bottom:8px;">
+          <div style="font-weight:800; font-size:0.86rem; color:${acertoVeredicto ? '#15803d' : '#b91c1c'};">
+            Evidencia #${idx + 1}: ${acertoVeredicto ? '✅ Veredicto acertado' : '❌ Veredicto fallado'}
+          </div>
+          <div style="font-size:0.83rem; color:#334155; margin-top:4px;"><strong>Solución:</strong> ${item.explicacion}</div>
+        </div>
+      `;
+    });
+
+    // Cálculo equilibrado: 50% detección + 50% justificación (sin penalización de pistas si es perfil NEE)
+    const pctDet = items.length ? (aciertosDeteccion / items.length) : 0;
+    const pctJus = items.length ? (aciertosJustificacion / items.length) : 0;
+    let notaBruta = (pctDet * 5) + (pctJus * 5);
+    const notaFinal = Math.round(notaBruta * 10) / 10;
+
+    const entrega = {
+      id: `${misionAlumnoActual.codigo}_${Date.now()}`,
+      codigoMision: misionAlumnoActual.codigo,
+      alumno: (document.getElementById("inpNombreAlumno").value || "Alumno").trim(),
+      grupo: document.getElementById("inpGrupoAlumno").value || "2A",
+      perfilNEE: perfilNEEAlumno,
+      aciertosDeteccion,
+      aciertosJustificacion,
+      totalItems: items.length,
+      pistasUsadas: pistasUsadasTotal,
+      notaFinal,
+      entregadoEn: new Date().toISOString()
+    };
+
+    if (misionAlumnoActual.codigo !== "VISTA-PREVIA") {
+      try {
+        const localEnt = JSON.parse(localStorage.getItem("detectives_entregas_v1") || "[]");
+        localEnt.push(entrega);
+        localStorage.setItem("detectives_entregas_v1", JSON.stringify(localEnt));
+        if (db) {
+          await db.collection("detectives_entregas").doc(entrega.id).set(entrega);
+        }
+      } catch (e) {}
+    }
+
+    document.getElementById("contenedorJuegoTarjeta").style.display = "none";
+    document.getElementById("pantallaFeedbackAlumno").style.display = "block";
+    document.getElementById("resumenPuntuacionAlumno").innerText =
+      `Has detectado ${aciertosDeteccion} de ${items.length} casos correctamente · Valoración estimada: ${notaFinal} / 10`;
+    document.getElementById("desgloseCorreccionAlumno").innerHTML = feedbackHtml;
+  }
+
+  function salirDeSalaAlumno() {
+    document.getElementById("pantallaJuegoAlumno").style.display = "none";
+    document.getElementById("pantallaFeedbackAlumno").style.display = "none";
+    document.getElementById("contenedorJuegoTarjeta").style.display = "block";
+    document.getElementById("pantallaAccesoAlumno").style.display = "block";
+  }
+
+  // =========================================================
+  // ARRANQUE Y CONEXIÓN FIREBASE
+  // =========================================================
+  auth.onAuthStateChanged(user => {
+    if (user) {
+      actualizarBadgeNube(true, `☁️ Conectado (${user.email})`);
+    } else {
+      actualizarBadgeNube(false, "🔒 Modo sala / caché local");
+    }
+  });
+
+  inicializarPerfilDocente();
+  cargarMisionesDocente();
+</script>
+</body>
+</html>
