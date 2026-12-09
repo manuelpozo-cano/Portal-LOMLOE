@@ -1330,7 +1330,7 @@
       if (claustro && Array.isArray(claustro.sustituciones)) sustituciones = claustro.sustituciones;
     } catch (e) {}
 
-    // Usar el helper oficial de hispanidad-core.js (resuelve titular, legacyEmail, sustituciones y cotitularidad)
+    // 1. Resolver perfil oficial mediante HispanidadCore (respeta titular, legacyEmail y sustituciones/cotitularidad)
     const resuelto = HispanidadCore.resolverPerfilModuloHijo(titulares, sustituciones);
     if (resuelto) {
       perfilDocente = resuelto;
@@ -1344,7 +1344,42 @@
         const encontrado = titulares.find(
           p => p.email.toLowerCase() === storageEmailActivo || (p.legacyEmail && p.legacyEmail.toLowerCase() === storageEmailActivo)
         );
-        if (encontrado) perfilDocente = encontrado;
+        if (encontrado) perfilDocente = Object.assign({}, encontrado, { storageEmail: storageEmailActivo });
+      }
+    }
+
+    // 2. Comprobar también el documento personal en Firestore (perfiles_docentes/{storageEmailActivo})
+    // por si el docente ha restringido o personalizado sus asignaturas reales en su perfil
+    if (db && storageEmailActivo && !(perfilDocente && perfilDocente.esSustituto)) {
+      try {
+        const snapPerfil = await db.collection("perfiles_docentes").doc(storageEmailActivo).get();
+        if (snapPerfil.exists) {
+          const dataP = snapPerfil.data() || {};
+          if (Array.isArray(dataP.areasBase) && dataP.areasBase.length > 0) {
+            if (!perfilDocente) perfilDocente = {};
+            perfilDocente.areasBase = dataP.areasBase;
+            if (dataP.nombre) perfilDocente.nombre = dataP.nombre;
+            if (typeof dataP.rolPT === "boolean") perfilDocente.rolPT = dataP.rolPT;
+          }
+        }
+      } catch (e) {}
+    }
+
+    // 3. Si el docente tiene materias reales guardadas en seguimiento/evaluaciones propias,
+    // filtrar las materias del departamento que realmente imparte (evita mostrar asignaturas del dpto. que no da)
+    if (perfilDocente && !perfilDocente.rolPT && Array.isArray(perfilDocente.areasBase) && perfilDocente.areasBase.length > 1 && storageEmailActivo) {
+      const areasRealesDetectadas = new Set();
+      try {
+        const localSeg = JSON.parse(localStorage.getItem("seguimiento_notas_v1") || "[]");
+        localSeg.forEach(r => {
+          if ((r.docenteEmail || "").toLowerCase() === storageEmailActivo && r.asignatura) {
+            const base = String(r.asignatura).split("_")[0].toUpperCase();
+            if (perfilDocente.areasBase.includes(base)) areasRealesDetectadas.add(base);
+          }
+        });
+      } catch (e) {}
+      if (areasRealesDetectadas.size > 0) {
+        perfilDocente.areasBase = perfilDocente.areasBase.filter(a => areasRealesDetectadas.has(a));
       }
     }
 
