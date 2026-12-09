@@ -775,7 +775,104 @@
       color: #1e293b;
       border-radius: 4px;
     }
-</style>
+
+    /* === PUENTE DE ACTIVIDADES EVALUABLES DE SDA === */
+    .sda-bridge-box {
+      margin-top: 12px;
+      background: linear-gradient(135deg, #f0f9ff 0%, #eff6ff 100%);
+      border: 1px solid #bae6fd;
+      border-radius: 10px;
+      padding: 10px 14px;
+    }
+    .sda-bridge-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .sda-bridge-title {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: #0369a1;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .sda-bridge-controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .sda-bridge-select {
+      min-width: 260px;
+      max-width: 100%;
+      padding: 6px 10px;
+      border: 1px solid #7dd3fc;
+      border-radius: 8px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: #0c4a6e;
+      background: #ffffff;
+    }
+    .sda-acts-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .sda-act-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid #93c5fd;
+      background: #ffffff;
+      color: #1e3a8a;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .sda-act-pill:hover {
+      background: #dbeafe;
+      border-color: #3b82f6;
+    }
+    .sda-act-pill.active {
+      background: #0284c7;
+      color: #ffffff;
+      border-color: #0369a1;
+      box-shadow: 0 2px 6px rgba(2, 132, 199, 0.25);
+    }
+    .sda-act-pill .sda-pill-badge {
+      font-size: 0.7rem;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(2, 132, 199, 0.12);
+      color: inherit;
+    }
+    .sda-act-pill.active .sda-pill-badge {
+      background: rgba(255, 255, 255, 0.24);
+    }
+    .sda-active-banner {
+      margin-top: 8px;
+      padding: 7px 11px;
+      background: #e0f2fe;
+      border-left: 4px solid #0284c7;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      color: #0c4a6e;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+  </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
 </head>
@@ -838,6 +935,24 @@
     <div style="margin-top:10px;">
       <label style="font-size:0.85rem; font-weight:700; color:#475569;">📑 Pruebas en este Trimestre:</label>
       <div id="listaPruebasTabs" class="pruebas-list" style="margin-top:6px;"></div>
+    </div>
+
+    <!-- PANEL AGRUPADO: ACTIVIDADES EVALUABLES DE SDA -->
+    <div id="panelActividadesSdA" class="sda-bridge-box">
+      <div class="sda-bridge-header">
+        <span class="sda-bridge-title">📁 Actividades de SdA <span id="badgeCountSdAsBridge" style="font-size:0.74rem; background:#e0f2fe; color:#0369a1; padding:2px 8px; border-radius:999px; border:1px solid #bae6fd;">0 SdAs</span></span>
+        <span style="font-size:0.75rem; color:#475569;">Califica actividades intermedias marcadas en Evaluador SdA con sincronización directa a Seguimiento</span>
+      </div>
+      <div id="sdaBridgeBody">
+        <div class="sda-bridge-controls">
+          <select id="selectSdABridge" class="sda-bridge-select" onchange="seleccionarSdAEnBridge(this.value)">
+            <option value="">-- Selecciona una SdA de este curso --</option>
+          </select>
+          <span id="infoTrimestreSdABridge" style="font-size:0.76rem; color:#0369a1; font-weight:600;"></span>
+        </div>
+        <div id="listaActividadesSdAPills" class="sda-acts-pills"></div>
+        <div id="bannerActividadSdAActiva" class="sda-active-banner" style="display:none;"></div>
+      </div>
     </div>
 
     <div style="margin-top:10px;">
@@ -6124,16 +6239,77 @@
     return huboCambios;
   }
 
+  function esperarSesionFirebaseAuth(timeoutMs = 3500) {
+    return new Promise(resolve => {
+      try {
+        const authObj = (_fbCtx && _fbCtx.auth) || (typeof firebase !== "undefined" && typeof firebase.auth === "function" ? firebase.auth() : null);
+        if (!authObj) return resolve(null);
+        if (authObj.currentUser) return resolve(authObj.currentUser);
+        let terminado = false;
+        const timer = setTimeout(() => {
+          if (!terminado) {
+            terminado = true;
+            try { unsub(); } catch (e) {}
+            resolve(authObj.currentUser || null);
+          }
+        }, timeoutMs);
+        const unsub = authObj.onAuthStateChanged(user => {
+          if (!terminado) {
+            terminado = true;
+            clearTimeout(timer);
+            try { unsub(); } catch (e) {}
+            resolve(user || null);
+          }
+        }, () => {
+          if (!terminado) {
+            terminado = true;
+            clearTimeout(timer);
+            resolve(null);
+          }
+        });
+      } catch (e) {
+        resolve(null);
+      }
+    });
+  }
+
+  function obtenerIdsCandidatosFirestore(docId) {
+    const ids = [];
+    const pushUnique = v => {
+      const s = String(v || "").trim();
+      if (s && !ids.includes(s)) ids.push(s);
+    };
+    pushUnique(docId);
+    const sesionEmail = (localStorage.getItem("sesion_docente_activa") || "").toLowerCase().trim();
+    const legacyEmail = (localStorage.getItem("docente_email_lomloe") || "").toLowerCase().trim();
+    const profKey = Object.keys(PROFESORADO_ESTRUCTURA).find(k =>
+      PROFESORADO_ESTRUCTURA[k] && PROFESORADO_ESTRUCTURA[k].id === docId
+    );
+    pushUnique(profKey);
+    pushUnique(sesionEmail);
+    pushUnique(legacyEmail);
+    if (docId === "manuel_pozo" || sesionEmail.includes("pozo") || legacyEmail.includes("pozo")) {
+      pushUnique("manuel_pozo");
+      pushUnique("mpozo@colegiolahispanidad.es");
+      pushUnique("manuel.pozo@colegiolahispanidad.es");
+      pushUnique("mpozo");
+    }
+    return ids;
+  }
+
   async function init() {
     window._firestoreInicializado = false;
     obtenerDocenteSesion();
     actualizarEnlacesDocente();
     poblarDesplegableGrupos();
+    // Cargar respaldo local solo como caché temporal hasta que responda Firebase
     cargarEstadoPruebasLocal();
     aplicarEstadoVisualEnunciados();
+    await esperarSesionFirebaseAuth(3500);
     await conectarFirestoreDocente();
     window._firestoreInicializado = true;
     renderizarTodo();
+    iniciarEscuchaSdAsBridge();
   }
 
   function actualizarEnlacesDocente() {
@@ -6168,32 +6344,82 @@
 
   async function conectarFirestoreDocente() {
     const docId = docenteActivo.id;
+    const candidatosIds = obtenerIdsCandidatosFirestore(docId);
     setEstadoNubeUI("☁️ Conectando con la nube...", "sync");
     try {
       const refPruebas = db.collection("evaluador_directo_pruebas").doc(docId);
       const refListas = db.collection("listas_agrupamientos").doc(docId);
 
-      const [snapPruebas, snapListas] = await Promise.all([refPruebas.get(), refListas.get()]);
+      // Consultar documento principal y posibles alias legacy (ej. correo o id corto) dando PREVALENCIA ABSOLUTA a Firebase
+      const snapsPruebas = await Promise.all(
+        candidatosIds.map(cid => db.collection("evaluador_directo_pruebas").doc(cid).get().catch(() => null))
+      );
+      const snapListas = await refListas.get().catch(() => null);
 
-      if (snapListas.exists && snapListas.data().listas) {
+      if (snapListas && snapListas.exists && snapListas.data().listas) {
         listasCustomNube = snapListas.data().listas;
         Object.keys(listasCustomNube).forEach(asigId => {
           localStorage.setItem(`lista_custom_${docId}_${asigId}`, JSON.stringify(listasCustomNube[asigId]));
         });
       }
 
-      const datosNube = (snapPruebas.exists && snapPruebas.data().estadoPruebas) ? snapPruebas.data().estadoPruebas : null;
+      // Firebase manda: construimos el estado desde la nube primero (prioridad máxima al docId oficial)
+      let datosNube = null;
+      snapsPruebas.forEach((snap, idx) => {
+        if (snap && snap.exists && snap.data() && snap.data().estadoPruebas) {
+          const remoto = snap.data().estadoPruebas;
+          if (!datosNube) {
+            datosNube = JSON.parse(JSON.stringify(remoto));
+          } else if (idx === 0) {
+            // El documento principal sobrescribe alias secundarios
+            const baseOficial = JSON.parse(JSON.stringify(remoto));
+            fusionarEstadoPruebasPorId(baseOficial, datosNube);
+            datosNube = baseOficial;
+          } else {
+            fusionarEstadoPruebasPorId(datosNube, remoto);
+          }
+        }
+      });
+
       const tieneLocalReal = Object.values(estadoPruebas || {}).some(evMap =>
         evMap && Object.values(evMap).some(arr => Array.isArray(arr) && arr.some(p => !esPruebaVaciaPorDefecto(p)))
       );
 
       if (datosNube) {
-        const fusionado = JSON.parse(JSON.stringify(datosNube));
-        const huboAporteLocal = fusionarEstadoPruebasPorId(fusionado, estadoPruebas);
-        estadoPruebas = fusionado;
+        // PREVALENCIA DE FIREBASE SOBRE LOCALSTORAGE:
+        // La nube es la fuente de verdad; localStorage solo aporta pruebas que NO existan en la nube
+        const cacheLocalPrevio = estadoPruebas;
+        const estadoDesdeFirebase = JSON.parse(JSON.stringify(datosNube));
+        let huboPruebaNuevaSoloLocal = false;
+
+        if (cacheLocalPrevio && typeof cacheLocalPrevio === "object") {
+          Object.keys(cacheLocalPrevio).forEach(asigId => {
+            if (!cacheLocalPrevio[asigId] || typeof cacheLocalPrevio[asigId] !== "object") return;
+            Object.keys(cacheLocalPrevio[asigId]).forEach(evalCode => {
+              const arrLocal = cacheLocalPrevio[asigId][evalCode];
+              if (!Array.isArray(arrLocal)) return;
+              if (!estadoDesdeFirebase[asigId]) estadoDesdeFirebase[asigId] = {};
+              if (!Array.isArray(estadoDesdeFirebase[asigId][evalCode])) estadoDesdeFirebase[asigId][evalCode] = [];
+              const arrNube = estadoDesdeFirebase[asigId][evalCode];
+              arrLocal.forEach(pLoc => {
+                if (!pLoc || !pLoc.id || esPruebaVaciaPorDefecto(pLoc)) return;
+                const existeEnNube = arrNube.some(pNub => String(pNub.id) === String(pLoc.id));
+                if (!existeEnNube) {
+                  arrNube.push(JSON.parse(JSON.stringify(pLoc)));
+                  huboPruebaNuevaSoloLocal = true;
+                }
+              });
+            });
+          });
+        }
+
+        estadoPruebas = estadoDesdeFirebase;
         localStorage.setItem(getClaveStorageProfesor(), JSON.stringify(estadoPruebas));
         guardarBackupHistorialDirecto(docId, estadoPruebas, "sync_inicial_nube");
-        if (huboAporteLocal) {
+
+        // Si los datos vinieron de un alias legacy o había una prueba offline nueva, consolidar en el docId principal
+        const vinoDeAlias = !(snapsPruebas[0] && snapsPruebas[0].exists && snapsPruebas[0].data() && snapsPruebas[0].data().estadoPruebas);
+        if (vinoDeAlias || huboPruebaNuevaSoloLocal) {
           await refPruebas.set({
             docenteId: docId,
             nombreDocente: docenteActivo.nombre,
@@ -6227,10 +6453,9 @@
           const tablaCont = document.querySelector(".table-container");
           const scrollTabla = tablaCont ? tablaCont.scrollTop : 0;
 
+          // Prevalencia absoluta de Firestore en tiempo real
           const remoto = docSnap.data().estadoPruebas;
-          const fusionado = JSON.parse(JSON.stringify(remoto));
-          fusionarEstadoPruebasPorId(fusionado, estadoPruebas);
-          estadoPruebas = fusionado;
+          estadoPruebas = JSON.parse(JSON.stringify(remoto));
           localStorage.setItem(getClaveStorageProfesor(), JSON.stringify(estadoPruebas));
           guardarBackupHistorialDirecto(docId, estadoPruebas, "snapshot_nube");
           renderizarTodo();
@@ -6239,6 +6464,9 @@
           if (tablaCont) tablaCont.scrollTop = scrollTabla;
           setEstadoNubeUI("☁️ Actualizado desde la nube: " + new Date().toLocaleTimeString(), "ok");
         }
+      }, err => {
+        console.error("Error listener Firestore:", err);
+        setEstadoNubeUI("⚠️ Error de conexión con Firestore", "err");
       });
 
       if (unsubListasNube) unsubListasNube();
@@ -6386,12 +6614,15 @@
     if (!estadoPruebas[asigId]) estadoPruebas[asigId] = {};
     if (!estadoPruebas[asigId][evalSel]) estadoPruebas[asigId][evalSel] = [];
 
-    if (estadoPruebas[asigId][evalSel].length === 0) {
+    const ordinarias = estadoPruebas[asigId][evalSel].filter(p => !p.esActividadSdA);
+    if (ordinarias.length === 0) {
       const nuevaP = { id: "p_" + Date.now(), nombre: "Prueba 1", criterios: [], preguntasConfig: {}, notas: {}, updatedAt: new Date().toISOString() };
       estadoPruebas[asigId][evalSel].push(nuevaP);
-      pruebaActivaId = nuevaP.id;
+      if (!pruebaActivaId || !estadoPruebas[asigId][evalSel].find(p => p.id === pruebaActivaId)) {
+        pruebaActivaId = nuevaP.id;
+      }
     } else if (!pruebaActivaId || !estadoPruebas[asigId][evalSel].find(p => p.id === pruebaActivaId)) {
-      pruebaActivaId = estadoPruebas[asigId][evalSel][0].id;
+      pruebaActivaId = ordinarias[0].id;
     }
   }
 
@@ -6822,6 +7053,9 @@ Devuelve ÚNICAMENTE un JSON válido con esta estructura:
     renderizarChipsCriterios();
     renderizarConfigPreguntas();
     renderizarPanelConfigACS();
+    if (typeof renderizarPanelActividadesSdA === "function") {
+      renderizarPanelActividadesSdA();
+    }
     renderizarTablaNotas();
   }
 
@@ -6829,7 +7063,8 @@ Devuelve ÚNICAMENTE un JSON válido con esta estructura:
     const asigId = document.getElementById("selectCurso").value;
     if(!asigId) return;
     const evalSel = document.getElementById("selectEval").value;
-    const lista = (estadoPruebas[asigId] && estadoPruebas[asigId][evalSel]) || [];
+    const listaCompleta = (estadoPruebas[asigId] && estadoPruebas[asigId][evalSel]) || [];
+    const lista = listaCompleta.filter(p => !p.esActividadSdA);
     const container = document.getElementById("listaPruebasTabs");
 
     container.innerHTML = "";
@@ -7586,9 +7821,11 @@ Devuelve ÚNICAMENTE un JSON válido con esta estructura:
     const asigId = document.getElementById("selectCurso").value;
     const evalSel = document.getElementById("selectEval").value;
     const lista = (estadoPruebas[asigId] && estadoPruebas[asigId][evalSel]) || [];
+    const pActualObj = lista.find(p => p.id === pruebaActivaId);
+    const ordinarias = lista.filter(p => !p.esActividadSdA);
     
-    if (lista.length <= 1) {
-      alert("⚠️ Debe existir al menos una prueba por trimestre.");
+    if ((!pActualObj || !pActualObj.esActividadSdA) && ordinarias.length <= 1) {
+      alert("⚠️ Debe existir al menos una prueba ordinaria por trimestre.");
       return;
     }
     
@@ -8754,7 +8991,325 @@ Notas sobre campos:
     `;
   }
 
+
+  // =========================================================================
+  // PUENTE DE ACTIVIDADES EVALUABLES DE SDA (evaluador_sda.html -> Directo)
+  // =========================================================================
+  let estadoSdAsBridge = {};
+  let sdaSeleccionadaBridgeId = "";
+  let unsubSdAsBridge = null;
+
+  function parsearListaCriteriosActividadSdA(rawCrit, asigId) {
+    const criteriosValidos = obtenerCriteriosDeAsignatura(asigId).map(c => c.id);
+    const setValidos = new Set(criteriosValidos);
+    let tokens = [];
+    if (Array.isArray(rawCrit)) {
+      tokens = rawCrit.map(x => String(x || "").trim());
+    } else if (typeof rawCrit === "string") {
+      tokens = rawCrit.split(/[,;\s\/]+/).map(x => x.trim());
+    }
+    const filtrados = [];
+    tokens.forEach(tok => {
+      if (!tok) return;
+      if (setValidos.has(tok) && !filtrados.includes(tok)) {
+        filtrados.push(tok);
+      } else {
+        const match = criteriosValidos.find(cid => cid.toUpperCase() === tok.toUpperCase());
+        if (match && !filtrados.includes(match)) filtrados.push(match);
+      }
+    });
+    return filtrados;
+  }
+
+  function extraerActividadesEvaluablesDeSdA(sda, asigId) {
+    if (!sda || typeof sda !== "object") return [];
+    const prog = sda.programacionSeneca || {};
+    const acts = Array.isArray(prog.actividades) ? prog.actividades : [];
+    const evaluables = [];
+
+    acts.forEach((act, idx) => {
+      if (!act || typeof act !== "object") return;
+      // Solo actividades marcadas expresamente como evaluables en Evaluador Directo
+      if (act.evaluableDirecto === true) {
+        const actId = String(act.id || act.actividadId || ("act_" + (act.orden || (idx + 1))));
+        const actNombre = String(act.titulo || act.nombre || act.actividadNombre || ("Actividad " + (act.orden || (idx + 1)))).trim();
+        const crits = parsearListaCriteriosActividadSdA(act.criterios || act.criteriosLOMLOE || sda.criterios, asigId);
+        evaluables.push({
+          actividadId: actId,
+          orden: act.orden || (idx + 1),
+          nombre: actNombre,
+          tipo: String(act.tipo || act.actividadTipo || "").trim(),
+          criterios: crits.length > 0 ? crits : parsearListaCriteriosActividadSdA(sda.criterios, asigId)
+        });
+      }
+    });
+
+    return evaluables;
+  }
+
+  function cargarSdAsDesdeLocalBridge(docId) {
+    const mapa = {};
+    if (!docId) return mapa;
+    const claves = [`sda_lomloe_v1_${docId}`];
+    if (docId === "manuel_pozo" || docId === "manuel.pozo@colegiolahispanidad.es") {
+      claves.push("sda_lomloe_v1_mpozo", "sda_lomloe_v1_manuel_pozo");
+    }
+    claves.forEach(k => {
+      try {
+        const raw = localStorage.getItem(k);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") {
+          Object.entries(parsed).forEach(([aId, lista]) => {
+            if (!Array.isArray(lista)) return;
+            if (!mapa[aId]) mapa[aId] = [];
+            lista.forEach(sda => {
+              if (sda && sda.id && !mapa[aId].some(x => String(x.id) === String(sda.id))) {
+                mapa[aId].push(sda);
+              }
+            });
+          });
+        }
+      } catch (e) {}
+    });
+    return mapa;
+  }
+
+  function iniciarEscuchaSdAsBridge() {
+    if (!docenteActivo || !docenteActivo.id) return;
+    const docId = docenteActivo.id;
+    estadoSdAsBridge = cargarSdAsDesdeLocalBridge(docId);
+    renderizarPanelActividadesSdA();
+
+    window.addEventListener("storage", (ev) => {
+      if (ev.key && ev.key.startsWith("sda_lomloe_v1_")) {
+        estadoSdAsBridge = cargarSdAsDesdeLocalBridge(docId);
+        renderizarPanelActividadesSdA();
+      }
+    });
+
+    if (typeof db !== "undefined" && db) {
+      if (unsubSdAsBridge) unsubSdAsBridge();
+      const idsProbar = obtenerIdsCandidatosFirestore(docId);
+
+      // Firebase manda sobre localStorage para las SdAs
+      Promise.all(idsProbar.map(cid => db.collection("sdas_docentes").doc(cid).get().catch(() => null)))
+        .then(snaps => {
+          let desdeNube = {};
+          let huboNube = false;
+          snaps.forEach(s => {
+            if (s && s.exists && s.data() && s.data().sdas) {
+              huboNube = true;
+              Object.entries(s.data().sdas).forEach(([aId, lista]) => {
+                if (!Array.isArray(lista)) return;
+                if (!desdeNube[aId]) desdeNube[aId] = [];
+                lista.forEach(sda => {
+                  if (!sda || !sda.id) return;
+                  const idxEx = desdeNube[aId].findIndex(x => String(x.id) === String(sda.id));
+                  if (idxEx === -1) {
+                    desdeNube[aId].push(sda);
+                  } else {
+                    desdeNube[aId][idxEx] = sda;
+                  }
+                });
+              });
+            }
+          });
+          if (huboNube) {
+            estadoSdAsBridge = desdeNube;
+            try {
+              localStorage.setItem(`sda_lomloe_v1_${docId}`, JSON.stringify(estadoSdAsBridge));
+            } catch (e) {}
+            renderizarPanelActividadesSdA();
+          }
+        });
+
+      unsubSdAsBridge = db.collection("sdas_docentes").doc(docId).onSnapshot(snap => {
+        if (snap.exists && snap.data() && snap.data().sdas) {
+          estadoSdAsBridge = snap.data().sdas;
+          try {
+            localStorage.setItem(`sda_lomloe_v1_${docId}`, JSON.stringify(estadoSdAsBridge));
+          } catch (e) {}
+          renderizarPanelActividadesSdA();
+        }
+      }, err => console.warn("Listener sdas_docentes:", err));
+    }
+  }
+
+  function obtenerSdAsConActividadesParaCurso(asigId, evalSel) {
+    const listaCurso = (estadoSdAsBridge && Array.isArray(estadoSdAsBridge[asigId])) ? estadoSdAsBridge[asigId] : [];
+    const resultado = [];
+    listaCurso.forEach(sda => {
+      const acts = extraerActividadesEvaluablesDeSdA(sda, asigId);
+      if (acts.length > 0) {
+        resultado.push({
+          sdaId: String(sda.id),
+          titulo: String(sda.titulo || "SdA sin título").trim(),
+          trimestre: String(sda.trimestre || evalSel || "1T"),
+          actividades: acts
+        });
+      }
+    });
+    return resultado;
+  }
+
+  function seleccionarSdAEnBridge(sdaId) {
+    sdaSeleccionadaBridgeId = String(sdaId || "");
+    renderizarPanelActividadesSdA();
+  }
+
+  function abrirOSeleccionarActividadSdA(sdaId, actividadId) {
+    const asigId = document.getElementById("selectCurso").value;
+    const evalSel = document.getElementById("selectEval").value;
+    if (!asigId) return;
+
+    const sdasDisponibles = obtenerSdAsConActividadesParaCurso(asigId, evalSel);
+    const sdaObj = sdasDisponibles.find(s => s.sdaId === String(sdaId));
+    if (!sdaObj) return;
+    const actObj = sdaObj.actividades.find(a => a.actividadId === String(actividadId));
+    if (!actObj) return;
+
+    sdaSeleccionadaBridgeId = sdaObj.sdaId;
+    const targetEval = sdaObj.trimestre || evalSel;
+    if (targetEval !== evalSel) {
+      const selEvalEl = document.getElementById("selectEval");
+      if (selEvalEl) selEvalEl.value = targetEval;
+    }
+
+    if (!estadoPruebas[asigId]) estadoPruebas[asigId] = {};
+    if (!estadoPruebas[asigId][targetEval]) estadoPruebas[asigId][targetEval] = [];
+
+    const pruebaBridgeId = `sda_act_${sdaObj.sdaId}_${actObj.actividadId}`;
+    const nombreTrazable = `SdA: ${sdaObj.titulo} · ${actObj.nombre}`;
+    let pruebaExistente = estadoPruebas[asigId][targetEval].find(p => String(p.id) === pruebaBridgeId);
+
+    if (!pruebaExistente) {
+      const pregCfg = {};
+      (actObj.criterios || []).forEach(cid => { pregCfg[cid] = 1; });
+      pruebaExistente = {
+        id: pruebaBridgeId,
+        nombre: nombreTrazable,
+        esActividadSdA: true,
+        sdaId: sdaObj.sdaId,
+        sdaTitulo: sdaObj.titulo,
+        actividadId: actObj.actividadId,
+        actividadOrden: actObj.orden,
+        actividadNombre: actObj.nombre,
+        actividadTipo: actObj.tipo,
+        criterios: [...(actObj.criterios || [])],
+        preguntasConfig: pregCfg,
+        notas: {},
+        updatedAt: new Date().toISOString()
+      };
+      estadoPruebas[asigId][targetEval].push(pruebaExistente);
+    } else {
+      pruebaExistente.nombre = nombreTrazable;
+      pruebaExistente.esActividadSdA = true;
+      pruebaExistente.sdaId = sdaObj.sdaId;
+      pruebaExistente.sdaTitulo = sdaObj.titulo;
+      pruebaExistente.actividadId = actObj.actividadId;
+      pruebaExistente.actividadNombre = actObj.nombre;
+      if ((!pruebaExistente.criterios || pruebaExistente.criterios.length === 0) && actObj.criterios.length > 0) {
+        pruebaExistente.criterios = [...actObj.criterios];
+        pruebaExistente.preguntasConfig = {};
+        actObj.criterios.forEach(cid => { pruebaExistente.preguntasConfig[cid] = 1; });
+      }
+    }
+
+    pruebaActivaId = pruebaExistente.id;
+    renderizarTodo();
+    guardarPruebaActual(true);
+  }
+
+  function volverAPruebaOrdinariaDesdeSdA() {
+    const asigId = document.getElementById("selectCurso").value;
+    const evalSel = document.getElementById("selectEval").value;
+    const lista = (estadoPruebas[asigId] && estadoPruebas[asigId][evalSel]) || [];
+    const ordinaria = lista.find(p => !p.esActividadSdA);
+    if (ordinaria) {
+      pruebaActivaId = ordinaria.id;
+    } else {
+      pruebaActivaId = null;
+    }
+    renderizarTodo();
+  }
+
+  function renderizarPanelActividadesSdA() {
+    const panel = document.getElementById("panelActividadesSdA");
+    const selectEl = document.getElementById("selectSdABridge");
+    const pillsEl = document.getElementById("listaActividadesSdAPills");
+    const badgeEl = document.getElementById("badgeCountSdAsBridge");
+    const infoTrimEl = document.getElementById("infoTrimestreSdABridge");
+    const bannerEl = document.getElementById("bannerActividadSdAActiva");
+    if (!panel || !selectEl || !pillsEl) return;
+
+    const asigId = document.getElementById("selectCurso")?.value;
+    const evalSel = document.getElementById("selectEval")?.value || "1T";
+    if (!asigId) return;
+
+    const sdasDisponibles = obtenerSdAsConActividadesParaCurso(asigId, evalSel);
+    if (badgeEl) {
+      badgeEl.textContent = `${sdasDisponibles.length} ${sdasDisponibles.length === 1 ? "SdA" : "SdAs"}`;
+    }
+
+    const pActiva = obtenerPruebaActiva();
+    if (pActiva && pActiva.esActividadSdA && pActiva.sdaId) {
+      sdaSeleccionadaBridgeId = String(pActiva.sdaId);
+    }
+
+    if (sdaSeleccionadaBridgeId && !sdasDisponibles.some(s => s.sdaId === sdaSeleccionadaBridgeId)) {
+      sdaSeleccionadaBridgeId = "";
+    }
+    if (!sdaSeleccionadaBridgeId && sdasDisponibles.length === 1) {
+      sdaSeleccionadaBridgeId = sdasDisponibles[0].sdaId;
+    }
+
+    selectEl.innerHTML = `<option value="">-- Selecciona una SdA (${sdasDisponibles.length} disponibles en este curso) --</option>`;
+    sdasDisponibles.forEach(s => {
+      const opt = document.createElement("option");
+      opt.value = s.sdaId;
+      opt.textContent = `📁 ${s.titulo} (${s.trimestre} · ${s.actividades.length} act.)`;
+      if (s.sdaId === sdaSeleccionadaBridgeId) opt.selected = true;
+      selectEl.appendChild(opt);
+    });
+
+    pillsEl.innerHTML = "";
+    if (infoTrimEl) infoTrimEl.textContent = "";
+
+    if (sdasDisponibles.length === 0) {
+      pillsEl.innerHTML = `<span style="font-size:0.78rem; color:#64748b;">No hay actividades marcadas como evaluables en las SdAs de este curso. Márcalas en <strong>Evaluador SdA</strong> con <em>"📊 Evaluable en Evaluador Directo"</em>.</span>`;
+    } else if (sdaSeleccionadaBridgeId) {
+      const sdaSel = sdasDisponibles.find(s => s.sdaId === sdaSeleccionadaBridgeId);
+      if (sdaSel) {
+        if (infoTrimEl) infoTrimEl.textContent = `Trimestre SdA: ${sdaSel.trimestre}`;
+        sdaSel.actividades.forEach(act => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          const esActiva = Boolean(pActiva && pActiva.esActividadSdA && String(pActiva.sdaId) === sdaSel.sdaId && String(pActiva.actividadId) === act.actividadId);
+          btn.className = "sda-act-pill" + (esActiva ? " active" : "");
+          const tipoTxt = act.tipo ? ` · ${act.tipo}` : "";
+          btn.innerHTML = `<span>#${act.orden} ${escapeHtmlExamen(act.nombre)}</span><span class="sda-pill-badge">${act.criterios.length} crit.${escapeHtmlExamen(tipoTxt)}</span>`;
+          btn.onclick = () => abrirOSeleccionarActividadSdA(sdaSel.sdaId, act.actividadId);
+          pillsEl.appendChild(btn);
+        });
+      }
+    }
+
+    if (bannerEl) {
+      if (pActiva && pActiva.esActividadSdA) {
+        bannerEl.style.display = "flex";
+        bannerEl.innerHTML = `
+          <span>📌 Evaluando actividad de SdA: <strong>${escapeHtmlExamen(pActiva.nombre)}</strong> (volcado trazable automático a Cuaderno de Seguimiento)</span>
+          <button type="button" class="btn btn-outline" style="padding:3px 9px; font-size:0.75rem; background:#ffffff;" onclick="volverAPruebaOrdinariaDesdeSdA()">↩️ Volver a pruebas ordinarias</button>
+        `;
+      } else {
+        bannerEl.style.display = "none";
+      }
+    }
+  }
+
   document.addEventListener("DOMContentLoaded", init);
+
 </script>
 </body>
 </html>
