@@ -616,6 +616,82 @@
       font-size: 9.5pt;
       color: #064e3b;
     }
+    .exam-q-image-wrap {
+      margin: 8px 0 6px 0;
+      text-align: center;
+    }
+    .exam-q-image-wrap img {
+      max-width: 100%;
+      height: auto;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      display: inline-block;
+    }
+    .exam-q-image-wrap.size-sm img { max-height: 115px; }
+    .exam-q-image-wrap.size-md img { max-height: 205px; }
+    .exam-q-image-wrap.size-lg img { max-height: 310px; }
+    .exam-q-image-caption {
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 8.5pt;
+      color: #475569;
+      font-style: italic;
+      margin-top: 2px;
+    }
+    .exam-edit-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: center;
+      background: #eff6ff;
+      border: 1px dashed #3b82f6;
+      border-radius: 6px;
+      padding: 4px 8px;
+      margin-top: 5px;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 0.75rem;
+    }
+    .exam-edit-toolbar button, .exam-edit-toolbar select {
+      font-size: 0.74rem;
+      padding: 2px 7px;
+      border-radius: 4px;
+      border: 1px solid #93c5fd;
+      background: #ffffff;
+      color: #1e3a8a;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .exam-edit-toolbar button:hover {
+      background: #dbeafe;
+    }
+    .exam-editable-field {
+      outline: 1.5px dashed #3b82f6;
+      background: #f8fafc;
+      border-radius: 4px;
+      padding: 2px 5px;
+      transition: background 0.15s;
+    }
+    .exam-editable-field:focus {
+      outline: 2px solid #2563eb;
+      background: #eff6ff;
+    }
+    .exam-add-q-bar {
+      margin-top: 14px;
+      padding: 10px;
+      border: 1.5px dashed #94a3b8;
+      border-radius: 8px;
+      background: #f8fafc;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 0.82rem;
+    }
+    @media print {
+      .exam-edit-toolbar, .exam-add-q-bar, .no-print-exam { display: none !important; }
+      .exam-editable-field { outline: none !important; background: transparent !important; padding: 0 !important; }
+    }
     @media print {
       body * { visibility: hidden !important; }
       #examPrintArea, #examPrintArea * { visibility: visible !important; }
@@ -1214,23 +1290,32 @@
     <div class="modal-lista-header">
       <div>
         <h2 id="modalExamPreviewTitle">📄 Vista Previa Oficial · Colegio “La Hispanidad”</h2>
-        <p id="modalExamPreviewSub">Documento listo para imprimir o guardar como PDF · Preguntas agrupadas por criterio LOMLOE</p>
+        <p id="modalExamPreviewSub">Documento listo para imprimir o guardar como PDF · Editable e integrable con imágenes</p>
       </div>
       <button type="button" class="btn-close-modal" onclick="cerrarModalVistaPreviaExamen()" title="Cerrar">✕</button>
     </div>
 
     <div class="exam-tabs-bar">
-      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+      <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
         <button type="button" id="tabModeloAlumno" class="exam-tab-btn active" onclick="cambiarModoVistaExamen('alumno')">📝 Ordinario</button>
         <button type="button" id="tabModeloACNS" class="exam-tab-btn" style="border-color:#f59e0b;" onclick="cambiarModoVistaExamen('acns')">🟡 Apoyo / ACNS</button>
         <button type="button" id="tabModeloACS" class="exam-tab-btn" style="border-color:#a855f7;" onclick="cambiarModoVistaExamen('acs')">🟣 ACS (Adaptado)</button>
         <button type="button" id="tabGuiaDocente" class="exam-tab-btn" onclick="cambiarModoVistaExamen('docente')">✅ Guía Docente</button>
       </div>
-      <div style="display:flex; gap:6px; flex-wrap:wrap;">
-        <button type="button" class="btn btn-outline" style="padding:6px 10px; font-size:0.8rem; border-color:#c084fc; color:#6b21a8; background:#faf5ff;" onclick="abrirPuenteAdaptacionACNS_ACS()">🤖 Adaptar con IA (ACNS/ACS)</button>
-        <button type="button" class="btn btn-outline" style="padding:6px 10px; font-size:0.8rem;" onclick="abrirModalGeneradorPruebaIA()">✏️ Regenerar</button>
-        <button type="button" class="btn btn-success" style="padding:6px 13px; font-size:0.83rem; font-weight:700;" onclick="window.print()">🖨️ Imprimir / PDF</button>
+      <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+        <label style="display:inline-flex; align-items:center; gap:5px; font-size:0.79rem; font-weight:700; color:#334155; background:#f1f5f9; border:1px solid #cbd5e1; padding:5px 9px; border-radius:6px; cursor:pointer; user-select:none;" title="Activar o quitar líneas pautadas entre preguntas (por defecto activas solo en ACS)">
+          <input type="checkbox" id="chkMostrarPautasExamen" onchange="toggleMostrarPautasExamen(this.checked)">
+          📏 Pautas de respuesta
+        </label>
+        <button type="button" id="btnToggleEdicionExamen" class="btn btn-outline" style="padding:6px 11px; font-size:0.8rem; border-color:#2563eb; color:#1d4ed8; background:#eff6ff; font-weight:700;" onclick="toggleModoEdicionExamen()">✏️ Editar / Imágenes</button>
+        <button type="button" class="btn btn-outline" style="padding:6px 10px; font-size:0.8rem; border-color:#c084fc; color:#6b21a8; background:#faf5ff;" onclick="abrirPuenteAdaptacionACNS_ACS()">🤖 Adaptar IA</button>
+        <button type="button" class="btn btn-outline" style="padding:6px 10px; font-size:0.8rem;" onclick="abrirModalGeneradorPruebaIA()">🔄 Regenerar</button>
+        <button type="button" class="btn btn-success" style="padding:6px 13px; font-size:0.83rem; font-weight:700;" onclick="imprimirExamenLimpio()">🖨️ Imprimir / PDF</button>
       </div>
+    </div>
+    <div id="barraAyudaEdicionExamen" style="display:none; background:#eff6ff; border-bottom:1px solid #bfdbfe; padding:8px 20px; font-size:0.8rem; color:#1e3a8a; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+      <span>✏️ <strong>Modo Edición Activo:</strong> Haz clic en cualquier texto (título, enunciados, opciones o soluciones) para editarlo. Puedes pegar imágenes con <strong>Ctrl+V</strong> tras pulsar en una pregunta o usar <strong>🖼️ Añadir imagen</strong>.</span>
+      <button type="button" class="btn btn-primary" style="padding:4px 12px; font-size:0.79rem; font-weight:700;" onclick="guardarYSalirEdicionExamen()">💾 Guardar y Ver Limpio</button>
     </div>
     <div id="barraPuenteAdaptacionIA" style="display:none; background:#faf5ff; border-bottom:1px solid #d8b4fe; padding:10px 20px; font-size:0.82rem; color:#4c1d95;">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
@@ -1243,12 +1328,13 @@
         <a href="https://gemini.google.com/app" target="_blank" rel="noopener" class="btn btn-outline" style="padding:4px 10px; font-size:0.78rem; text-decoration:none;">↗ Abrir Gemini</a>
       </div>
       <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-        <input type="text" id="inputJsonAdaptacionIA" class="form-control" style="flex:1; min-width:240px; font-family:monospace; font-size:0.78rem; padding:5px 8px;" placeholder="Pega aquí el JSON devuelto por Gemini/ChatGPT con preguntasACNS y preguntasACS...">
-        <button type="button" class="btn btn-success" style="padding:5px 12px; font-size:0.8rem;" onclick="importarJsonAdaptacionACNS_ACS()">📥 Aplicar JSON Adaptado</button>
+        <input type="text" id="inputJsonAdaptacionIA" class="form-control" style="flex:1; min-width:240px; font-family:monospace; font-size:0.78rem;" placeholder="Pega aquí el JSON con preguntasACNS y preguntasACS...">
+        <button type="button" class="btn btn-success" style="padding:5px 12px; font-size:0.8rem;" onclick="importarJsonAdaptacionACNS_ACS()">📥 Importar Adaptaciones</button>
       </div>
     </div>
 
-    <div class="exam-sheet-scroll">
+    <div class="exam-preview-body">
+      <input type="file" id="inputImagenPreguntaExamen" accept="image/*" style="display:none;" onchange="procesarImagenPreguntaSeleccionada(event)">
       <div id="examPrintArea" class="exam-paper"></div>
     </div>
   </div>
@@ -6936,15 +7022,14 @@
         }).slice(0, 3);
         copia.opciones = filtradas.map((op, i) => op.replace(/^[a-d]\)/i, ["a)", "b)", "c)"][i]));
       }
-      if (modoAdapt === "acns") {
+      } else if (modoAdapt === "acns") {
         copia.enunciado = `📌 [Lectura clara] ${copia.enunciado}`;
         copia.apoyoVisual = "💡 Pista: Subraya los datos clave del enunciado antes de responder.";
+        copia.lineasRespuesta = 0;
       } else if (modoAdapt === "acs") {
         copia.enunciado = `🟢 [Actividad guiada] ${copia.enunciado}`;
         copia.apoyoVisual = "🖼️ Esquema / Apoyo: Completa paso a paso fijándote en el ejemplo trabajado en clase.";
-        if (copia.lineasRespuesta > 0) {
-          copia.lineasRespuesta = Math.max(3, Math.min(6, copia.lineasRespuesta));
-        }
+        copia.lineasRespuesta = copia.tipo === "test" ? 0 : Math.max(4, Math.min(6, copia.lineasRespuesta || 4));
       }
       return copia;
     });
@@ -8378,7 +8463,7 @@ Devuelve ÚNICAMENTE un JSON válido con esta estructura:
         enunciado: `Define con precisión técnica y pon un ejemplo real relacionado con: ${saberesInput || temaBase}.`,
         opciones: [],
         respuestaCorrecta: "Se valorará la precisión en el vocabulario técnico de la materia y la pertinencia del ejemplo aportado.",
-        lineasRespuesta: 4
+        lineasRespuesta: 0
       });
     }
 
@@ -8391,7 +8476,7 @@ Devuelve ÚNICAMENTE un JSON válido con esta estructura:
         enunciado: `Resuelve y justifica paso a paso el siguiente supuesto práctico sobre ${temaBase}${saberesInput ? ` (${saberesInput})` : ""}:`,
         opciones: [],
         respuestaCorrecta: "Planteamiento correcto (30%), desarrollo/cálculo o procedimiento técnico (50%) y conclusión justificada (20%).",
-        lineasRespuesta: 7
+        lineasRespuesta: 0
       });
     }
 
@@ -8404,7 +8489,7 @@ Devuelve ÚNICAMENTE un JSON válido con esta estructura:
         enunciado: `Analiza de forma crítica las ventajas, limitaciones e impacto (social, técnico o medioambiental) de aplicar soluciones basadas en ${temaBase}.`,
         opciones: [],
         respuestaCorrecta: "Argumentación razonada con al menos dos criterios técnicos/éticos y propuesta de mejora viable.",
-        lineasRespuesta: 5
+        lineasRespuesta: 0
       });
     }
 
@@ -8679,7 +8764,8 @@ Devuelve ÚNICAMENTE un objeto JSON válido (sin texto antes ni después, sin bl
 }
 Notas sobre campos:
 - En preguntas de tipo "test" del examen ordinario, "opciones" debe tener 4 elementos y "lineasRespuesta" debe ser 0.
-- En preguntas "corta" (3-4 líneas), "desarrollo" (6-8 líneas) y "critico" (5-6 líneas), "opciones" será [] y "lineasRespuesta" indicará el espacio pautado para el alumno.`;
+- En "preguntas" (Ordinario) y "preguntasACNS", establece "lineasRespuesta": 0 en todas las preguntas (el alumnado responde en folio aparte sin líneas pautadas).
+- Únicamente en "preguntasACS" (Adaptación Curricular Significativa), establece "lineasRespuesta" entre 3 y 5 en preguntas abiertas para dar espacio pautado en la hoja.`;
 
     navigator.clipboard.writeText(promptMaestro).then(() => {
       mostrarToastIA(modoAutoCriterios
@@ -8725,7 +8811,7 @@ Notas sobre campos:
         const opciones = Array.isArray(q.opciones) ? q.opciones.map(o => String(o)) : [];
         let lineas = parseInt(q.lineasRespuesta, 10);
         if (isNaN(lineas)) {
-          lineas = tipo === "test" ? 0 : (tipo === "desarrollo" ? 7 : 4);
+          lineas = 0; // Por defecto sin pautas en examen ordinario (el docente puede activarlas si quiere)
         }
         return {
           numero: idx + 1,
@@ -8775,7 +8861,7 @@ Notas sobre campos:
         const tipo = (q.tipo || "corta").toLowerCase();
         const opciones = Array.isArray(q.opciones) ? q.opciones.map(o => String(o)) : [];
         let lineas = parseInt(q.lineasRespuesta, 10);
-        if (isNaN(lineas)) lineas = tipo === "test" ? 0 : 4;
+        if (isNaN(lineas)) lineas = (modoAd === "acs" && tipo !== "test") ? 4 : 0;
         return {
           numero: idx + 1,
           criterio: critValido,
@@ -8833,17 +8919,307 @@ Notas sobre campos:
     }
   }
 
+  let edicionExamenActiva = false;
+  let preguntaDestinoImagen = null; // { modo, index }
+  let preguntaActivaPegado = null;  // { modo, index }
+
+  function obtenerArrayPreguntasPorModo(examenData, modo) {
+    if (!examenData) return [];
+    if (modo === "acns") {
+      if (!Array.isArray(examenData.preguntasACNS)) examenData.preguntasACNS = [];
+      return examenData.preguntasACNS;
+    }
+    if (modo === "acs") {
+      if (!Array.isArray(examenData.preguntasACS)) examenData.preguntasACS = [];
+      return examenData.preguntasACS;
+    }
+    if (!Array.isArray(examenData.preguntas)) examenData.preguntas = [];
+    return examenData.preguntas;
+  }
+
+  function obtenerEstadoPautasPorModo(examenData, modo) {
+    if (modo === "docente") return false;
+    if (examenData && examenData.mostrarPautasPorModo && typeof examenData.mostrarPautasPorModo[modo] === "boolean") {
+      return examenData.mostrarPautasPorModo[modo];
+    }
+    // Por defecto: sin pautas en Ordinario y ACNS; con pautas en ACS
+    return modo === "acs";
+  }
+
+  function toggleMostrarPautasExamen(checked) {
+    const pActiva = obtenerPruebaActiva();
+    if (!pActiva || !pActiva.examenGenerado) return;
+    if (!pActiva.examenGenerado.mostrarPautasPorModo) {
+      pActiva.examenGenerado.mostrarPautasPorModo = {};
+    }
+    pActiva.examenGenerado.mostrarPautasPorModo[modoVistaExamenActual] = !!checked;
+    guardarPruebaActual(true);
+    renderizarHojaExamenOficial(pActiva.examenGenerado, modoVistaExamenActual);
+  }
+
+  function toggleModoEdicionExamen(forzarEstado) {
+    edicionExamenActiva = typeof forzarEstado === "boolean" ? forzarEstado : !edicionExamenActiva;
+    const btn = document.getElementById("btnToggleEdicionExamen");
+    const barra = document.getElementById("barraAyudaEdicionExamen");
+    if (btn) {
+      btn.textContent = edicionExamenActiva ? "✅ Terminar Edición" : "✏️ Editar / Imágenes";
+      btn.style.background = edicionExamenActiva ? "#2563eb" : "#eff6ff";
+      btn.style.color = edicionExamenActiva ? "#ffffff" : "#1d4ed8";
+    }
+    if (barra) {
+      barra.style.display = edicionExamenActiva ? "flex" : "none";
+    }
+    const pActiva = obtenerPruebaActiva();
+    if (pActiva && pActiva.examenGenerado) {
+      renderizarHojaExamenOficial(pActiva.examenGenerado, modoVistaExamenActual);
+    }
+  }
+
+  function guardarYSalirEdicionExamen() {
+    guardarPruebaActual(true);
+    toggleModoEdicionExamen(false);
+    mostrarToastIA("💾 Cambios del examen guardados correctamente");
+  }
+
+  function imprimirExamenLimpio() {
+    if (edicionExamenActiva) {
+      toggleModoEdicionExamen(false);
+    }
+    setTimeout(() => window.print(), 80);
+  }
+
+  function sincronizarCriteriosDesdePreguntasOrdinarias(pActiva) {
+    if (!pActiva || !pActiva.examenGenerado || !Array.isArray(pActiva.examenGenerado.preguntas)) return;
+    const conteo = {};
+    const orden = [];
+    pActiva.examenGenerado.preguntas.forEach(q => {
+      if (!q.criterio) return;
+      if (!conteo[q.criterio]) {
+        conteo[q.criterio] = 0;
+        orden.push(q.criterio);
+      }
+      conteo[q.criterio] += 1;
+    });
+    if (orden.length > 0) {
+      pActiva.criterios = orden;
+      pActiva.preguntasConfig = conteo;
+      renderizarChipsCriterios();
+      renderizarConfigPreguntas();
+      renderizarTablaNotas();
+    }
+  }
+
+  function actualizarCampoExamenEditado(campo, valor) {
+    const pActiva = obtenerPruebaActiva();
+    if (!pActiva || !pActiva.examenGenerado) return;
+    const limpio = String(valor || "").trim();
+    if (!limpio) return;
+    pActiva.examenGenerado[campo] = limpio;
+    if (campo === "titulo") {
+      pActiva.nombre = limpio;
+      renderizarTabs();
+    }
+    guardarPruebaActual(true);
+  }
+
+  function actualizarCampoPreguntaExamen(modo, idx, campo, valor, optIdx = null) {
+    const pActiva = obtenerPruebaActiva();
+    if (!pActiva || !pActiva.examenGenerado) return;
+    const arr = obtenerArrayPreguntasPorModo(pActiva.examenGenerado, modo);
+    const q = arr[idx];
+    if (!q) return;
+    const texto = String(valor || "").trim();
+    if (campo === "opcion" && optIdx !== null && Array.isArray(q.opciones)) {
+      q.opciones[optIdx] = texto;
+    } else if (campo === "lineasRespuesta") {
+      q.lineasRespuesta = Math.max(0, Math.min(20, parseInt(valor, 10) || 0));
+      renderizarHojaExamenOficial(pActiva.examenGenerado, modoVistaExamenActual);
+    } else if (campo === "criterio") {
+      q.criterio = texto;
+      if (modo === "alumno" || modo === "docente") {
+        sincronizarCriteriosDesdePreguntasOrdinarias(pActiva);
+      }
+      renderizarHojaExamenOficial(pActiva.examenGenerado, modoVistaExamenActual);
+    } else {
+      q[campo] = texto;
+    }
+    guardarPruebaActual(true);
+  }
+
+  function abrirSelectorImagenPregunta(modo, idx) {
+    preguntaDestinoImagen = { modo, index: idx };
+    const inp = document.getElementById("inputImagenPreguntaExamen");
+    if (inp) {
+      inp.value = "";
+      inp.click();
+    }
+  }
+
+  function comprimirYGuardarImagenPregunta(file, modo, idx) {
+    if (!file || !file.type || !file.type.startsWith("image/")) return;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      const img = new Image();
+      img.onload = function() {
+        const maxW = 900;
+        const maxH = 650;
+        let w = img.width;
+        let h = img.height;
+        if (w > maxW || h > maxH) {
+          const ratio = Math.min(maxW / w, maxH / h);
+          w = Math.round(w * ratio);
+          h = Math.round(h * ratio);
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        // Comprimir a JPEG/WebP ligero para que quepa sin problema en Firestore y localStorage
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
+
+        const pActiva = obtenerPruebaActiva();
+        if (!pActiva || !pActiva.examenGenerado) return;
+        const arr = obtenerArrayPreguntasPorModo(pActiva.examenGenerado, modo);
+        const q = arr[idx];
+        if (!q) return;
+        q.imagenDataUrl = dataUrl;
+        if (!q.imagenSize) q.imagenSize = "md";
+        guardarPruebaActual(true);
+        renderizarHojaExamenOficial(pActiva.examenGenerado, modoVistaExamenActual);
+        mostrarToastIA("🖼️ Imagen añadida a la pregunta");
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function procesarImagenPreguntaSeleccionada(event) {
+    const file = event.target.files && event.target.files[0];
+    if (!file || !preguntaDestinoImagen) return;
+    comprimirYGuardarImagenPregunta(file, preguntaDestinoImagen.modo, preguntaDestinoImagen.index);
+  }
+
+  function cambiarTamanoImagenPregunta(modo, idx, size) {
+    const pActiva = obtenerPruebaActiva();
+    if (!pActiva || !pActiva.examenGenerado) return;
+    const arr = obtenerArrayPreguntasPorModo(pActiva.examenGenerado, modo);
+    if (arr[idx]) {
+      arr[idx].imagenSize = size;
+      guardarPruebaActual(true);
+      renderizarHojaExamenOficial(pActiva.examenGenerado, modoVistaExamenActual);
+    }
+  }
+
+  function eliminarImagenPregunta(modo, idx) {
+    const pActiva = obtenerPruebaActiva();
+    if (!pActiva || !pActiva.examenGenerado) return;
+    const arr = obtenerArrayPreguntasPorModo(pActiva.examenGenerado, modo);
+    if (arr[idx]) {
+      delete arr[idx].imagenDataUrl;
+      delete arr[idx].imagenPie;
+      delete arr[idx].imagenSize;
+      guardarPruebaActual(true);
+      renderizarHojaExamenOficial(pActiva.examenGenerado, modoVistaExamenActual);
+      mostrarToastIA("🗑️ Imagen eliminada de la pregunta");
+    }
+  }
+
+  function anadirPreguntaManualExamen(tipo) {
+    const pActiva = obtenerPruebaActiva();
+    if (!pActiva || !pActiva.examenGenerado) return;
+    const modo = modoVistaExamenActual;
+    const arr = obtenerArrayPreguntasPorModo(pActiva.examenGenerado, modo);
+    const asigId = document.getElementById("selectCurso").value;
+    const listaCrit = obtenerCriteriosDeAsignatura(asigId);
+    const critDefault = (arr[arr.length - 1] && arr[arr.length - 1].criterio)
+      || (pActiva.criterios && pActiva.criterios[0])
+      || (listaCrit[0] ? listaCrit[0].id : "GENERAL");
+
+    const esTest = tipo === "test";
+    const opciones = esTest
+      ? (modo === "acns" || modo === "acs"
+          ? ["a) Opción A", "b) Opción B", "c) Opción C"]
+          : ["a) Opción A", "b) Opción B", "c) Opción C", "d) Opción D"])
+      : [];
+
+    arr.push({
+      numero: arr.length + 1,
+      criterio: critDefault,
+      tipo: esTest ? "test" : "corta",
+      enunciado: "Escribe aquí el enunciado de la nueva pregunta...",
+      apoyoVisual: (modo === "acns" || modo === "acs") ? "💡 Pista o esquema guía" : "",
+      opciones: opciones,
+      respuestaCorrecta: "Respuesta esperada / criterio de corrección",
+      lineasRespuesta: (modo === "acs" && !esTest) ? 4 : 0
+    });
+
+    if (modo === "alumno" || modo === "docente") {
+      sincronizarCriteriosDesdePreguntasOrdinarias(pActiva);
+    }
+    guardarPruebaActual(true);
+    renderizarHojaExamenOficial(pActiva.examenGenerado, modo);
+    mostrarToastIA("➕ Nueva pregunta añadida al examen");
+  }
+
+  function eliminarPreguntaExamen(modo, idx) {
+    const pActiva = obtenerPruebaActiva();
+    if (!pActiva || !pActiva.examenGenerado) return;
+    const arr = obtenerArrayPreguntasPorModo(pActiva.examenGenerado, modo);
+    if (arr.length <= 1) {
+      mostrarToastIA("⚠️ El examen debe conservar al menos 1 pregunta");
+      return;
+    }
+    arr.splice(idx, 1);
+    arr.forEach((q, i) => { q.numero = i + 1; });
+    if (modo === "alumno" || modo === "docente") {
+      sincronizarCriteriosDesdePreguntasOrdinarias(pActiva);
+    }
+    guardarPruebaActual(true);
+    renderizarHojaExamenOficial(pActiva.examenGenerado, modoVistaExamenActual);
+    mostrarToastIA("🗑️ Pregunta eliminada");
+  }
+
+  document.addEventListener("paste", function(e) {
+    const modal = document.getElementById("modalVistaPreviaExamen");
+    if (!modal || !modal.classList.contains("open") || !edicionExamenActiva || !preguntaActivaPegado) return;
+    const items = e.clipboardData && e.clipboardData.items;
+    if (!items) return;
+    for (let i = 0; i < items.length; i++) {
+      if (items[i].type && items[i].type.startsWith("image/")) {
+        const file = items[i].getAsFile();
+        if (file) {
+          e.preventDefault();
+          comprimirYGuardarImagenPregunta(file, preguntaActivaPegado.modo, preguntaActivaPegado.index);
+          break;
+        }
+      }
+    }
+  });
+
   function abrirVistaPreviaExamenGuardado() {
     const pActiva = obtenerPruebaActiva();
     if (!pActiva || !pActiva.examenGenerado || !Array.isArray(pActiva.examenGenerado.preguntas)) {
       alert("ℹ️ Esta prueba aún no tiene un examen generado por IA guardado.");
       return;
     }
+    edicionExamenActiva = false;
+    const btn = document.getElementById("btnToggleEdicionExamen");
+    const barra = document.getElementById("barraAyudaEdicionExamen");
+    if (btn) {
+      btn.textContent = "✏️ Editar / Imágenes";
+      btn.style.background = "#eff6ff";
+      btn.style.color = "#1d4ed8";
+    }
+    if (barra) barra.style.display = "none";
     cambiarModoVistaExamen("alumno");
     document.getElementById("modalVistaPreviaExamen").classList.add("open");
   }
 
   function cerrarModalVistaPreviaExamen() {
+    edicionExamenActiva = false;
     document.getElementById("modalVistaPreviaExamen").classList.remove("open");
   }
 
@@ -8868,6 +9244,11 @@ Notas sobre campos:
         const acsCrits = (pActiva.acsHabilitado && Array.isArray(pActiva.acsCriterios)) ? pActiva.acsCriterios : [];
         pActiva.examenGenerado.preguntasACS = construirPreguntasAdaptadasLocalmente(pActiva.examenGenerado.preguntas, "acs", acsCrits);
       }
+      const chkPautas = document.getElementById("chkMostrarPautasExamen");
+      if (chkPautas) {
+        chkPautas.disabled = (modo === "docente");
+        chkPautas.checked = obtenerEstadoPautasPorModo(pActiva.examenGenerado, modo);
+      }
       renderizarHojaExamenOficial(pActiva.examenGenerado, modo);
     }
   }
@@ -8883,22 +9264,19 @@ Notas sobre campos:
     const listaCritACS = BANK_CRITERIOS[catACS] || [];
     const listaCritTotal = [...listaCritBase, ...listaCritACS];
 
-    let preguntas = examenData.preguntas || [];
-    if (modo === "acns" && Array.isArray(examenData.preguntasACNS) && examenData.preguntasACNS.length > 0) {
-      preguntas = examenData.preguntasACNS;
-    } else if (modo === "acs" && Array.isArray(examenData.preguntasACS) && examenData.preguntasACS.length > 0) {
-      preguntas = examenData.preguntasACS;
-    }
+    const preguntas = obtenerArrayPreguntasPorModo(examenData, modo);
+    const mostrarPautas = obtenerEstadoPautasPorModo(examenData, modo);
+    const editAttr = edicionExamenActiva ? 'contenteditable="true" class="exam-editable-field"' : "";
 
     const grupos = [];
     const mapaGrupos = {};
-    preguntas.forEach(q => {
+    preguntas.forEach((q, realIdx) => {
       const cId = q.criterio || "GENERAL";
       if (!mapaGrupos[cId]) {
         mapaGrupos[cId] = [];
         grupos.push(cId);
       }
-      mapaGrupos[cId].push(q);
+      mapaGrupos[cId].push({ q, realIdx });
     });
 
     const listaCriteriosHeader = grupos.join(", ");
@@ -8923,34 +9301,70 @@ Notas sobre campos:
           BLOQUE CRITERIO ${escapeHtmlExamen(cId)} (${pregsGrupo.length} preg.) ${critDesc ? "— " + escapeHtmlExamen(critDesc) : ""}
         </div>`;
 
-      pregsGrupo.forEach(q => {
+      pregsGrupo.forEach(({ q, realIdx }) => {
         const num = contadorGlobal++;
-        bloquesHtml += `<div class="exam-question-item">
+        const lineasEfec = q.lineasRespuesta > 0 ? q.lineasRespuesta : (modo === "acs" ? 4 : 3);
+        const optsCriterios = listaCritTotal.map(c =>
+          `<option value="${escapeHtmlExamen(c.id)}" ${c.id === cId ? "selected" : ""}>${escapeHtmlExamen(c.id)}</option>`
+        ).join("");
+
+        bloquesHtml += `<div class="exam-question-item" onfocusin="preguntaActivaPegado={modo:'${modo}',index:${realIdx}}" onclick="preguntaActivaPegado={modo:'${modo}',index:${realIdx}}">
           <div class="exam-q-enunciado">
-            ${num}. ${escapeHtmlExamen(q.enunciado)} <span class="exam-q-crit-tag">(Criterio ${escapeHtmlExamen(cId)})</span>
+            <span>${num}. </span><span ${editAttr} onblur="actualizarCampoPreguntaExamen('${modo}', ${realIdx}, 'enunciado', this.innerText)">${escapeHtmlExamen(q.enunciado)}</span> <span class="exam-q-crit-tag">(Criterio ${escapeHtmlExamen(cId)})</span>
           </div>`;
 
-        if ((modo === "acns" || modo === "acs") && q.apoyoVisual) {
-          bloquesHtml += `<div class="exam-pict-box">${escapeHtmlExamen(q.apoyoVisual)}</div>`;
+        if (q.imagenDataUrl) {
+          const sz = q.imagenSize || "md";
+          bloquesHtml += `<div class="exam-q-image-wrap size-${escapeHtmlExamen(sz)}">
+            <img src="${q.imagenDataUrl}" alt="Imagen pregunta ${num}">
+            ${(q.imagenPie || edicionExamenActiva) ? `<div class="exam-q-image-caption" ${editAttr} onblur="actualizarCampoPreguntaExamen('${modo}', ${realIdx}, 'imagenPie', this.innerText)">${escapeHtmlExamen(q.imagenPie || (edicionExamenActiva ? "Pie de imagen opcional (haz clic para editar)" : ""))}</div>` : ""}
+          </div>`;
+        }
+
+        if ((modo === "acns" || modo === "acs") && (q.apoyoVisual || edicionExamenActiva)) {
+          bloquesHtml += `<div class="exam-pict-box" ${editAttr} onblur="actualizarCampoPreguntaExamen('${modo}', ${realIdx}, 'apoyoVisual', this.innerText)">${escapeHtmlExamen(q.apoyoVisual || "💡 Pista o apoyo visual...")}</div>`;
         }
 
         if (q.tipo === "test" && Array.isArray(q.opciones) && q.opciones.length > 0) {
           bloquesHtml += `<ul class="exam-mc-options">`;
-          q.opciones.forEach(op => {
-            bloquesHtml += `<li>☐ ${escapeHtmlExamen(op)}</li>`;
+          q.opciones.forEach((op, optIdx) => {
+            bloquesHtml += `<li>☐ <span ${editAttr} onblur="actualizarCampoPreguntaExamen('${modo}', ${realIdx}, 'opcion', this.innerText, ${optIdx})">${escapeHtmlExamen(op)}</span></li>`;
           });
           bloquesHtml += `</ul>`;
-        } else if (modo !== "docente" && q.lineasRespuesta > 0) {
+        } else if (modo !== "docente" && mostrarPautas && lineasEfec > 0) {
           bloquesHtml += `<div class="exam-answer-lines">`;
-          for (let l = 0; l < q.lineasRespuesta; l++) {
+          for (let l = 0; l < lineasEfec; l++) {
             bloquesHtml += `<div class="exam-answer-line"></div>`;
           }
           bloquesHtml += `</div>`;
         }
 
-        if (modo === "docente") {
+        if (modo === "docente" || edicionExamenActiva) {
           bloquesHtml += `<div class="exam-teacher-sol">
-            <strong>✅ Solución / Criterio de corrección (${escapeHtmlExamen(cId)}):</strong> ${escapeHtmlExamen(q.respuestaCorrecta || "Respuesta abierta según rúbrica del criterio.")}
+            <strong>✅ Solución / Criterio de corrección (${escapeHtmlExamen(cId)}):</strong> <span ${editAttr} onblur="actualizarCampoPreguntaExamen('${modo}', ${realIdx}, 'respuestaCorrecta', this.innerText)">${escapeHtmlExamen(q.respuestaCorrecta || "Respuesta abierta según rúbrica del criterio.")}</span>
+          </div>`;
+        }
+
+        if (edicionExamenActiva) {
+          bloquesHtml += `<div class="exam-edit-toolbar no-print-exam">
+            <button type="button" onclick="abrirSelectorImagenPregunta('${modo}', ${realIdx})">🖼️ ${q.imagenDataUrl ? "Cambiar imagen" : "Añadir imagen"}</button>
+            ${q.imagenDataUrl ? `
+              <select onchange="cambiarTamanoImagenPregunta('${modo}', ${realIdx}, this.value)" title="Tamaño de imagen">
+                <option value="sm" ${(q.imagenSize || "md") === "sm" ? "selected" : ""}>Img Pequeña</option>
+                <option value="md" ${(q.imagenSize || "md") === "md" ? "selected" : ""}>Img Mediana</option>
+                <option value="lg" ${(q.imagenSize || "md") === "lg" ? "selected" : ""}>Img Grande</option>
+              </select>
+              <button type="button" style="color:#b91c1c; border-color:#fca5a5;" onclick="eliminarImagenPregunta('${modo}', ${realIdx})">✖ Quitar img</button>
+            ` : ""}
+            <label style="display:inline-flex; align-items:center; gap:3px;">Criterio:
+              <select onchange="actualizarCampoPreguntaExamen('${modo}', ${realIdx}, 'criterio', this.value)">${optsCriterios}</select>
+            </label>
+            ${q.tipo !== "test" && mostrarPautas ? `
+              <label style="display:inline-flex; align-items:center; gap:3px;">Líneas:
+                <input type="number" min="1" max="18" value="${lineasEfec}" style="width:44px; padding:1px 4px; border:1px solid #93c5fd; border-radius:4px;" onchange="actualizarCampoPreguntaExamen('${modo}', ${realIdx}, 'lineasRespuesta', this.value)">
+              </label>
+            ` : ""}
+            <button type="button" style="margin-left:auto; color:#b91c1c; border-color:#fca5a5;" onclick="eliminarPreguntaExamen('${modo}', ${realIdx})">🗑️ Borrar</button>
           </div>`;
         }
 
@@ -8959,6 +9373,14 @@ Notas sobre campos:
 
       bloquesHtml += `</div>`;
     });
+
+    if (edicionExamenActiva) {
+      bloquesHtml += `<div class="exam-add-q-bar no-print-exam">
+        <strong>➕ Añadir pregunta a esta versión:</strong>
+        <button type="button" class="btn btn-outline" style="padding:5px 11px; font-size:0.8rem;" onclick="anadirPreguntaManualExamen('corta')">+ Pregunta Abierta</button>
+        <button type="button" class="btn btn-outline" style="padding:5px 11px; font-size:0.8rem;" onclick="anadirPreguntaManualExamen('test')">+ Pregunta Tipo Test</button>
+      </div>`;
+    }
 
     const avisoTexto = (modo === "acns" || modo === "acs")
       ? "LEE CON CALMA CADA PREGUNTA Y FÍJATE EN LAS PISTAS Y PALABRAS CLAVE. SI TIENES DUDAS SOBRE LO QUE PIDE EL ENUNCIADO, LEVANTA LA MANO Y PREGUNTA AL PROFESOR/A."
@@ -8969,8 +9391,8 @@ Notas sobre campos:
         ${ESCUDO_HISPANIDAD_DATA_URI ? `<img src="${ESCUDO_HISPANIDAD_DATA_URI}" alt="Escudo Colegio La Hispanidad" class="exam-header-crest">` : ""}
         <div class="exam-header-info">
           <div class="exam-school-name">Colegio “La Hispanidad”</div>
-          <div class="exam-title-line">EXAMEN DE ${escapeHtmlExamen(examenData.asignaturaCurso || "")}${etiquetaModo}</div>
-          <div class="exam-eval-line">(${escapeHtmlExamen(examenData.evaluacion || "")} · ${escapeHtmlExamen(examenData.titulo || "")})</div>
+          <div class="exam-title-line">EXAMEN DE <span ${editAttr} onblur="actualizarCampoExamenEditado('asignaturaCurso', this.innerText)">${escapeHtmlExamen(examenData.asignaturaCurso || "")}</span>${etiquetaModo}</div>
+          <div class="exam-eval-line">(<span ${editAttr} onblur="actualizarCampoExamenEditado('evaluacion', this.innerText)">${escapeHtmlExamen(examenData.evaluacion || "")}</span> · <span ${editAttr} onblur="actualizarCampoExamenEditado('titulo', this.innerText)">${escapeHtmlExamen(examenData.titulo || "")}</span>)</div>
           <div class="exam-student-fields">
             <span>Nombre: _________________________________________________</span>
             <span>Grupo: __________</span>
@@ -8990,7 +9412,6 @@ Notas sobre campos:
       ${bloquesHtml}
     `;
   }
-
 
   // =========================================================================
   // PUENTE DE ACTIVIDADES EVALUABLES DE SDA (evaluador_sda.html -> Directo)
