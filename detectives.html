@@ -1011,6 +1011,43 @@
     </div>
   </div>
 
+    <!-- MODAL PARA CLONAR MISIÓN ENTRE CURSOS / GRUPOS -->
+  <div id="modalClonarMision" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.55); z-index:9998; align-items:center; justify-content:center; padding:16px;">
+    <div style="background:#ffffff; border-radius:16px; max-width:480px; width:100%; padding:22px 24px; box-shadow:0 20px 40px rgba(15,23,42,0.28); border:1px solid #cbd5e1;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="font-size:1.05rem; font-weight:800; color:#0f172a;">📋 Clonar Misión a Otro Curso</h3>
+        <button type="button" onclick="cerrarModalClonar()" style="background:none; border:none; font-size:1.2rem; cursor:pointer; color:#64748b;">✕</button>
+      </div>
+      <p style="font-size:0.83rem; color:#475569; margin-bottom:14px;">
+        Se duplicarán todas las evidencias, pistas NEE y soluciones con un nuevo código de sala independiente y criterios adaptados al curso destino.
+      </p>
+      <input type="hidden" id="clonarCodigoOrigen">
+      <div class="field">
+        <label for="inpClonarTitulo">Título de la misión clonada</label>
+        <input type="text" id="inpClonarTitulo">
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="selClonarCurso">Curso destino</label>
+          <select id="selClonarCurso">
+            <option value="1º ESO">1º ESO</option>
+            <option value="2º ESO">2º ESO</option>
+            <option value="3º ESO">3º ESO</option>
+            <option value="4º ESO">4º ESO</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="selClonarArea">Asignatura destino</label>
+          <select id="selClonarArea"></select>
+        </div>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+        <button type="button" class="btn btn-outline" onclick="cerrarModalClonar()">Cancelar</button>
+        <button type="button" id="btnConfirmarClonar" class="btn btn-primary" onclick="confirmarClonacionMision()">📋 Clonar Misión Ahora</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast"></div>
 <script>
   const { auth, db } = HispanidadCore.initFirebase();
@@ -1207,10 +1244,26 @@
     ]
   };
 
+  const ALIAS_AREAS_CRITERIOS = {
+    "GEH": "GH",
+    "BYG": "BG",
+    "FYQ": "FQ",
+    "EPV": "EPVA",
+    "FRA2": "FRA",
+    "MAA": "MATA",
+    "MAB": "MATB",
+    "ECE": "ECO",
+    "VCE": "VAL",
+    "OYD": "ORA",
+    "EFI": "EF"
+  };
+
   function obtenerCriteriosPara(areaCode, cursoStr, incluirACS) {
+    if (!areaCode) return [];
     const numCurso = (cursoStr || "2").replace(/[^1-4]/g, "") || "2";
-    let key = `${areaCode}_${numCurso}`;
-    let lista = CATALOGO_CRITERIOS[key];
+    const areaNorm = ALIAS_AREAS_CRITERIOS[areaCode] || areaCode;
+    let key = `${areaNorm}_${numCurso}`;
+    let lista = CATALOGO_CRITERIOS[key] || CATALOGO_CRITERIOS[`${areaCode}_${numCurso}`];
     if (!lista) {
       // Buscar cualquier curso disponible de esa área
       const fallbackKey = Object.keys(CATALOGO_CRITERIOS).find(k => k.startsWith(areaCode + "_"));
@@ -1258,9 +1311,9 @@
   }
 
   // =========================================================
-  // INICIALIZACIÓN DE SESIÓN Y AISLAMIENTO DE ASIGNATURAS
+  // INICIALIZACIÓN DE SESIÓN Y AISLAMIENTO ESTRICTO DE ASIGNATURAS
   // =========================================================
-  function inicializarPerfilDocente() {
+  async function inicializarPerfilDocente() {
     const params = new URLSearchParams(window.location.search);
     const paramDocente = (params.get("docente") || "").trim().toLowerCase();
 
@@ -1269,24 +1322,30 @@
       if (btnHome) btnHome.href = `index.html?docente=${encodeURIComponent(paramDocente)}`;
     }
 
+    let titulares = HispanidadCore.PROFESORADO_BASE;
+    let sustituciones = [];
     try {
-      const raw = localStorage.getItem(HispanidadCore.PERFIL_DOCENTE_KEY);
-      if (raw) {
-        perfilDocente = JSON.parse(raw);
-      }
+      const claustro = await HispanidadCore.cargarClaustroDinamico(db);
+      if (claustro && Array.isArray(claustro.titulares)) titulares = claustro.titulares;
+      if (claustro && Array.isArray(claustro.sustituciones)) sustituciones = claustro.sustituciones;
     } catch (e) {}
 
-    storageEmailActivo = paramDocente ||
-      (perfilDocente && perfilDocente.email) ||
-      localStorage.getItem("docente_email_lomloe") ||
-      localStorage.getItem("teacherEmail") ||
-      "";
-
-    if (!perfilDocente && storageEmailActivo) {
-      const encontrado = HispanidadCore.PROFESORADO_BASE.find(
-        p => p.email.toLowerCase() === storageEmailActivo || (p.legacyEmail && p.legacyEmail.toLowerCase() === storageEmailActivo)
-      );
-      if (encontrado) perfilDocente = encontrado;
+    // Usar el helper oficial de hispanidad-core.js (resuelve titular, legacyEmail, sustituciones y cotitularidad)
+    const resuelto = HispanidadCore.resolverPerfilModuloHijo(titulares, sustituciones);
+    if (resuelto) {
+      perfilDocente = resuelto;
+      storageEmailActivo = resuelto.storageEmail;
+    } else {
+      storageEmailActivo = paramDocente ||
+        localStorage.getItem("sesion_docente_activa") ||
+        localStorage.getItem("docente_email_lomloe") ||
+        "";
+      if (storageEmailActivo) {
+        const encontrado = titulares.find(
+          p => p.email.toLowerCase() === storageEmailActivo || (p.legacyEmail && p.legacyEmail.toLowerCase() === storageEmailActivo)
+        );
+        if (encontrado) perfilDocente = encontrado;
+      }
     }
 
     if (!perfilDocente && !storageEmailActivo) {
@@ -1299,11 +1358,13 @@
     document.getElementById("contenidoDocente").style.display = "block";
 
     const nombreMostrar = (perfilDocente && perfilDocente.nombre) || storageEmailActivo;
-    const elNombre = document.getElementById("headerDocenteNombre"); if (elNombre) elNombre.innerText = nombreMostrar;
+    const elNombre = document.getElementById("headerDocenteNombre");
+    if (elNombre) elNombre.innerText = nombreMostrar;
 
     poblarSelectorAsignaturasDocente();
     actualizarSelectorCriterios();
     inicializarEvidenciasPorDefecto();
+    cargarMisionesDocente();
   }
 
   function poblarSelectorAsignaturasDocente() {
@@ -1319,8 +1380,12 @@
       codigosPermitidos = perfilDocente.areasBase;
       badge.innerText = `📚 Tus materias: ${codigosPermitidos.join(", ")}`;
     } else {
-      codigosPermitidos = ["TYD", "DIG", "CYR"];
-      badge.innerText = "📚 Materias asignadas";
+      badge.innerText = "⚠️ Sin materias asignadas en tu perfil";
+      const opt = document.createElement("option");
+      opt.value = "";
+      opt.textContent = "— Selecciona tu perfil en el Portal Principal —";
+      sel.appendChild(opt);
+      return;
     }
 
     codigosPermitidos.forEach(code => {
@@ -1453,7 +1518,7 @@
       chip.className = "nee-student-chip";
       chip.innerHTML = `
         <span style="font-weight:700; color:#1e293b; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${nombre}">${nombre}</span>
-        <select onchange="mapaPerfilNEEAlumnos['${key.replace(/'/g, "\\'")}'] = this.value">
+        <select onchange="mapaPerfilNEEAlumnos['${key.replace(/'/g, "\'")}'] = this.value">
           <option value="ordinario" ${valActual === "ordinario" ? "selected" : ""}>Ordinario</option>
           <option value="ACNS" ${valActual === "ACNS" ? "selected" : ""}>ACNS</option>
           <option value="ACS" ${valActual === "ACS" ? "selected" : ""}>ACS</option>
@@ -2089,11 +2154,91 @@ Devuelve EXCLUSIVAMENTE un objeto JSON válido sin texto adicional ni bloques ma
           <button type="button" class="btn btn-primary btn-sm" onclick="lanzarMisionDirectaAlumno('${m.codigo}')">🕵️ Lanzar Misión</button>
           <button type="button" class="btn btn-purple btn-sm" onclick="lanzarMisionDirectaAlumno('${m.codigo}')">🎮 Modo Lúdico</button>
           <button type="button" class="btn btn-outline btn-sm" onclick="copiarCodigoSala('${m.codigo}')">🔗 Classroom</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="abrirModalClonarMision('${m.codigo}')">📋 Clonar</button>
           <button type="button" class="btn btn-amber btn-sm" onclick="verResultadosDeMision('${m.codigo}')">📊 Resultados</button>
         </div>
       `;
       cont.appendChild(row);
     });
+  }
+
+  function abrirModalClonarMision(codigo) {
+    const m = misionesGuardadas.find(x => x.codigo === codigo);
+    if (!m) return;
+    document.getElementById("clonarCodigoOrigen").value = codigo;
+    document.getElementById("inpClonarTitulo").value = `${m.titulo} (Copia)`;
+
+    const selCurso = document.getElementById("selClonarCurso");
+    const cursos = ["1º ESO", "2º ESO", "3º ESO", "4º ESO"];
+    const siguienteCurso = cursos[(cursos.indexOf(m.curso) + 1) % cursos.length];
+    selCurso.value = siguienteCurso;
+
+    const selArea = document.getElementById("selClonarArea");
+    selArea.innerHTML = document.getElementById("selAsignatura").innerHTML;
+    if (m.areaCode && Array.from(selArea.options).some(o => o.value === m.areaCode)) {
+      selArea.value = m.areaCode;
+    }
+
+    document.getElementById("modalClonarMision").style.display = "flex";
+  }
+
+  function cerrarModalClonar() {
+    document.getElementById("modalClonarMision").style.display = "none";
+  }
+
+  async function confirmarClonacionMision() {
+    const codigoOrigen = document.getElementById("clonarCodigoOrigen").value;
+    const orig = misionesGuardadas.find(x => x.codigo === codigoOrigen);
+    if (!orig) return;
+
+    const nuevoTitulo = (document.getElementById("inpClonarTitulo").value || "").trim() || `${orig.titulo} (Copia)`;
+    const nuevoCurso = document.getElementById("selClonarCurso").value;
+    const nuevaArea = document.getElementById("selClonarArea").value || orig.areaCode;
+    const nuevoCodigo = generarCodigoMision();
+
+    // Adaptar criterios al curso/asignatura destino si cambió de curso o materia
+    let nuevosCriterios = JSON.parse(JSON.stringify(orig.criterios || []));
+    if (nuevoCurso !== orig.curso || nuevaArea !== orig.areaCode) {
+      const critDestino = obtenerCriteriosPara(nuevaArea, nuevoCurso, Boolean(orig.incluirACS));
+      if (critDestino.length) {
+        nuevosCriterios = critDestino.slice(0, Math.max(2, Math.min(4, nuevosCriterios.length || 3)));
+      }
+    }
+
+    const clon = {
+      ...JSON.parse(JSON.stringify(orig)),
+      id: "det_" + Date.now(),
+      codigo: nuevoCodigo,
+      titulo: nuevoTitulo,
+      curso: nuevoCurso,
+      areaCode: nuevaArea,
+      areaNombre: HispanidadCore.NOMBRES_AREAS[nuevaArea] || nuevaArea,
+      criterios: nuevosCriterios,
+      creadaEn: new Date().toISOString()
+    };
+
+    const btn = document.getElementById("btnConfirmarClonar");
+    btn.disabled = true;
+    btn.innerText = "⏳ Clonando...";
+
+    try {
+      const localList = JSON.parse(localStorage.getItem("detectives_misiones_v1") || "[]");
+      localList.unshift(clon);
+      localStorage.setItem("detectives_misiones_v1", JSON.stringify(localList));
+
+      if (db) {
+        await db.collection("detectives_misiones").doc(nuevoCodigo).set(clon);
+      }
+
+      cerrarModalClonar();
+      mostrarToast(`✅ Misión clonada para ${nuevoCurso} con código ${nuevoCodigo}`);
+      await cargarMisionesDocente();
+    } catch (e) {
+      alert("❌ Error al clonar misión: " + e.message);
+    } finally {
+      btn.disabled = false;
+      btn.innerText = "📋 Clonar Misión Ahora";
+    }
   }
 
   function copiarCodigoSala(codigo) {
@@ -2451,7 +2596,7 @@ Devuelve EXCLUSIVAMENTE un objeto JSON válido sin texto adicional ni bloques ma
               </label>
               ${ops.map((opTxt, opIdx) => `
                 <button type="button" class="option-card ${st.opcionElegida === opIdx ? 'chosen' : ''}"
-                  onclick="respuestasAlumno[${idx}].opcionElegida = ${opIdx}; respuestasAlumno[${idx}].justificacion = '${opTxt.replace(/'/g, "\\'")}'; renderizarEvidenciasAlumno();">
+                  onclick="respuestasAlumno[${idx}].opcionElegida = ${opIdx}; respuestasAlumno[${idx}].justificacion = '${opTxt.replace(/'/g, "\'")}'; renderizarEvidenciasAlumno();">
                   ${st.opcionElegida === opIdx ? "✅" : "⚪"} ${opTxt}
                 </button>
               `).join("")}
@@ -2472,7 +2617,7 @@ Devuelve EXCLUSIVAMENTE un objeto JSON válido sin texto adicional ni bloques ma
           <span style="font-weight:800; color:#be185d; font-size:0.86rem;">EVIDENCIA #${idx + 1}</span>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             ${btnPistaHtml}
-            <button type="button" class="tts-btn" onclick="leerTextoEnVozAlta('${enunciado.replace(/'/g, "\\'")}')">🔊 Escuchar</button>
+            <button type="button" class="tts-btn" onclick="leerTextoEnVozAlta('${enunciado.replace(/'/g, "\'")}')">🔊 Escuchar</button>
           </div>
         </div>
 
@@ -2591,7 +2736,6 @@ Devuelve EXCLUSIVAMENTE un objeto JSON válido sin texto adicional ni bloques ma
   });
 
   inicializarPerfilDocente();
-  cargarMisionesDocente();
 </script>
 </body>
 </html>
