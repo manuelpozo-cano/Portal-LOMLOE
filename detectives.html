@@ -1313,6 +1313,119 @@
   // =========================================================
   // INICIALIZACIÓN DE SESIÓN Y AISLAMIENTO ESTRICTO DE ASIGNATURAS
   // =========================================================
+  const CODIGOS_AREAS_VALIDOS = new Set(Object.keys(HispanidadCore.NOMBRES_AREAS || {}));
+
+  function normalizarCodigoArea(raw) {
+    if (!raw || typeof raw !== "string") return null;
+    const limpio = raw.trim().toUpperCase();
+    // Caso directo (ej. "TYD", "GEH", "DIG", "MAT")
+    if (CODIGOS_AREAS_VALIDOS.has(limpio)) return limpio;
+    // Caso clave compuesta (ej. "TYD_2", "GEH_4", "TYD-2A", "BYG_1_A")
+    const prefijo = limpio.split(/[_\-\s\.]/)[0];
+    if (CODIGOS_AREAS_VALIDOS.has(prefijo)) return prefijo;
+    return null;
+  }
+
+  function extraerAreasDesdeObjeto(obj, destinoSet) {
+    if (!obj || typeof obj !== "object") return;
+    if (Array.isArray(obj)) {
+      obj.forEach(item => {
+        if (typeof item === "string") {
+          const c = normalizarCodigoArea(item);
+          if (c) destinoSet.add(c);
+        } else if (item && typeof item === "object") {
+          extraerAreasDesdeObjeto(item, destinoSet);
+        }
+      });
+      return;
+    }
+    for (const [k, v] of Object.entries(obj)) {
+      const cKey = normalizarCodigoArea(k);
+      if (cKey) destinoSet.add(cKey);
+      if (["asignatura", "area", "areaCode", "materia", "codigoAsignatura", "baseCode"].includes(k) && typeof v === "string") {
+        const cVal = normalizarCodigoArea(v);
+        if (cVal) destinoSet.add(cVal);
+      } else if (["asignaturas", "areasActivas", "materias", "asignaturasImpartidas"].includes(k)) {
+        extraerAreasDesdeObjeto(v, destinoSet);
+      } else if (v && typeof v === "object" && !Array.isArray(v)) {
+        for (const subK of Object.keys(v)) {
+          const cSub = normalizarCodigoArea(subK);
+          if (cSub) destinoSet.add(cSub);
+        }
+      }
+    }
+  }
+
+  async function detectarAsignaturasRealesDocente(storageEmail, legacyEmail, esSustituto, areasSustitucion) {
+    // Si es sustituto/cotitular con materias específicas asignadas en el claustro, respetar estrictamente esas
+    if (esSustituto && Array.isArray(areasSustitucion) && areasSustitucion.length > 0) {
+      return Array.from(new Set(areasSustitucion.map(normalizarCodigoArea).filter(Boolean)));
+    }
+
+    const reales = new Set();
+    const emailsBuscar = Array.from(new Set([storageEmail, legacyEmail].filter(Boolean).map(e => e.toLowerCase().trim())));
+
+    // 1. Revisar localStorage (claves reales de seguimiento, evaluador directo, perfiles, etc.)
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i) || "";
+        if (/(evaluacion|seguimiento|lomloe|directo|sda|cuaderno|notas|materia|asignatura)/i.test(k)) {
+          const raw = localStorage.getItem(k);
+          if (!raw) continue;
+          try {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+              parsed.forEach(reg => {
+                if (!reg || typeof reg !== "object") return;
+                const mailReg = (reg.docenteEmail || reg.email || "").toLowerCase().trim();
+                if (!mailReg || emailsBuscar.includes(mailReg)) {
+                  extraerAreasDesdeObjeto(reg, reales);
+                }
+              });
+            } else if (parsed && typeof parsed === "object") {
+              const mailObj = (parsed.docenteEmail || parsed.email || "").toLowerCase().trim();
+              if (!mailObj || emailsBuscar.includes(mailObj) || emailsBuscar.some(em => k.toLowerCase().includes(em))) {
+                extraerAreasDesdeObjeto(parsed, reales);
+              }
+            }
+          } catch (e) {}
+        }
+      }
+    } catch (e) {}
+
+    // 2. Consultar Firestore (cuaderno oficial `evaluaciones`, `evaluacion_directa` y `perfiles_docentes`)
+    if (db && emailsBuscar.length > 0) {
+      for (const em of emailsBuscar) {
+        try {
+          const docEval = await db.collection("evaluaciones").doc(em).get();
+          if (docEval.exists) extraerAreasDesdeObjeto(docEval.data(), reales);
+        } catch (e) {}
+
+        try {
+          const qEval = await db.collection("evaluaciones").where("docenteEmail", "==", em).limit(150).get();
+          qEval.forEach(d => extraerAreasDesdeObjeto(d.data(), reales));
+        } catch (e) {}
+
+        try {
+          const docDir = await db.collection("evaluacion_directa").doc(em).get();
+          if (docDir.exists) extraerAreasDesdeObjeto(docDir.data(), reales);
+        } catch (e) {}
+
+        try {
+          const docPerf = await db.collection("perfiles_docentes").doc(em).get();
+          if (docPerf.exists) {
+            const dp = docPerf.data() || {};
+            if (Array.isArray(dp.asignaturasActivas) && dp.asignaturasActivas.length) {
+              dp.asignaturasActivas.forEach(a => { const c = normalizarCodigoArea(a); if (c) reales.add(c); });
+            }
+          }
+        } catch (e) {}
+      }
+    }
+
+    return Array.from(reales);
+  }
+
   async function inicializarPerfilDocente() {
     const params = new URLSearchParams(window.location.search);
     const paramDocente = (params.get("docente") || "").trim().toLowerCase();
@@ -1330,7 +1443,7 @@
       if (claustro && Array.isArray(claustro.sustituciones)) sustituciones = claustro.sustituciones;
     } catch (e) {}
 
-    // 1. Resolver perfil oficial mediante HispanidadCore (respeta titular, legacyEmail y sustituciones/cotitularidad)
+    // 1. Resolver perfil oficial mediante HispanidadCore
     const resuelto = HispanidadCore.resolverPerfilModuloHijo(titulares, sustituciones);
     if (resuelto) {
       perfilDocente = resuelto;
@@ -1348,45 +1461,27 @@
       }
     }
 
-    // 2. Comprobar también el documento personal en Firestore (perfiles_docentes/{storageEmailActivo})
-    // por si el docente ha restringido o personalizado sus asignaturas reales en su perfil
-    if (db && storageEmailActivo && !(perfilDocente && perfilDocente.esSustituto)) {
-      try {
-        const snapPerfil = await db.collection("perfiles_docentes").doc(storageEmailActivo).get();
-        if (snapPerfil.exists) {
-          const dataP = snapPerfil.data() || {};
-          if (Array.isArray(dataP.areasBase) && dataP.areasBase.length > 0) {
-            if (!perfilDocente) perfilDocente = {};
-            perfilDocente.areasBase = dataP.areasBase;
-            if (dataP.nombre) perfilDocente.nombre = dataP.nombre;
-            if (typeof dataP.rolPT === "boolean") perfilDocente.rolPT = dataP.rolPT;
-          }
-        }
-      } catch (e) {}
-    }
-
-    // 3. Si el docente tiene materias reales guardadas en seguimiento/evaluaciones propias,
-    // filtrar las materias del departamento que realmente imparte (evita mostrar asignaturas del dpto. que no da)
-    if (perfilDocente && !perfilDocente.rolPT && Array.isArray(perfilDocente.areasBase) && perfilDocente.areasBase.length > 1 && storageEmailActivo) {
-      const areasRealesDetectadas = new Set();
-      try {
-        const localSeg = JSON.parse(localStorage.getItem("seguimiento_notas_v1") || "[]");
-        localSeg.forEach(r => {
-          if ((r.docenteEmail || "").toLowerCase() === storageEmailActivo && r.asignatura) {
-            const base = String(r.asignatura).split("_")[0].toUpperCase();
-            if (perfilDocente.areasBase.includes(base)) areasRealesDetectadas.add(base);
-          }
-        });
-      } catch (e) {}
-      if (areasRealesDetectadas.size > 0) {
-        perfilDocente.areasBase = perfilDocente.areasBase.filter(a => areasRealesDetectadas.has(a));
-      }
-    }
-
     if (!perfilDocente && !storageEmailActivo) {
       document.getElementById("avisoSinSesion").style.display = "block";
       document.getElementById("contenidoDocente").style.display = "none";
       return;
+    }
+
+    // 2. Detectar las asignaturas REALES que imparte este profesor (en vez de cargar todo el departamento de areasBase)
+    if (perfilDocente && !perfilDocente.rolPT) {
+      const legacy = perfilDocente.legacyEmail || "";
+      const areasReales = await detectarAsignaturasRealesDocente(
+        storageEmailActivo,
+        legacy,
+        Boolean(perfilDocente.esSustituto),
+        perfilDocente.areasBase
+      );
+      if (areasReales.length > 0) {
+        const filtradas = Array.isArray(perfilDocente.areasBase) && perfilDocente.areasBase.length > 0
+          ? areasReales.filter(a => perfilDocente.areasBase.includes(a))
+          : areasReales;
+        perfilDocente.areasBase = filtradas.length > 0 ? filtradas : areasReales;
+      }
     }
 
     document.getElementById("avisoSinSesion").style.display = "none";
@@ -1412,8 +1507,8 @@
       codigosPermitidos = Object.keys(HispanidadCore.NOMBRES_AREAS);
       badge.innerText = "🤝 Rol PT: Acceso a todas las áreas";
     } else if (perfilDocente && Array.isArray(perfilDocente.areasBase) && perfilDocente.areasBase.length) {
-      codigosPermitidos = perfilDocente.areasBase;
-      badge.innerText = `📚 Tus materias: ${codigosPermitidos.join(", ")}`;
+      codigosPermitidos = Array.from(new Set(perfilDocente.areasBase));
+      badge.innerText = `📚 Tus materias activas: ${codigosPermitidos.join(", ")}`;
     } else {
       badge.innerText = "⚠️ Sin materias asignadas en tu perfil";
       const opt = document.createElement("option");
