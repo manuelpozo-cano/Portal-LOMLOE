@@ -1450,6 +1450,18 @@
         </table>
       </div>
     </div>
+
+    <div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; background:#f8fafc;">
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <button type="button" class="btn btn-success" onclick="volcarSdAsASeguimiento()">🔄 Sincronizar con Cuaderno</button>
+        <button type="button" class="btn btn-light" onclick="exportarSdACSVSeneca()" style="border-color:#93c5fd; background:#eff6ff; color:#1d4ed8;">📥 Exportar SdA CSV (Séneca)</button>
+        <button type="button" class="btn btn-light" onclick="exportarTodasSdAsCSVSeneca()" style="border-color:#6ee7b7; background:#ecfdf5; color:#065f46;">📊 Exportar Todo a CSV (Por SdAs)</button>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-clone" onclick="abrirModalDuplicarSdA(asigActivaId, sdaActivaId)">📋 Duplicar a otro grupo</button>
+        <button type="button" class="btn btn-light" onclick="mostrarVistaGestor()">← Volver al Gestor</button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -7383,7 +7395,6 @@ function fusionarMapasSdA(destino, origen, docenteIdFallback) {
     if (!esBorradoExplicito) {
       guardarBackupHistorialSdA(docIdObjetivo, estadoSdAs, "guardado_local");
     }
-    sincronizarActividadesEvaluablesSdAConDirecto(docIdObjetivo);
 
     if (db) {
       const refDoc = db.collection("sdas_docentes").doc(docIdObjetivo);
@@ -7462,7 +7473,6 @@ function fusionarMapasSdA(destino, origen, docenteIdFallback) {
             await sincronizarNotasSdAConCuaderno({ sdaId: idObjetivo });
           }
         }
-        await sincronizarActividadesEvaluablesSdAConDirecto(docIdObjetivo);
         actualizarBadgeEstadoNube("☁️ Guardado en nube y Seguimiento", "ok");
       } catch (err) {
         console.warn("Sync Firebase SdAs:", err);
@@ -11184,7 +11194,6 @@ function fusionarMapasSdA(destino, origen, docenteIdFallback) {
           criterios: criteriosIds.join(", "),
           criterioPrincipal: critAsignado,
           ejercicio: f.ejercicio,
-          evaluableDirecto: ["Estructuración", "Aplicación", "Conclusión"].includes(f.tipo),
           nee: incluirNEE ? f.nee : null
         });
       });
@@ -11208,7 +11217,6 @@ function fusionarMapasSdA(destino, origen, docenteIdFallback) {
           criterios: criteriosIds.join(", "),
           criterioPrincipal: critAsignado,
           ejercicio: f.ejercicio,
-          evaluableDirecto: ["Estructuración", "Aplicación", "Conclusión"].includes(f.tipo),
           nee: incluirNEE ? f.nee : null
         });
       });
@@ -11891,9 +11899,6 @@ Asegúrate de incluir entre 2 y 6 items de rúbrica (preferiblemente 3 o 4) cuya
               trazabilidad: a.trazabilidad || "CUADERNO DE CLASE",
               criterios: a.criterios || criteriosUnicos.join(", "),
               ejercicio: a.ejercicio || "",
-              evaluableDirecto: a.evaluableDirecto !== undefined
-                ? Boolean(a.evaluableDirecto)
-                : ["Estructuración", "Aplicación", "Conclusión"].includes(a.tipo || "Aplicación"),
               nee: a.nee || null
             }))
           };
@@ -11938,10 +11943,8 @@ Asegúrate de incluir entre 2 y 6 items de rúbrica (preferiblemente 3 o 4) cuya
   // VISOR INTERACTIVO DE FICHA SÉNECA / EDUNEXIS (COPIAR E IMPRIMIR)
   // =========================================================
   let fichaSenecaEnVisor = null;
-  let fichaSenecaContexto = null;
 
   function abrirVistaPreviaSenecaDesdeAsistente() {
-    fichaSenecaContexto = null;
     const prog = actualizarPreviewSenecaAsistente();
     mostrarModalConProgramacionSeneca(prog);
   }
@@ -11952,87 +11955,7 @@ Asegúrate de incluir entre 2 y 6 items de rúbrica (preferiblemente 3 o 4) cuya
       mostrarToastSdA("ℹ️ Esta SdA no tiene ficha de programación Séneca asociada.");
       return;
     }
-    fichaSenecaContexto = { asigId, sdaId };
     mostrarModalConProgramacionSeneca(sda.programacionSeneca);
-  }
-
-  function esActividadEvaluableDirecto(act) {
-    if (!act) return false;
-    if (act.evaluableDirecto !== undefined) return Boolean(act.evaluableDirecto);
-    return ["Estructuración", "Aplicación", "Conclusión"].includes(act.tipo);
-  }
-
-  function toggleActividadEvaluableDirecto(ordenAct, marcado) {
-    if (!fichaSenecaEnVisor || !Array.isArray(fichaSenecaEnVisor.actividades)) return;
-    const act = fichaSenecaEnVisor.actividades.find(a => Number(a.orden) === Number(ordenAct));
-    if (!act) return;
-    act.evaluableDirecto = Boolean(marcado);
-
-    if (fichaSenecaContexto && fichaSenecaContexto.sdaId) {
-      guardarTodo(fichaSenecaContexto.sdaId, { omitirAutoVolcado: true });
-      mostrarToastSdA(marcado
-        ? `📊 Actividad #${ordenAct} marcada como evaluable en Evaluador Directo`
-        : `ℹ️ Actividad #${ordenAct} desmarcada del Evaluador Directo`
-      );
-    } else {
-      mostrarToastSdA(marcado
-        ? `📊 Actividad #${ordenAct} se sincronizará con Evaluador Directo al guardar`
-        : `ℹ️ Actividad #${ordenAct} no se enviará al Evaluador Directo`
-      );
-    }
-  }
-
-  async function sincronizarActividadesEvaluablesSdAConDirecto(docIdObjetivo) {
-    if (!docIdObjetivo || !estadoSdAs) return;
-    const catalogoActividades = [];
-
-    Object.entries(estadoSdAs).forEach(([asigId, listaSdAs]) => {
-      if (!Array.isArray(listaSdAs)) return;
-      listaSdAs.forEach(sda => {
-        if (!sda || !sda.programacionSeneca || !Array.isArray(sda.programacionSeneca.actividades)) return;
-        const actsEvaluables = sda.programacionSeneca.actividades.filter(esActividadEvaluableDirecto);
-        if (actsEvaluables.length === 0) return;
-
-        const criteriosBase = Array.isArray(sda.criterios) ? sda.criterios : [];
-        catalogoActividades.push({
-          sdaId: String(sda.id),
-          sdaTitulo: sda.titulo || "Situación de Aprendizaje",
-          asigId: asigId,
-          trimestre: sda.trimestre || "1T",
-          actividades: actsEvaluables.map(act => {
-            const critsAct = String(act.criterios || "")
-              .split(",")
-              .map(c => c.trim())
-              .filter(Boolean);
-            return {
-              orden: act.orden,
-              titulo: act.titulo || `Actividad ${act.orden}`,
-              tipo: act.tipo || "Aplicación",
-              trazabilidad: act.trazabilidad || "CUADERNO DE CLASE",
-              criterios: critsAct.length > 0 ? critsAct : criteriosBase
-            };
-          })
-        });
-      });
-    });
-
-    const payload = {
-      docenteId: docIdObjetivo,
-      updatedAt: new Date().toISOString(),
-      sdasEvaluables: catalogoActividades
-    };
-
-    try {
-      localStorage.setItem(`sda_actividades_evaluables_${docIdObjetivo}`, JSON.stringify(payload));
-    } catch (e) {}
-
-    if (db) {
-      try {
-        await db.collection("sda_actividades_evaluables").doc(docIdObjetivo).set(payload, { merge: true });
-      } catch (e) {
-        console.warn("Sync actividades evaluables SdA -> Directo:", e);
-      }
-    }
   }
 
   function cerrarModalFichaSeneca() {
@@ -12103,7 +12026,6 @@ Asegúrate de incluir entre 2 y 6 items de rúbrica (preferiblemente 3 o 4) cuya
     `;
 
     (prog.actividades || []).forEach(act => {
-      const esEvalDirecto = esActividadEvaluableDirecto(act);
       htmlFicha += `
         <div class="seneca-act-card">
           <div class="seneca-act-header">
@@ -12113,13 +12035,7 @@ Asegúrate de incluir entre 2 y 6 items de rúbrica (preferiblemente 3 o 4) cuya
               <span class="badge-pill badge-gray">Abrev: ${escapeHtml(act.abreviatura)}</span>
               <span class="badge-pill badge-info">⏱️ ${escapeHtml(act.temporalizacion)}</span>
             </div>
-            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-              <label style="display:inline-flex; align-items:center; gap:5px; font-size:0.78rem; font-weight:700; color:#0369a1; background:#e0f2fe; padding:3px 9px; border-radius:6px; border:1px solid #7dd3fc; cursor:pointer;" title="Si está marcado, esta actividad aparecerá en el bloque 'Actividades de SdA' de Evaluador Directo con sus criterios precargados">
-                <input type="checkbox" ${esEvalDirecto ? "checked" : ""} onchange="toggleActividadEvaluableDirecto(${act.orden}, this.checked)">
-                📊 Evaluable en Evaluador Directo
-              </label>
-              <span class="seneca-badge-traz">Trazabilidad: ${escapeHtml(act.trazabilidad)}</span>
-            </div>
+            <span class="seneca-badge-traz">Trazabilidad: ${escapeHtml(act.trazabilidad)}</span>
           </div>
           <div style="display:grid; gap:8px;">
             ${renderCampoCopiableSeneca("Descripción de la actividad", act.descripcion)}
@@ -12251,6 +12167,110 @@ Asegúrate de incluir entre 2 y 6 items de rúbrica (preferiblemente 3 o 4) cuya
     win.document.close();
     win.focus();
     setTimeout(() => win.print(), 250);
+  }
+
+
+  // =========================================================
+  // EXPORTACIÓN CSV COMPATIBLE CON AUTONOTAS SÉNECA / EXCEL
+  // =========================================================
+  function limpiarNombreArchivoSeneca(str) {
+    return String(str || "SdA")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-zA-Z0-9_-]+/g, "_")
+      .replace(/^_+|_+$/g, "") || "SdA";
+  }
+
+  function formatearNumeroSenecaCSV(val) {
+    if (val === undefined || val === null || isNaN(val)) return "";
+    return Number(val).toFixed(2).replace(".", ",");
+  }
+
+  function escaparCeldaCSV(valor) {
+    const s = String(valor === undefined || valor === null ? "" : valor);
+    if (s.includes(";") || s.includes('"') || s.includes("\n") || s.includes("\r")) {
+      return '"' + s.replace(/"/g, '""') + '"';
+    }
+    return s;
+  }
+
+  function descargarArchivoCSVConBOM(nombreArchivo, contenidoCSV) {
+    const bom = "\uFEFF";
+    const blob = new Blob([bom + contenidoCSV], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = nombreArchivo;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function construirBloqueCSVSdA(sda, asigObj) {
+    const alumnos = obtenerAlumnosAsignatura(asigObj);
+    const criteriosUnicos = Array.from(new Set((sda.rubrica || []).map(r => r.critId)));
+    const cabecera = ["Alumno/a", "SdA / Prueba", ...criteriosUnicos, "Nota SdA"].map(escaparCeldaCSV).join(";");
+    const filas = [cabecera];
+
+    alumnos.forEach(al => {
+      const notasAl = (sda.notas && sda.notas[al]) || {};
+      const notaProy = calcularNotaProyectoAlumno(sda, al);
+      const celdas = [
+        al,
+        sda.titulo || "SdA",
+        ...criteriosUnicos.map(c => formatearNumeroSenecaCSV(notasAl[c])),
+        formatearNumeroSenecaCSV(notaProy)
+      ];
+      filas.push(celdas.map(escaparCeldaCSV).join(";"));
+    });
+
+    return filas.join("\r\n");
+  }
+
+  function exportarSdACSVSeneca() {
+    const asigObj = getAsigObj(asigActivaId);
+    const sda = getSdAObj(asigActivaId, sdaActivaId);
+    if (!sda || !asigObj) {
+      alert("Abre primero una Situación de Aprendizaje para exportarla.");
+      return;
+    }
+
+    const csv = construirBloqueCSVSdA(sda, asigObj);
+    const grupoSlug = limpiarNombreArchivoSeneca(asigObj.label || asigObj.id);
+    const trimSlug = limpiarNombreArchivoSeneca(sda.trimestre || "1T");
+    const sdaSlug = limpiarNombreArchivoSeneca(sda.titulo || "SdA");
+    const nombreArchivo = `AutoNotas_Seneca_${grupoSlug}_${trimSlug}_${sdaSlug}.csv`;
+
+    descargarArchivoCSVConBOM(nombreArchivo, csv);
+    if (typeof mostrarToastSdA === "function") {
+      mostrarToastSdA(`📥 Descargado: ${nombreArchivo}`);
+    }
+  }
+
+  function exportarTodasSdAsCSVSeneca() {
+    const asigObj = getAsigObj(asigActivaId);
+    const sdaActual = getSdAObj(asigActivaId, sdaActivaId);
+    if (!asigObj) return;
+
+    const trimestreObjetivo = (sdaActual && sdaActual.trimestre) ? sdaActual.trimestre : "1T";
+    const sdasGrupo = (estadoSdAs[asigActivaId] || []).filter(s => (s.trimestre || "1T") === trimestreObjetivo);
+
+    if (sdasGrupo.length === 0) {
+      alert("No hay Situaciones de Aprendizaje en este grupo y trimestre para exportar.");
+      return;
+    }
+
+    const bloques = sdasGrupo.map(s => construirBloqueCSVSdA(s, asigObj));
+    const csvTotal = bloques.join("\r\n\r\n");
+    const grupoSlug = limpiarNombreArchivoSeneca(asigObj.label || asigObj.id);
+    const trimSlug = limpiarNombreArchivoSeneca(trimestreObjetivo);
+    const nombreArchivo = `AutoNotas_Seneca_${grupoSlug}_${trimSlug}_TODAS_LAS_SDAS.csv`;
+
+    descargarArchivoCSVConBOM(nombreArchivo, csvTotal);
+    if (typeof mostrarToastSdA === "function") {
+      mostrarToastSdA(`📊 Descargado (${sdasGrupo.length} SdAs): ${nombreArchivo}`);
+    }
   }
 
 </script>
