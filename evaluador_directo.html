@@ -695,16 +695,81 @@
       .exam-editable-field { outline: none !important; background: transparent !important; padding: 0 !important; }
     }
     @media print {
-      body * { visibility: hidden !important; }
-      #examPrintArea, #examPrintArea * { visibility: visible !important; }
-      #examPrintArea {
-        position: fixed !important;
-        left: 0 !important;
-        top: 0 !important;
-        width: 100% !important;
+      @page {
+        size: A4 portrait;
+        margin: 10mm 12mm;
+      }
+      html, body {
+        height: auto !important;
+        min-height: 0 !important;
+        overflow: visible !important;
+        background: #ffffff !important;
         margin: 0 !important;
-        padding: 10mm 14mm !important;
+        padding: 0 !important;
+      }
+      body > *:not(#modalVistaPreviaExamen) {
+        display: none !important;
+      }
+      #modalVistaPreviaExamen {
+        position: static !important;
+        inset: auto !important;
+        display: block !important;
+        width: 100% !important;
+        height: auto !important;
+        max-height: none !important;
+        overflow: visible !important;
+        background: transparent !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      #modalVistaPreviaExamen > * {
         box-shadow: none !important;
+        border: none !important;
+        border-radius: 0 !important;
+        width: 100% !important;
+        max-width: none !important;
+        height: auto !important;
+        max-height: none !important;
+        overflow: visible !important;
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .exam-preview-body {
+        position: static !important;
+        overflow: visible !important;
+        height: auto !important;
+        max-height: none !important;
+        background: transparent !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        display: block !important;
+      }
+      #examPrintArea, #examPrintArea * {
+        visibility: visible !important;
+      }
+      #examPrintArea {
+        position: static !important;
+        left: auto !important;
+        top: auto !important;
+        width: 100% !important;
+        max-width: none !important;
+        height: auto !important;
+        overflow: visible !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+      }
+      .exam-header-box,
+      .exam-warning-box,
+      .exam-criterios-bar,
+      .exam-question-item {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+      }
+      .exam-criterio-block-title {
+        break-after: avoid !important;
+        page-break-after: avoid !important;
       }
       .exam-teacher-sol { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     }
@@ -1096,6 +1161,8 @@
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <button type="button" class="btn btn-primary" onclick="guardarPruebaActual(false)">💾 Guardar Cambios</button>
         <button type="button" class="btn btn-success" onclick="sincronizarConMatriz(false)">🔄 Sincronizar con Cuaderno</button>
+        <button type="button" class="btn btn-outline" onclick="exportarPruebaActualCSV()" style="border-color:#16a34a; background:#f0fdf4; color:#15803d; font-weight:700;" title="Exporta esta prueba a CSV (Excel) para AutoNotas Séneca">📥 Exportar Prueba CSV (Séneca)</button>
+        <button type="button" class="btn btn-outline" onclick="exportarTodasPruebasTrimestreCSV()" style="border-color:#0284c7; background:#f0f9ff; color:#0369a1; font-weight:700;" title="Exporta todas las pruebas del trimestre desglosadas por prueba para AutoNotas Séneca">📊 Exportar Todo a CSV (Por Pruebas)</button>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <button type="button" class="btn btn-outline" onclick="abrirModalDuplicarPrueba()" style="border-color:#7dd3fc; background:#f0f9ff; color:#0369a1;">📋 Duplicar a otro grupo</button>
@@ -7025,11 +7092,11 @@
         copia.opciones = filtradas.map((op, i) => op.replace(/^[a-d]\)/i, ["a)", "b)", "c)"][i]));
       }
       if (modoAdapt === "acns") {
-        copia.enunciado = `📌 [Lectura clara] ${copia.enunciado}`;
+        copia.enunciado = String(copia.enunciado || "").replace(/^📌\s*\[Lectura clara\]\s*/i, "");
         copia.apoyoVisual = "💡 Pista: Subraya los datos clave del enunciado antes de responder.";
         copia.lineasRespuesta = 0;
       } else if (modoAdapt === "acs") {
-        copia.enunciado = `🟢 [Actividad guiada] ${copia.enunciado}`;
+        copia.enunciado = String(copia.enunciado || "").replace(/^🟢\s*\[Actividad guiada\]\s*/i, "");
         copia.apoyoVisual = "🖼️ Esquema / Apoyo: Completa paso a paso fijándote en el ejemplo trabajado en clase.";
         copia.lineasRespuesta = copia.tipo === "test" ? 0 : Math.max(4, Math.min(6, copia.lineasRespuesta || 4));
       }
@@ -7876,6 +7943,9 @@ Devuelve ÚNICAMENTE un JSON válido con esta estructura:
 
     const asigDestObj = obtenerObjAsignatura(asigDestinoId);
     const labelDest = asigDestObj ? asigDestObj.label : asigDestinoId;
+    if (pruebaClonada.examenGenerado && labelDest) {
+      pruebaClonada.examenGenerado.asignaturaCurso = labelDest;
+    }
 
     if (irAlGrupoDestino) {
       document.getElementById("selectCurso").value = asigDestinoId;
@@ -9281,14 +9351,16 @@ Notas sobre campos:
       mapaGrupos[cId].push({ q, realIdx });
     });
 
+    const asigObjActual = obtenerObjAsignatura(asigId);
+    const asignaturaCursoVisible = (asigObjActual && asigObjActual.label)
+      ? asigObjActual.label
+      : (examenData.asignaturaCurso || "");
+    if (asigObjActual && asigObjActual.label && examenData.asignaturaCurso && examenData.asignaturaCurso !== asigObjActual.label) {
+      examenData.asignaturaCurso = asigObjActual.label;
+    }
+
     const listaCriteriosHeader = grupos.join(", ");
-    const etiquetaModo = modo === "docente"
-      ? " · GUÍA DOCENTE Y SOLUCIONARIO"
-      : (modo === "acns"
-          ? `<span class="exam-adapt-badge acns">VERSIÓN APOYO / ACNS</span>`
-          : (modo === "acs"
-              ? `<span class="exam-adapt-badge acs">ADAPTACIÓN CURRICULAR (ACS)</span>`
-              : ""));
+    const etiquetaModo = modo === "docente" ? " · GUÍA DOCENTE Y SOLUCIONARIO" : "";
 
     let bloquesHtml = "";
     let contadorGlobal = 1;
@@ -9312,7 +9384,7 @@ Notas sobre campos:
 
         bloquesHtml += `<div class="exam-question-item" onfocusin="preguntaActivaPegado={modo:'${modo}',index:${realIdx}}" onclick="preguntaActivaPegado={modo:'${modo}',index:${realIdx}}">
           <div class="exam-q-enunciado">
-            <span>${num}. </span><span ${editAttr} onblur="actualizarCampoPreguntaExamen('${modo}', ${realIdx}, 'enunciado', this.innerText)">${escapeHtmlExamen(q.enunciado)}</span> <span class="exam-q-crit-tag">(Criterio ${escapeHtmlExamen(cId)})</span>
+            <span>${num}. </span><span ${editAttr} onblur="actualizarCampoPreguntaExamen('${modo}', ${realIdx}, 'enunciado', this.innerText)">${escapeHtmlExamen(String(q.enunciado || "").replace(/^(?:📌\s*\[Lectura clara\]|🟢\s*\[Actividad guiada\])\s*/i, ""))}</span> <span class="exam-q-crit-tag">(Criterio ${escapeHtmlExamen(cId)})</span>
           </div>`;
 
         if (q.imagenDataUrl) {
@@ -9393,7 +9465,7 @@ Notas sobre campos:
         ${ESCUDO_HISPANIDAD_DATA_URI ? `<img src="${ESCUDO_HISPANIDAD_DATA_URI}" alt="Escudo Colegio La Hispanidad" class="exam-header-crest">` : ""}
         <div class="exam-header-info">
           <div class="exam-school-name">Colegio “La Hispanidad”</div>
-          <div class="exam-title-line">EXAMEN DE <span ${editAttr} onblur="actualizarCampoExamenEditado('asignaturaCurso', this.innerText)">${escapeHtmlExamen(examenData.asignaturaCurso || "")}</span>${etiquetaModo}</div>
+          <div class="exam-title-line">EXAMEN DE <span ${editAttr} onblur="actualizarCampoExamenEditado('asignaturaCurso', this.innerText)">${escapeHtmlExamen(asignaturaCursoVisible)}</span>${etiquetaModo}</div>
           <div class="exam-eval-line">(<span ${editAttr} onblur="actualizarCampoExamenEditado('evaluacion', this.innerText)">${escapeHtmlExamen(examenData.evaluacion || "")}</span> · <span ${editAttr} onblur="actualizarCampoExamenEditado('titulo', this.innerText)">${escapeHtmlExamen(examenData.titulo || "")}</span>)</div>
           <div class="exam-student-fields">
             <span>Nombre: _________________________________________________</span>
@@ -9732,6 +9804,160 @@ Notas sobre campos:
   }
 
   document.addEventListener("DOMContentLoaded", init);
+
+
+  // === EXPORTACIÓN CSV COMPATIBLE CON AUTONOTAS SÉNECA (CHROME) ===
+  function escaparCampoCSV(valor) {
+    if (valor === null || valor === undefined) return "";
+    const str = String(valor);
+    if (str.includes(";") || str.includes('"') || str.includes("\n") || str.includes("\r")) {
+      return '"' + str.replace(/"/g, '""') + '"';
+    }
+    return str;
+  }
+
+  function formatearNotaDecimalSeneca(val) {
+    if (val === null || val === undefined || val === "") return "";
+    const num = parseFloat(String(val).replace(",", "."));
+    if (isNaN(num)) return "";
+    return num.toFixed(2).replace(".", ",");
+  }
+
+  function sanitizarNombreArchivoCSV(texto) {
+    return String(texto || "export")
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-zA-Z0-9_-]+/g, "_")
+      .replace(/^_+|_+$/g, "");
+  }
+
+  function construirFilasCSVDePrueba(prueba, asigObj, evalSel, listaAlumnos) {
+    const filas = [];
+    if (!prueba) return filas;
+
+    const criteriosOrd = Array.isArray(prueba.criterios) ? prueba.criterios : [];
+    const acsActivo = !!(prueba.acsHabilitado && Array.isArray(prueba.acsCriterios) && prueba.acsCriterios.length > 0);
+    const criteriosACS = acsActivo ? prueba.acsCriterios : [];
+    const todosCriteriosCols = Array.from(new Set([...criteriosOrd, ...criteriosACS]));
+
+    const nombrePrueba = prueba.esActividadSdA
+      ? `SdA: ${prueba.sdaTitulo || "SdA"} - ${prueba.nombre || "Actividad"}`
+      : (prueba.nombre || "Prueba sin nombre");
+
+    // Encabezado limpio por prueba: Alumno/a; Prueba; [Criterios...]; Nota Prueba
+    const cabeceras = ["Alumno/a", "Prueba", ...todosCriteriosCols, "Nota Prueba"];
+    filas.push(cabeceras.map(escaparCampoCSV).join(";"));
+
+    listaAlumnos.forEach(alum => {
+      const notasAlum = (prueba.notas && prueba.notas[alum]) ? prueba.notas[alum] : {};
+      const fila = [alum, nombrePrueba];
+
+      todosCriteriosCols.forEach(critId => {
+        const valRaw = notasAlum[critId];
+        fila.push(formatearNotaDecimalSeneca(valRaw));
+      });
+
+      const notaGlobal = calcularNotaGlobalAlumnoEnPrueba(prueba, asigObj.id, alum);
+      fila.push(notaGlobal !== null ? formatearNotaDecimalSeneca(notaGlobal) : "");
+
+      filas.push(fila.map(escaparCampoCSV).join(";"));
+    });
+
+    return filas;
+  }
+
+  function descargarArchivoCSV_UTF8BOM(contenidoCSV, nombreArchivo) {
+    const bom = "\uFEFF";
+    const blob = new Blob([bom + contenidoCSV], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = nombreArchivo;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => {
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 150);
+  }
+
+  function exportarPruebaActualCSV() {
+    const asigId = document.getElementById("selectCurso")?.value;
+    const evalSel = document.getElementById("selectEval")?.value || "1T";
+    if (!asigId) {
+      alert("⚠️ Selecciona primero un grupo / materia.");
+      return;
+    }
+    const asigObj = obtenerObjAsignatura(asigId);
+    const pActiva = obtenerPruebaActiva();
+    if (!pActiva) {
+      alert("⚠️ No hay ninguna prueba seleccionada para exportar.");
+      return;
+    }
+    const listaAlumnos = obtenerListaAlumnosParaAsignatura(asigObj);
+    if (!listaAlumnos || listaAlumnos.length === 0) {
+      alert("⚠️ No hay alumnado en la lista de este grupo.");
+      return;
+    }
+
+    const filas = construirFilasCSVDePrueba(pActiva, asigObj, evalSel, listaAlumnos);
+    const nombreAsig = sanitizarNombreArchivoCSV(asigObj.label || asigId);
+    const nombrePr = sanitizarNombreArchivoCSV(pActiva.nombre || "Prueba");
+    const filename = `AutoNotas_Seneca_${nombreAsig}_${evalSel}_${nombrePr}.csv`;
+
+    descargarArchivoCSV_UTF8BOM(filas.join("\r\n"), filename);
+    if (typeof mostrarToastIA === "function") {
+      mostrarToastIA(`📥 CSV exportado (${pActiva.nombre || "Prueba"}) listo para AutoNotas Séneca.`);
+    }
+  }
+
+  function exportarTodasPruebasTrimestreCSV() {
+    const asigId = document.getElementById("selectCurso")?.value;
+    const evalSel = document.getElementById("selectEval")?.value || "1T";
+    if (!asigId) {
+      alert("⚠️ Selecciona primero un grupo / materia.");
+      return;
+    }
+    const asigObj = obtenerObjAsignatura(asigId);
+    const listaAlumnos = obtenerListaAlumnosParaAsignatura(asigObj);
+    if (!listaAlumnos || listaAlumnos.length === 0) {
+      alert("⚠️ No hay alumnado en la lista de este grupo.");
+      return;
+    }
+
+    const todas = (estadoPruebas[asigId] && Array.isArray(estadoPruebas[asigId][evalSel]))
+      ? estadoPruebas[asigId][evalSel]
+      : [];
+
+    const ordinarias = todas.filter(p => !p.esActividadSdA);
+    const actividadesSdA = todas.filter(p => p.esActividadSdA && p.notas && Object.keys(p.notas).length > 0);
+    const pruebasAExportar = [...ordinarias, ...actividadesSdA];
+
+    if (pruebasAExportar.length === 0) {
+      alert("⚠️ No hay pruebas registradas en este trimestre para exportar.");
+      return;
+    }
+
+    const bloques = [];
+    pruebasAExportar.forEach((prueba, idx) => {
+      const tituloBloque = prueba.esActividadSdA
+        ? `PRUEBA ${idx + 1}: [SdA] ${prueba.sdaTitulo || "SdA"} - ${prueba.nombre || "Actividad"} (${asigObj.label || asigId} · ${evalSel})`
+        : `PRUEBA ${idx + 1}: ${prueba.nombre || "Prueba sin nombre"} (${asigObj.label || asigId} · ${evalSel})`;
+      bloques.push(escaparCampoCSV(tituloBloque));
+      const filasPrueba = construirFilasCSVDePrueba(prueba, asigObj, evalSel, listaAlumnos);
+      bloques.push(...filasPrueba);
+      if (idx < pruebasAExportar.length - 1) {
+        bloques.push(""); // Línea separadora entre pruebas
+      }
+    });
+
+    const nombreAsig = sanitizarNombreArchivoCSV(asigObj.label || asigId);
+    const filename = `AutoNotas_Seneca_${nombreAsig}_${evalSel}_TODAS_LAS_PRUEBAS.csv`;
+
+    descargarArchivoCSV_UTF8BOM(bloques.join("\r\n"), filename);
+    if (typeof mostrarToastIA === "function") {
+      mostrarToastIA(`📥 CSV exportado con ${pruebasAExportar.length} prueba(s) desglosadas para AutoNotas Séneca.`);
+    }
+  }
 
 </script>
 </body>
