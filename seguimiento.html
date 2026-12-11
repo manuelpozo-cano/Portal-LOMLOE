@@ -1607,11 +1607,17 @@
     return resultado;
   }
 
+  function redondearNota2Dec(valor) {
+    const num = Number(valor);
+    if (!Number.isFinite(num)) return NaN;
+    return Math.round((num + Number.EPSILON) * 100) / 100;
+  }
+
   function formatearCeldaNota(valor, onclickStr = "") {
     if (valor === null || valor === undefined || isNaN(valor)) {
       return `<span class="nota-cell nota-vacia" ${onclickStr ? `onclick="${onclickStr}"` : ""}>—</span>`;
     }
-    const num = Number(valor);
+    const num = redondearNota2Dec(valor);
     let clase = "nota-aprobado";
     if (num < 5) clase = "nota-suspenso";
     else if (num >= 9) clase = "nota-sobresaliente";
@@ -1624,7 +1630,7 @@
     if (valor === null || valor === undefined || isNaN(valor)) {
       return `<span class="nota-cell nota-vacia" ${onclickStr ? `onclick="${onclickStr}"` : ""}>—</span>`;
     }
-    const num = Number(valor);
+    const num = redondearNota2Dec(valor);
     let clase = "nota-aprobado";
     if (num < 5) clase = "nota-suspenso";
     else if (num >= 9) clase = "nota-sobresaliente";
@@ -1662,7 +1668,7 @@
       };
     }
 
-    const pendientes = evaluadas.filter(c => c.media < 5);
+    const pendientes = evaluadas.filter(c => redondearNota2Dec(c.media) < 5);
     const desfasadas = [];
     const desfasadasMap = {};
 
@@ -1671,7 +1677,7 @@
         const otros = evaluadas.filter(o => o.id !== c.id);
         const mediaOtros = otros.reduce((acc, o) => acc + o.media, 0) / otros.length;
         const diferencia = mediaOtros - c.media;
-        if (c.media >= 5 && diferencia >= 2.5) {
+        if (redondearNota2Dec(c.media) >= 5 && diferencia >= 2.5) {
           const info = { ...c, mediaOtros, diferencia };
           desfasadas.push(info);
           desfasadasMap[c.id] = info;
@@ -2315,7 +2321,7 @@
 
   function esPendienteSuperada(notaRaw) {
     if (notaRaw === "" || notaRaw === null || notaRaw === undefined) return false;
-    const num = Number(notaRaw);
+    const num = redondearNota2Dec(notaRaw);
     return !isNaN(num) && num >= 5;
   }
 
@@ -2503,7 +2509,7 @@
         if (nota !== null && computaEnMedia) {
           sumaAlum += nota;
           countAlum++;
-          if (nota < 5) suspensosAlum++;
+          if (redondearNota2Dec(nota) < 5) suspensosAlum++;
         }
         const clickFn = `abrirModalSabana('${grupo}', '${asigId}', '${m.nombre.replace(/'/g, "\'")}', '${trimestre}', '${alum.replace(/'/g, "\'")}')`;
         const resMinSab = obtenerResumenMinimosACS(fichaNee, m.sigla, trimestre);
@@ -4153,7 +4159,7 @@
           const computaEnMedia = !["REL", "ATEDU"].includes(m.sigla);
           if (computaEnMedia) {
             suma += n; count++;
-            if (n < 5) susp++;
+            if (redondearNota2Dec(n) < 5) susp++;
           }
           const acsTag = tieneMateriaAdaptadaACS(fichaNee, m.sigla) ? " (ACS*)" : "";
           return n.toFixed(2).replace(".", ",") + acsTag;
@@ -4469,7 +4475,7 @@
     </tr>`;
 
     document.getElementById("compAlumTbody").innerHTML = ejes.map(e => {
-      const fNota = v => v !== null ? `<strong style="color:${v < 5 ? "#dc2626" : "#0f172a"};">${v.toFixed(2)}</strong>` : `<span style="color:#94a3b8;">—</span>`;
+      const fNota = v => v !== null ? `<strong style="color:${redondearNota2Dec(v) < 5 ? "#dc2626" : "#0f172a"};">${redondearNota2Dec(v).toFixed(2)}</strong>` : `<span style="color:#94a3b8;">—</span>`;
       let diffHtml = `<span class="diff-badge diff-neu">—</span>`;
       if (e.v1 !== null && e.mediaClase !== null) {
         const d = e.v1 - e.mediaClase;
@@ -4541,16 +4547,17 @@
         const n = obtenerNotaMateriaAlumno(m, trimestre, alum);
         if (n !== null) {
           s += n; c++; totalNotas++;
-          if (n >= 5) notasAprob++; else susp++;
+          if (redondearNota2Dec(n) >= 5) notasAprob++; else susp++;
         }
       });
       if (c > 0) {
         const med = s / c;
+        const medRed = redondearNota2Dec(med);
         sumaMedias += med; evalCount++;
         if (susp === 0) todoAprobado++;
-        if (med < 5) tramos.susp++;
-        else if (med < 7) tramos.sufBien++;
-        else if (med < 9) tramos.not++;
+        if (medRed < 5) tramos.susp++;
+        else if (medRed < 7) tramos.sufBien++;
+        else if (medRed < 9) tramos.not++;
         else tramos.sob++;
       }
     });
@@ -4682,7 +4689,7 @@
           vals = alumnos.map(a => calcularPerfilAlumno(k.grupo, trimestre, a)[eje.codigo]?.media).filter(n => n !== null && n !== undefined);
         }
         const media = vals.length ? (vals.reduce((s, x) => s + x, 0) / vals.length) : null;
-        const pctAprob = vals.length ? Math.round((vals.filter(v => v >= 5).length / vals.length) * 100) : null;
+        const pctAprob = vals.length ? Math.round((vals.filter(v => redondearNota2Dec(v) >= 5).length / vals.length) * 100) : null;
         return { media, pctAprob };
       });
       return {
@@ -4716,7 +4723,7 @@
       ${gruposData.map(g => {
         const d = g.detalles[idxE];
         if (!d || d.media === null) return `<td><span style="color:#94a3b8;">—</span></td>`;
-        return `<td><strong style="color:${d.media < 5 ? "#dc2626" : "#0f172a"};">${d.media.toFixed(2)}</strong> <span style="font-size:0.75rem; color:#64748b;">(${d.pctAprob}%)</span></td>`;
+        return `<td><strong style="color:${redondearNota2Dec(d.media) < 5 ? "#dc2626" : "#0f172a"};">${redondearNota2Dec(d.media).toFixed(2)}</strong> <span style="font-size:0.75rem; color:#64748b;">(${d.pctAprob}%)</span></td>`;
       }).join("")}
     </tr>`).join("");
   }
