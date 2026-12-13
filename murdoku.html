@@ -1215,6 +1215,216 @@
   if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
   const db = firebase.firestore();
 
+  // LISTADO OFICIAL DE ALUMNADO POR GRUPO (Coop. de Enseñanza La Hispanidad)
+  const ALUMNOS_OFICIALES = {
+    "1ESO_A": [
+      "Barroso Santos, Ádam",
+      "Bayo Montaño, Adriana",
+      "Beas Castilla, Alejandro",
+      "Blanco Rodríguez, Lucía",
+      "Carrasco Constantín, Zoila M",
+      "Castellano Díaz, Izan",
+      "Cotallo Ibarra, Alejandro",
+      "Egea Luque, Alejandro",
+      "Fernández Limpio, Anabella Sofía",
+      "Ferreira Castilla, Claudia",
+      "Flores Rueda, Adrián",
+      "Galloso Rodríguez, Germán Junior",
+      "García Bermúdez, Daniela",
+      "Gómez Hernández, Laurent Mariana",
+      "Jiménez Rodríguez, Emilia",
+      "Montaño Martín, Baldomero",
+      "Pavón Cabello, Joaquín",
+      "Pavón Cabello, Sandra",
+      "Pérez Martínez, Ariadna",
+      "Presa Bueno, Lucía del Rocío",
+      "Ramos Aznar, Elsa",
+      "Rodríguez De Lucas, Paula",
+      "Salvador Romero, Paula",
+      "Silva Rodríguez, Valerio"
+    ],
+    "1ESO_B": [
+      "Alcuña Romero, Ángel",
+      "Álvarez Ndiaye, Diala",
+      "Avilés Chamorro, Ylenia",
+      "Bautista Palacios, Ariadna",
+      "Bogado Aragón, Ainara",
+      "Bolovan, Andrea María",
+      "Botello Acin, Jimena",
+      "Carrasco Melero, Rocío",
+      "Delgado Quintero, Lorena",
+      "García Luna, Ana",
+      "González Maestre, Coraima",
+      "González Trinidad, Gisela",
+      "Hernández Luna, Alba del Rocío",
+      "Luque Lorenzo, Israel",
+      "Mocanu García, Diana",
+      "Molina Nieto, Antonio",
+      "Ndiaye Salazar, Diarra",
+      "Orta Contreras, Sara",
+      "Ortiz Azaustre, Álvaro",
+      "Rodríguez Garrido, Ehilyn Aranza",
+      "Rodríguez Sánchez, Azahara",
+      "Romero Corral, Gael",
+      "Salazar Moreno, Fernando",
+      "Serrano Pozón, Carla"
+    ],
+    "2ESO_A": [
+      "Bada Blanco, Ainara",
+      "Bravo Rodríguez, Lucía",
+      "Contreras Santiago, Manuel",
+      "Contreras Santiago, Paula",
+      "Correa Rodríguez, Ainara",
+      "Costa Redondo, Saray",
+      "Cruz Feria, Esteban",
+      "Cuaresma Rodríguez, Indhira",
+      "Cuaresma Rodríguez, Nayma",
+      "De la Luz Patricio, Elena",
+      "García Caparrós, Indira",
+      "Garrido Fernández, Yamileth",
+      "Gomes López, Daniella",
+      "Gómez Brito, Adriana",
+      "Gutiérrez Valencia, Thomas",
+      "López Gómez, Hugo",
+      "López Salguero, Héctor Jesús",
+      "Mora Chico, Hugo",
+      "Mykhailyshyn, Iryna",
+      "Presa Bueno, Luca",
+      "Rengel Padilla, Alejandra",
+      "Reyes Pérez, Francisco José",
+      "Rodríguez Domínguez, Antonio",
+      "Silva López, Ainhoa",
+      "Torrescusa Borrero, Miguel"
+    ],
+    "2ESO_B": [
+      "Bautista Lepe, Izan",
+      "Bueno Merino, Indira",
+      "Diallo, Zoumana",
+      "Díaz Pinto, Giulia",
+      "El Hajoui Moustekfy, Ryan",
+      "El Hajoui Moustekfy, Yasmina",
+      "Funes Aranda, Jean Alessandro",
+      "Gutiérrez Álvarez, Adriano",
+      "Hernández Tarriño, Estrella",
+      "Herrán Góngora, Laura Sofía",
+      "Hierro Masa, Ximena",
+      "Jiménez Vázquez, Indira",
+      "Lemos Del Toro, Alejandro",
+      "Masero Rodríguez, Ana de los Remedios",
+      "Moya Mera, Aitor",
+      "Muñoz López, Yerai",
+      "Núñez Álvarez, Jose",
+      "Pérez Márquez, Juan Marcelo",
+      "Pozo Orta, Julia",
+      "Rodríguez Enríquez, Daniela",
+      "Rodríguez Ospina, Juan David",
+      "Sánchez Alonso, Libertad",
+      "Sánchez Pérez, Erick",
+      "Sola Infantes, Lucía",
+      "Tristán Wert, Aarón"
+    ],
+    "3ESO_A": [
+      "Becerro Larios, Aitana",
+      "Benítez Márquez, Azahara",
+      "Brito Rasero, Valeria",
+      "Cordón Pérez, Bryam",
+      "Fernández Rebollo, Alejandro",
+      "Flores Rueda, Lucía",
+      "Gálvez Sfatolea, Rocío",
+      "Gómez Damota, Aitor",
+      "Gómez Soto, Francisco Javier",
+      "González Rodríguez, Adriana",
+      "Heredia Medel, Rocío",
+      "Hernández Barrera, Alejandro José",
+      "Ibánez Montagut, Ainhoa",
+      "Martín Griñolo, Paula",
+      "Mateo Ramos, Rubén",
+      "Mora Reyes, Manuel",
+      "Naranjo Romero, David",
+      "Nawaz Kousar, Muhammad Afnan",
+      "Palomares Magro, Jesús",
+      "Palomares Puga, Alejandro",
+      "Pérez Hermoso, Jesús",
+      "Prieto Évora, Judith",
+      "Rodríguez Rodríguez, Alicia",
+      "Silvera Iftimie, José Miguel",
+      "Toledano Millares, Sergio",
+      "Torres Benítez, Diego",
+      "Viatela Arteaga, Juan Manuel"
+    ],
+    "3ESO_B": [
+      "Beas Castilla, Sara",
+      "Canelo Suárez, Manuel Darío",
+      "Contreras Cuaresma, Daniela",
+      "Díaz Fariña, Iker",
+      "García Varela, Marco",
+      "Gómez Borrero, Alejandro",
+      "Gómez Del Pino, Enrique",
+      "Gómez Fernández, Adrián",
+      "Gutiérrez Colete, Miguel",
+      "Ichou Er Raji, Chaima",
+      "Jiménez Rodríguez, Sheila",
+      "López González, María",
+      "Luque Lorenzo, Adrián",
+      "Márquez Rivero, Oriol",
+      "Martín Cerrejón, Antonio",
+      "Mora Garrido, Rita",
+      "Moreno Lepe, Andrés",
+      "Muñoz Díaz, Coraima",
+      "Nieto González, Daniel",
+      "Orta Gómez, Samuel",
+      "Pérez Paredes, Natalia",
+      "Rodríguez De Lucas, Alejandro",
+      "Romero Barbero, José Antonio",
+      "Suero Robles, Daniel",
+      "Suero Robles, Iván",
+      "Vázquez Boza, María"
+    ],
+    "4ESO_A": [
+      "Arazo Pérez, Nahyra",
+      "Bacedoni Camero, Minerva",
+      "Cáceres Cruz, Andrea",
+      "Castellano Díaz, Paula",
+      "De la Rosa Paredes, Claudia",
+      "González Rodríguez, Miguel Ángel",
+      "López Borrero, José Francisco",
+      "Luardo Pérez, David",
+      "Marín García, Yaiza",
+      "Márquez Domínguez, Natalia",
+      "Martín Gómez, Alicia",
+      "Oliva Pernil, Eva",
+      "Ortiz Azaustre, Claudia",
+      "Palomares Magro, Juan Manuel",
+      "Paredes Díaz, Ainhoa",
+      "Paredes Gil, Sergio",
+      "Pavón Barrera, Andrea",
+      "Pérez Calvo, Angelo",
+      "Torrado Ternero, Estela"
+    ],
+    "4ESO_B": [
+      "Araujo Carrasco, José Manuel",
+      "Borrero De Paula, José Antonio",
+      "Boulal, Jilali",
+      "Escudero Limón, Daniela",
+      "Kykish Toporovska, Diana",
+      "Lobato Ramos, Hugo",
+      "Martín Venegas, Ester",
+      "Naranjo Romero, Aitana",
+      "Pérez Rodríguez, Pablo",
+      "Rivero Hernández, Diego Alejandro",
+      "Rivero Hernández, Enrique Alejandro",
+      "Rodríguez Brejano, Alexys",
+      "Salazar Fernández, Yamilet",
+      "Sánchez Lozada, Sergio Enrique",
+      "Sánchez Pérez, Induara",
+      "Sánchez Ternero, Alejandro",
+      "Soto García, Ángela",
+      "Terrón Quintero, José Antonio",
+      "Torres Hernández, Javier",
+      "Wert Hermoso, Laura"
+    ]
+  };
+
   // REPARTO OFICIAL DEL CLAUSTRO (Coop. de Enseñanza La Hispanidad - v2)
   const PROFESORADO_ESTRUCTURA = {"mpozo@colegiolahispanidad.es": {"id": "manuel_pozo", "nombre": "Manuel Pozo Cano", "tutoria": "4ºB", "asignaturas": [{"id": "2ESO_A_TYD", "label": "Tecnología y Digitalización 2ºA", "editable": false, "baseGrupos": ["2ESO_A"], "catCrit": "TYD_2"}, {"id": "2ESO_B_TYD", "label": "Tecnología y Digitalización 2ºB", "editable": false, "baseGrupos": ["2ESO_B"], "catCrit": "TYD_2"}, {"id": "3ESO_A_TYD", "label": "Tecnología y Digitalización 3ºA", "editable": false, "baseGrupos": ["3ESO_A"], "catCrit": "TYD_3"}, {"id": "3ESO_B_TYD", "label": "Tecnología y Digitalización 3ºB", "editable": false, "baseGrupos": ["3ESO_B"], "catCrit": "TYD_3"}, {"id": "4ESO_A_DIG", "label": "Digitalización 4ºA", "editable": false, "baseGrupos": ["4ESO_A"], "catCrit": "DIG_4"}, {"id": "4ESO_B_DIG", "label": "Digitalización 4ºB", "editable": false, "baseGrupos": ["4ESO_B"], "catCrit": "DIG_4"}]}, "cristina_baez@colegiolahispanidad.es": {"id": "cristina_baez", "nombre": "Cristina Báez Garrido", "tutoria": null, "asignaturas": [{"id": "3ESO_AB_LCL_APOYO", "label": "Lengua 3º A-B (Grupo Apoyo)", "editable": true, "baseGrupos": ["3ESO_A", "3ESO_B"], "catCrit": "LCL_3"}, {"id": "3ESO_AB_MAT_APOYO", "label": "Matemáticas 3º A-B (Grupo Apoyo)", "editable": true, "baseGrupos": ["3ESO_A", "3ESO_B"], "catCrit": "MAT_3"}, {"id": "4ESO_B_LCL_APOYO", "label": "Lengua 4ºB (Grupo Apoyo)", "editable": true, "baseGrupos": ["4ESO_B"], "catCrit": "LCL_4"}, {"id": "4ESO_B_MATA_APOYO", "label": "Matemáticas A 4ºB (Grupo Apoyo)", "editable": true, "baseGrupos": ["4ESO_B"], "catCrit": "MATA_4"}]}, "ana_garrido@colegiolahispanidad.es": {"id": "ana_garrido", "nombre": "Ana Garrido Fargas", "tutoria": null, "asignaturas": [{"id": "1ESO_AB_REL", "label": "Religión 1º A-B", "editable": true, "baseGrupos": ["1ESO_A", "1ESO_B"], "catCrit": "REL_1"}, {"id": "2ESO_AB_REL", "label": "Religión 2º A-B", "editable": true, "baseGrupos": ["2ESO_A", "2ESO_B"], "catCrit": "REL_2"}, {"id": "3ESO_AB_REL", "label": "Religión 3º A-B", "editable": true, "baseGrupos": ["3ESO_A", "3ESO_B"], "catCrit": "REL_3"}, {"id": "4ESO_AB_REL", "label": "Religión 4º A-B", "editable": true, "baseGrupos": ["4ESO_A", "4ESO_B"], "catCrit": "REL_4"}]}, "ana_palma@colegiolahispanidad.es": {"id": "ana_palma", "nombre": "Ana Mª Palma Morgado", "tutoria": "3ºB", "asignaturas": [{"id": "3ESO_A_MAT", "label": "Matemáticas 3ºA", "editable": false, "baseGrupos": ["3ESO_A"], "catCrit": "MAT_3"}, {"id": "3ESO_B_MAT", "label": "Matemáticas 3ºB", "editable": false, "baseGrupos": ["3ESO_B"], "catCrit": "MAT_3"}, {"id": "4ESO_A_MATB", "label": "Matemáticas B 4ºA", "editable": false, "baseGrupos": ["4ESO_A"], "catCrit": "MATB_4"}, {"id": "4ESO_B_MATA", "label": "Matemáticas A 4ºB", "editable": false, "baseGrupos": ["4ESO_B"], "catCrit": "MATA_4"}]}, "carmen_gomez@colegiolahispanidad.es": {"id": "carmen_gomez", "nombre": "Carmen Gómez Rodríguez", "tutoria": "4ºA", "asignaturas": [{"id": "3ESO_A_GH", "label": "Geografía e Historia 3ºA", "editable": false, "baseGrupos": ["3ESO_A"], "catCrit": "GH_3"}, {"id": "3ESO_B_GH", "label": "Geografía e Historia 3ºB", "editable": false, "baseGrupos": ["3ESO_B"], "catCrit": "GH_3"}, {"id": "4ESO_A_GH", "label": "Geografía e Historia 4ºA", "editable": false, "baseGrupos": ["4ESO_A"], "catCrit": "GH_4"}, {"id": "4ESO_B_GH", "label": "Geografía e Historia 4ºB", "editable": false, "baseGrupos": ["4ESO_B"], "catCrit": "GH_4"}, {"id": "4ESO_AB_ECO", "label": "Economía 4º A-B", "editable": true, "baseGrupos": ["4ESO_A", "4ESO_B"], "catCrit": "ECO_4"}]}, "francisco_marquez@colegiolahispanidad.es": {"id": "francisco_marquez", "nombre": "Francisco Márquez Arroyo", "tutoria": null, "asignaturas": [{"id": "1ESO_A_ING", "label": "Inglés 1ºA", "editable": false, "baseGrupos": ["1ESO_A"], "catCrit": "ING_1"}, {"id": "1ESO_B_ING", "label": "Inglés 1ºB", "editable": false, "baseGrupos": ["1ESO_B"], "catCrit": "ING_1"}, {"id": "3ESO_A_ING", "label": "Inglés 3ºA", "editable": false, "baseGrupos": ["3ESO_A"], "catCrit": "ING_3"}, {"id": "3ESO_B_ING", "label": "Inglés 3ºB", "editable": false, "baseGrupos": ["3ESO_B"], "catCrit": "ING_3"}, {"id": "1ESO_AB_ATEDU", "label": "Atención Educativa 1º A-B", "editable": true, "baseGrupos": ["1ESO_A", "1ESO_B"], "catCrit": "ATEDU_1"}, {"id": "2ESO_AB_ATEDU", "label": "Atención Educativa 2º A-B", "editable": true, "baseGrupos": ["2ESO_A", "2ESO_B"], "catCrit": "ATEDU_2"}]}, "isabel_manga@colegiolahispanidad.es": {"id": "isabel_manga", "nombre": "Isabel Manga Gómez", "tutoria": null, "asignaturas": [{"id": "2ESO_A_ING", "label": "Inglés 2ºA", "editable": false, "baseGrupos": ["2ESO_A"], "catCrit": "ING_2"}, {"id": "2ESO_B_ING", "label": "Inglés 2ºB", "editable": false, "baseGrupos": ["2ESO_B"], "catCrit": "ING_2"}, {"id": "4ESO_A_ING", "label": "Inglés 4ºA", "editable": false, "baseGrupos": ["4ESO_A"], "catCrit": "ING_4"}, {"id": "4ESO_B_ING", "label": "Inglés 4ºB", "editable": false, "baseGrupos": ["4ESO_B"], "catCrit": "ING_4"}]}, "isabel_riquelme@colegiolahispanidad.es": {"id": "isabel_riquelme", "nombre": "Isabel Riquelme Llompart", "tutoria": "3ºA", "asignaturas": [{"id": "3ESO_A_LCL", "label": "Lengua 3ºA", "editable": false, "baseGrupos": ["3ESO_A"], "catCrit": "LCL_3"}, {"id": "3ESO_B_LCL", "label": "Lengua 3ºB", "editable": false, "baseGrupos": ["3ESO_B"], "catCrit": "LCL_3"}, {"id": "4ESO_A_LCL", "label": "Lengua 4ºA", "editable": false, "baseGrupos": ["4ESO_A"], "catCrit": "LCL_4"}, {"id": "4ESO_B_LCL", "label": "Lengua 4ºB", "editable": false, "baseGrupos": ["4ESO_B"], "catCrit": "LCL_4"}, {"id": "3ESO_AB_ATEDU", "label": "Atención Educativa 3º A-B", "editable": true, "baseGrupos": ["3ESO_A", "3ESO_B"], "catCrit": "ATEDU_3"}, {"id": "4ESO_AB_ATEDU", "label": "Atención Educativa 4º A-B", "editable": true, "baseGrupos": ["4ESO_A", "4ESO_B"], "catCrit": "ATEDU_4"}]}, "leandro_flores@colegiolahispanidad.es": {"id": "leandro_flores", "nombre": "Leandro Flores Pérez", "tutoria": "1ºA", "asignaturas": [{"id": "1ESO_A_EF", "label": "Educación Física 1ºA", "editable": false, "baseGrupos": ["1ESO_A"], "catCrit": "EF_1"}, {"id": "1ESO_B_EF", "label": "Educación Física 1ºB", "editable": false, "baseGrupos": ["1ESO_B"], "catCrit": "EF_1"}, {"id": "2ESO_A_EF", "label": "Educación Física 2ºA", "editable": false, "baseGrupos": ["2ESO_A"], "catCrit": "EF_2"}, {"id": "2ESO_B_EF", "label": "Educación Física 2ºB", "editable": false, "baseGrupos": ["2ESO_B"], "catCrit": "EF_2"}, {"id": "3ESO_A_EF", "label": "Educación Física 3ºA", "editable": false, "baseGrupos": ["3ESO_A"], "catCrit": "EF_3"}, {"id": "3ESO_B_EF", "label": "Educación Física 3ºB", "editable": false, "baseGrupos": ["3ESO_B"], "catCrit": "EF_3"}, {"id": "4ESO_A_EF", "label": "Educación Física 4ºA", "editable": false, "baseGrupos": ["4ESO_A"], "catCrit": "EF_4"}, {"id": "4ESO_B_EF", "label": "Educación Física 4ºB", "editable": false, "baseGrupos": ["4ESO_B"], "catCrit": "EF_4"}]}, "lidia_calvo@colegiolahispanidad.es": {"id": "lidia_calvo", "nombre": "Lidia Calvo Lagares", "tutoria": null, "asignaturas": [{"id": "1ESO_A_EPVA", "label": "Plástica 1ºA", "editable": false, "baseGrupos": ["1ESO_A"], "catCrit": "EPVA_1"}, {"id": "1ESO_B_EPVA", "label": "Plástica 1ºB", "editable": false, "baseGrupos": ["1ESO_B"], "catCrit": "EPVA_1"}, {"id": "3ESO_A_EPVA", "label": "Plástica 3ºA", "editable": false, "baseGrupos": ["3ESO_A"], "catCrit": "EPVA_3"}, {"id": "3ESO_B_EPVA", "label": "Plástica 3ºB", "editable": false, "baseGrupos": ["3ESO_B"], "catCrit": "EPVA_3"}]}, "lorena_quintero@colegiolahispanidad.es": {"id": "lorena_quintero", "nombre": "Lorena Quintero Domínguez", "tutoria": null, "asignaturas": [{"id": "1ESO_A_MUS", "label": "Música 1ºA", "editable": false, "baseGrupos": ["1ESO_A"], "catCrit": "MUS_1"}, {"id": "1ESO_B_MUS", "label": "Música 1ºB", "editable": false, "baseGrupos": ["1ESO_B"], "catCrit": "MUS_1"}, {"id": "2ESO_A_MUS", "label": "Música 2ºA", "editable": false, "baseGrupos": ["2ESO_A"], "catCrit": "MUS_2"}, {"id": "2ESO_B_MUS", "label": "Música 2ºB", "editable": false, "baseGrupos": ["2ESO_B"], "catCrit": "MUS_2"}]}, "marta_garcia@colegiolahispanidad.es": {"id": "marta_garcia", "nombre": "Marta García Valle", "tutoria": null, "asignaturas": [{"id": "1ESO_A_ORA", "label": "Oratoria 1ºA", "editable": false, "baseGrupos": ["1ESO_A"], "catCrit": "ORA_1"}, {"id": "1ESO_B_ORA", "label": "Oratoria 1ºB", "editable": false, "baseGrupos": ["1ESO_B"], "catCrit": "ORA_1"}, {"id": "2ESO_A_LCL", "label": "Lengua 2ºA", "editable": false, "baseGrupos": ["2ESO_A"], "catCrit": "LCL_2"}, {"id": "2ESO_A_VAL", "label": "Valores 2ºA", "editable": false, "baseGrupos": ["2ESO_A"], "catCrit": "VAL_2"}, {"id": "2ESO_A_ORA", "label": "Oratoria 2ºA", "editable": false, "baseGrupos": ["2ESO_A"], "catCrit": "ORA_2"}, {"id": "2ESO_B_VAL", "label": "Valores 2ºB", "editable": false, "baseGrupos": ["2ESO_B"], "catCrit": "VAL_2"}, {"id": "2ESO_B_ORA", "label": "Oratoria 2ºB", "editable": false, "baseGrupos": ["2ESO_B"], "catCrit": "ORA_2"}, {"id": "3ESO_A_IAE", "label": "Iniciación Act. Emp. 3ºA", "editable": false, "baseGrupos": ["3ESO_A"], "catCrit": "IAE_3"}, {"id": "3ESO_B_IAE", "label": "Iniciación Act. Emp. 3ºB", "editable": false, "baseGrupos": ["3ESO_B"], "catCrit": "IAE_3"}]}, "eugenia_beltran@colegiolahispanidad.es": {"id": "eugenia_beltran", "nombre": "Mª Eugenia Beltrán Becerril", "tutoria": "2ºB", "asignaturas": [{"id": "1ESO_A_BG", "label": "Biología y Geología 1ºA", "editable": false, "baseGrupos": ["1ESO_A"], "catCrit": "BG_1"}, {"id": "1ESO_B_BG", "label": "Biología y Geología 1ºB", "editable": false, "baseGrupos": ["1ESO_B"], "catCrit": "BG_1"}, {"id": "2ESO_A_FQ", "label": "Física y Química 2ºA", "editable": false, "baseGrupos": ["2ESO_A"], "catCrit": "FQ_2"}, {"id": "2ESO_B_FQ", "label": "Física y Química 2ºB", "editable": false, "baseGrupos": ["2ESO_B"], "catCrit": "FQ_2"}, {"id": "2ESO_B_LCL", "label": "Lengua 2ºB", "editable": false, "baseGrupos": ["2ESO_B"], "catCrit": "LCL_2"}, {"id": "3ESO_A_BG", "label": "Biología y Geología 3ºA", "editable": false, "baseGrupos": ["3ESO_A"], "catCrit": "BG_3"}, {"id": "3ESO_B_BG", "label": "Biología y Geología 3ºB", "editable": false, "baseGrupos": ["3ESO_B"], "catCrit": "BG_3"}]}, "pedro_oliveira@colegiolahispanidad.es": {"id": "pedro_oliveira", "nombre": "Pedro Oliveira Asensi", "tutoria": null, "asignaturas": [{"id": "3ESO_A_FQ", "label": "Física y Química 3ºA", "editable": false, "baseGrupos": ["3ESO_A"], "catCrit": "FQ_3"}, {"id": "3ESO_B_FQ", "label": "Física y Química 3ºB", "editable": false, "baseGrupos": ["3ESO_B"], "catCrit": "FQ_3"}, {"id": "4ESO_A_BG", "label": "Biología y Geología 4ºA", "editable": false, "baseGrupos": ["4ESO_A"], "catCrit": "BG_4"}, {"id": "4ESO_B_BG", "label": "Biología y Geología 4ºB", "editable": false, "baseGrupos": ["4ESO_B"], "catCrit": "BG_4"}, {"id": "4ESO_AB_FQ", "label": "Física y Química 4º A-B", "editable": true, "baseGrupos": ["4ESO_A", "4ESO_B"], "catCrit": "FQ_4"}]}, "ramon_calles@colegiolahispanidad.es": {"id": "ramon_calles", "nombre": "Ramón Calles Rodríguez", "tutoria": "2ºA", "asignaturas": [{"id": "1ESO_A_MAT", "label": "Matemáticas 1ºA", "editable": false, "baseGrupos": ["1ESO_A"], "catCrit": "MAT_1"}, {"id": "1ESO_B_MAT", "label": "Matemáticas 1ºB", "editable": false, "baseGrupos": ["1ESO_B"], "catCrit": "MAT_1"}, {"id": "2ESO_A_MAT", "label": "Matemáticas 2ºA", "editable": false, "baseGrupos": ["2ESO_A"], "catCrit": "MAT_2"}, {"id": "2ESO_B_MAT", "label": "Matemáticas 2ºB", "editable": false, "baseGrupos": ["2ESO_B"], "catCrit": "MAT_2"}]}, "rocio_arias@colegiolahispanidad.es": {"id": "rocio_arias", "nombre": "Rocío Arias Márquez", "tutoria": "1ºB", "asignaturas": [{"id": "1ESO_A_LCL", "label": "Lengua 1ºA", "editable": false, "baseGrupos": ["1ESO_A"], "catCrit": "LCL_1"}, {"id": "1ESO_A_FRA", "label": "Francés 1ºA", "editable": false, "baseGrupos": ["1ESO_A"], "catCrit": "FRA_1"}, {"id": "1ESO_B_LCL", "label": "Lengua 1ºB", "editable": false, "baseGrupos": ["1ESO_B"], "catCrit": "LCL_1"}, {"id": "1ESO_B_FRA", "label": "Francés 1ºB", "editable": false, "baseGrupos": ["1ESO_B"], "catCrit": "FRA_1"}, {"id": "2ESO_B_LCL", "label": "Lengua 2ºB", "editable": false, "baseGrupos": ["2ESO_B"], "catCrit": "LCL_2"}]}, "rosario_dominguez@colegiolahispanidad.es": {"id": "rosario_dominguez", "nombre": "Rosario Domínguez Díaz", "tutoria": null, "asignaturas": [{"id": "1ESO_A_GH", "label": "Geografía e Historia 1ºA", "editable": false, "baseGrupos": ["1ESO_A"], "catCrit": "GH_1"}, {"id": "1ESO_B_GH", "label": "Geografía e Historia 1ºB", "editable": false, "baseGrupos": ["1ESO_B"], "catCrit": "GH_1"}, {"id": "2ESO_A_GH", "label": "Geografía e Historia 2ºA", "editable": false, "baseGrupos": ["2ESO_A"], "catCrit": "GH_2"}, {"id": "2ESO_B_GH", "label": "Geografía e Historia 2ºB", "editable": false, "baseGrupos": ["2ESO_B"], "catCrit": "GH_2"}, {"id": "4ESO_A_ACC", "label": "Ampliación Cultura Clásica 4ºA", "editable": false, "baseGrupos": ["4ESO_A"], "catCrit": "ACC_4"}, {"id": "4ESO_B_ACC", "label": "Ampliación Cultura Clásica 4ºB", "editable": false, "baseGrupos": ["4ESO_B"], "catCrit": "ACC_4"}]}};
   const ASIGNATURAS_POR_GRUPO = {"1ESO_A": [{"sigla": "LCL", "nombre": "Lengua Castellana y Literatura", "catCrit": "LCL_1", "docente": "Rocío Arias Márquez", "asigIds": ["1ESO_A_LCL"]}, {"sigla": "MAT", "nombre": "Matemáticas", "catCrit": "MAT_1", "docente": "Ramón Calles Rodríguez", "asigIds": ["1ESO_A_MAT"]}, {"sigla": "ING", "nombre": "Inglés", "catCrit": "ING_1", "docente": "Francisco Márquez Arroyo", "asigIds": ["1ESO_A_ING"]}, {"sigla": "GH", "nombre": "Geografía e Historia", "catCrit": "GH_1", "docente": "Rosario Domínguez Díaz", "asigIds": ["1ESO_A_GH"]}, {"sigla": "BG", "nombre": "Biología y Geología", "catCrit": "BG_1", "docente": "Mª Eugenia Beltrán Becerril", "asigIds": ["1ESO_A_BG"]}, {"sigla": "EF", "nombre": "Educación Física", "catCrit": "EF_1", "docente": "Leandro Flores Pérez", "asigIds": ["1ESO_A_EF"]}, {"sigla": "EPVA", "nombre": "Ed. Plástica, Visual y Audiovisual", "catCrit": "EPVA_1", "docente": "Lidia Calvo Lagares", "asigIds": ["1ESO_A_EPVA"]}, {"sigla": "MUS", "nombre": "Música", "catCrit": "MUS_1", "docente": "Lorena Quintero Domínguez", "asigIds": ["1ESO_A_MUS"]}, {"sigla": "FRA", "nombre": "Francés (2ª Lengua Extranjera)", "catCrit": "FRA_1", "docente": "Rocío Arias Márquez", "asigIds": ["1ESO_A_FRA"]}, {"sigla": "ORA", "nombre": "Oratoria y Debate", "catCrit": "ORA_1", "docente": "Marta García Valle", "asigIds": ["1ESO_A_ORA"]}, {"sigla": "REL", "nombre": "Religión", "catCrit": "REL_1", "docente": "Ana Garrido Fargas", "asigIds": ["1ESO_AB_REL"]}, {"sigla": "ATEDU", "nombre": "Atención Educativa", "catCrit": "ATEDU_1", "docente": "Francisco Márquez Arroyo", "asigIds": ["1ESO_AB_ATEDU"]}], "1ESO_B": [{"sigla": "LCL", "nombre": "Lengua Castellana y Literatura", "catCrit": "LCL_1", "docente": "Rocío Arias Márquez", "asigIds": ["1ESO_B_LCL"]}, {"sigla": "MAT", "nombre": "Matemáticas", "catCrit": "MAT_1", "docente": "Ramón Calles Rodríguez", "asigIds": ["1ESO_B_MAT"]}, {"sigla": "ING", "nombre": "Inglés", "catCrit": "ING_1", "docente": "Francisco Márquez Arroyo", "asigIds": ["1ESO_B_ING"]}, {"sigla": "GH", "nombre": "Geografía e Historia", "catCrit": "GH_1", "docente": "Rosario Domínguez Díaz", "asigIds": ["1ESO_B_GH"]}, {"sigla": "BG", "nombre": "Biología y Geología", "catCrit": "BG_1", "docente": "Mª Eugenia Beltrán Becerril", "asigIds": ["1ESO_B_BG"]}, {"sigla": "EF", "nombre": "Educación Física", "catCrit": "EF_1", "docente": "Leandro Flores Pérez", "asigIds": ["1ESO_B_EF"]}, {"sigla": "EPVA", "nombre": "Ed. Plástica, Visual y Audiovisual", "catCrit": "EPVA_1", "docente": "Lidia Calvo Lagares", "asigIds": ["1ESO_B_EPVA"]}, {"sigla": "MUS", "nombre": "Música", "catCrit": "MUS_1", "docente": "Lorena Quintero Domínguez", "asigIds": ["1ESO_B_MUS"]}, {"sigla": "FRA", "nombre": "Francés (2ª Lengua Extranjera)", "catCrit": "FRA_1", "docente": "Rocío Arias Márquez", "asigIds": ["1ESO_B_FRA"]}, {"sigla": "ORA", "nombre": "Oratoria y Debate", "catCrit": "ORA_1", "docente": "Marta García Valle", "asigIds": ["1ESO_B_ORA"]}, {"sigla": "REL", "nombre": "Religión", "catCrit": "REL_1", "docente": "Ana Garrido Fargas", "asigIds": ["1ESO_AB_REL"]}, {"sigla": "ATEDU", "nombre": "Atención Educativa", "catCrit": "ATEDU_1", "docente": "Francisco Márquez Arroyo", "asigIds": ["1ESO_AB_ATEDU"]}], "2ESO_A": [{"sigla": "LCL", "nombre": "Lengua Castellana y Literatura", "catCrit": "LCL_2", "docente": "Marta García Valle", "asigIds": ["2ESO_A_LCL"]}, {"sigla": "MAT", "nombre": "Matemáticas", "catCrit": "MAT_2", "docente": "Ramón Calles Rodríguez", "asigIds": ["2ESO_A_MAT"]}, {"sigla": "ING", "nombre": "Inglés", "catCrit": "ING_2", "docente": "Isabel Manga Gómez", "asigIds": ["2ESO_A_ING"]}, {"sigla": "GH", "nombre": "Geografía e Historia", "catCrit": "GH_2", "docente": "Rosario Domínguez Díaz", "asigIds": ["2ESO_A_GH"]}, {"sigla": "FQ", "nombre": "Física y Química", "catCrit": "FQ_2", "docente": "Mª Eugenia Beltrán Becerril", "asigIds": ["2ESO_A_FQ"]}, {"sigla": "TYD", "nombre": "Tecnología y Digitalización", "catCrit": "TYD_2", "docente": "Manuel Pozo Cano", "asigIds": ["2ESO_A_TYD"]}, {"sigla": "EF", "nombre": "Educación Física", "catCrit": "EF_2", "docente": "Leandro Flores Pérez", "asigIds": ["2ESO_A_EF"]}, {"sigla": "MUS", "nombre": "Música", "catCrit": "MUS_2", "docente": "Lorena Quintero Domínguez", "asigIds": ["2ESO_A_MUS"]}, {"sigla": "VAL", "nombre": "Educación en Valores Cívicos y Éticos", "catCrit": "VAL_2", "docente": "Marta García Valle", "asigIds": ["2ESO_A_VAL"]}, {"sigla": "ORA", "nombre": "Oratoria y Debate", "catCrit": "ORA_2", "docente": "Marta García Valle", "asigIds": ["2ESO_A_ORA"]}, {"sigla": "REL", "nombre": "Religión", "catCrit": "REL_2", "docente": "Ana Garrido Fargas", "asigIds": ["2ESO_AB_REL"]}, {"sigla": "ATEDU", "nombre": "Atención Educativa", "catCrit": "ATEDU_2", "docente": "Francisco Márquez Arroyo", "asigIds": ["2ESO_AB_ATEDU"]}], "2ESO_B": [{"sigla": "LCL", "nombre": "Lengua Castellana y Literatura", "catCrit": "LCL_2", "docente": "Mª Eugenia Beltrán / Rocío Arias", "asigIds": ["2ESO_B_LCL"]}, {"sigla": "MAT", "nombre": "Matemáticas", "catCrit": "MAT_2", "docente": "Ramón Calles Rodríguez", "asigIds": ["2ESO_B_MAT"]}, {"sigla": "ING", "nombre": "Inglés", "catCrit": "ING_2", "docente": "Isabel Manga Gómez", "asigIds": ["2ESO_B_ING"]}, {"sigla": "GH", "nombre": "Geografía e Historia", "catCrit": "GH_2", "docente": "Rosario Domínguez Díaz", "asigIds": ["2ESO_B_GH"]}, {"sigla": "FQ", "nombre": "Física y Química", "catCrit": "FQ_2", "docente": "Mª Eugenia Beltrán Becerril", "asigIds": ["2ESO_B_FQ"]}, {"sigla": "TYD", "nombre": "Tecnología y Digitalización", "catCrit": "TYD_2", "docente": "Manuel Pozo Cano", "asigIds": ["2ESO_B_TYD"]}, {"sigla": "EF", "nombre": "Educación Física", "catCrit": "EF_2", "docente": "Leandro Flores Pérez", "asigIds": ["2ESO_B_EF"]}, {"sigla": "MUS", "nombre": "Música", "catCrit": "MUS_2", "docente": "Lorena Quintero Domínguez", "asigIds": ["2ESO_B_MUS"]}, {"sigla": "VAL", "nombre": "Educación en Valores Cívicos y Éticos", "catCrit": "VAL_2", "docente": "Marta García Valle", "asigIds": ["2ESO_B_VAL"]}, {"sigla": "ORA", "nombre": "Oratoria y Debate", "catCrit": "ORA_2", "docente": "Marta García Valle", "asigIds": ["2ESO_B_ORA"]}, {"sigla": "REL", "nombre": "Religión", "catCrit": "REL_2", "docente": "Ana Garrido Fargas", "asigIds": ["2ESO_AB_REL"]}, {"sigla": "ATEDU", "nombre": "Atención Educativa", "catCrit": "ATEDU_2", "docente": "Francisco Márquez Arroyo", "asigIds": ["2ESO_AB_ATEDU"]}], "3ESO_A": [{"sigla": "LCL", "nombre": "Lengua Castellana y Literatura", "catCrit": "LCL_3", "docente": "Isabel Riquelme (Apoyo: Cristina Báez)", "asigIds": ["3ESO_A_LCL", "3ESO_AB_LCL_APOYO"]}, {"sigla": "MAT", "nombre": "Matemáticas", "catCrit": "MAT_3", "docente": "Ana Mª Palma (Apoyo: Cristina Báez)", "asigIds": ["3ESO_A_MAT", "3ESO_AB_MAT_APOYO"]}, {"sigla": "ING", "nombre": "Inglés", "catCrit": "ING_3", "docente": "Francisco Márquez Arroyo", "asigIds": ["3ESO_A_ING"]}, {"sigla": "GH", "nombre": "Geografía e Historia", "catCrit": "GH_3", "docente": "Carmen Gómez Rodríguez", "asigIds": ["3ESO_A_GH"]}, {"sigla": "BG", "nombre": "Biología y Geología", "catCrit": "BG_3", "docente": "Mª Eugenia Beltrán Becerril", "asigIds": ["3ESO_A_BG"]}, {"sigla": "FQ", "nombre": "Física y Química", "catCrit": "FQ_3", "docente": "Pedro Oliveira Asensi", "asigIds": ["3ESO_A_FQ"]}, {"sigla": "TYD", "nombre": "Tecnología y Digitalización", "catCrit": "TYD_3", "docente": "Manuel Pozo Cano", "asigIds": ["3ESO_A_TYD"]}, {"sigla": "EF", "nombre": "Educación Física", "catCrit": "EF_3", "docente": "Leandro Flores Pérez", "asigIds": ["3ESO_A_EF"]}, {"sigla": "EPVA", "nombre": "Ed. Plástica, Visual y Audiovisual", "catCrit": "EPVA_3", "docente": "Lidia Calvo Lagares", "asigIds": ["3ESO_A_EPVA"]}, {"sigla": "IAE", "nombre": "Iniciación Actividad Emprendedora", "catCrit": "IAE_3", "docente": "Marta García Valle", "asigIds": ["3ESO_A_IAE"]}, {"sigla": "REL", "nombre": "Religión", "catCrit": "REL_3", "docente": "Ana Garrido Fargas", "asigIds": ["3ESO_AB_REL"]}, {"sigla": "ATEDU", "nombre": "Atención Educativa", "catCrit": "ATEDU_3", "docente": "Isabel Riquelme Llompart", "asigIds": ["3ESO_AB_ATEDU"]}], "3ESO_B": [{"sigla": "LCL", "nombre": "Lengua Castellana y Literatura", "catCrit": "LCL_3", "docente": "Isabel Riquelme (Apoyo: Cristina Báez)", "asigIds": ["3ESO_B_LCL", "3ESO_AB_LCL_APOYO"]}, {"sigla": "MAT", "nombre": "Matemáticas", "catCrit": "MAT_3", "docente": "Ana Mª Palma (Apoyo: Cristina Báez)", "asigIds": ["3ESO_B_MAT", "3ESO_AB_MAT_APOYO"]}, {"sigla": "ING", "nombre": "Inglés", "catCrit": "ING_3", "docente": "Francisco Márquez Arroyo", "asigIds": ["3ESO_B_ING"]}, {"sigla": "GH", "nombre": "Geografía e Historia", "catCrit": "GH_3", "docente": "Carmen Gómez Rodríguez", "asigIds": ["3ESO_B_GH"]}, {"sigla": "BG", "nombre": "Biología y Geología", "catCrit": "BG_3", "docente": "Mª Eugenia Beltrán Becerril", "asigIds": ["3ESO_B_BG"]}, {"sigla": "FQ", "nombre": "Física y Química", "catCrit": "FQ_3", "docente": "Pedro Oliveira Asensi", "asigIds": ["3ESO_B_FQ"]}, {"sigla": "TYD", "nombre": "Tecnología y Digitalización", "catCrit": "TYD_3", "docente": "Manuel Pozo Cano", "asigIds": ["3ESO_B_TYD"]}, {"sigla": "EF", "nombre": "Educación Física", "catCrit": "EF_3", "docente": "Leandro Flores Pérez", "asigIds": ["3ESO_B_EF"]}, {"sigla": "EPVA", "nombre": "Ed. Plástica, Visual y Audiovisual", "catCrit": "EPVA_3", "docente": "Lidia Calvo Lagares", "asigIds": ["3ESO_B_EPVA"]}, {"sigla": "IAE", "nombre": "Iniciación Actividad Emprendedora", "catCrit": "IAE_3", "docente": "Marta García Valle", "asigIds": ["3ESO_B_IAE"]}, {"sigla": "REL", "nombre": "Religión", "catCrit": "REL_3", "docente": "Ana Garrido Fargas", "asigIds": ["3ESO_AB_REL"]}, {"sigla": "ATEDU", "nombre": "Atención Educativa", "catCrit": "ATEDU_3", "docente": "Isabel Riquelme Llompart", "asigIds": ["3ESO_AB_ATEDU"]}], "4ESO_A": [{"sigla": "LCL", "nombre": "Lengua Castellana y Literatura", "catCrit": "LCL_4", "docente": "Isabel Riquelme Llompart", "asigIds": ["4ESO_A_LCL"]}, {"sigla": "MATB", "nombre": "Matemáticas B", "catCrit": "MATB_4", "docente": "Ana Mª Palma Morgado", "asigIds": ["4ESO_A_MATB"]}, {"sigla": "ING", "nombre": "Inglés", "catCrit": "ING_4", "docente": "Isabel Manga Gómez", "asigIds": ["4ESO_A_ING"]}, {"sigla": "GH", "nombre": "Geografía e Historia", "catCrit": "GH_4", "docente": "Carmen Gómez Rodríguez", "asigIds": ["4ESO_A_GH"]}, {"sigla": "BG", "nombre": "Biología y Geología", "catCrit": "BG_4", "docente": "Pedro Oliveira Asensi", "asigIds": ["4ESO_A_BG"]}, {"sigla": "FQ", "nombre": "Física y Química", "catCrit": "FQ_4", "docente": "Pedro Oliveira Asensi", "asigIds": ["4ESO_AB_FQ"]}, {"sigla": "DIG", "nombre": "Digitalización", "catCrit": "DIG_4", "docente": "Manuel Pozo Cano", "asigIds": ["4ESO_A_DIG"]}, {"sigla": "ECO", "nombre": "Economía y Emprendimiento", "catCrit": "ECO_4", "docente": "Carmen Gómez Rodríguez", "asigIds": ["4ESO_AB_ECO"]}, {"sigla": "ACC", "nombre": "Ampliación Cultura Clásica", "catCrit": "ACC_4", "docente": "Rosario Domínguez Díaz", "asigIds": ["4ESO_A_ACC"]}, {"sigla": "EF", "nombre": "Educación Física", "catCrit": "EF_4", "docente": "Leandro Flores Pérez", "asigIds": ["4ESO_A_EF"]}, {"sigla": "REL", "nombre": "Religión", "catCrit": "REL_4", "docente": "Ana Garrido Fargas", "asigIds": ["4ESO_AB_REL"]}, {"sigla": "ATEDU", "nombre": "Atención Educativa", "catCrit": "ATEDU_4", "docente": "Isabel Riquelme Llompart", "asigIds": ["4ESO_AB_ATEDU"]}], "4ESO_B": [{"sigla": "LCL", "nombre": "Lengua Castellana y Literatura", "catCrit": "LCL_4", "docente": "Isabel Riquelme (Apoyo: Cristina Báez)", "asigIds": ["4ESO_B_LCL", "4ESO_B_LCL_APOYO"]}, {"sigla": "MATA", "nombre": "Matemáticas A", "catCrit": "MATA_4", "docente": "Ana Mª Palma (Apoyo: Cristina Báez)", "asigIds": ["4ESO_B_MATA", "4ESO_B_MATA_APOYO"]}, {"sigla": "ING", "nombre": "Inglés", "catCrit": "ING_4", "docente": "Isabel Manga Gómez", "asigIds": ["4ESO_B_ING"]}, {"sigla": "GH", "nombre": "Geografía e Historia", "catCrit": "GH_4", "docente": "Carmen Gómez Rodríguez", "asigIds": ["4ESO_B_GH"]}, {"sigla": "BG", "nombre": "Biología y Geología", "catCrit": "BG_4", "docente": "Pedro Oliveira Asensi", "asigIds": ["4ESO_B_BG"]}, {"sigla": "FQ", "nombre": "Física y Química", "catCrit": "FQ_4", "docente": "Pedro Oliveira Asensi", "asigIds": ["4ESO_AB_FQ"]}, {"sigla": "DIG", "nombre": "Digitalización", "catCrit": "DIG_4", "docente": "Manuel Pozo Cano", "asigIds": ["4ESO_B_DIG"]}, {"sigla": "ECO", "nombre": "Economía y Emprendimiento", "catCrit": "ECO_4", "docente": "Carmen Gómez Rodríguez", "asigIds": ["4ESO_AB_ECO"]}, {"sigla": "ACC", "nombre": "Ampliación Cultura Clásica", "catCrit": "ACC_4", "docente": "Rosario Domínguez Díaz", "asigIds": ["4ESO_B_ACC"]}, {"sigla": "EF", "nombre": "Educación Física", "catCrit": "EF_4", "docente": "Leandro Flores Pérez", "asigIds": ["4ESO_B_EF"]}, {"sigla": "REL", "nombre": "Religión", "catCrit": "REL_4", "docente": "Ana Garrido Fargas", "asigIds": ["4ESO_AB_REL"]}, {"sigla": "ATEDU", "nombre": "Atención Educativa", "catCrit": "ATEDU_4", "docente": "Isabel Riquelme Llompart", "asigIds": ["4ESO_AB_ATEDU"]}]};
@@ -1306,6 +1516,25 @@
     inicializarSelectoresDocente();
     actualizarSugerenciaTitulo();
     await cargarCasosDocente();
+
+    const params = new URLSearchParams(window.location.search);
+    const casoParam = params.get("caso");
+    const modoParam = params.get("modo");
+    if (casoParam) {
+      const existeLocal = casosGuardados.find(c => c.id === casoParam);
+      if (!existeLocal) {
+        try {
+          const docSnap = await db.collection("murdoku_casos").doc(casoParam).get();
+          if (docSnap.exists) {
+            casosGuardados.unshift(docSnap.data());
+            actualizarSelectoresCasos();
+          }
+        } catch (e) {}
+      }
+      lanzarCasoEnAula(casoParam);
+    } else if (modoParam === "alumno") {
+      abrirAccesoAlumnoRapido();
+    }
   });
 
   function normalizarEmailDocente(rawEmail) {
@@ -1406,7 +1635,14 @@
     selGrupo.innerHTML = "";
 
     if (!asigObj) return;
-    (asigObj.baseGrupos || []).forEach(g => {
+    const grupos = asigObj.baseGrupos || [];
+    if (grupos.length > 1) {
+      const optTodos = document.createElement("option");
+      optTodos.value = grupos.join(",");
+      optTodos.textContent = `${extraerCursoLegible(grupos[0])} A-B (Agrupamiento completo)`;
+      selGrupo.appendChild(optTodos);
+    }
+    grupos.forEach(g => {
       const opt = document.createElement("option");
       opt.value = g;
       opt.textContent = formatearGrupoLegible(g);
@@ -1419,9 +1655,10 @@
   function alCambiarGrupoDestinatario() {
     renderizarCriteriosOficiales();
     const asigObj = obtenerAsignaturaSeleccionada();
-    const grupo = document.getElementById("selGrupoDestinatario").value;
+    const grupoVal = document.getElementById("selGrupoDestinatario").value;
     if (asigObj) {
-      cargarAlumnadoDesdeCuaderno(grupo ? [grupo] : asigObj.baseGrupos, extraerCursoLegible(grupo || asigObj.baseGrupos[0]));
+      const listaGrupos = grupoVal ? grupoVal.split(",").filter(Boolean) : asigObj.baseGrupos;
+      cargarAlumnadoDesdeCuaderno(listaGrupos, extraerCursoLegible(listaGrupos[0] || asigObj.baseGrupos[0]));
     }
   }
 
@@ -1733,7 +1970,7 @@ DEVUELVE ÚNICAMENTE UN OBJETO JSON PURO (sin bloques markdown ni texto adiciona
         asignaturaId: asigObj ? asigObj.id : "",
         asignaturaLabel: asigObj ? asigObj.label : curso,
         catCrit: asigObj ? asigObj.catCrit : "",
-        baseGrupos: grupo ? [grupo] : (asigObj ? asigObj.baseGrupos : []),
+        baseGrupos: grupo ? grupo.split(",").filter(Boolean) : (asigObj ? asigObj.baseGrupos : []),
         trimestre: document.getElementById("selTrimestre").value,
         titulo: obj.titulo || document.getElementById("modalTituloCaso").value.trim() || "Caso Murdoku IA",
         tema: document.getElementById("modalInstruccionesIA").value.trim(),
@@ -1848,7 +2085,7 @@ DEVUELVE ÚNICAMENTE UN OBJETO JSON PURO (sin bloques markdown ni texto adiciona
       asignaturaId: asigObj.id,
       asignaturaLabel: asigObj.label,
       catCrit: asigObj.catCrit,
-      baseGrupos: grupo ? [grupo] : (asigObj.baseGrupos || []),
+      baseGrupos: grupo ? grupo.split(",").filter(Boolean) : (asigObj.baseGrupos || []),
       trimestre: document.getElementById("selTrimestre").value,
       titulo,
       tema,
@@ -1955,7 +2192,7 @@ DEVUELVE ÚNICAMENTE UN OBJETO JSON PURO (sin bloques markdown ni texto adiciona
       casoEnEdicion.asignaturaId = asigObj.id;
       casoEnEdicion.asignaturaLabel = asigObj.label;
       casoEnEdicion.catCrit = asigObj.catCrit;
-      casoEnEdicion.baseGrupos = grupo ? [grupo] : (asigObj.baseGrupos || []);
+      casoEnEdicion.baseGrupos = grupo ? grupo.split(",").filter(Boolean) : (asigObj.baseGrupos || []);
     }
     casoEnEdicion.trimestre = document.getElementById("selTrimestre").value;
     casoEnEdicion.titulo = document.getElementById("inpTituloCaso").value.trim() || casoEnEdicion.titulo;
@@ -2296,35 +2533,56 @@ DEVUELVE ÚNICAMENTE UN OBJETO JSON PURO (sin bloques markdown ni texto adiciona
     const cursoEtiqueta = cursoFallback || "ESO";
     let alumnos = [];
 
-    try {
-      const posiblesClaves = [
-        `alumnado_lomloe_${docenteEmailActivo}`,
-        "alumnado_centro_lomloe_v1",
-        `seguimiento_data_${docenteEmailActivo}`
-      ];
-      for (const k of posiblesClaves) {
-        const raw = localStorage.getItem(k);
-        if (!raw) continue;
-        const data = JSON.parse(raw);
-        if (Array.isArray(data)) {
-          alumnos = data
-            .filter(a => !gruposObj.length || !a.grupo || gruposObj.includes(a.grupo))
-            .map(a => a.nombre || a);
-          if (alumnos.length) break;
-        } else if (data && typeof data === "object") {
-          Object.entries(data).forEach(([claveGrupo, v]) => {
-            if (Array.isArray(v)) {
-              v.forEach(item => {
-                if (item && item.nombre) alumnos.push(item.nombre);
-              });
-            }
-          });
-          if (alumnos.length) break;
-        }
+    // 1. Prioridad máxima: Listado oficial de alumnado del centro por grupo/agrupamiento
+    if (typeof ALUMNOS_OFICIALES !== "undefined" && ALUMNOS_OFICIALES) {
+      if (gruposObj.length) {
+        gruposObj.forEach(g => {
+          if (Array.isArray(ALUMNOS_OFICIALES[g])) {
+            alumnos.push(...ALUMNOS_OFICIALES[g]);
+          }
+        });
+      } else if (cursoEtiqueta) {
+        const prefix = cursoEtiqueta.charAt(0) + "ESO_";
+        Object.entries(ALUMNOS_OFICIALES).forEach(([g, lista]) => {
+          if (g.startsWith(prefix) && Array.isArray(lista)) {
+            alumnos.push(...lista);
+          }
+        });
       }
-    } catch (e) {}
+    }
 
-    alumnos = [...new Set(alumnos)].sort();
+    // 2. Respaldo desde localStorage del cuaderno si no hubo coincidencia
+    if (!alumnos.length) {
+      try {
+        const posiblesClaves = [
+          `alumnado_lomloe_${docenteEmailActivo}`,
+          "alumnado_centro_lomloe_v1",
+          `seguimiento_data_${docenteEmailActivo}`
+        ];
+        for (const k of posiblesClaves) {
+          const raw = localStorage.getItem(k);
+          if (!raw) continue;
+          const data = JSON.parse(raw);
+          if (Array.isArray(data)) {
+            alumnos = data
+              .filter(a => !gruposObj.length || !a.grupo || gruposObj.includes(a.grupo))
+              .map(a => a.nombre || a);
+            if (alumnos.length) break;
+          } else if (data && typeof data === "object") {
+            Object.entries(data).forEach(([claveGrupo, v]) => {
+              if ((!gruposObj.length || gruposObj.includes(claveGrupo)) && Array.isArray(v)) {
+                v.forEach(item => {
+                  if (item && item.nombre) alumnos.push(item.nombre);
+                });
+              }
+            });
+            if (alumnos.length) break;
+          }
+        }
+      } catch (e) {}
+    }
+
+    alumnos = [...new Set(alumnos)].sort((a, b) => a.localeCompare(b, "es"));
     if (!alumnos.length) {
       const etiquetaGrupo = gruposObj.length ? gruposObj.join("/") : cursoEtiqueta;
       alumnos = Array.from({ length: 24 }, (_, i) => `Alumno/a ${String(i + 1).padStart(2, "0")} (${etiquetaGrupo})`);
@@ -2332,6 +2590,7 @@ DEVUELVE ÚNICAMENTE UN OBJETO JSON PURO (sin bloques markdown ni texto adiciona
 
     const s1 = document.getElementById("selAlumno1");
     const s2 = document.getElementById("selAlumno2");
+    if (!s1 || !s2) return;
     s1.innerHTML = "";
     s2.innerHTML = "";
     alumnos.forEach((nom, idx) => {
