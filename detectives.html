@@ -2360,13 +2360,7 @@
       : `Selecciona los 2-4 criterios LOMLOE más pertinentes de este catálogo oficial de la materia: ${critsElegidos.slice(0, 12).map(c => `${c.id}: ${c.label}`).join(" | ")}.`;
 
     const bloqueApuntes = iaDetApuntesExtraidos.length > 0
-      ? `
-
-MATERIAL / APUNTES DEL DOCENTE DE REFERENCIA:
-${iaDetApuntesExtraidos.map(a => `--- Archivo: ${a.nombre} ---
-${a.texto}`).join("
-
-")}`
+      ? `\n\nMATERIAL / APUNTES DEL DOCENTE DE REFERENCIA:\n${iaDetApuntesExtraidos.map(a => `--- Archivo: ${a.nombre} ---\n${a.texto}`).join("\n\n")}`
       : "";
 
     return `Actúa como docente experto de Secundaria en Andalucía (LOMLOE). Crea una misión gamificada de "${modalidad === "detectives" ? "Detective de Errores" : "Cazadores de Mitos"}" para ${areaNombre} (Grupo: ${grupo}).
