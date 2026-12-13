@@ -400,10 +400,14 @@
       justify-content: space-between;
       align-items: center;
       color: #fff;
+      flex-shrink: 0;
     }
     .ia-body-scroll {
-      padding: 18px 22px;
+      padding: 18px 22px 28px;
       overflow-y: auto;
+      overscroll-behavior: contain;
+      flex: 1 1 auto;
+      min-height: 0;
       display: flex;
       flex-direction: column;
       gap: 13px;
@@ -560,6 +564,7 @@
         <div class="card-title">🧩 Diseñador de Misión Breakout LOMLOE</div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button onclick="abrirModalPuenteIA()" class="btn btn-purple">🤖 Generar Misión con Puente IA</button>
+          <button onclick="iniciarVistaPreviaDesdeEditor()" class="btn btn-primary">👁️ Vista Previa Alumno / Proyector</button>
           <button onclick="abrirModalClonarDesdeEditor()" class="btn btn-outline">📋 Clonar a otro curso</button>
           <button onclick="imprimirGuiaProfesor()" class="btn btn-amber">🖨️ Hoja de Preparación Profe</button>
           <button onclick="guardarBreakoutActual()" class="btn btn-green">💾 Guardar Breakout</button>
@@ -740,6 +745,20 @@
   <!-- ========================================================= -->
   <div id="vistaAlumno" style="display:none; max-width:820px; margin:0 auto;">
 
+    <!-- BANNER MODO VISTA PREVIA DOCENTE -->
+    <div id="bannerVistaPreviaBo" style="display:none; background:linear-gradient(135deg, #1e3a8a 0%, #0284c7 100%); color:#fff; border-radius:14px; padding:12px 16px; margin-bottom:14px; box-shadow:0 8px 20px rgba(2,132,199,0.22);">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div>
+          <div style="font-weight:900; font-size:0.95rem;">👁️ Modo Vista Previa (no guarda notas ni consume intentos)</div>
+          <div id="subBannerVistaPreviaBo" style="font-size:0.79rem; color:#e0f2fe;">Estás probando el breakout exactamente con la apariencia interactiva que verá el alumnado.</div>
+        </div>
+        <div style="display:flex; gap:7px; flex-wrap:wrap;">
+          <button type="button" onclick="reiniciarVistaPreviaBo()" class="btn btn-sm btn-amber">🔄 Reiniciar Candados</button>
+          <button type="button" onclick="salirVistaPreviaYEditar()" class="btn btn-sm btn-outline" style="background:#fff; color:#0f172a; border-color:#fff;">✏️ Volver a Editar Retos</button>
+        </div>
+      </div>
+    </div>
+
     <!-- LOGIN DE EQUIPO -->
     <div id="alumnoLoginCard" class="card" style="padding:26px 22px;">
       <div style="text-align:center; margin-bottom:16px;">
@@ -776,13 +795,11 @@
         </div>
 
         <div style="margin-bottom:14px;">
-          <label class="lbl">Marca los Integrantes del Equipo (para asignar nota si la actividad es evaluable)</label>
-          <div id="contenedorChecksAlumnos" class="alumnos-check-grid">
-            <span style="font-size:0.82rem; color:#64748b;">Cargando lista del grupo...</span>
+          <label class="lbl">Integrantes del Equipo (para asignar nota si la actividad es evaluable)</label>
+          <div id="wrapChecksAlumnos" style="display:none; margin-bottom:8px;">
+            <div id="contenedorChecksAlumnos" class="alumnos-check-grid"></div>
           </div>
-          <div style="margin-top:8px;">
-            <input type="text" id="inputIntegrantesManual" placeholder="O escribe los nombres separados por coma si no aparecen arriba...">
-          </div>
+          <input type="text" id="inputIntegrantesManual" placeholder="Escribe los nombres separados por coma (Ej. Ana López, Carlos Ruiz)...">
         </div>
 
         <button onclick="entrarEquipoBreakout()" class="btn btn-purple" style="width:100%; padding:13px; font-size:1rem;">
@@ -946,8 +963,11 @@
       <div class="ia-step-banner" style="border-left-color:#16a34a; background:#f0fdf4; color:#14532d;">
         <strong>Paso 2 · Importar Misión:</strong> Copia el bloque JSON completo generado por Gemini o ChatGPT y pégalo aquí debajo.
       </div>
-      <textarea id="iaBoJsonInput" rows="5" placeholder='Pega aquí la respuesta JSON de Gemini o ChatGPT...'></textarea>
-      <button type="button" class="btn btn-green" style="padding:12px; font-size:0.95rem;" onclick="importarBreakoutDesdeJSON()">
+      <textarea id="iaBoJsonInput" rows="9" oninput="validarJsonBreakoutEnVivo()" style="min-height:170px; resize:vertical; font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size:0.83rem; line-height:1.4;" placeholder='Pega aquí la respuesta JSON de Gemini o ChatGPT...'></textarea>
+      <div id="iaBoJsonStatus" style="font-size:0.83rem; font-weight:700; padding:9px 12px; border-radius:9px; background:#f8fafc; border:1px solid #cbd5e1; color:#64748b;">
+        ⏳ Esperando JSON pegado para validar estructura y candados...
+      </div>
+      <button type="button" class="btn btn-green" style="padding:12px; font-size:0.95rem; flex-shrink:0;" onclick="importarBreakoutDesdeJSON()">
         📥 Cargar Breakout y Hoja del Profesor en el Editor
       </button>
     </div>
@@ -5145,6 +5165,7 @@
         </div>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
           <button onclick="lanzarRadarDesdeLista('${b.id}')" class="btn btn-sm btn-purple">🚀 Lanzar en Vivo</button>
+          <button onclick="iniciarVistaPreviaDesdeLista('${b.id}')" class="btn btn-sm btn-primary" title="Probar la misión exactamente como la verá el alumnado">👁️ Vista Previa</button>
           <button onclick="abrirModalClonarBreakout('${b.id}')" class="btn btn-sm btn-outline" title="Clonar esta misión a otro curso o grupo">📋 Clonar</button>
           <button onclick="editarBreakout('${b.id}')" class="btn btn-sm btn-outline">✏️ Editar / Hoja Profe</button>
           <button onclick="eliminarBreakout('${b.id}')" class="btn btn-sm btn-red">🗑️</button>
@@ -5642,22 +5663,89 @@ DEVUELVE ÚNICAMENTE UN OBJETO JSON VÁLIDO (sin texto antes ni después) con es
     });
   }
 
-  function importarBreakoutDesdeJSON() {
-    let raw = (document.getElementById("iaBoJsonInput")?.value || "").trim();
-    if (!raw) { alert("⚠️ Pega primero el JSON generado por Gemini o ChatGPT."); return; }
+  function limpiarYParsearJsonBreakout(rawInput) {
+    let raw = String(rawInput || "").trim();
+    if (!raw) return { estado: "vacio" };
 
     raw = raw.replace(/^```(?:json)?/i, "").replace(/```$/i, "").trim();
     const firstBrace = raw.indexOf("{");
     const lastBrace = raw.lastIndexOf("}");
-    if (firstBrace !== -1 && lastBrace !== -1) {
-      raw = raw.slice(firstBrace, lastBrace + 1);
+    if (firstBrace === -1) {
+      return { estado: "error", mensaje: "No se detecta ninguna llave de apertura '{'. Asegúrate de copiar todo el bloque JSON." };
+    }
+    if (lastBrace === -1 || lastBrace <= firstBrace) {
+      return { estado: "error", mensaje: "Falta cerrar la llave final '}' del JSON (el texto parece cortado al final)." };
+    }
+    const fragmento = raw.slice(firstBrace, lastBrace + 1);
+    const data = JSON.parse(fragmento);
+    if (!data || typeof data !== "object") {
+      return { estado: "error", mensaje: "El contenido no es un objeto JSON válido." };
+    }
+    if (!Array.isArray(data.retos) || !data.retos.length) {
+      return { estado: "error", mensaje: "El JSON es sintácticamente válido, pero falta la lista 'retos' con al menos un candado." };
+    }
+    const retosValidos = data.retos.filter(r => r && String(r.enunciado || "").trim() && String(r.codigoSolucion || r.solucion || "").trim());
+    if (!retosValidos.length) {
+      return { estado: "error", mensaje: "Los retos detectados no tienen 'enunciado' y 'codigoSolucion' completos." };
+    }
+    return {
+      estado: "ok",
+      data,
+      titulo: String(data.titulo || "Misión sin título").trim(),
+      numRetos: retosValidos.length
+    };
+  }
+
+  function validarJsonBreakoutEnVivo() {
+    const raw = document.getElementById("iaBoJsonInput")?.value || "";
+    const statusBox = document.getElementById("iaBoJsonStatus");
+    if (!statusBox) return;
+
+    if (!raw.trim()) {
+      statusBox.style.background = "#f8fafc";
+      statusBox.style.borderColor = "#cbd5e1";
+      statusBox.style.color = "#64748b";
+      statusBox.innerHTML = "⏳ Esperando JSON pegado para validar estructura y candados...";
+      return;
     }
 
     try {
-      const data = JSON.parse(raw);
-      if (!data || !Array.isArray(data.retos) || !data.retos.length) {
-        throw new Error("El JSON no contiene una lista válida de 'retos'.");
+      const res = limpiarYParsearJsonBreakout(raw);
+      if (res.estado === "ok") {
+        statusBox.style.background = "#f0fdf4";
+        statusBox.style.borderColor = "#86efac";
+        statusBox.style.color = "#15803d";
+        statusBox.innerHTML = `✅ JSON válido detectado: "<strong>${escapeHtml(res.titulo)}</strong>" · <strong>${res.numRetos} ${res.numRetos === 1 ? "reto listo" : "retos listos"}</strong> para cargar`;
+      } else {
+        statusBox.style.background = "#fef2f2";
+        statusBox.style.borderColor = "#fca5a5";
+        statusBox.style.color = "#b91c1c";
+        statusBox.innerHTML = `⚠️ ${escapeHtml(res.mensaje)}`;
       }
+    } catch (err) {
+      let detalle = err.message || "Sintaxis JSON incorrecta";
+      if (/Unexpected end/i.test(detalle)) {
+        detalle = "JSON incompleto: falta cerrar una llave '}' o corchete ']' al final.";
+      } else if (/Unexpected token/i.test(detalle)) {
+        detalle = `Error de sintaxis en el JSON (${detalle}). Revisa comillas o comas sobrantes.`;
+      }
+      statusBox.style.background = "#fef2f2";
+      statusBox.style.borderColor = "#fca5a5";
+      statusBox.style.color = "#b91c1c";
+      statusBox.innerHTML = `❌ ${escapeHtml(detalle)}`;
+    }
+  }
+
+  function importarBreakoutDesdeJSON() {
+    const raw = (document.getElementById("iaBoJsonInput")?.value || "").trim();
+    if (!raw) { alert("⚠️ Pega primero el JSON generado por Gemini o ChatGPT."); return; }
+
+    try {
+      const parsed = limpiarYParsearJsonBreakout(raw);
+      if (parsed.estado !== "ok") {
+        throw new Error(parsed.mensaje || "JSON no válido.");
+      }
+      const data = parsed.data;
 
       const crits = obtenerCriteriosMateriaBo();
       const defaultCrit = iaBoCriteriosSel[0] || (crits[0]?.id || "GEN.1.1");
@@ -5683,6 +5771,7 @@ DEVUELVE ÚNICAMENTE UN OBJETO JSON VÁLIDO (sin texto antes ni después) con es
       if (data.guiaFisica) document.getElementById("editBoGuiaFisica").value = String(data.guiaFisica).trim();
 
       document.getElementById("iaBoJsonInput").value = "";
+      validarJsonBreakoutEnVivo();
       renderizarRetosEditor();
       cerrarModalPuenteIA();
       alert(`✅ ¡Breakout importado con ${retosEditor.length} candados y criterios LOMLOE asignados!`);
@@ -5952,7 +6041,9 @@ DEVUELVE ÚNICAMENTE UN OBJETO JSON VÁLIDO (sin texto antes ni después) con es
   }
 
   async function cargarListaOficialGrupoBo(grupo) {
+    const wrap = document.getElementById("wrapChecksAlumnos");
     const cont = document.getElementById("contenedorChecksAlumnos");
+    const inpManual = document.getElementById("inputIntegrantesManual");
     listaAlumnosGrupoBo = [];
     if (db && grupo) {
       try {
@@ -5964,10 +6055,14 @@ DEVUELVE ÚNICAMENTE UN OBJETO JSON VÁLIDO (sin texto antes ni después) con es
     }
 
     if (!listaAlumnosGrupoBo.length) {
-      cont.innerHTML = `<span style="font-size:0.8rem; color:#64748b;">Lista no cargada para ${escapeHtml(grupo)}. Escribe los nombres en el campo inferior.</span>`;
+      if (wrap) wrap.style.display = "none";
+      cont.innerHTML = "";
+      if (inpManual) inpManual.placeholder = `Escribe los nombres del equipo de ${grupo} separados por coma...`;
       return;
     }
 
+    if (wrap) wrap.style.display = "block";
+    if (inpManual) inpManual.placeholder = "O escribe los nombres separados por coma si no aparecen arriba...";
     cont.innerHTML = listaAlumnosGrupoBo.map(nom => `
       <label class="alumno-chip-check">
         <input type="checkbox" name="chkIntegranteBo" value="${escapeHtml(nom)}">
@@ -6217,7 +6312,7 @@ DEVUELVE ÚNICAMENTE UN OBJETO JSON VÁLIDO (sin texto antes ni después) con es
     equipoSession.pistasUsadas[idx] = true;
     const el = document.getElementById(`pistaTexto_${idx}`);
     if (el) el.style.display = "block";
-    if (db) {
+    if (db && !equipoSession.esVistaPrevia) {
       await db.collection("breakout_salas").doc(equipoSession.pin).update({
         [`equipos.${equipoSession.equipoId}.pistasUsadas.${idx}`]: true
       }).catch(() => {});
@@ -6252,7 +6347,11 @@ DEVUELVE ÚNICAMENTE UN OBJETO JSON VÁLIDO (sin texto antes ni después) con es
       equipoSession.cartas = nuevasCartas;
     }
 
-    if (db) {
+    if (equipoSession.esVistaPrevia) {
+      equipoSession.puntosPreview = (equipoSession.puntosPreview || 0) + puntosGanados;
+      document.getElementById("playEquipoPuntos").innerText = equipoSession.puntosPreview;
+      actualizarBotonesCartas();
+    } else if (db) {
       const ref = db.collection("breakout_salas").doc(equipoSession.pin);
       const snap = await ref.get();
       const prevPts = snap.exists ? ((snap.data().equipos || {})[equipoSession.equipoId]?.puntos || 0) : 0;
@@ -6269,10 +6368,130 @@ DEVUELVE ÚNICAMENTE UN OBJETO JSON VÁLIDO (sin texto antes ni después) con es
       document.getElementById("equipoPlayCard").style.display = "none";
       document.getElementById("equipoFinalCard").style.display = "block";
       document.getElementById("equipoResumenFinal").innerHTML = `
-        ¡Enhorabuena, <strong>${escapeHtml(equipoSession.nombreEquipo)}</strong>! Habéis completado todos los candados de la misión.
+        ¡Enhorabuena, <strong>${escapeHtml(equipoSession.nombreEquipo)}</strong>! Habéis completado todos los candados de la misión${equipoSession.esVistaPrevia ? ` con <strong>${equipoSession.puntosPreview || 0} puntos</strong> (simulación de vista previa)` : ""}.
       `;
     } else {
       renderizarCandadosEquipo();
+    }
+  }
+
+  // =========================================================
+  // VISTA PREVIA INTERACTIVA ALUMNO / PROYECTOR (SIN GUARDAR NOTAS)
+  // =========================================================
+  let vistaPreviaBoObj = null;
+  let vistaPreviaOrigenTab = "editor";
+
+  function iniciarVistaPreviaDesdeEditor() {
+    const titulo = document.getElementById("editBoTitulo").value.trim() || "Misión Breakout (Vista Previa)";
+    const materiaKey = document.getElementById("editBoMateria").value;
+    const grupo = document.getElementById("editBoGrupo").value;
+    const duracion = parseInt(document.getElementById("editBoDuracion").value, 10) || 40;
+    const entorno = document.getElementById("editBoEntorno").value;
+    const narrativa = document.getElementById("editBoNarrativa").value.trim();
+    const validos = retosEditor.filter(r => (r.enunciado || "").trim() && (r.codigoSolucion || "").trim());
+
+    if (!validos.length) {
+      alert("⚠️ Añade al menos un candado con enunciado y código solución para abrir la vista previa.");
+      return;
+    }
+
+    const boSimulado = {
+      id: document.getElementById("editBoId").value || "",
+      titulo,
+      materiaKey,
+      grupo,
+      duracion,
+      entorno,
+      narrativa,
+      retos: JSON.parse(JSON.stringify(validos))
+    };
+    abrirVistaPreviaBreakout(boSimulado, "editor");
+  }
+
+  function iniciarVistaPreviaDesdeLista(boId) {
+    const b = breakoutsDocente.find(x => x.id === boId);
+    if (!b) return;
+    if (!Array.isArray(b.retos) || !b.retos.length) {
+      alert("⚠️ Esta misión aún no tiene candados configurados.");
+      return;
+    }
+    abrirVistaPreviaBreakout(JSON.parse(JSON.stringify(b)), "biblioteca");
+  }
+
+  function abrirVistaPreviaBreakout(boObj, origenTab) {
+    vistaPreviaBoObj = boObj;
+    vistaPreviaOrigenTab = origenTab || "editor";
+
+    if (relojEquipoInterval) { clearInterval(relojEquipoInterval); relojEquipoInterval = null; }
+
+    equipoSession = {
+      esVistaPrevia: true,
+      pin: "PREVIEW",
+      equipoId: "eq_preview",
+      nombreEquipo: "Equipo Demo (Vista Previa)",
+      grupo: boObj.grupo || "ESO",
+      integrantes: ["Alumno/a Demo 1", "Alumno/a Demo 2"],
+      boData: boObj,
+      cartasActivas: false,
+      eventosVistos: 0,
+      candadosAbiertos: 0,
+      puntosPreview: 0,
+      pistasUsadas: {},
+      cartas: { escudo: 0, congelar: 0, apagon: 0 }
+    };
+
+    document.getElementById("vistaDocente").style.display = "none";
+    document.getElementById("vistaAlumno").style.display = "block";
+    document.getElementById("bannerVistaPreviaBo").style.display = "block";
+    document.getElementById("subBannerVistaPreviaBo").innerText = `Misión: "${boObj.titulo}" · ${boObj.retos.length} candados · ${boObj.duracion || 40} min`;
+
+    document.getElementById("alumnoLoginCard").style.display = "none";
+    document.getElementById("equipoFinalCard").style.display = "none";
+    document.getElementById("equipoPlayCard").style.display = "block";
+    document.getElementById("panelCartasEquipo").style.display = "none";
+    document.getElementById("playEquipoEscudoBadge").style.display = "none";
+
+    document.getElementById("playEquipoNombre").innerText = `🚀 ${boObj.titulo} (${boObj.grupo || "ESO"})`;
+    document.getElementById("playEquipoIntegrantes").innerText = `Simulación interactiva · Criterios: ${[...new Set(boObj.retos.map(r => r.criterioId).filter(Boolean))].join(", ") || "LOMLOE"}`;
+    document.getElementById("playNarrativaBox").innerText = boObj.narrativa || "Superad todos los candados antes de que se agote el tiempo.";
+    document.getElementById("playEquipoPuntos").innerText = "0";
+
+    const durSegs = (boObj.duracion || 40) * 60;
+    const inicioSim = Date.now();
+    document.getElementById("playEquipoReloj").innerText = `⏱️ ${String(boObj.duracion || 40).padStart(2, "0")}:00`;
+    relojEquipoInterval = setInterval(() => {
+      const trans = Math.floor((Date.now() - inicioSim) / 1000);
+      const rest = Math.max(0, durSegs - trans);
+      const m = String(Math.floor(rest / 60)).padStart(2, "0");
+      const s = String(rest % 60).padStart(2, "0");
+      document.getElementById("playEquipoReloj").innerText = `⏱️ ${m}:${s}`;
+    }, 1000);
+
+    renderizarCandadosEquipo();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function reiniciarVistaPreviaBo() {
+    if (!vistaPreviaBoObj) return;
+    abrirVistaPreviaBreakout(vistaPreviaBoObj, vistaPreviaOrigenTab);
+  }
+
+  function salirVistaPreviaYEditar() {
+    if (relojEquipoInterval) { clearInterval(relojEquipoInterval); relojEquipoInterval = null; }
+    document.getElementById("bannerVistaPreviaBo").style.display = "none";
+    document.getElementById("equipoPlayCard").style.display = "none";
+    document.getElementById("equipoFinalCard").style.display = "none";
+    document.getElementById("alumnoLoginCard").style.display = "block";
+    document.getElementById("vistaAlumno").style.display = "none";
+    document.getElementById("vistaDocente").style.display = "block";
+
+    const targetId = vistaPreviaBoObj && vistaPreviaBoObj.id;
+    equipoSession = null;
+
+    if (vistaPreviaOrigenTab === "biblioteca" && targetId && breakoutsDocente.some(x => x.id === targetId)) {
+      editarBreakout(targetId);
+    } else {
+      mostrarTab("editor");
     }
   }
 
