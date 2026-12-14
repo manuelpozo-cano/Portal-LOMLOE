@@ -158,6 +158,18 @@
       align-items: center;
       flex-wrap: wrap;
     }
+    .admin-search-input {
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 0.85rem;
+      outline: none;
+      width: 190px;
+    }
+    .admin-search-input::placeholder { color: #94a3b8; }
+    .admin-search-input:focus { border-color: #38bdf8; }
     .admin-select-row select {
       flex: 1;
       min-width: 220px;
@@ -610,6 +622,7 @@
         <span id="adminStatusText" style="font-size:0.8rem; color:#cbd5e1;">Viendo tu espacio personal</span>
       </div>
       <div class="admin-select-row">
+        <input type="text" id="adminTeacherFilter" class="admin-search-input" placeholder="🔍 Filtrar docente..." oninput="filtrarSelectorAdmin(this.value)">
         <select id="adminTeacherSelect" onchange="cambiarPerfilSupervisado(this.value)"></select>
         <button onclick="volverAMiPerfilAdmin()" class="btn-admin-mine">👤 Mi perfil</button>
         <button onclick="abrirModalClaustro()" class="btn-admin-claustro">👥 Gestionar Claustro y Sustituciones</button>
@@ -876,13 +889,37 @@
     }
   }
 
-  function inicializarSelectorAdmin(perfilSeleccionado) {
+  function escapeHtml(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function inicializarSelectorAdmin(perfilSeleccionado, filtroTexto = "") {
     const adminBar = document.getElementById("adminBar");
     const select = document.getElementById("adminTeacherSelect");
     adminBar.style.display = "block";
     select.innerHTML = "";
 
-    titularesClaustro.forEach(p => {
+    const q = filtroTexto.trim().toLowerCase();
+    const filtrados = titularesClaustro.filter(p => {
+      if (!q) return true;
+      const blob = `${p.nombre} ${p.etiqueta} ${p.departamento} ${p.tutoria || ""} ${(p.areasBase || []).join(" ")}`.toLowerCase();
+      return blob.includes(q);
+    });
+
+    if (!filtrados.length) {
+      const opt = document.createElement("option");
+      opt.value = "";
+      opt.textContent = "Sin coincidencias en el claustro";
+      select.appendChild(opt);
+      return;
+    }
+
+    filtrados.forEach(p => {
       const opt = document.createElement("option");
       opt.value = p.email;
       const esMio = p.email.toLowerCase() === usuarioGoogleActual.email.toLowerCase();
@@ -892,6 +929,15 @@
       }
       select.appendChild(opt);
     });
+  }
+
+  function filtrarSelectorAdmin(valor) {
+    const select = document.getElementById("adminTeacherSelect");
+    const actual = titularesClaustro.find(p => p.email.toLowerCase() === (select.value || "").toLowerCase());
+    inicializarSelectorAdmin(actual, valor);
+    if (select.value && (!actual || select.value.toLowerCase() !== actual.email.toLowerCase())) {
+      cambiarPerfilSupervisado(select.value);
+    }
   }
 
   function cambiarPerfilSupervisado(emailDestino) {
@@ -906,11 +952,21 @@
   function volverAMiPerfilAdmin() {
     if (!esAdministrador || !usuarioGoogleActual) return;
     sessionStorage.removeItem(ADMIN_TARGET_KEY);
+    const filterInput = document.getElementById("adminTeacherFilter");
+    if (filterInput) filterInput.value = "";
     const miPerfil = titularesClaustro.find(p => p.email.toLowerCase() === usuarioGoogleActual.email.toLowerCase());
     if (miPerfil) {
-      document.getElementById("adminTeacherSelect").value = miPerfil.email;
+      inicializarSelectorAdmin(miPerfil);
       activarEspacioDocente(miPerfil, false, false, null);
     }
+  }
+
+  function actualizarEnlacesModulos(emailDocente) {
+    if (!emailDocente) return;
+    document.querySelectorAll("#panelHerramientas a[href$='.html'], #panelHerramientas a[href*='.html?'], #modalAppsEvaluadoras a[href$='.html'], #modalAppsEvaluadoras a[href*='.html?']").forEach(link => {
+      const baseHref = link.getAttribute("href").split("?")[0];
+      link.setAttribute("href", `${baseHref}?docente=${encodeURIComponent(emailDocente)}`);
+    });
   }
 
   function cambiarPlazaSustituto(idAcceso) {
@@ -950,10 +1006,7 @@
     }
 
     // Actualizar enlaces de los módulos (incluidas subapps) con el identificador de datos
-    document.querySelectorAll("#panelHerramientas a.tool-card, #modalAppsEvaluadoras a.subapp-card").forEach(link => {
-      const baseHref = link.getAttribute("href").split("?")[0];
-      link.setAttribute("href", `${baseHref}?docente=${encodeURIComponent(storageEmail)}`);
-    });
+    actualizarEnlacesModulos(storageEmail);
 
     // Actualizar UI
     document.getElementById("panelLogin").style.display = "none";
@@ -1269,13 +1322,14 @@
         ? `<span style="color:#b91c1c; font-weight:800; font-size:0.75rem;">[PAUSADA]</span>`
         : `<span style="color:#15803d; font-weight:800; font-size:0.75rem;">[ACTIVA]</span>`;
 
+      const areasSeguras = (s.areasAsignadas || []).map(escapeHtml).join(", ");
       div.innerHTML = `
         <div>
           <div style="font-weight:800; font-size:0.9rem; color:#0f172a;">
-            ${s.sustitutoNombre} <span style="font-weight:600; color:#475569;">(${s.sustitutoEmail})</span> ${estadoBadge}
+            ${escapeHtml(s.sustitutoNombre)} <span style="font-weight:600; color:#475569;">(${escapeHtml(s.sustitutoEmail)})</span> ${estadoBadge}
           </div>
           <div style="font-size:0.8rem; color:#64748b; margin-top:2px;">
-            Sustituye a <strong>${s.titularNombre}</strong> · Materias: <strong>${(s.areasAsignadas || []).join(", ")}</strong>
+            Sustituye a <strong>${escapeHtml(s.titularNombre)}</strong> · Materias: <strong>${areasSeguras}</strong>
             ${s.asumeTutoria ? " · 🎓 Con tutoría" : ""}
           </div>
         </div>
@@ -1290,6 +1344,15 @@
     });
   }
 
+  function sincronizarCacheClaustroLocal() {
+    try {
+      localStorage.setItem(HispanidadCore.CLAUSTRO_CACHE_KEY, JSON.stringify({
+        titulares: titularesClaustro,
+        sustituciones: sustitucionesClaustro
+      }));
+    } catch (e) {}
+  }
+
   async function alternarEstadoSustitucion(idx) {
     if (!esAdministrador || !db || !sustitucionesClaustro[idx]) return;
     sustitucionesClaustro[idx].activa = sustitucionesClaustro[idx].activa === false ? true : false;
@@ -1298,6 +1361,7 @@
       sustituciones: sustitucionesClaustro,
       actualizadoEn: new Date().toISOString()
     }, { merge: true });
+    sincronizarCacheClaustroLocal();
     renderizarListaSustituciones();
   }
 
@@ -1313,11 +1377,13 @@
       sustituciones: sustitucionesClaustro,
       actualizadoEn: new Date().toISOString()
     }, { merge: true });
+    sincronizarCacheClaustroLocal();
     renderizarListaSustituciones();
   }
 
   // Modal Apps Evaluadoras
   function abrirModalAppsEvaluadoras() {
+    actualizarEnlacesModulos(storageEmailActivo);
     const m = document.getElementById("modalAppsEvaluadoras");
     if (m) m.style.display = "flex";
   }
