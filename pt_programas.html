@@ -491,10 +491,10 @@
           <select id="peAlumno" onchange="cargarDatosPEAlumno()"></select>
         </div>
         <div class="form-group">
-          <label for="peModalidad">Modalidad del Programa</label>
+          <label for="peModalidad">Modalidad del Programa (Modelos Oficiales Centro)</label>
           <select id="peModalidad">
-            <option value="PE_SIN_ACS">Programa Específico (Sin ACS · Refuerzo Funciones Ejecutivas / Lectoescritura)</option>
-            <option value="PE_CON_ACS">Programa Específico vinculado a ACS (Adaptación Significativa)</option>
+            <option value="PE_SIN_ACS">Modelo B · Sin ACS (Currículo Ordinario + Medidas de Acceso)</option>
+            <option value="PE_CON_ACS">Modelo A · Con ACS (Adaptación Curricular Significativa)</option>
           </select>
         </div>
       </div>
@@ -516,11 +516,11 @@
       </div>
 
       <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
-        <button type="button" class="btn btn-pt" onclick="copiarPromptPE()">
-          📋 1. Copiar Prompt para IA (Gemini / ChatGPT)
+        <button type="button" class="btn btn-pt" onclick="generarPlantillaLocalPE()">
+          ⚡ 1. Cargar Modelo Oficial Centro (Con/Sin ACS) + Bloques Séneca
         </button>
-        <button type="button" class="btn btn-soft" onclick="generarPlantillaLocalPE()">
-          ⚡ Generar Borrador Estructurado Directo (Sin IA externa)
+        <button type="button" class="btn btn-soft" onclick="copiarPromptPE()">
+          🤖 Copiar Prompt Personalizado para IA (Opcional)
         </button>
       </div>
 
@@ -540,6 +540,15 @@
           🖨️ Imprimir / Guardar PDF (A4)
         </button>
       </div>
+    </div>
+
+    <!-- Asistente Copia-Pega para Séneca (Áreas de Estimulación Específica) -->
+    <div id="contenedorBloquesSeneca" class="card no-print" style="display:none; border-left: 5px solid #0284c7;">
+      <h2 style="color:#0369a1;">🖥️ Asistente de Relleno para Séneca (Áreas de Estimulación Específica)</h2>
+      <p style="font-size:0.84rem; color:#475569; margin-bottom:12px;">
+        Selecciona en Séneca las áreas indicadas abajo (<strong>Desarrollo cognitivo</strong>, <strong>Desarrollo social y emocional</strong>, <strong>Desarrollo comunicativo y lingüístico</strong>) y usa los botones <strong>📋 Copiar</strong> para pegar cada campo directamente en su casilla:
+      </p>
+      <div id="listaBloquesSeneca"></div>
     </div>
 
     <!-- Vista Previa Oficial A4 -->
@@ -1358,37 +1367,133 @@ Devuelve ÚNICAMENTE un objeto JSON válido (sin markdown ni texto extra) con es
     const grupo = document.getElementById("peGrupo").value;
     const alumno = document.getElementById("peAlumno").value;
     const modalidad = document.getElementById("peModalidad").value;
-    const perfil = document.getElementById("pePerfil").value.trim() || "NEAE";
-    const areas = document.getElementById("peAreasImplicadas").value.trim();
+    const perfil = document.getElementById("pePerfil").value.trim() || "TDAH / TEA / NEAE";
     const obs = document.getElementById("peObservaciones").value.trim();
+    const esConACS = modalidad === "PE_CON_ACS";
 
-    documentoPEActual = {
-      titulo: "PROGRAMA ESPECÍFICO DE INTERVENCIÓN EN PEDAGOGÍA TERAPÉUTICA",
-      alumno,
-      grupo: grupo.replace("ESO_", ".º ESO "),
-      modalidad: modalidad === "PE_CON_ACS" ? "Con ACS" : "Sin ACS",
-      perfil,
-      justificacion: `El presente Programa Específico se diseña en la Coop. de Enseñanza La Hispanidad para dar respuesta educativa ajustada al perfil de ${alumno} (${perfil}), potenciando sus fortalezas y compensando las barreras en ${areas.toLowerCase()}. ${obs ? "Observaciones iniciales: " + obs : ""}`,
-      objetivos: [
-        "Desarrollar estrategias de planificación, organización de tareas y autorregulación de la atención en el trabajo diario.",
-        "Mejorar la comprensión lectora funcional y la extracción de ideas principales mediante apoyos visuales.",
-        "Consolidar la resolución guiada de problemas y el razonamiento lógico-matemático aplicado.",
-        "Fomentar la autonomía personal, la autoestima académica y la transferencia de estrategias al aula ordinaria."
-      ],
-      contenidosActividades: [
-        "Funciones ejecutivas y autoinstrucciones: uso de listas de verificación, fragmentación de tareas y gestión del tiempo.",
-        "Competencia lingüística funcional: lectura comprensiva por pasos, mapas conceptuales y expresión escrita estructurada.",
-        "Razonamiento lógico y cálculo aplicado: modelado visual de problemas y verificación de resultados."
-      ],
-      metodologia: "Intervención individualizada y en pequeño grupo desde el aula de Pedagogía Terapéutica (PT), basada en aprendizaje significativo, modelado paso a paso, refuerzo positivo inmediato y coordinación quincenal con el equipo docente y tutoría.",
-      temporalizacion: "2 a 3 sesiones semanales en aula de apoyo PT en coordinación con las áreas instrumentales, con revisión trimestral coincidiendo con las sesiones de evaluación.",
-      criteriosEvaluacion: [
-        "Aplica autoinstrucciones básicas para iniciar, mantener y finalizar las tareas propuestas.",
-        "Identifica la información relevante en textos y enunciados adaptados con apoyo visual.",
-        "Transfiere las estrategias trabajadas en el aula de apoyo a las actividades del grupo ordinario."
-      ],
-      fechaGeneracion: new Date().toLocaleDateString("es-ES")
-    };
+    if (esConACS) {
+      documentoPEActual = {
+        titulo: "MODELO A · PROGRAMA ESPECÍFICO DE INTERVENCIÓN (CON ACS)",
+        alumno,
+        grupo: grupo.replace("ESO_", ".º ESO "),
+        modalidad: "Con Adaptación Curricular Significativa (ACS)",
+        perfil,
+        justificacion: `Este Programa Específico (PE) establece el marco pedagógico, metodológico y evaluativo en la Coop. de Enseñanza La Hispanidad para atender a ${alumno} (${perfil}), que cuenta con Adaptación Curricular Significativa (ACS) vigente. Articula dos ejes inseparables: desarrollar las funciones ejecutivas, la autorregulación y la comprensión sociocomunicativa, y garantizar el acceso al currículo mediante criterios de evaluación y contenidos ajustados a su nivel competencial real. ${obs ? "Observaciones específicas: " + obs : ""}`,
+        objetivos: [
+          "Área 1 (Funciones Ejecutivas y Atención): Planificar secuencias de trabajo breves mediante autoinstrucciones, listas de verificación visibles y bloques acotados (10-15 min), gestionando la impulsividad antes de responder.",
+          "Área 2 (Predictibilidad y Regulación Socioemocional): Anticipar cambios de actividad, espacios y formatos mediante agendas visuales; comprender enunciados literales y regular la sobrecarga sensorial/cognitiva.",
+          "Área 3 (Acceso Curricular e Instrumental): Consolidar aprendizajes instrumentales básicos (comprensión lectora funcional, expresión escrita guiada y cálculo aplicado) vinculados a los criterios de su ACS."
+        ],
+        contenidosActividades: [
+          "Bloques de 10-15 min con micro-metas explícitas, checklists de pasos y tarjetas de autoinstrucciones (1. Leo y rodeo datos 2. Elijo operación 3. Calculo 4. Compruebo).",
+          "Lectura guiada con subrayado por códigos de color, plantillas estructuradas con modelo resuelto y organizadores gráficos cerrados.",
+          "Guiones de 3 pasos al inicio de sesión (Qué hacemos · Cómo · Qué viene después) y roles acotados en dinámicas cooperativas."
+        ],
+        metodologia: "Ubicación en 1.ª-2.ª fila lejos de distractores; una sola orden por frase resaltando el verbo de acción en negrita; lenguaje literal sin ambigüedades; pruebas específicas referidas a criterios de su ACS fraccionadas, con apoyo visual/oral y uso de tablas o calculadora.",
+        temporalizacion: "Sesiones semanales de apoyo especializado PT en coordinación quincenal con el equipo docente y seguimiento en cada sesión de evaluación.",
+        criteriosEvaluacion: [
+          "Inicia, sostiene y finaliza tareas fraccionadas aplicando autoinstrucciones y listas de verificación.",
+          "Comprende consignas directas con apoyo visual y utiliza protocolos pactados de autorregulación.",
+          "Demuestra la adquisición de los criterios de evaluación de su ACS mediante evidencias adaptadas a su nivel de referencia."
+        ],
+        pautasAmbitos: {
+          linguistico: "Lectura guiada con subrayado por códigos de color; sustitución de redacciones abiertas por esquemas guiados o frases para completar; priorización de comprensión funcional.",
+          cientifico: "Tarjetas de autoinstrucciones para problemas; uso permitido de tablas de fórmulas, calculadora y plantillas de procedimiento; roles operativos concretos en taller/laboratorio.",
+          artistico: "Demostración visual previa del producto o movimiento esperado; anticipación de cambios de ritmo, ruido o agrupamiento; rúbricas de 3 niveles sencillos."
+        },
+        areasSeneca: [
+          {
+            area: "Desarrollo cognitivo",
+            titulo: "Funciones ejecutivas, planificación y competencia instrumental (ACS)",
+            objetivo: "Planificar y ejecutar secuencias de trabajo breves mediante autoinstrucciones, listas de verificación visibles y estrategias instrumentales básicas ajustadas a su nivel de referencia.",
+            indicadores: "1. Fracciona tareas en pasos acotados (10-15 min) usando checklist. 2. Aplica autoinstrucciones antes de responder. 3. Resuelve actividades instrumentales básicas con plantilla guiada.",
+            contenidos: "Autoinstrucciones cognitivas; planificación secuencial; comprensión lectora funcional; cálculo aplicado y resolución guiada de problemas.",
+            actividades: "Uso de tarjetas de 4 pasos (leo-rodeo, elijo, calculo, compruebo), subrayado por códigos de color, plantillas con modelo resuelto y temporizadores visuales.",
+            competencias: "CPSAA (Personal, social y de aprender a aprender), CCL (Comunicación lingüística), STEM (Matemática y ciencia)."
+          },
+          {
+            area: "Desarrollo social y emocional",
+            titulo: "Predictibilidad, autorregulación conductual y participación guiada",
+            objetivo: "Anticipar cambios de rutina, regular la impulsividad o sobrecarga cognitiva y participar en tareas grupales mediante roles explícitos y predecibles.",
+            indicadores: "1. Utiliza el guion visual de sesión para anticipar tareas. 2. Aplica protocolos pactados de pausa ante bloqueo o impulsividad. 3. Cumple su rol acotado en trabajo cooperativo.",
+            contenidos: "Autorregulación emocional y control inhibitorio; flexibilidad ante cambios; habilidades de interacción con roles definidos.",
+            actividades: "Guion visual de 3 pasos al inicio de clase, semáforo de autorregulación/pausa, contratos conductuales positivos y asignación de roles concretos.",
+            competencias: "CPSAA (Personal, social y de aprender a aprender), CC (Ciudadana)."
+          },
+          {
+            area: "Desarrollo comunicativo y lingüístico",
+            titulo: "Comprensión literal de consignas y expresión estructurada",
+            objetivo: "Comprender consignas académicas directas y expresar ideas básicas mediante organizadores gráficos y apoyos visuales.",
+            indicadores: "1. Identifica el verbo de acción en enunciados cortos. 2. Completa esquemas y frases guiadas con coherencia.",
+            contenidos: "Comprensión de instrucciones directas; vocabulario funcional de las áreas; estructuración visual del discurso.",
+            actividades: "Desglose de enunciados con verbos resaltados en negrita, organizadores gráficos cerrados y guiones visuales para exposiciones breves.",
+            competencias: "CCL (Comunicación lingüística), CPSAA."
+          }
+        ],
+        fechaGeneracion: new Date().toLocaleDateString("es-ES")
+      };
+    } else {
+      documentoPEActual = {
+        titulo: "MODELO B · PROGRAMA ESPECÍFICO DE INTERVENCIÓN (SIN ACS · CURRÍCULO ORDINARIO)",
+        alumno,
+        grupo: grupo.replace("ESO_", ".º ESO "),
+        modalidad: "Sin ACS (Currículo Ordinario con Medidas de Acceso y Metodológicas)",
+        perfil,
+        justificacion: `Este Programa Específico (PE) establece el marco de intervención en la Coop. de Enseñanza La Hispanidad para ${alumno} (${perfil}), que cursa los objetivos, saberes básicos y criterios de evaluación ordinarios de su nivel sin desfase curricular significativo. La intervención proporciona andamiaje ejecutivo, estructuración ambiental y adaptaciones de acceso/procedimiento (ACNS) para eliminar barreras atencionales, de planificación o sociocomunicativas. ${obs ? "Observaciones específicas: " + obs : ""}`,
+        objetivos: [
+          "Área 1 (Gestión Ejecutiva y Rendimiento Autónomo): Organizar el estudio personal y entregas a medio plazo subdividiéndolos en hitos; aplicar autorregulación atencional, revisión de errores por impulsividad y estudio activo (esquemas/mapas).",
+          "Área 2 (Flexibilidad Cognitiva y Regulación Socioemocional): Interpretar consignas complejas, inferencias y lenguaje figurado; afrontar cambios de rutina y participar eficazmente en debates/trabajos cooperativos.",
+          "Área 3 (Estrategias de Aprendizaje y Expresión): Demostrar el dominio de los criterios ordinarios del curso mediante formatos accesibles y transferir las herramientas de PT a todas las materias."
+        ],
+        contenidosActividades: [
+          "Planificación ejecutiva: subdivisión de proyectos en hitos temporales, gestión de agenda/entorno digital y listas de comprobación previa a la entrega.",
+          "Técnicas de estudio activo y resolución: mapas conceptuales, organizadores gráficos previos a textos y protocolos escritos de resolución y verificación.",
+          "Pragmática y autorregulación: anticipación visual de sesiones, explicitación de claves inferenciales y estrategias discretas de gestión ante saturación."
+        ],
+        metodologia: "Mismo nivel conceptual y criterios ordinarios del curso: desglose de preguntas compuestas en apartados (a, b, c), consignas precisas aclarando metáforas/dobles sentidos, ubicación preferente/estable, tiempo adicional (hasta 25%) y recordatorio de revisión final.",
+        temporalizacion: "Sesiones semanales de apoyo PT enfocadas en funciones ejecutivas y transferencia curricular, con coordinación periódica con el equipo docente.",
+        criteriosEvaluacion: [
+          "Planifica entregas y exámenes mediante esquemas e hitos temporales aplicando revisión sistemática antes de entregar.",
+          "Interpreta consignas compuestas e inferencias apoyándose en organizadores y preguntas secuenciadas.",
+          "Transfiere las estrategias ejecutivas y comunicativas al trabajo diario y pruebas ordinarias del curso."
+        ],
+        pautasAmbitos: {
+          linguistico: "Organizadores gráficos previos a textos argumentativos/expositivos; guías de análisis con preguntas secuenciadas; explicitación de claves pragmáticas e inferenciales; apoyo visual en exposiciones.",
+          cientifico: "Protocolos escritos de resolución de problemas y verificación de resultados; segmentación por hitos de proyectos, informes de laboratorio y prácticas digitales; rúbricas claras.",
+          artistico: "Anticipación de reglas tácticas, cambios de dinámica grupal o entornos sonoros intensos; demostración estructurada de secuencias técnicas; criterios explícitos."
+        },
+        areasSeneca: [
+          {
+            area: "Desarrollo cognitivo",
+            titulo: "Gestión ejecutiva, planificación del estudio y autorregulación atencional",
+            objetivo: "Organizar el estudio personal, subdividir tareas complejas en hitos y aplicar estrategias de revisión sistemática y estudio activo en el currículo ordinario.",
+            indicadores: "1. Subdivide trabajos y exámenes en hitos temporales en su agenda. 2. Elabora esquemas y mapas conceptuales activos. 3. Revisa errores por impulsividad antes de entregar pruebas.",
+            contenidos: "Planificación y gestión del tiempo; técnicas de síntesis (mapas conceptuales); control inhibitorio y revisión de tareas; protocolos de resolución y verificación.",
+            actividades: "Checklists de revisión pre-entrega, plantillas de planificación semanal, desglose de enunciados en apartados (a, b, c) y protocolos escritos de resolución.",
+            competencias: "CPSAA (Personal, social y de aprender a aprender), STEM (Matemática y ciencia), CD (Digital)."
+          },
+          {
+            area: "Desarrollo social y emocional",
+            titulo: "Flexibilidad cognitiva, anticipación y regulación socioemocional",
+            objetivo: "Afrontar cambios organizativos e imprevistos con flexibilidad, participar eficazmente en trabajos cooperativos y regular señales tempranas de bloqueo o saturación.",
+            indicadores: "1. Se adapta a cambios anticipados mediante esquema de sesión. 2. Participa en grupo respetando pautas de interacción explícitas. 3. Aplica estrategias autónomas de regulación.",
+            contenidos: "Flexibilidad cognitiva ante imprevistos; autorregulación emocional; habilidades sociocomunicativas en trabajo cooperativo y debates.",
+            actividades: "Esquema visual al inicio de sesión, rúbricas de reparto de roles en equipo, autoinstrucciones de calma y registro de logros.",
+            competencias: "CPSAA (Personal, social y de aprender a aprender), CC (Ciudadana)."
+          },
+          {
+            area: "Desarrollo comunicativo y lingüístico",
+            titulo: "Pragmática, comprensión inferencial y estructuración discursiva",
+            objetivo: "Interpretar consignas académicas complejas, inferencias y lenguaje figurado, produciendo textos y exposiciones estructuradas.",
+            indicadores: "1. Identifica demandas implícitas en textos y enunciados. 2. Utiliza organizadores gráficos previos para redactar o exponer.",
+            contenidos: "Comprensión pragmática e inferencial; planificación textual; expresión oral apoyada en guiones visuales.",
+            actividades: "Guías de análisis de texto con preguntas secuenciadas, glosario de expresiones figuradas y organizadores previos a textos argumentativos/expositivos.",
+            competencias: "CCL (Comunicación lingüística), CPSAA."
+          }
+        ],
+        fechaGeneracion: new Date().toLocaleDateString("es-ES")
+      };
+    }
 
     renderizarVistaPreviaPE(documentoPEActual);
   }
@@ -1467,6 +1572,16 @@ Devuelve ÚNICAMENTE un objeto JSON válido (sin markdown ni texto extra) con es
         ${listHtml(doc.criteriosEvaluacion)}
       </div>
 
+      ${doc.pautasAmbitos ? `
+      <div class="pe-section">
+        <h4>7. Concreción de Pautas Metodológicas por Ámbitos Curriculares (Equipo Docente)</h4>
+        <ul>
+          <li><strong>Ámbito Lingüístico y Social (LCL, GEH, ING, FRA, ORA, VAL, REL):</strong> ${doc.pautasAmbitos.linguistico || ""}</li>
+          <li><strong>Ámbito Científico-Tecnológico y Matemático (MAT, BYG, FYQ, TYD, DIG, ECO):</strong> ${doc.pautasAmbitos.cientifico || ""}</li>
+          <li><strong>Ámbito Artístico y Motriz (EPVA, MUS, EFI):</strong> ${doc.pautasAmbitos.artistico || ""}</li>
+        </ul>
+      </div>` : ""}
+
       <div class="pe-firmas">
         <div>
           <p><strong>Maestra de Pedagogía Terapéutica (PT)</strong></p>
@@ -1478,6 +1593,85 @@ Devuelve ÚNICAMENTE un objeto JSON válido (sin markdown ni texto extra) con es
         </div>
       </div>
     `;
+
+    renderizarBloquesSeneca(doc);
+  }
+
+  function copiarCampoSeneca(btn, texto) {
+    navigator.clipboard.writeText(texto).then(() => {
+      const orig = btn.innerText;
+      btn.innerText = "✅ Copiado";
+      btn.style.background = "#16a34a";
+      btn.style.color = "#fff";
+      setTimeout(() => {
+        btn.innerText = orig;
+        btn.style.background = "";
+        btn.style.color = "";
+      }, 1500);
+    });
+  }
+
+  function renderizarBloquesSeneca(doc) {
+    const cont = document.getElementById("contenedorBloquesSeneca");
+    const lista = document.getElementById("listaBloquesSeneca");
+    if (!cont || !lista) return;
+    const areas = Array.isArray(doc.areasSeneca) ? doc.areasSeneca : [];
+    if (!areas.length) {
+      cont.style.display = "none";
+      return;
+    }
+    cont.style.display = "block";
+    lista.innerHTML = areas.map((a) => `
+      <div style="border:1.5px solid #bae6fd; background:#f0f9ff; border-radius:10px; padding:12px 14px; margin-bottom:10px;">
+        <div style="font-weight:900; color:#0369a1; font-size:0.92rem; margin-bottom:8px;">
+          📌 Área en Séneca: ${a.area}
+        </div>
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:8px; font-size:0.8rem;">
+          <div style="background:#fff; padding:8px; border-radius:7px; border:1px solid #e2e8f0;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+              <strong>Título:</strong>
+              <button type="button" class="btn btn-soft" style="padding:2px 7px; font-size:0.72rem;" onclick="copiarCampoSeneca(this, ${JSON.stringify(a.titulo).replace(/"/g, '&quot;')})">📋 Copiar</button>
+            </div>
+            <div style="color:#334155;">${a.titulo}</div>
+          </div>
+          <div style="background:#fff; padding:8px; border-radius:7px; border:1px solid #e2e8f0;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+              <strong>Definición del objetivo:</strong>
+              <button type="button" class="btn btn-soft" style="padding:2px 7px; font-size:0.72rem;" onclick="copiarCampoSeneca(this, ${JSON.stringify(a.objetivo).replace(/"/g, '&quot;')})">📋 Copiar</button>
+            </div>
+            <div style="color:#334155;">${a.objetivo}</div>
+          </div>
+          <div style="background:#fff; padding:8px; border-radius:7px; border:1px solid #e2e8f0;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+              <strong>Indicadores:</strong>
+              <button type="button" class="btn btn-soft" style="padding:2px 7px; font-size:0.72rem;" onclick="copiarCampoSeneca(this, ${JSON.stringify(a.indicadores).replace(/"/g, '&quot;')})">📋 Copiar</button>
+            </div>
+            <div style="color:#334155;">${a.indicadores}</div>
+          </div>
+          <div style="background:#fff; padding:8px; border-radius:7px; border:1px solid #e2e8f0;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+              <strong>Contenidos:</strong>
+              <button type="button" class="btn btn-soft" style="padding:2px 7px; font-size:0.72rem;" onclick="copiarCampoSeneca(this, ${JSON.stringify(a.contenidos).replace(/"/g, '&quot;')})">📋 Copiar</button>
+            </div>
+            <div style="color:#334155;">${a.contenidos}</div>
+          </div>
+          <div style="background:#fff; padding:8px; border-radius:7px; border:1px solid #e2e8f0;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+              <strong>Actividades:</strong>
+              <button type="button" class="btn btn-soft" style="padding:2px 7px; font-size:0.72rem;" onclick="copiarCampoSeneca(this, ${JSON.stringify(a.actividades).replace(/"/g, '&quot;')})">📋 Copiar</button>
+            </div>
+            <div style="color:#334155;">${a.actividades}</div>
+          </div>
+          <div style="background:#fff; padding:8px; border-radius:7px; border:1px solid #e2e8f0;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+              <strong>Competencias:</strong>
+              <button type="button" class="btn btn-soft" style="padding:2px 7px; font-size:0.72rem;" onclick="copiarCampoSeneca(this, ${JSON.stringify(a.competencias).replace(/"/g, '&quot;')})">📋 Copiar</button>
+            </div>
+            <div style="color:#334155;">${a.competencias}</div>
+          </div>
+        </div>
+      </div>
+    `).join("");
   }
 
   async function guardarDocumentoPEEnFicha() {
@@ -1505,6 +1699,17 @@ Devuelve ÚNICAMENTE un objeto JSON válido (sin markdown ni texto extra) con es
         };
 
     previa.programaEspecifico = documentoPEActual;
+    if (documentoPEActual.pautasAmbitos) {
+      const resumenAmbitos = [
+        "• Ámbito Lingüístico/Social: " + documentoPEActual.pautasAmbitos.linguistico,
+        "• Ámbito Científico/Matemático: " + documentoPEActual.pautasAmbitos.cientifico,
+        "• Ámbito Artístico/Motriz: " + documentoPEActual.pautasAmbitos.artistico
+      ].join("\n");
+      if (!previa.observaciones || previa.observaciones.length < 20) {
+        previa.observaciones = resumenAmbitos;
+        previa.pautasAula = resumenAmbitos;
+      }
+    }
     previa.actualizadoPor = docenteEmailActivo;
     previa.actualizadoEn = new Date().toISOString();
     previa.updatedBy = docenteNombreActivo;
