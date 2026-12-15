@@ -207,6 +207,50 @@
     th { background: #f8fafc; font-weight: 800; color: #334155; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.3px; }
     tr:hover td { background: #faf5ff; }
 
+        /* Chips seleccionables de Ámbitos Prioritarios PT */
+    .ambitos-chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .ambito-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.14s ease;
+    }
+    .ambito-chip:hover {
+      border-color: #a78bfa;
+      background: #f5f3ff;
+    }
+    .ambito-chip.selected {
+      background: #ede9fe;
+      border-color: #7c3aed;
+      color: #4c1d95;
+      box-shadow: 0 1px 4px rgba(124, 58, 237, 0.18);
+    }
+    .badge-pendiente-tag {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: #fef3c7;
+      color: #b45309;
+      border: 1px solid #fde68a;
+      margin-left: 4px;
+    }
+
     /* Pautas metodológicas por asignatura (Acordeón compacto) */
     .pautas-grid {
       display: grid;
@@ -469,11 +513,14 @@
 
       <div style="margin-top:14px;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
-          <strong style="font-size:0.86rem; color:#1e1b4b;">📋 Pautas Metodológicas por Asignatura (todas las materias del centro):</strong>
+          <div>
+            <strong id="tituloPautasAsignaturas" style="font-size:0.86rem; color:#1e1b4b;">📋 Pautas Metodológicas por Asignatura del Alumno/a (curso y pendientes):</strong>
+            <div id="subtituloPautasAsignaturas" style="font-size:0.76rem; color:#64748b;">Mostrando únicamente las materias de su grupo y sus asignaturas pendientes registradas.</div>
+          </div>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <input type="text" id="filtroAsignaturaPauta" placeholder="🔍 Filtrar asignatura..." style="width:180px; padding:5px 9px; font-size:0.78rem;" oninput="filtrarCajasPautas()">
             <button type="button" class="btn btn-soft" style="padding:5px 10px; font-size:0.78rem;" onclick="aplicarPautasRecomendadasPorDiagnostico()">
-              ✨ Autocompletar todas según diagnóstico
+              ✨ Autocompletar asignaturas del alumno según diagnóstico
             </button>
           </div>
         </div>
@@ -553,8 +600,9 @@
           <input type="text" id="pePerfil" placeholder="Ej. TDAH combinado / DEA Dislexia / TEA nivel 1">
         </div>
         <div class="form-group">
-          <label for="peAreasImplicadas">Áreas / Ámbitos prioritarios de intervención PT</label>
-          <input type="text" id="peAreasImplicadas" value="Atención sostenida, planificación ejecutiva, comprensión lectora y competencia matemática básica">
+          <label for="peAreasImplicadas">Áreas / Ámbitos prioritarios de intervención PT (haz clic para marcar o edita)</label>
+          <div id="chipsAmbitosPT" class="ambitos-chips-wrap"></div>
+          <input type="text" id="peAreasImplicadas" placeholder="Selecciona etiquetas arriba o escribe los ámbitos específicos de este alumno/a...">
         </div>
       </div>
 
@@ -679,6 +727,147 @@
   };
 
   const GRUPOS_ESO = ["1ESO_A", "1ESO_B", "2ESO_A", "2ESO_B", "3ESO_A", "3ESO_B", "4ESO_A", "4ESO_B"];
+
+  const PENDIENTES_STORAGE_KEY = "lomloe_pendientes_centro_v1";
+  const ESPECIALISTA_PT_OFICIAL = "Cristina Báez Garrido";
+
+  const TUTORES_POR_GRUPO = {
+    "1ESO_A": "Leandro Flores Pérez",
+    "1ESO_B": "Rocío Arias Márquez",
+    "2ESO_A": "Ramón Calles Rodríguez",
+    "2ESO_B": "Mª Eugenia Beltrán Becerril",
+    "3ESO_A": "Isabel Riquelme Llompart",
+    "3ESO_B": "Ana Mª Palma Morgado",
+    "4ESO_A": "Carmen Gómez Rodríguez",
+    "4ESO_B": "Manuel Pozo Cano"
+  };
+
+  const ASIGNATURAS_POR_GRUPO = {
+    "1ESO_A": [
+      { sigla: "LCL", nombre: "Lengua Castellana y Literatura", docente: "Rocío Arias Márquez" },
+      { sigla: "MAT", nombre: "Matemáticas", docente: "Ramón Calles Rodríguez" },
+      { sigla: "ING", nombre: "Inglés", docente: "Francisco Márquez Arroyo" },
+      { sigla: "GH", nombre: "Geografía e Historia", docente: "Rosario Domínguez Díaz" },
+      { sigla: "BG", nombre: "Biología y Geología", docente: "Mª Eugenia Beltrán Becerril" },
+      { sigla: "EF", nombre: "Educación Física", docente: "Leandro Flores Pérez" },
+      { sigla: "EPVA", nombre: "Ed. Plástica, Visual y Audiovisual", docente: "Lidia Calvo Lagares" },
+      { sigla: "MUS", nombre: "Música", docente: "Lorena Quintero Domínguez" },
+      { sigla: "FRA", nombre: "Francés (2ª Lengua Extranjera)", docente: "Rocío Arias Márquez" },
+      { sigla: "ORA", nombre: "Oratoria y Debate", docente: "Marta García Valle" },
+      { sigla: "REL", nombre: "Religión", docente: "Ana Garrido Fargas" },
+      { sigla: "ATEDU", nombre: "Atención Educativa", docente: "Francisco Márquez Arroyo" }
+    ],
+    "1ESO_B": [
+      { sigla: "LCL", nombre: "Lengua Castellana y Literatura", docente: "Rocío Arias Márquez" },
+      { sigla: "MAT", nombre: "Matemáticas", docente: "Ramón Calles Rodríguez" },
+      { sigla: "ING", nombre: "Inglés", docente: "Francisco Márquez Arroyo" },
+      { sigla: "GH", nombre: "Geografía e Historia", docente: "Rosario Domínguez Díaz" },
+      { sigla: "BG", nombre: "Biología y Geología", docente: "Mª Eugenia Beltrán Becerril" },
+      { sigla: "EF", nombre: "Educación Física", docente: "Leandro Flores Pérez" },
+      { sigla: "EPVA", nombre: "Ed. Plástica, Visual y Audiovisual", docente: "Lidia Calvo Lagares" },
+      { sigla: "MUS", nombre: "Música", docente: "Lorena Quintero Domínguez" },
+      { sigla: "FRA", nombre: "Francés (2ª Lengua Extranjera)", docente: "Rocío Arias Márquez" },
+      { sigla: "ORA", nombre: "Oratoria y Debate", docente: "Marta García Valle" },
+      { sigla: "REL", nombre: "Religión", docente: "Ana Garrido Fargas" },
+      { sigla: "ATEDU", nombre: "Atención Educativa", docente: "Francisco Márquez Arroyo" }
+    ],
+    "2ESO_A": [
+      { sigla: "LCL", nombre: "Lengua Castellana y Literatura", docente: "Marta García Valle" },
+      { sigla: "MAT", nombre: "Matemáticas", docente: "Ramón Calles Rodríguez" },
+      { sigla: "ING", nombre: "Inglés", docente: "Isabel Manga Gómez" },
+      { sigla: "GH", nombre: "Geografía e Historia", docente: "Rosario Domínguez Díaz" },
+      { sigla: "FQ", nombre: "Física y Química", docente: "Mª Eugenia Beltrán Becerril" },
+      { sigla: "TYD", nombre: "Tecnología y Digitalización", docente: "Manuel Pozo Cano" },
+      { sigla: "EF", nombre: "Educación Física", docente: "Leandro Flores Pérez" },
+      { sigla: "MUS", nombre: "Música", docente: "Lorena Quintero Domínguez" },
+      { sigla: "VAL", nombre: "Educación en Valores Cívicos y Éticos", docente: "Marta García Valle" },
+      { sigla: "ORA", nombre: "Oratoria y Debate", docente: "Marta García Valle" },
+      { sigla: "REL", nombre: "Religión", docente: "Ana Garrido Fargas" },
+      { sigla: "ATEDU", nombre: "Atención Educativa", docente: "Francisco Márquez Arroyo" }
+    ],
+    "2ESO_B": [
+      { sigla: "LCL", nombre: "Lengua Castellana y Literatura", docente: "Mª Eugenia Beltrán / Rocío Arias" },
+      { sigla: "MAT", nombre: "Matemáticas", docente: "Ramón Calles Rodríguez" },
+      { sigla: "ING", nombre: "Inglés", docente: "Isabel Manga Gómez" },
+      { sigla: "GH", nombre: "Geografía e Historia", docente: "Rosario Domínguez Díaz" },
+      { sigla: "FQ", nombre: "Física y Química", docente: "Mª Eugenia Beltrán Becerril" },
+      { sigla: "TYD", nombre: "Tecnología y Digitalización", docente: "Manuel Pozo Cano" },
+      { sigla: "EF", nombre: "Educación Física", docente: "Leandro Flores Pérez" },
+      { sigla: "MUS", nombre: "Música", docente: "Lorena Quintero Domínguez" },
+      { sigla: "VAL", nombre: "Educación en Valores Cívicos y Éticos", docente: "Marta García Valle" },
+      { sigla: "ORA", nombre: "Oratoria y Debate", docente: "Marta García Valle" },
+      { sigla: "REL", nombre: "Religión", docente: "Ana Garrido Fargas" },
+      { sigla: "ATEDU", nombre: "Atención Educativa", docente: "Francisco Márquez Arroyo" }
+    ],
+    "3ESO_A": [
+      { sigla: "LCL", nombre: "Lengua Castellana y Literatura", docente: "Isabel Riquelme (Apoyo: Cristina Báez)" },
+      { sigla: "MAT", nombre: "Matemáticas", docente: "Ana Mª Palma (Apoyo: Cristina Báez)" },
+      { sigla: "ING", nombre: "Inglés", docente: "Francisco Márquez Arroyo" },
+      { sigla: "GH", nombre: "Geografía e Historia", docente: "Carmen Gómez Rodríguez" },
+      { sigla: "BG", nombre: "Biología y Geología", docente: "Mª Eugenia Beltrán Becerril" },
+      { sigla: "FQ", nombre: "Física y Química", docente: "Pedro Oliveira Asensi" },
+      { sigla: "TYD", nombre: "Tecnología y Digitalización", docente: "Manuel Pozo Cano" },
+      { sigla: "EF", nombre: "Educación Física", docente: "Leandro Flores Pérez" },
+      { sigla: "EPVA", nombre: "Ed. Plástica, Visual y Audiovisual", docente: "Lidia Calvo Lagares" },
+      { sigla: "IAE", nombre: "Iniciación Actividad Emprendedora", docente: "Marta García Valle" },
+      { sigla: "REL", nombre: "Religión", docente: "Ana Garrido Fargas" },
+      { sigla: "ATEDU", nombre: "Atención Educativa", docente: "Isabel Riquelme Llompart" }
+    ],
+    "3ESO_B": [
+      { sigla: "LCL", nombre: "Lengua Castellana y Literatura", docente: "Isabel Riquelme (Apoyo: Cristina Báez)" },
+      { sigla: "MAT", nombre: "Matemáticas", docente: "Ana Mª Palma (Apoyo: Cristina Báez)" },
+      { sigla: "ING", nombre: "Inglés", docente: "Francisco Márquez Arroyo" },
+      { sigla: "GH", nombre: "Geografía e Historia", docente: "Carmen Gómez Rodríguez" },
+      { sigla: "BG", nombre: "Biología y Geología", docente: "Mª Eugenia Beltrán Becerril" },
+      { sigla: "FQ", nombre: "Física y Química", docente: "Pedro Oliveira Asensi" },
+      { sigla: "TYD", nombre: "Tecnología y Digitalización", docente: "Manuel Pozo Cano" },
+      { sigla: "EF", nombre: "Educación Física", docente: "Leandro Flores Pérez" },
+      { sigla: "EPVA", nombre: "Ed. Plástica, Visual y Audiovisual", docente: "Lidia Calvo Lagares" },
+      { sigla: "IAE", nombre: "Iniciación Actividad Emprendedora", docente: "Marta García Valle" },
+      { sigla: "REL", nombre: "Religión", docente: "Ana Garrido Fargas" },
+      { sigla: "ATEDU", nombre: "Atención Educativa", docente: "Isabel Riquelme Llompart" }
+    ],
+    "4ESO_A": [
+      { sigla: "LCL", nombre: "Lengua Castellana y Literatura", docente: "Isabel Riquelme Llompart" },
+      { sigla: "MATB", nombre: "Matemáticas B", docente: "Ana Mª Palma Morgado" },
+      { sigla: "ING", nombre: "Inglés", docente: "Isabel Manga Gómez" },
+      { sigla: "GH", nombre: "Geografía e Historia", docente: "Carmen Gómez Rodríguez" },
+      { sigla: "BG", nombre: "Biología y Geología", docente: "Pedro Oliveira Asensi" },
+      { sigla: "FQ", nombre: "Física y Química", docente: "Pedro Oliveira Asensi" },
+      { sigla: "DIG", nombre: "Digitalización", docente: "Manuel Pozo Cano" },
+      { sigla: "ECO", nombre: "Economía y Emprendimiento", docente: "Carmen Gómez Rodríguez" },
+      { sigla: "ACC", nombre: "Ampliación Cultura Clásica", docente: "Rosario Domínguez Díaz" },
+      { sigla: "EF", nombre: "Educación Física", docente: "Leandro Flores Pérez" },
+      { sigla: "REL", nombre: "Religión", docente: "Ana Garrido Fargas" },
+      { sigla: "ATEDU", nombre: "Atención Educativa", docente: "Isabel Riquelme Llompart" }
+    ],
+    "4ESO_B": [
+      { sigla: "LCL", nombre: "Lengua Castellana y Literatura", docente: "Isabel Riquelme (Apoyo: Cristina Báez)" },
+      { sigla: "MATA", nombre: "Matemáticas A", docente: "Ana Mª Palma (Apoyo: Cristina Báez)" },
+      { sigla: "ING", nombre: "Inglés", docente: "Isabel Manga Gómez" },
+      { sigla: "GH", nombre: "Geografía e Historia", docente: "Carmen Gómez Rodríguez" },
+      { sigla: "BG", nombre: "Biología y Geología", docente: "Pedro Oliveira Asensi" },
+      { sigla: "FQ", nombre: "Física y Química", docente: "Pedro Oliveira Asensi" },
+      { sigla: "DIG", nombre: "Digitalización", docente: "Manuel Pozo Cano" },
+      { sigla: "ECO", nombre: "Economía y Emprendimiento", docente: "Carmen Gómez Rodríguez" },
+      { sigla: "ACC", nombre: "Ampliación Cultura Clásica", docente: "Rosario Domínguez Díaz" },
+      { sigla: "EF", nombre: "Educación Física", docente: "Leandro Flores Pérez" },
+      { sigla: "REL", nombre: "Religión", docente: "Ana Garrido Fargas" },
+      { sigla: "ATEDU", nombre: "Atención Educativa", docente: "Isabel Riquelme Llompart" }
+    ]
+  };
+
+  const AMBITOS_PT_PREDEFINIDOS = [
+    "Atención sostenida y selectiva",
+    "Funciones ejecutivas y planificación",
+    "Memoria de trabajo",
+    "Comprensión y expresión lectora",
+    "Razonamiento lógico-matemático",
+    "Habilidades sociales y autorregulación emocional",
+    "Técnicas de estudio y autonomía"
+  ];
+
+  let pendientesCentroMap = {};
 
   const AREAS_PAUTAS_CENTRO = [
     { code: "LCL", nombre: "Lengua Castellana y Lit." },
@@ -1140,20 +1329,102 @@
     }
   }
 
+  function obtenerPendientesDeAlumno(grupo, alumno) {
+    if (!grupo || !alumno || !pendientesCentroMap || typeof pendientesCentroMap !== "object") return [];
+    const encontrados = [];
+    const normStr = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+    const alNorm = normStr(alumno);
+
+    Object.entries(pendientesCentroMap).forEach(([k, val]) => {
+      if (!val) return;
+      const lista = Array.isArray(val) ? val : (Array.isArray(val.pendientes) ? val.pendientes : [val]);
+      lista.forEach(item => {
+        if (!item || typeof item !== "object") return;
+        const itemAl = normStr(item.alumno || item.nombreAlumno || (k.includes("__") ? k.split("__")[1] : ""));
+        const itemGrupo = item.grupo || item.grupoActual || (k.includes("__") ? k.split("__")[0] : "");
+        if (itemAl && itemAl === alNorm && (!itemGrupo || itemGrupo === grupo)) {
+          const matNombre = item.asignatura || item.materia || item.nombreMateria || item.sigla || "";
+          const cursoPend = item.cursoPendiente || item.cursoOrigen || "";
+          const siglaBase = (item.sigla || item.codigo || matNombre.slice(0, 4)).toUpperCase().replace(/[^A-Z0-9]/g, "");
+          if (matNombre) {
+            encontrados.push({
+              code: `PEND_${siglaBase || "MAT"}_${cursoPend.replace(/[^0-9]/g, "") || "ANT"}`,
+              nombre: `${matNombre}${cursoPend ? " (" + cursoPend + ")" : ""}`,
+              docente: item.docente || item.profesor || "Dpto. correspondiente",
+              esPendiente: true
+            });
+          }
+        }
+      });
+    });
+
+    const vistos = new Set();
+    return encontrados.filter(p => {
+      if (vistos.has(p.code)) return false;
+      vistos.add(p.code);
+      return true;
+    });
+  }
+
+  function obtenerMateriasRealesAlumno(grupo, alumno, pautasGuardadas = {}) {
+    const baseGrupo = (ASIGNATURAS_POR_GRUPO[grupo] || []).map(m => ({
+      code: m.sigla,
+      nombre: m.nombre,
+      docente: m.docente,
+      esPendiente: false
+    }));
+    const pendientes = obtenerPendientesDeAlumno(grupo, alumno);
+    const resultado = [...baseGrupo, ...pendientes];
+    const codigosPresentes = new Set(resultado.map(r => r.code));
+
+    Object.keys(pautasGuardadas || {}).forEach(code => {
+      if (!codigosPresentes.has(code) && Array.isArray(pautasGuardadas[code]) && pautasGuardadas[code].length > 0) {
+        const ref = AREAS_PAUTAS_CENTRO.find(a => a.code === code);
+        resultado.push({
+          code,
+          nombre: ref ? ref.nombre : code,
+          docente: "",
+          esPendiente: code.startsWith("PEND_")
+        });
+      }
+    });
+    return resultado;
+  }
+
   function renderizarCajasPautasAreas(pautasGuardadas = {}) {
     const cont = document.getElementById("contenedorPautasAreas");
     if (!cont) return;
+    const grupo = document.getElementById("censoGrupo")?.value || "1ESO_A";
+    const selVal = document.getElementById("censoAlumno")?.value || "";
+    const alumno = selVal === "__NUEVO_ALUMNO__"
+      ? (document.getElementById("censoAlumnoNuevoInput")?.value.trim() || "")
+      : selVal;
+
+    const materiasAlumno = obtenerMateriasRealesAlumno(grupo, alumno, pautasGuardadas);
+    const numPendientes = materiasAlumno.filter(m => m.esPendiente).length;
+    const subEl = document.getElementById("subtituloPautasAsignaturas");
+    if (subEl) {
+      const grupoTxt = grupo.replace("ESO_", ".º ESO ");
+      subEl.textContent = `${grupoTxt} · ${materiasAlumno.length - numPendientes} materias del curso${numPendientes > 0 ? " + " + numPendientes + " pendiente(s)" : " (sin pendientes registradas)"}.`;
+    }
+
     cont.innerHTML = "";
-    AREAS_PAUTAS_CENTRO.forEach(area => {
+    materiasAlumno.forEach(area => {
       const seleccionadas = Array.isArray(pautasGuardadas[area.code]) ? pautasGuardadas[area.code] : [];
       const count = seleccionadas.length;
       const box = document.createElement("div");
       box.className = "pauta-box" + (count > 0 ? " has-pautas" : "");
       box.setAttribute("data-area-box", area.code);
 
+      const badgePend = area.esPendiente ? `<span class="badge-pendiente-tag">PENDIENTE</span>` : "";
+      const subDocente = area.docente ? `<div style="font-size:0.72rem; font-weight:600; color:#64748b; margin-top:1px;">Prof.: ${area.docente}</div>` : "";
+
       let checksHtml = `
         <button type="button" class="pauta-accordion-header" onclick="toggleAcordeonPauta(this)">
-          <span>${area.nombre}</span>
+          <div>
+            <span>${area.nombre}${badgePend}</span>
+            ${subDocente}
+          </div>
           <span style="display:inline-flex; align-items:center; gap:6px;">
             <span class="pauta-count-pill ${count === 0 ? "empty" : ""}">${count > 0 ? count + " pauta" + (count > 1 ? "s" : "") : "Sin pautas"}</span>
             <span class="pauta-chevron">▼</span>
@@ -1187,11 +1458,15 @@
   function aplicarPautasRecomendadasPorDiagnostico() {
     const diag = document.getElementById("censoDiagnostico").value;
     const indices = PAUTAS_POR_DIAGNOSTICO[diag] || [1, 2, 3];
-    document.querySelectorAll('#contenedorPautasAreas input[type="checkbox"]').forEach(chk => {
-      const idx = Number(chk.getAttribute("data-idx"));
-      chk.checked = indices.includes(idx);
+    const boxesActivas = Array.from(document.querySelectorAll("#contenedorPautasAreas .pauta-box"));
+    boxesActivas.forEach(box => {
+      const areaCode = box.getAttribute("data-area-box");
+      box.querySelectorAll('input[type="checkbox"]').forEach(chk => {
+        const idx = Number(chk.getAttribute("data-idx"));
+        chk.checked = indices.includes(idx);
+      });
+      actualizarEstadoVisualPautaBox(areaCode);
     });
-    AREAS_PAUTAS_CENTRO.forEach(area => actualizarEstadoVisualPautaBox(area.code));
   }
 
   function onCambioCensoAlumno() {
@@ -1405,6 +1680,60 @@
   // =========================================================
   // PESTAÑA 2: PUENTE IA Y DOCUMENTO OFICIAL PE (A4)
   // =========================================================
+  function renderizarChipsAmbitosPT(seleccionados = []) {
+    const cont = document.getElementById("chipsAmbitosPT");
+    if (!cont) return;
+    const normSel = seleccionados.map(s => s.toLowerCase().trim());
+    cont.innerHTML = AMBITOS_PT_PREDEFINIDOS.map(ambito => {
+      const activo = normSel.includes(ambito.toLowerCase());
+      return `<span class="ambito-chip ${activo ? "selected" : ""}" data-ambito="${ambito.replace(/"/g, '&quot;')}" onclick="toggleAmbitoPTChip(this)">${activo ? "✓ " : "+ "}${ambito}</span>`;
+    }).join("");
+  }
+
+  function toggleAmbitoPTChip(el) {
+    el.classList.toggle("selected");
+    const ambito = el.getAttribute("data-ambito") || "";
+    const activo = el.classList.contains("selected");
+    el.textContent = (activo ? "✓ " : "+ ") + ambito;
+    sincronizarInputAmbitosDesdeChips();
+  }
+
+  function sincronizarInputAmbitosDesdeChips() {
+    const inp = document.getElementById("peAreasImplicadas");
+    if (!inp) return;
+    const marcados = Array.from(document.querySelectorAll("#chipsAmbitosPT .ambito-chip.selected"))
+      .map(el => el.getAttribute("data-ambito"))
+      .filter(Boolean);
+    inp.value = marcados.join(", ");
+  }
+
+  function sugerirAmbitosPorPerfil(perfilStr) {
+    const p = (perfilStr || "").toLowerCase();
+    const sug = [];
+    if (p.includes("tdah") || p.includes("atenc")) {
+      sug.push("Atención sostenida y selectiva", "Funciones ejecutivas y planificación");
+    }
+    if (p.includes("tea") || p.includes("autis") || p.includes("conducta")) {
+      sug.push("Funciones ejecutivas y planificación", "Habilidades sociales y autorregulación emocional");
+    }
+    if (p.includes("dislex") || p.includes("leng") || p.includes("tel") || p.includes("disgraf")) {
+      sug.push("Comprensión y expresión lectora");
+    }
+    if (p.includes("discalc")) {
+      sug.push("Razonamiento lógico-matemático");
+    }
+    if (p.includes("límite") || p.includes("limite") || p.includes("intelec") || p.includes("madur")) {
+      sug.push("Memoria de trabajo", "Comprensión y expresión lectora", "Razonamiento lógico-matemático", "Técnicas de estudio y autonomía");
+    }
+    if (p.includes("altas") || p.includes("aacc") || p.includes("sobredot") || p.includes("talento")) {
+      sug.push("Funciones ejecutivas y planificación", "Habilidades sociales y autorregulación emocional");
+    }
+    if (!sug.length) {
+      sug.push("Atención sostenida y selectiva", "Funciones ejecutivas y planificación", "Técnicas de estudio y autonomía");
+    }
+    return Array.from(new Set(sug));
+  }
+
   function cargarDatosPEAlumno() {
     const grupo = document.getElementById("peGrupo").value;
     const alumno = document.getElementById("peAlumno").value;
@@ -1415,18 +1744,32 @@
     if (ficha) {
       const cat = mapearCategoriaParaUI(ficha);
       document.getElementById("peModalidad").value = cat === "NEE_ACS" ? "PE_CON_ACS" : "PE_SIN_ACS";
-      document.getElementById("pePerfil").value = ficha.neaeDetalle || ficha.diagnostico || "";
+      const perfilTxt = ficha.neaeDetalle || ficha.diagnostico || "";
+      document.getElementById("pePerfil").value = perfilTxt;
       document.getElementById("peObservaciones").value = ficha.observaciones || ficha.pautasAula || "";
+
+      const ambitosGuardados = Array.isArray(ficha.ambitosPT) && ficha.ambitosPT.length
+        ? ficha.ambitosPT
+        : (ficha.programaEspecifico && Array.isArray(ficha.programaEspecifico.ambitosPrioritarios) && ficha.programaEspecifico.ambitosPrioritarios.length
+            ? ficha.programaEspecifico.ambitosPrioritarios
+            : sugerirAmbitosPorPerfil(perfilTxt));
+      renderizarChipsAmbitosPT(ambitosGuardados);
+      document.getElementById("peAreasImplicadas").value = ambitosGuardados.join(", ");
+
       if (ficha.programaEspecifico) {
         documentoPEActual = ficha.programaEspecifico;
         renderizarVistaPreviaPE(documentoPEActual);
       } else {
         document.getElementById("contenedorVistaPreviaPE").style.display = "none";
+        document.getElementById("contenedorBloquesSeneca").style.display = "none";
       }
     } else {
       document.getElementById("pePerfil").value = "";
       document.getElementById("peObservaciones").value = "";
+      renderizarChipsAmbitosPT([]);
+      document.getElementById("peAreasImplicadas").value = "";
       document.getElementById("contenedorVistaPreviaPE").style.display = "none";
+      document.getElementById("contenedorBloquesSeneca").style.display = "none";
     }
   }
 
@@ -1475,6 +1818,7 @@ Devuelve ÚNICAMENTE un objeto JSON válido (sin markdown ni texto extra) con es
     const alumno = document.getElementById("peAlumno").value;
     const modalidad = document.getElementById("peModalidad").value;
     const perfil = document.getElementById("pePerfil").value.trim() || "TDAH / TEA / NEAE";
+    const ambitosTxt = document.getElementById("peAreasImplicadas").value.trim();
     const obs = document.getElementById("peObservaciones").value.trim();
     const esConACS = modalidad === "PE_CON_ACS";
 
@@ -1482,7 +1826,9 @@ Devuelve ÚNICAMENTE un objeto JSON válido (sin markdown ni texto extra) con es
       documentoPEActual = {
         titulo: "MODELO A · PROGRAMA ESPECÍFICO DE INTERVENCIÓN (CON ACS)",
         alumno,
+        grupoClave: grupo,
         grupo: grupo.replace("ESO_", ".º ESO "),
+        ambitosPrioritarios: ambitosTxt ? ambitosTxt.split(",").map(s => s.trim()).filter(Boolean) : [],
         modalidad: "Con Adaptación Curricular Significativa (ACS)",
         perfil,
         justificacion: `Este Programa Específico (PE) establece el marco pedagógico, metodológico y evaluativo en la Coop. de Enseñanza La Hispanidad para atender a ${alumno} (${perfil}), que cuenta con Adaptación Curricular Significativa (ACS) vigente. Articula dos ejes inseparables: desarrollar las funciones ejecutivas, la autorregulación y la comprensión sociocomunicativa, y garantizar el acceso al currículo mediante criterios de evaluación y contenidos ajustados a su nivel competencial real. ${obs ? "Observaciones específicas: " + obs : ""}`,
@@ -1543,7 +1889,9 @@ Devuelve ÚNICAMENTE un objeto JSON válido (sin markdown ni texto extra) con es
       documentoPEActual = {
         titulo: "MODELO B · PROGRAMA ESPECÍFICO DE INTERVENCIÓN (SIN ACS · CURRÍCULO ORDINARIO)",
         alumno,
+        grupoClave: grupo,
         grupo: grupo.replace("ESO_", ".º ESO "),
+        ambitosPrioritarios: ambitosTxt ? ambitosTxt.split(",").map(s => s.trim()).filter(Boolean) : [],
         modalidad: "Sin ACS (Currículo Ordinario con Medidas de Acceso y Metodológicas)",
         perfil,
         justificacion: `Este Programa Específico (PE) establece el marco de intervención en la Coop. de Enseñanza La Hispanidad para ${alumno} (${perfil}), que cursa los objetivos, saberes básicos y criterios de evaluación ordinarios de su nivel sin desfase curricular significativo. La intervención proporciona andamiaje ejecutivo, estructuración ambiental y adaptaciones de acceso/procedimiento (ACNS) para eliminar barreras atencionales, de planificación o sociocomunicativas. ${obs ? "Observaciones específicas: " + obs : ""}`,
@@ -1622,6 +1970,18 @@ Devuelve ÚNICAMENTE un objeto JSON válido (sin markdown ni texto extra) con es
     }
   }
 
+  function obtenerTutorDeDocumentoPE(doc) {
+    const grupoSel = document.getElementById("peGrupo")?.value || "";
+    if (doc && doc.grupoClave && TUTORES_POR_GRUPO[doc.grupoClave]) {
+      return TUTORES_POR_GRUPO[doc.grupoClave];
+    }
+    if (doc && doc.grupo) {
+      const norm = doc.grupo.replace(".º ESO ", "ESO_").replace("º ESO ", "ESO_").replace(/\s+/g, "");
+      if (TUTORES_POR_GRUPO[norm]) return TUTORES_POR_GRUPO[norm];
+    }
+    return TUTORES_POR_GRUPO[grupoSel] || "Tutor/a del grupo";
+  }
+
   function renderizarVistaPreviaPE(doc) {
     if (!doc) return;
     const cont = document.getElementById("contenedorVistaPreviaPE");
@@ -1689,14 +2049,21 @@ Devuelve ÚNICAMENTE un objeto JSON válido (sin markdown ni texto extra) con es
         </ul>
       </div>` : ""}
 
+      ${(doc.ambitosPrioritarios && doc.ambitosPrioritarios.length) ? `
+      <div class="pe-section">
+        <h4>8. Ámbitos Prioritarios de Intervención PT Seleccionados</h4>
+        <p>${doc.ambitosPrioritarios.join(" · ")}</p>
+      </div>` : ""}
+
       <div class="pe-firmas">
         <div>
           <p><strong>Maestra de Pedagogía Terapéutica (PT)</strong></p>
-          <p style="margin-top:34px;">Fdo.: ${docenteNombreActivo}</p>
+          <p style="margin-top:34px;">Fdo.: ${ESPECIALISTA_PT_OFICIAL}</p>
         </div>
         <div>
           <p><strong>V.º B.º Tutoría / Orientación</strong></p>
-          <p style="margin-top:34px;">Coop. de Enseñanza La Hispanidad</p>
+          <p style="margin-top:34px;">Fdo.: ${obtenerTutorDeDocumentoPE(doc)}</p>
+          <p style="font-size:0.75rem; color:#64748b; margin-top:2px;">Tutor/a de ${doc.grupo || ""} · Coop. de Enseñanza La Hispanidad</p>
         </div>
       </div>
     `;
@@ -1805,6 +2172,11 @@ Devuelve ÚNICAMENTE un objeto JSON válido (sin markdown ni texto extra) con es
           pautasPorArea: {}
         };
 
+    const ambitosActuales = document.getElementById("peAreasImplicadas")?.value.trim();
+    if (ambitosActuales) {
+      previa.ambitosPT = ambitosActuales.split(",").map(s => s.trim()).filter(Boolean);
+      documentoPEActual.ambitosPrioritarios = previa.ambitosPT;
+    }
     previa.programaEspecifico = documentoPEActual;
     if (documentoPEActual.pautasAmbitos) {
       const resumenAmbitos = [
@@ -1972,11 +2344,15 @@ Devuelve ÚNICAMENTE un objeto JSON válido (sin markdown ni texto extra) con es
     }
     document.getElementById("btnVolverInicio").href = `index.html?docente=${encodeURIComponent(docenteEmailActivo)}`;
 
-    // 1. Cargar censo precargado oficial + caché local unificada (atencion_diversidad_lomloe_v2)
+    // 1. Cargar censo precargado oficial + caché local unificada + pendientes del centro
     cargarAtencionDiversidadUnificadaLocal();
     try {
       const rawPt = localStorage.getItem(EVALUACION_PT_KEY);
       if (rawPt) evaluacionPtMap = JSON.parse(rawPt) || {};
+    } catch (e) {}
+    try {
+      const rawPend = localStorage.getItem(PENDIENTES_STORAGE_KEY);
+      if (rawPend) pendientesCentroMap = JSON.parse(rawPend) || {};
     } catch (e) {}
 
     // 2. Sincronizar documentos individuales de la colección atencion_diversidad (igual que seguimiento.html)
@@ -2007,6 +2383,15 @@ Devuelve ÚNICAMENTE un objeto JSON válido (sin markdown ni texto extra) con es
           }
         });
         guardarAtencionDiversidadUnificadaLocal();
+
+        try {
+          const docPend = await db.collection("pendientes_centro").doc("estado_general").get();
+          if (docPend.exists && docPend.data()) {
+            const pData = docPend.data();
+            pendientesCentroMap = pData.registros || pData.alumnos || pData || {};
+            localStorage.setItem(PENDIENTES_STORAGE_KEY, JSON.stringify(pendientesCentroMap));
+          }
+        } catch (ePend) {}
 
         const snapEval = await db.collection("apoyo_pt_evaluaciones").get();
         snapEval.forEach(doc => {
