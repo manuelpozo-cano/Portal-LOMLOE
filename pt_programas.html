@@ -653,7 +653,6 @@
     "OTRO": [1, 2, 3]
   };
 
-  let atencionDiversidadMap = {};
   let evaluacionPtMap = {};
   let documentoPEActual = null;
   let docenteEmailActivo = "cristina_baez@colegiolahispanidad.es";
@@ -1410,6 +1409,10 @@ Devuelve ÚNICAMENTE un objeto JSON válido (sin markdown ni texto extra) con es
         docenteNombreActivo = infoPerfil.perfil.nombre;
       }
     }
+    const subDocEl = document.getElementById("subtituloDocentePT");
+    if (subDocEl) {
+      subDocEl.innerText = `Coop. de Enseñanza La Hispanidad · Atención a la Diversidad (${docenteNombreActivo})`;
+    }
     document.getElementById("btnVolverInicio").href = `index.html?docente=${encodeURIComponent(docenteEmailActivo)}`;
 
     // 1. Cargar censo precargado oficial + caché local unificada (atencion_diversidad_lomloe_v2)
@@ -1476,6 +1479,9 @@ Devuelve ÚNICAMENTE un objeto JSON válido (sin markdown ni texto extra) con es
     cargarEvaluacionCriterialPT();
   }
 
+  // Ejecutar de inmediato para cargar censo precargado, listas y Firestore sin esperar evento Auth
+  inicializarModuloPT();
+
   if (auth) {
     auth.onAuthStateChanged((user) => {
       if (user && user.email) {
@@ -1485,11 +1491,12 @@ Devuelve ÚNICAMENTE un objeto JSON válido (sin markdown ni texto extra) con es
         } else if (em.includes("pozo")) {
           docenteNombreActivo = "Manuel Pozo Cano";
         }
+        const subDocEl = document.getElementById("subtituloDocentePT");
+        if (subDocEl) {
+          subDocEl.innerText = `Coop. de Enseñanza La Hispanidad · Atención a la Diversidad (${docenteNombreActivo})`;
+        }
       }
-      inicializarModuloPT();
     });
-  } else {
-    inicializarModuloPT();
   }
 </script>
 </body>
