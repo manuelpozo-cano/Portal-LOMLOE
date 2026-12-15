@@ -1,0 +1,1282 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apoyo PT y Programas Específicos - Colegio La Hispanidad</title>
+  <!-- Firebase SDK (App, Auth y Firestore) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <!-- Núcleo, Alumnado Oficial y Catálogo LOMLOE -->
+  <script src="hispanidad-core.js"></script>
+  <script src="Listado-Oficial-AlumnDesd.js"></script>
+  <script src="Criterios.js"></script>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card-bg: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --pt: #7c3aed;
+      --pt-dark: #5b21b6;
+      --pt-soft: #ede9fe;
+      --primary: #0284c7;
+      --ok: #15803d;
+      --warn: #b45309;
+      --err: #b91c1c;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding: 18px 14px 48px;
+      line-height: 1.5;
+    }
+    .container { max-width: 1180px; margin: 0 auto; }
+
+    /* Cabecera */
+    .topbar {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--pt);
+      border-radius: 14px;
+      padding: 16px 20px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05);
+    }
+    .topbar h1 {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: #1e1b4b;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .topbar p { font-size: 0.86rem; color: var(--muted); font-weight: 600; }
+    .topbar-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .btn-home {
+      text-decoration: none;
+      background: #f1f5f9;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-weight: 800;
+      font-size: 0.84rem;
+      transition: all 0.15s;
+    }
+    .btn-home:hover { background: #e2e8f0; }
+    .sync-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid #bae6fd;
+    }
+    .sync-pill.ok { background: #dcfce7; color: #15803d; border-color: #bbf7d0; }
+    .sync-pill.warn { background: #fef3c7; color: #b45309; border-color: #fde68a; }
+    .sync-pill.err { background: #fee2e2; color: #b91c1c; border-color: #fca5a5; }
+
+    /* Pestañas principales */
+    .tabs-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      background: #ffffff;
+      padding: 8px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+    }
+    .tab-btn {
+      flex: 1;
+      min-width: 200px;
+      padding: 11px 14px;
+      border: 1.5px solid transparent;
+      border-radius: 10px;
+      background: #f8fafc;
+      color: #334155;
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+    .tab-btn:hover { background: #f1f5f9; }
+    .tab-btn.active {
+      background: var(--pt);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(124, 58, 237, 0.25);
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Tarjetas y formularios */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .card h2 {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: #1e293b;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    .form-group label { font-size: 0.8rem; font-weight: 800; color: #334155; }
+    select, input[type="text"], input[type="number"], textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 9px;
+      border: 1.5px solid #cbd5e1;
+      font-size: 0.88rem;
+      background: #ffffff;
+      color: #0f172a;
+    }
+    select:focus, input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--pt);
+    }
+    textarea { resize: vertical; min-height: 76px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 16px;
+      border-radius: 9px;
+      border: none;
+      font-weight: 800;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-pt { background: var(--pt); color: #ffffff; }
+    .btn-pt:hover { background: var(--pt-dark); }
+    .btn-primary { background: var(--primary); color: #ffffff; }
+    .btn-primary:hover { background: #0369a1; }
+    .btn-ok { background: #16a34a; color: #ffffff; }
+    .btn-ok:hover { background: #15803d; }
+    .btn-soft { background: #f1f5f9; color: #1e293b; border: 1px solid #cbd5e1; }
+    .btn-soft:hover { background: #e2e8f0; }
+    .btn-danger { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+    .btn-danger:hover { background: #dc2626; color: #ffffff; }
+
+    /* Badges NEAE */
+    .badge-nee {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+    }
+    .badge-acs { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+    .badge-acns { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; }
+    .badge-apoyo { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
+    .badge-pe { background: #ede9fe; color: #6d28d9; border: 1px solid #ddd6fe; }
+
+    /* Tabla censo */
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { padding: 10px 11px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+    th { background: #f8fafc; font-weight: 800; color: #334155; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.3px; }
+    tr:hover td { background: #faf5ff; }
+
+    /* Pautas metodológicas por asignatura */
+    .pautas-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+    .pauta-box {
+      border: 1.5px solid #cbd5e1;
+      border-radius: 11px;
+      padding: 12px;
+      background: #f8fafc;
+    }
+    .pauta-box h4 {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: #1e1b4b;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .pauta-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      font-size: 0.8rem;
+      color: #334155;
+      margin-bottom: 6px;
+      cursor: pointer;
+    }
+    .pauta-item input { margin-top: 3px; accent-color: var(--pt); }
+
+    /* Vista previa A4 Documento Oficial PE */
+    .pe-document-preview {
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 28px 32px;
+      margin-top: 14px;
+      color: #0f172a;
+    }
+    .pe-doc-header {
+      border-bottom: 3px solid #1e1b4b;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .pe-doc-header h3 { font-size: 1.15rem; font-weight: 900; color: #1e1b4b; }
+    .pe-doc-meta {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      margin-bottom: 16px;
+    }
+    .pe-section { margin-bottom: 14px; }
+    .pe-section h4 {
+      background: #ede9fe;
+      color: #4c1d95;
+      padding: 5px 10px;
+      border-left: 4px solid #7c3aed;
+      font-size: 0.88rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+    .pe-section p, .pe-section ul { font-size: 0.85rem; color: #1e293b; padding-left: 6px; }
+    .pe-section ul { padding-left: 22px; }
+    .pe-firmas {
+      margin-top: 28px;
+      padding-top: 14px;
+      border-top: 1px dashed #94a3b8;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      text-align: center;
+      font-size: 0.82rem;
+      color: #475569;
+    }
+
+    /* Cuaderno de Apoyo PT por Criterios */
+    .criterio-row {
+      display: grid;
+      grid-template-columns: 110px 1fr 105px 1fr;
+      gap: 10px;
+      align-items: center;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 8px;
+      background: #ffffff;
+    }
+    @media (max-width: 760px) {
+      .criterio-row { grid-template-columns: 1fr; }
+    }
+    .crit-code {
+      font-weight: 900;
+      font-size: 0.82rem;
+      color: var(--pt-dark);
+      background: var(--pt-soft);
+      padding: 4px 8px;
+      border-radius: 6px;
+      text-align: center;
+    }
+    .crit-desc { font-size: 0.82rem; color: #334155; }
+
+    /* Estilos específicos de Impresión A4 */
+    @media print {
+      body { background: #ffffff; padding: 0; }
+      .topbar, .tabs-bar, .no-print { display: none !important; }
+      .tab-panel { display: none !important; }
+      #tabProgramaEspecifico { display: block !important; }
+      .card { border: none; box-shadow: none; padding: 0; }
+      .pe-document-preview {
+        border: none;
+        padding: 0;
+        margin: 0;
+        width: 100%;
+      }
+      @page { size: A4; margin: 16mm; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <!-- Cabecera -->
+  <div class="topbar no-print">
+    <div>
+      <h1><span>🧩</span> Apoyo PT y Programas Específicos</h1>
+      <p id="subtituloDocentePT">Coop. de Enseñanza La Hispanidad · Atención a la Diversidad (NEAE)</p>
+    </div>
+    <div class="topbar-actions">
+      <span id="syncPill" class="sync-pill">⏳ Conectando con Firestore...</span>
+      <a id="btnVolverInicio" href="index.html" class="btn-home">🏠 Volver al Inicio</a>
+    </div>
+  </div>
+
+  <!-- Navegación de Pestañas -->
+  <div class="tabs-bar no-print">
+    <button type="button" class="tab-btn active" onclick="cambiarTabPT('tabCenso', this)">
+      <span>🗂️</span> 1. Censo NEAE y Pautas por Área
+    </button>
+    <button type="button" class="tab-btn" onclick="cambiarTabPT('tabProgramaEspecifico', this)">
+      <span>📄</span> 2. Generador Programa Específico (PE)
+    </button>
+    <button type="button" class="tab-btn" onclick="cambiarTabPT('tabCuadernoPT', this)">
+      <span>📊</span> 3. Cuaderno de Apoyo PT (Criterios)
+    </button>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- PESTAÑA 1: CENSO NEAE Y PAUTAS METODOLÓGICAS POR ÁREA     -->
+  <!-- ========================================================= -->
+  <div id="tabCenso" class="tab-panel active">
+    <div class="card">
+      <h2>➕ Alta / Edición en Censo NEAE (Sincronizado con Seguimiento)</h2>
+      <div class="grid-3" style="margin-bottom:12px;">
+        <div class="form-group">
+          <label for="censoGrupo">Grupo (1.º a 4.º ESO)</label>
+          <select id="censoGrupo" onchange="poblarSelectAlumnos('censoGrupo', 'censoAlumno'); cargarFichaCensoSeleccionado()"></select>
+        </div>
+        <div class="form-group">
+          <label for="censoAlumno">Alumno/a</label>
+          <select id="censoAlumno" onchange="cargarFichaCensoSeleccionado()"></select>
+        </div>
+        <div class="form-group">
+          <label for="censoCategoria">Medida / Categoría LOMLOE</label>
+          <select id="censoCategoria">
+            <option value="">-- Sin medida NEAE (Quitar del censo) --</option>
+            <option value="NEE_ACS">🔴 NEE con ACS (Adaptación Curricular Significativa)</option>
+            <option value="NEE_ACNS">🟠 NEAE con ACNS (No Significativa / Metodológica)</option>
+            <option value="PE">🟣 Programa Específico (PE) sin ACS</option>
+            <option value="APOYO">🔵 Apoyo Ordinario / Refuerzo Educativo</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-3" style="margin-bottom:12px;">
+        <div class="form-group">
+          <label for="censoDiagnostico">Perfil / Diagnóstico Principal</label>
+          <select id="censoDiagnostico">
+            <option value="TDAH">TDAH (Déficit de Atención / Hiperactividad)</option>
+            <option value="TEA">TEA (Trastorno del Espectro Autista)</option>
+            <option value="DEA_DISLEXIA">DEA · Dislexia / Dificultades Lectoescritura</option>
+            <option value="DEA_DISCALCULIA">DEA · Discalculia / Razonamiento Lógico</option>
+            <option value="DIA_LIMITE">DIA · Capacidad Intelectual Límite / Madurativo</option>
+            <option value="MIXTO">Perfil Mixto (TDAH + DEA / Funciones Ejecutivas)</option>
+            <option value="ALTAS_CAPACIDADES">NEAE · Altas Capacidades Intelectuales</option>
+            <option value="OTRO">Otra necesidad específica de apoyo</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="censoNivelCompetencial">Nivel Competencial de Referencia (para ACS)</label>
+          <select id="censoNivelCompetencial">
+            <option value="MISMO_CURSO">Mismo curso matriculado (Sin desfase curricular)</option>
+            <option value="1ESO">Nivel de referencia: 1.º ESO</option>
+            <option value="2ESO">Nivel de referencia: 2.º ESO</option>
+            <option value="3ESO">Nivel de referencia: 3.º ESO</option>
+            <option value="PRIMARIA_3CICLO">Nivel de referencia: 3.º Ciclo Primaria (Adaptación base)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="censoObservaciones">Observaciones clave para el equipo docente</label>
+          <input type="text" id="censoObservaciones" placeholder="Ej. Ubicación en primera fila, fragmentar enunciados, apoyo visual...">
+        </div>
+      </div>
+
+      <div style="margin-top:14px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+          <strong style="font-size:0.86rem; color:#1e1b4b;">📋 Pautas Metodológicas por Asignatura (se muestran al profesorado en su cuaderno):</strong>
+          <button type="button" class="btn btn-soft" style="padding:5px 10px; font-size:0.78rem;" onclick="aplicarPautasRecomendadasPorDiagnostico()">
+            ✨ Autocompletar pautas según diagnóstico
+          </button>
+        </div>
+        <div id="contenedorPautasAreas" class="pautas-grid"></div>
+      </div>
+
+      <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-pt" onclick="guardarFichaCensoNEE()">
+          💾 Guardar Ficha NEAE en Firestore
+        </button>
+        <button type="button" class="btn btn-soft" onclick="abrirAlumnoEnPE()">
+          📄 Pasar alumno al Generador de Programa Específico →
+        </button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+        <h2 style="margin:0;">👥 Alumnado NEAE Censado en el Centro (<span id="totalCensadosCount">0</span>)</h2>
+        <select id="filtroGrupoCenso" style="max-width:210px;" onchange="renderizarTablaCenso()">
+          <option value="TODOS">Todos los grupos (1.º - 4.º ESO)</option>
+          <option value="1ESO_A">1.º ESO A</option>
+          <option value="1ESO_B">1.º ESO B</option>
+          <option value="2ESO_A">2.º ESO A</option>
+          <option value="2ESO_B">2.º ESO B</option>
+          <option value="3ESO_A">3.º ESO A</option>
+          <option value="3ESO_B">3.º ESO B</option>
+          <option value="4ESO_A">4.º ESO A</option>
+          <option value="4ESO_B">4.º ESO B</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Grupo</th>
+              <th>Alumno/a</th>
+              <th>Medida / Perfil</th>
+              <th>Nivel Ref.</th>
+              <th>Doc. PE</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyCensoNEAE"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- PESTAÑA 2: PUENTE IA Y DOCUMENTO OFICIAL PE (A4)          -->
+  <!-- ========================================================= -->
+  <div id="tabProgramaEspecifico" class="tab-panel">
+    <div class="card no-print">
+      <h2>🤖 Puente IA · Generador de Programa Específico (PE)</h2>
+      <div class="grid-3" style="margin-bottom:12px;">
+        <div class="form-group">
+          <label for="peGrupo">Grupo</label>
+          <select id="peGrupo" onchange="poblarSelectAlumnos('peGrupo', 'peAlumno'); cargarDatosPEAlumno()"></select>
+        </div>
+        <div class="form-group">
+          <label for="peAlumno">Alumno/a</label>
+          <select id="peAlumno" onchange="cargarDatosPEAlumno()"></select>
+        </div>
+        <div class="form-group">
+          <label for="peModalidad">Modalidad del Programa</label>
+          <select id="peModalidad">
+            <option value="PE_SIN_ACS">Programa Específico (Sin ACS · Refuerzo Funciones Ejecutivas / Lectoescritura)</option>
+            <option value="PE_CON_ACS">Programa Específico vinculado a ACS (Adaptación Significativa)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:12px;">
+        <div class="form-group">
+          <label for="pePerfil">Perfil / Diagnóstico del Alumno</label>
+          <input type="text" id="pePerfil" placeholder="Ej. TDAH combinado / DEA Dislexia / TEA nivel 1">
+        </div>
+        <div class="form-group">
+          <label for="peAreasImplicadas">Áreas / Ámbitos prioritarios de intervención PT</label>
+          <input type="text" id="peAreasImplicadas" value="Atención sostenida, planificación ejecutiva, comprensión lectora y competencia matemática básica">
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-bottom:12px;">
+        <label for="peObservaciones">Observaciones psicopedagógicas y puntos fuertes del alumno/a</label>
+        <textarea id="peObservaciones" placeholder="Describe brevemente fortalezas, intereses, dificultades observadas en aula ordinaria/apoyo y objetivos prioritarios del trimestre..."></textarea>
+      </div>
+
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+        <button type="button" class="btn btn-pt" onclick="copiarPromptPE()">
+          📋 1. Copiar Prompt para IA (Gemini / ChatGPT)
+        </button>
+        <button type="button" class="btn btn-soft" onclick="generarPlantillaLocalPE()">
+          ⚡ Generar Borrador Estructurado Directo (Sin IA externa)
+        </button>
+      </div>
+
+      <div class="form-group" style="margin-bottom:12px;">
+        <label for="peJsonInput">2. Pega aquí la respuesta JSON devuelta por la IA:</label>
+        <textarea id="peJsonInput" style="min-height:95px; font-family:monospace; font-size:0.8rem;" placeholder='Pega aquí el bloque JSON generado por la IA y pulsa "Procesar y Previsualizar Documento Oficial"...'></textarea>
+      </div>
+
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-primary" onclick="procesarRespuestaIAPE()">
+          ✨ Procesar y Previsualizar Documento Oficial
+        </button>
+        <button type="button" class="btn btn-ok" onclick="guardarDocumentoPEEnFicha()">
+          💾 Guardar y Adjuntar PE en Ficha del Alumno
+        </button>
+        <button type="button" class="btn btn-soft" onclick="window.print()">
+          🖨️ Imprimir / Guardar PDF (A4)
+        </button>
+      </div>
+    </div>
+
+    <!-- Vista Previa Oficial A4 -->
+    <div id="contenedorVistaPreviaPE" class="card" style="display:none;">
+      <div id="peDocumentoA4" class="pe-document-preview"></div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- PESTAÑA 3: CUADERNO DE APOYO PT POR CRITERIOS LOMLOE      -->
+  <!-- ========================================================= -->
+  <div id="tabCuadernoPT" class="tab-panel">
+    <div class="card">
+      <h2>📊 Cuaderno de Evaluación de Apoyo PT (Criterios LOMLOE)</h2>
+      <p style="font-size:0.84rem; color:var(--muted); margin-bottom:14px;">
+        Califica criterios del curso matriculado (ACNS/Apoyo) o de cursos inferiores (ACS). Las notas se guardan en el canal de Apoyo PT sin sobrescribir las pruebas del docente titular de la materia.
+      </p>
+
+      <div class="grid-3" style="margin-bottom:14px;">
+        <div class="form-group">
+          <label for="ptEvalGrupo">Grupo del Alumno</label>
+          <select id="ptEvalGrupo" onchange="poblarSelectAlumnos('ptEvalGrupo', 'ptEvalAlumno'); cargarEvaluacionCriterialPT()"></select>
+        </div>
+        <div class="form-group">
+          <label for="ptEvalAlumno">Alumno/a</label>
+          <select id="ptEvalAlumno" onchange="cargarEvaluacionCriterialPT()"></select>
+        </div>
+        <div class="form-group">
+          <label for="ptEvalTrimestre">Trimestre / Evaluación</label>
+          <select id="ptEvalTrimestre" onchange="cargarEvaluacionCriterialPT()">
+            <option value="1T">1.º Trimestre</option>
+            <option value="2T">2.º Trimestre</option>
+            <option value="3T">3.º Trimestre</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:14px;">
+        <div class="form-group">
+          <label for="ptEvalClaveCriterios">Catálogo de Criterios a Evaluar (permite elegir curso inferior para ACS)</label>
+          <select id="ptEvalClaveCriterios" onchange="renderizarListaCriteriosPT()"></select>
+        </div>
+        <div class="form-group">
+          <label>Resumen Ficha NEAE del Alumno Seleccionado</label>
+          <div id="infoAlumnoPTBox" style="padding:9px 12px; border-radius:9px; background:#f8fafc; border:1px solid #cbd5e1; font-size:0.83rem; font-weight:700; color:#334155;">
+            Selecciona un alumno para ver su medida NEAE...
+          </div>
+        </div>
+      </div>
+
+      <div id="listaCriteriosPT"></div>
+
+      <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+        <button type="button" class="btn btn-pt" onclick="guardarNotasApoyoPT()">
+          💾 Guardar Calificaciones PT en Firestore
+        </button>
+        <span id="estadoGuardadoPT" style="font-size:0.83rem; font-weight:700; color:var(--ok);"></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const { auth, db } = HispanidadCore.initFirebase();
+  const ATENCION_DIVERSIDAD_KEY = "lomloe_atencion_diversidad_v1";
+  const EVALUACION_PT_KEY = "lomloe_evaluacion_pt_v1";
+
+  const GRUPOS_ESO = ["1ESO_A", "1ESO_B", "2ESO_A", "2ESO_B", "3ESO_A", "3ESO_B", "4ESO_A", "4ESO_B"];
+
+  const AREAS_PAUTAS_CENTRO = [
+    { code: "LCL", nombre: "Lengua Castellana y Lit." },
+    { code: "MAT", nombre: "Matemáticas" },
+    { code: "ING", nombre: "Inglés" },
+    { code: "GH", nombre: "Geografía e Historia" },
+    { code: "BG", nombre: "Biología y Geología" },
+    { code: "FQ", nombre: "Física y Química" },
+    { code: "TYD", nombre: "Tecnología / Digitalización" },
+    { code: "EF", nombre: "Educación Física" },
+    { code: "EPVA", nombre: "Plástica / Música" }
+  ];
+
+  const PAUTAS_BANCO = [
+    "Ubicación preferente cerca del docente y lejos de distractores",
+    "Fragmentar enunciados largos y subrayar palabras clave",
+    "Conceder tiempo adicional (20-25%) en pruebas escritas",
+    "Apoyo visual (esquemas, autoinstrucciones y ejemplos resueltos)",
+    "Supervisión frecuente de agenda y verificación de comprensión"
+  ];
+
+  const PAUTAS_POR_DIAGNOSTICO = {
+    "TDAH": [0, 1, 2, 4],
+    "TEA": [0, 1, 3, 4],
+    "DEA_DISLEXIA": [1, 2, 3],
+    "DEA_DISCALCULIA": [1, 2, 3],
+    "DIA_LIMITE": [1, 2, 3, 4],
+    "MIXTO": [0, 1, 2, 3, 4],
+    "ALTAS_CAPACIDADES": [3],
+    "OTRO": [1, 2, 3]
+  };
+
+  let atencionDiversidadMap = {};
+  let evaluacionPtMap = {};
+  let documentoPEActual = null;
+  let docenteEmailActivo = "cristina_baez@colegiolahispanidad.es";
+  let docenteNombreActivo = "Cristina Báez Garrido";
+
+  function actualizarSyncPill(cls, txt) {
+    const el = document.getElementById("syncPill");
+    if (!el) return;
+    el.className = "sync-pill " + cls;
+    el.innerText = txt;
+  }
+
+  function cambiarTabPT(tabId, btn) {
+    document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    const panel = document.getElementById(tabId);
+    if (panel) panel.classList.add("active");
+    if (btn) btn.classList.add("active");
+  }
+
+  function obtenerAlumnosDeGrupo(grupo) {
+    if (typeof ALUMNADO_OFICIAL !== "undefined" && Array.isArray(ALUMNADO_OFICIAL[grupo])) {
+      return ALUMNADO_OFICIAL[grupo];
+    }
+    if (typeof window.ALUMNADO_POR_GRUPO !== "undefined" && Array.isArray(window.ALUMNADO_POR_GRUPO[grupo])) {
+      return window.ALUMNADO_POR_GRUPO[grupo];
+    }
+    return [];
+  }
+
+  function poblarSelectGrupos(selectId) {
+    const sel = document.getElementById(selectId);
+    if (!sel) return;
+    sel.innerHTML = "";
+    GRUPOS_ESO.forEach(g => {
+      const opt = document.createElement("option");
+      opt.value = g;
+      opt.textContent = g.replace("ESO_", ".º ESO ");
+      sel.appendChild(opt);
+    });
+  }
+
+  function poblarSelectAlumnos(grupoSelectId, alumnoSelectId) {
+    const grupo = document.getElementById(grupoSelectId).value;
+    const selAl = document.getElementById(alumnoSelectId);
+    if (!selAl) return;
+    const lista = obtenerAlumnosDeGrupo(grupo);
+    selAl.innerHTML = "";
+    lista.forEach(nombre => {
+      const clave = `${grupo}__${nombre}`;
+      const ficha = atencionDiversidadMap[clave];
+      const tag = ficha && ficha.categoria ? ` [${ficha.categoria}]` : "";
+      const opt = document.createElement("option");
+      opt.value = nombre;
+      opt.textContent = nombre + tag;
+      selAl.appendChild(opt);
+    });
+  }
+
+  function poblarCatalogoCriteriosPT() {
+    const sel = document.getElementById("ptEvalClaveCriterios");
+    if (!sel) return;
+    sel.innerHTML = "";
+    const catalogo = (typeof CRITERIOS_LOMLOE !== "undefined") ? CRITERIOS_LOMLOE : {};
+    const claves = Object.keys(catalogo).sort();
+    claves.forEach(k => {
+      const opt = document.createElement("option");
+      opt.value = k;
+      opt.textContent = `${k} (${catalogo[k].length} criterios oficiales)`;
+      sel.appendChild(opt);
+    });
+  }
+
+  function renderizarCajasPautasAreas(pautasGuardadas = {}) {
+    const cont = document.getElementById("contenedorPautasAreas");
+    if (!cont) return;
+    cont.innerHTML = "";
+    AREAS_PAUTAS_CENTRO.forEach(area => {
+      const seleccionadas = Array.isArray(pautasGuardadas[area.code]) ? pautasGuardadas[area.code] : [];
+      const box = document.createElement("div");
+      box.className = "pauta-box";
+      let checksHtml = `<h4><span>${area.nombre}</span><span style="font-size:0.72rem; color:#6d28d9;">${area.code}</span></h4>`;
+      PAUTAS_BANCO.forEach((texto, idx) => {
+        const checked = seleccionadas.includes(texto) ? "checked" : "";
+        checksHtml += `
+          <label class="pauta-item">
+            <input type="checkbox" data-area="${area.code}" data-idx="${idx}" value="${texto.replace(/"/g, '&quot;')}" ${checked}>
+            <span>${texto}</span>
+          </label>
+        `;
+      });
+      box.innerHTML = checksHtml;
+      cont.appendChild(box);
+    });
+  }
+
+  function aplicarPautasRecomendadasPorDiagnostico() {
+    const diag = document.getElementById("censoDiagnostico").value;
+    const indices = PAUTAS_POR_DIAGNOSTICO[diag] || [1, 2, 3];
+    document.querySelectorAll('#contenedorPautasAreas input[type="checkbox"]').forEach(chk => {
+      const idx = Number(chk.getAttribute("data-idx"));
+      chk.checked = indices.includes(idx);
+    });
+  }
+
+  function cargarFichaCensoSeleccionado() {
+    const grupo = document.getElementById("censoGrupo").value;
+    const alumno = document.getElementById("censoAlumno").value;
+    const clave = `${grupo}__${alumno}`;
+    const ficha = atencionDiversidadMap[clave] || null;
+
+    document.getElementById("censoCategoria").value = ficha && ficha.categoria ? ficha.categoria : "";
+    document.getElementById("censoDiagnostico").value = ficha && ficha.diagnostico ? ficha.diagnostico : "TDAH";
+    document.getElementById("censoNivelCompetencial").value = ficha && ficha.nivelCompetencial ? ficha.nivelCompetencial : "MISMO_CURSO";
+    document.getElementById("censoObservaciones").value = ficha && ficha.observaciones ? ficha.observaciones : "";
+    renderizarCajasPautasAreas(ficha && ficha.pautasPorArea ? ficha.pautasPorArea : {});
+  }
+
+  async function guardarFichaCensoNEE() {
+    const grupo = document.getElementById("censoGrupo").value;
+    const alumno = document.getElementById("censoAlumno").value;
+    if (!grupo || !alumno) return;
+    const clave = `${grupo}__${alumno}`;
+    const categoria = document.getElementById("censoCategoria").value;
+
+    if (!categoria) {
+      delete atencionDiversidadMap[clave];
+    } else {
+      const pautasPorArea = {};
+      document.querySelectorAll('#contenedorPautasAreas input[type="checkbox"]:checked').forEach(chk => {
+        const area = chk.getAttribute("data-area");
+        if (!pautasPorArea[area]) pautasPorArea[area] = [];
+        pautasPorArea[area].push(chk.value);
+      });
+
+      const previa = atencionDiversidadMap[clave] || {};
+      atencionDiversidadMap[clave] = {
+        ...previa,
+        grupo,
+        alumno,
+        categoria,
+        diagnostico: document.getElementById("censoDiagnostico").value,
+        nivelCompetencial: document.getElementById("censoNivelCompetencial").value,
+        observaciones: document.getElementById("censoObservaciones").value.trim(),
+        pautasPorArea,
+        actualizadoPor: docenteEmailActivo,
+        actualizadoEn: new Date().toISOString()
+      };
+    }
+
+    await persistirAtencionDiversidad();
+    poblarSelectAlumnos("censoGrupo", "censoAlumno");
+    document.getElementById("censoAlumno").value = alumno;
+    poblarSelectAlumnos("peGrupo", "peAlumno");
+    poblarSelectAlumnos("ptEvalGrupo", "ptEvalAlumno");
+    renderizarTablaCenso();
+    alert(`✅ Ficha NEAE de ${alumno} guardada y sincronizada con todo el claustro.`);
+  }
+
+  async function persistirAtencionDiversidad() {
+    try {
+      localStorage.setItem(ATENCION_DIVERSIDAD_KEY, JSON.stringify(atencionDiversidadMap));
+    } catch (e) {}
+
+    if (db) {
+      try {
+        await db.collection("atencion_diversidad").doc("censo_centro").set({
+          registros: atencionDiversidadMap,
+          actualizadoEn: new Date().toISOString()
+        }, { merge: true });
+        actualizarSyncPill("ok", "☁️ Censo NEAE sincronizado en Firestore");
+      } catch (e) {
+        console.error("Error guardando censo NEAE:", e);
+        actualizarSyncPill("warn", "⚠️ Guardado local (revisar conexión Firestore)");
+      }
+    }
+  }
+
+  function renderizarTablaCenso() {
+    const tbody = document.getElementById("tbodyCensoNEAE");
+    const filtro = document.getElementById("filtroGrupoCenso").value;
+    const entradas = Object.values(atencionDiversidadMap)
+      .filter(f => f && f.categoria)
+      .filter(f => filtro === "TODOS" || f.grupo === filtro)
+      .sort((a, b) => (a.grupo + a.alumno).localeCompare(b.grupo + b.alumno));
+
+    document.getElementById("totalCensadosCount").innerText = Object.values(atencionDiversidadMap).filter(f => f && f.categoria).length;
+    tbody.innerHTML = "";
+
+    if (!entradas.length) {
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#64748b; padding:18px;">No hay alumnado NEAE censado en este filtro.</td></tr>`;
+      return;
+    }
+
+    entradas.forEach(f => {
+      let badgeCls = "badge-apoyo";
+      if (f.categoria === "NEE_ACS") badgeCls = "badge-acs";
+      else if (f.categoria === "NEE_ACNS") badgeCls = "badge-acns";
+      else if (f.categoria === "PE") badgeCls = "badge-pe";
+
+      const tienePE = f.programaEspecifico && f.programaEspecifico.titulo
+        ? `<span class="badge-nee badge-pe">📄 PE Adjunto</span>`
+        : `<span style="color:#94a3b8; font-size:0.78rem;">Pendiente</span>`;
+
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><strong>${f.grupo.replace("ESO_", ".º ")}</strong></td>
+        <td><strong>${f.alumno}</strong><div style="font-size:0.76rem; color:#64748b;">${f.observaciones || ""}</div></td>
+        <td><span class="badge-nee ${badgeCls}">${f.categoria} · ${f.diagnostico || ""}</span></td>
+        <td style="font-size:0.8rem;">${f.nivelCompetencial || "MISMO_CURSO"}</td>
+        <td>${tienePE}</td>
+        <td>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-soft" style="padding:4px 8px; font-size:0.75rem;" onclick="editarAlumnoCenso('${f.grupo}', '${f.alumno.replace(/'/g, "\\'")}')">✏️ Editar</button>
+            <button type="button" class="btn btn-pt" style="padding:4px 8px; font-size:0.75rem;" onclick="irAPEDirecto('${f.grupo}', '${f.alumno.replace(/'/g, "\\'")}')">📄 PE</button>
+          </div>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function editarAlumnoCenso(grupo, alumno) {
+    document.getElementById("censoGrupo").value = grupo;
+    poblarSelectAlumnos("censoGrupo", "censoAlumno");
+    document.getElementById("censoAlumno").value = alumno;
+    cargarFichaCensoSeleccionado();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function abrirAlumnoEnPE() {
+    const grupo = document.getElementById("censoGrupo").value;
+    const alumno = document.getElementById("censoAlumno").value;
+    irAPEDirecto(grupo, alumno);
+  }
+
+  function irAPEDirecto(grupo, alumno) {
+    const tabBtn = document.querySelectorAll(".tab-btn")[1];
+    cambiarTabPT("tabProgramaEspecifico", tabBtn);
+    document.getElementById("peGrupo").value = grupo;
+    poblarSelectAlumnos("peGrupo", "peAlumno");
+    document.getElementById("peAlumno").value = alumno;
+    cargarDatosPEAlumno();
+  }
+
+  // =========================================================
+  // PESTAÑA 2: PUENTE IA Y DOCUMENTO OFICIAL PE (A4)
+  // =========================================================
+  function cargarDatosPEAlumno() {
+    const grupo = document.getElementById("peGrupo").value;
+    const alumno = document.getElementById("peAlumno").value;
+    const clave = `${grupo}__${alumno}`;
+    const ficha = atencionDiversidadMap[clave];
+
+    if (ficha) {
+      document.getElementById("peModalidad").value = ficha.categoria === "NEE_ACS" ? "PE_CON_ACS" : "PE_SIN_ACS";
+      document.getElementById("pePerfil").value = ficha.diagnostico || "";
+      document.getElementById("peObservaciones").value = ficha.observaciones || "";
+      if (ficha.programaEspecifico) {
+        documentoPEActual = ficha.programaEspecifico;
+        renderizarVistaPreviaPE(documentoPEActual);
+      } else {
+        document.getElementById("contenedorVistaPreviaPE").style.display = "none";
+      }
+    } else {
+      document.getElementById("pePerfil").value = "";
+      document.getElementById("peObservaciones").value = "";
+      document.getElementById("contenedorVistaPreviaPE").style.display = "none";
+    }
+  }
+
+  function copiarPromptPE() {
+    const grupo = document.getElementById("peGrupo").value;
+    const alumno = document.getElementById("peAlumno").value;
+    const modalidad = document.getElementById("peModalidad").value;
+    const perfil = document.getElementById("pePerfil").value.trim() || "NEAE";
+    const areas = document.getElementById("peAreasImplicadas").value.trim();
+    const obs = document.getElementById("peObservaciones").value.trim() || "Sin observaciones adicionales";
+
+    const prompt = `Actúa como especialista en Pedagogía Terapéutica (PT) de Educación Secundaria Obligatoria en Andalucía.
+Redacta un Programa Específico (PE) individualizado para el centro Coop. de Enseñanza La Hispanidad.
+DATOS DEL ALUMNO/A:
+- Alumno/a: ${alumno}
+- Grupo: ${grupo.replace("ESO_", ".º ESO ")}
+- Modalidad: ${modalidad === "PE_CON_ACS" ? "Programa Específico vinculado a Adaptación Curricular Significativa (ACS)" : "Programa Específico (Sin ACS · Estimulación cognitiva / Funciones ejecutivas / Refuerzo instrumental)"}
+- Perfil/Diagnóstico: ${perfil}
+- Ámbitos prioritarios: ${areas}
+- Observaciones y fortalezas: ${obs}
+
+Devuelve ÚNICAMENTE un objeto JSON válido (sin markdown ni texto extra) con esta estructura exacta:
+{
+  "titulo": "PROGRAMA ESPECÍFICO DE INTERVENCIÓN EN PEDAGOGÍA TERAPÉUTICA",
+  "alumno": "${alumno}",
+  "grupo": "${grupo.replace("ESO_", ".º ESO ")}",
+  "modalidad": "${modalidad === "PE_CON_ACS" ? "Con ACS" : "Sin ACS"}",
+  "perfil": "${perfil}",
+  "justificacion": "Párrafo técnico y personalizado sobre las necesidades detectadas y la finalidad del PE.",
+  "objetivos": ["Objetivo operativo 1", "Objetivo operativo 2", "Objetivo operativo 3", "Objetivo operativo 4"],
+  "contenidosActividades": ["Bloque de intervención 1 y actividades tipo", "Bloque de intervención 2 y actividades tipo", "Bloque de intervención 3 y actividades tipo"],
+  "metodologia": "Pautas metodológicas concretas en aula de apoyo PT y coordinación con aula ordinaria.",
+  "temporalizacion": "Distribución semanal de sesiones de apoyo PT y seguimiento trimestral.",
+  "criteriosEvaluacion": ["Indicador de logro observable 1", "Indicador de logro observable 2", "Indicador de logro observable 3"]
+}`;
+
+    navigator.clipboard.writeText(prompt).then(() => {
+      alert("📋 Prompt copiado al portapapeles. Pégalo en Gemini o ChatGPT, copia el JSON devuelto y pégalo en el cuadro inferior.");
+    }).catch(() => {
+      prompt("Copia este prompt manualmente:", prompt);
+    });
+  }
+
+  function generarPlantillaLocalPE() {
+    const grupo = document.getElementById("peGrupo").value;
+    const alumno = document.getElementById("peAlumno").value;
+    const modalidad = document.getElementById("peModalidad").value;
+    const perfil = document.getElementById("pePerfil").value.trim() || "NEAE";
+    const areas = document.getElementById("peAreasImplicadas").value.trim();
+    const obs = document.getElementById("peObservaciones").value.trim();
+
+    documentoPEActual = {
+      titulo: "PROGRAMA ESPECÍFICO DE INTERVENCIÓN EN PEDAGOGÍA TERAPÉUTICA",
+      alumno,
+      grupo: grupo.replace("ESO_", ".º ESO "),
+      modalidad: modalidad === "PE_CON_ACS" ? "Con ACS" : "Sin ACS",
+      perfil,
+      justificacion: `El presente Programa Específico se diseña en la Coop. de Enseñanza La Hispanidad para dar respuesta educativa ajustada al perfil de ${alumno} (${perfil}), potenciando sus fortalezas y compensando las barreras en ${areas.toLowerCase()}. ${obs ? "Observaciones iniciales: " + obs : ""}`,
+      objetivos: [
+        "Desarrollar estrategias de planificación, organización de tareas y autorregulación de la atención en el trabajo diario.",
+        "Mejorar la comprensión lectora funcional y la extracción de ideas principales mediante apoyos visuales.",
+        "Consolidar la resolución guiada de problemas y el razonamiento lógico-matemático aplicado.",
+        "Fomentar la autonomía personal, la autoestima académica y la transferencia de estrategias al aula ordinaria."
+      ],
+      contenidosActividades: [
+        "Funciones ejecutivas y autoinstrucciones: uso de listas de verificación, fragmentación de tareas y gestión del tiempo.",
+        "Competencia lingüística funcional: lectura comprensiva por pasos, mapas conceptuales y expresión escrita estructurada.",
+        "Razonamiento lógico y cálculo aplicado: modelado visual de problemas y verificación de resultados."
+      ],
+      metodologia: "Intervención individualizada y en pequeño grupo desde el aula de Pedagogía Terapéutica (PT), basada en aprendizaje significativo, modelado paso a paso, refuerzo positivo inmediato y coordinación quincenal con el equipo docente y tutoría.",
+      temporalizacion: "2 a 3 sesiones semanales en aula de apoyo PT en coordinación con las áreas instrumentales, con revisión trimestral coincidiendo con las sesiones de evaluación.",
+      criteriosEvaluacion: [
+        "Aplica autoinstrucciones básicas para iniciar, mantener y finalizar las tareas propuestas.",
+        "Identifica la información relevante en textos y enunciados adaptados con apoyo visual.",
+        "Transfiere las estrategias trabajadas en el aula de apoyo a las actividades del grupo ordinario."
+      ],
+      fechaGeneracion: new Date().toLocaleDateString("es-ES")
+    };
+
+    renderizarVistaPreviaPE(documentoPEActual);
+  }
+
+  function procesarRespuestaIAPE() {
+    const raw = document.getElementById("peJsonInput").value.trim();
+    if (!raw) {
+      alert("⚠️ Pega primero el JSON devuelto por la IA en el cuadro de texto.");
+      return;
+    }
+    try {
+      const limpio = raw.replace(/^```json\s*/i, "").replace(/```\s*$/i, "").trim();
+      const parsed = JSON.parse(limpio);
+      parsed.fechaGeneracion = new Date().toLocaleDateString("es-ES");
+      documentoPEActual = parsed;
+      renderizarVistaPreviaPE(documentoPEActual);
+    } catch (e) {
+      alert("❌ El texto pegado no es un JSON válido. Asegúrate de copiar solo el bloque JSON generado por la IA.\nDetalle: " + e.message);
+    }
+  }
+
+  function renderizarVistaPreviaPE(doc) {
+    if (!doc) return;
+    const cont = document.getElementById("contenedorVistaPreviaPE");
+    const box = document.getElementById("peDocumentoA4");
+    cont.style.display = "block";
+
+    const listHtml = (arr) => Array.isArray(arr) ? `<ul>${arr.map(i => `<li>${i}</li>`).join("")}</ul>` : `<p>${arr || ""}</p>`;
+
+    box.innerHTML = `
+      <div class="pe-doc-header">
+        <div>
+          <div style="font-size:0.78rem; font-weight:800; color:#6d28d9; text-transform:uppercase;">Coop. de Enseñanza La Hispanidad · Departamento de Orientación / PT</div>
+          <h3>${doc.titulo || "PROGRAMA ESPECÍFICO DE PEDAGOGÍA TERAPÉUTICA"}</h3>
+        </div>
+        <div style="text-align:right; font-size:0.8rem; color:#475569;">
+          <strong>Fecha:</strong> ${doc.fechaGeneracion || new Date().toLocaleDateString("es-ES")}<br>
+          <strong>Curso Escolar:</strong> 2026/2027
+        </div>
+      </div>
+
+      <div class="pe-doc-meta">
+        <div><strong>Alumno/a:</strong> ${doc.alumno || ""}</div>
+        <div><strong>Grupo:</strong> ${doc.grupo || ""}</div>
+        <div><strong>Modalidad:</strong> ${doc.modalidad || ""}</div>
+        <div><strong>Perfil / NEAE:</strong> ${doc.perfil || ""}</div>
+      </div>
+
+      <div class="pe-section">
+        <h4>1. Justificación Psicopedagógica</h4>
+        <p>${doc.justificacion || ""}</p>
+      </div>
+
+      <div class="pe-section">
+        <h4>2. Objetivos Específicos de Intervención</h4>
+        ${listHtml(doc.objetivos)}
+      </div>
+
+      <div class="pe-section">
+        <h4>3. Contenidos y Secuencia de Actividades Tipo</h4>
+        ${listHtml(doc.contenidosActividades)}
+      </div>
+
+      <div class="pe-section">
+        <h4>4. Orientaciones Metodológicas y Coordinación Docente</h4>
+        <p>${doc.metodologia || ""}</p>
+      </div>
+
+      <div class="pe-section">
+        <h4>5. Temporalización y Seguimiento</h4>
+        <p>${doc.temporalizacion || ""}</p>
+      </div>
+
+      <div class="pe-section">
+        <h4>6. Criterios e Indicadores de Evaluación del Programa</h4>
+        ${listHtml(doc.criteriosEvaluacion)}
+      </div>
+
+      <div class="pe-firmas">
+        <div>
+          <p><strong>Maestra de Pedagogía Terapéutica (PT)</strong></p>
+          <p style="margin-top:34px;">Fdo.: ${docenteNombreActivo}</p>
+        </div>
+        <div>
+          <p><strong>V.º B.º Tutoría / Orientación</strong></p>
+          <p style="margin-top:34px;">Coop. de Enseñanza La Hispanidad</p>
+        </div>
+      </div>
+    `;
+  }
+
+  async function guardarDocumentoPEEnFicha() {
+    if (!documentoPEActual) {
+      alert("⚠️ Genera o procesa primero la vista previa del Programa Específico.");
+      return;
+    }
+    const grupo = document.getElementById("peGrupo").value;
+    const alumno = document.getElementById("peAlumno").value;
+    const clave = `${grupo}__${alumno}`;
+    const previa = atencionDiversidadMap[clave] || {
+      grupo,
+      alumno,
+      categoria: document.getElementById("peModalidad").value === "PE_CON_ACS" ? "NEE_ACS" : "PE",
+      diagnostico: document.getElementById("pePerfil").value.trim() || "NEAE",
+      nivelCompetencial: "MISMO_CURSO",
+      observaciones: document.getElementById("peObservaciones").value.trim(),
+      pautasPorArea: {}
+    };
+
+    previa.programaEspecifico = documentoPEActual;
+    previa.actualizadoPor = docenteEmailActivo;
+    previa.actualizadoEn = new Date().toISOString();
+    atencionDiversidadMap[clave] = previa;
+
+    await persistirAtencionDiversidad();
+    renderizarTablaCenso();
+    alert(`✅ Programa Específico guardado y adjunto en la ficha de ${alumno}. Ya es accesible desde Seguimiento, Evaluador Directo y SdAs.`);
+  }
+
+  // =========================================================
+  // PESTAÑA 3: CUADERNO DE APOYO PT POR CRITERIOS LOMLOE
+  // =========================================================
+  function cargarEvaluacionCriterialPT() {
+    const grupo = document.getElementById("ptEvalGrupo").value;
+    const alumno = document.getElementById("ptEvalAlumno").value;
+    const clave = `${grupo}__${alumno}`;
+    const ficha = atencionDiversidadMap[clave];
+    const infoBox = document.getElementById("infoAlumnoPTBox");
+
+    if (ficha && ficha.categoria) {
+      infoBox.innerHTML = `Medida: <span style="color:#6d28d9;">${ficha.categoria}</span> · Perfil: ${ficha.diagnostico || "-"} · Nivel Ref.: ${ficha.nivelCompetencial || "MISMO_CURSO"}`;
+    } else {
+      infoBox.innerHTML = `<span style="color:#64748b;">Alumno/a sin medida NEAE censada aún (puedes evaluarlo igualmente en apoyo PT).</span>`;
+    }
+    renderizarListaCriteriosPT();
+  }
+
+  function renderizarListaCriteriosPT() {
+    const cont = document.getElementById("listaCriteriosPT");
+    const catKey = document.getElementById("ptEvalClaveCriterios").value;
+    const grupo = document.getElementById("ptEvalGrupo").value;
+    const alumno = document.getElementById("ptEvalAlumno").value;
+    const trim = document.getElementById("ptEvalTrimestre").value;
+    const catalogo = (typeof CRITERIOS_LOMLOE !== "undefined") ? CRITERIOS_LOMLOE : {};
+    const criterios = catalogo[catKey] || [];
+
+    const evalKey = `${grupo}__${alumno}__${trim}__${catKey}`;
+    const notasGuardadas = evaluacionPtMap[evalKey] || {};
+
+    cont.innerHTML = "";
+    if (!criterios.length) {
+      cont.innerHTML = `<p style="color:#64748b; font-size:0.85rem;">No hay criterios disponibles en esta clave.</p>`;
+      return;
+    }
+
+    criterios.forEach(c => {
+      const reg = notasGuardadas[c.id] || { nota: "", obs: "" };
+      const row = document.createElement("div");
+      row.className = "criterio-row";
+      row.innerHTML = `
+        <div class="crit-code">${c.id}</div>
+        <div class="crit-desc">${c.label}</div>
+        <div>
+          <input type="number" min="0" max="10" step="0.1" data-crit-nota="${c.id}" value="${reg.nota !== undefined ? reg.nota : ""}" placeholder="0-10">
+        </div>
+        <div>
+          <input type="text" data-crit-obs="${c.id}" value="${(reg.obs || "").replace(/"/g, '&quot;')}" placeholder="Observación PT (ej. Con apoyo visual)">
+        </div>
+      `;
+      cont.appendChild(row);
+    });
+  }
+
+  async function guardarNotasApoyoPT() {
+    const catKey = document.getElementById("ptEvalClaveCriterios").value;
+    const grupo = document.getElementById("ptEvalGrupo").value;
+    const alumno = document.getElementById("ptEvalAlumno").value;
+    const trim = document.getElementById("ptEvalTrimestre").value;
+    const evalKey = `${grupo}__${alumno}__${trim}__${catKey}`;
+
+    const registro = {};
+    document.querySelectorAll('[data-crit-nota]').forEach(inp => {
+      const critId = inp.getAttribute("data-crit-nota");
+      const val = inp.value.trim();
+      const obsInp = document.querySelector(`[data-crit-obs="${critId}"]`);
+      const obs = obsInp ? obsInp.value.trim() : "";
+      if (val !== "" || obs !== "") {
+        registro[critId] = {
+          nota: val === "" ? "" : Number(val),
+          obs,
+          docentePT: docenteEmailActivo,
+          fecha: new Date().toISOString()
+        };
+      }
+    });
+
+    evaluacionPtMap[evalKey] = registro;
+    try {
+      localStorage.setItem(EVALUACION_PT_KEY, JSON.stringify(evaluacionPtMap));
+    } catch (e) {}
+
+    if (db) {
+      try {
+        await db.collection("apoyo_pt_evaluaciones").doc(evalKey).set({
+          grupo,
+          alumno,
+          trimestre: trim,
+          catCrit: catKey,
+          criterios: registro,
+          actualizadoPor: docenteEmailActivo,
+          actualizadoEn: new Date().toISOString()
+        }, { merge: true });
+        document.getElementById("estadoGuardadoPT").innerText = "✅ Calificaciones PT guardadas en Firestore.";
+      } catch (e) {
+        document.getElementById("estadoGuardadoPT").innerText = "⚠️ Guardado localmente (error de red).";
+      }
+    } else {
+      document.getElementById("estadoGuardadoPT").innerText = "✅ Guardado en almacenamiento local.";
+    }
+  }
+
+  // =========================================================
+  // INICIALIZACIÓN Y CARGA DESDE FIRESTORE / LOCALSTORAGE
+  // =========================================================
+  async function inicializarModuloPT() {
+    const params = new URLSearchParams(window.location.search);
+    const paramDocente = params.get("docente");
+    const perfilLocal = HispanidadCore.obtenerPerfilActivo ? HispanidadCore.obtenerPerfilActivo() : null;
+    if (paramDocente) {
+      docenteEmailActivo = paramDocente;
+    } else if (perfilLocal && perfilLocal.email) {
+      docenteEmailActivo = perfilLocal.email;
+      docenteNombreActivo = perfilLocal.nombre || docenteNombreActivo;
+    }
+    document.getElementById("btnVolverInicio").href = `index.html?docente=${encodeURIComponent(docenteEmailActivo)}`;
+
+    // Cargar caché local primero
+    try {
+      const rawDiv = localStorage.getItem(ATENCION_DIVERSIDAD_KEY);
+      if (rawDiv) atencionDiversidadMap = JSON.parse(rawDiv) || {};
+      const rawPt = localStorage.getItem(EVALUACION_PT_KEY);
+      if (rawPt) evaluacionPtMap = JSON.parse(rawPt) || {};
+    } catch (e) {}
+
+    // Cargar desde Firestore si está disponible
+    if (db) {
+      try {
+        const snapDiv = await db.collection("atencion_diversidad").doc("censo_centro").get();
+        if (snapDiv.exists && snapDiv.data().registros) {
+          atencionDiversidadMap = { ...atencionDiversidadMap, ...snapDiv.data().registros };
+          localStorage.setItem(ATENCION_DIVERSIDAD_KEY, JSON.stringify(atencionDiversidadMap));
+        }
+        const snapEval = await db.collection("apoyo_pt_evaluaciones").get();
+        snapEval.forEach(doc => {
+          const d = doc.data();
+          if (d && d.criterios) evaluacionPtMap[doc.id] = d.criterios;
+        });
+        localStorage.setItem(EVALUACION_PT_KEY, JSON.stringify(evaluacionPtMap));
+        actualizarSyncPill("ok", "☁️ Conectado · Censo NEAE y PT al día");
+      } catch (e) {
+        console.warn("Error leyendo Firestore en pt_programas:", e);
+        actualizarSyncPill("warn", "⚠️ Modo local (Firestore pendiente)");
+      }
+    }
+
+    poblarSelectGrupos("censoGrupo");
+    poblarSelectAlumnos("censoGrupo", "censoAlumno");
+    cargarFichaCensoSeleccionado();
+    renderizarTablaCenso();
+
+    poblarSelectGrupos("peGrupo");
+    poblarSelectAlumnos("peGrupo", "peAlumno");
+    cargarDatosPEAlumno();
+
+    poblarSelectGrupos("ptEvalGrupo");
+    poblarSelectAlumnos("ptEvalGrupo", "ptEvalAlumno");
+    poblarCatalogoCriteriosPT();
+    cargarEvaluacionCriterialPT();
+  }
+
+  auth.onAuthStateChanged((user) => {
+    if (user && user.email) {
+      const em = user.email.toLowerCase();
+      if (em.includes("cristina")) {
+        docenteNombreActivo = "Cristina Báez Garrido";
+      } else if (em.includes("pozo")) {
+        docenteNombreActivo = "Manuel Pozo Cano";
+      }
+    }
+    inicializarModuloPT();
+  });
+</script>
+</body>
+</html>
