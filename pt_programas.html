@@ -207,27 +207,72 @@
     th { background: #f8fafc; font-weight: 800; color: #334155; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.3px; }
     tr:hover td { background: #faf5ff; }
 
-    /* Pautas metodológicas por asignatura */
+    /* Pautas metodológicas por asignatura (Acordeón compacto) */
     .pautas-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 12px;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 8px;
       margin-top: 10px;
+      align-items: start;
     }
     .pauta-box {
       border: 1.5px solid #cbd5e1;
-      border-radius: 11px;
-      padding: 12px;
+      border-radius: 10px;
       background: #f8fafc;
+      overflow: hidden;
+      transition: all 0.15s ease;
     }
-    .pauta-box h4 {
-      font-size: 0.86rem;
-      font-weight: 800;
-      color: #1e1b4b;
-      margin-bottom: 8px;
+    .pauta-box.has-pautas {
+      border-color: #a78bfa;
+      background: #f5f3ff;
+    }
+    .pauta-accordion-header {
+      width: 100%;
+      background: transparent;
+      border: none;
+      padding: 10px 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      text-align: left;
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: #1e1b4b;
+    }
+    .pauta-accordion-header:hover {
+      background: rgba(124, 58, 237, 0.06);
+    }
+    .pauta-accordion-body {
+      display: none;
+      padding: 10px 12px 12px;
+      border-top: 1px solid #e2e8f0;
+      background: #ffffff;
+    }
+    .pauta-box.open .pauta-accordion-body {
+      display: block;
+    }
+    .pauta-box.open .pauta-chevron {
+      transform: rotate(180deg);
+    }
+    .pauta-chevron {
+      font-size: 0.75rem;
+      color: #64748b;
+      transition: transform 0.15s ease;
+    }
+    .pauta-count-pill {
+      font-size: 0.71rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #ede9fe;
+      color: #6d28d9;
+      white-space: nowrap;
+    }
+    .pauta-count-pill.empty {
+      background: #e2e8f0;
+      color: #64748b;
     }
     .pauta-item {
       display: flex;
@@ -424,10 +469,13 @@
 
       <div style="margin-top:14px;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
-          <strong style="font-size:0.86rem; color:#1e1b4b;">📋 Pautas Metodológicas por Asignatura (se muestran al profesorado en su cuaderno):</strong>
-          <button type="button" class="btn btn-soft" style="padding:5px 10px; font-size:0.78rem;" onclick="aplicarPautasRecomendadasPorDiagnostico()">
-            ✨ Autocompletar pautas según diagnóstico
-          </button>
+          <strong style="font-size:0.86rem; color:#1e1b4b;">📋 Pautas Metodológicas por Asignatura (todas las materias del centro):</strong>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <input type="text" id="filtroAsignaturaPauta" placeholder="🔍 Filtrar asignatura..." style="width:180px; padding:5px 9px; font-size:0.78rem;" oninput="filtrarCajasPautas()">
+            <button type="button" class="btn btn-soft" style="padding:5px 10px; font-size:0.78rem;" onclick="aplicarPautasRecomendadasPorDiagnostico()">
+              ✨ Autocompletar todas según diagnóstico
+            </button>
+          </div>
         </div>
         <div id="contenedorPautasAreas" class="pautas-grid"></div>
       </div>
@@ -634,14 +682,26 @@
 
   const AREAS_PAUTAS_CENTRO = [
     { code: "LCL", nombre: "Lengua Castellana y Lit." },
-    { code: "MAT", nombre: "Matemáticas" },
-    { code: "ING", nombre: "Inglés" },
+    { code: "MAT", nombre: "Matemáticas (1.º-3.º ESO)" },
+    { code: "MATA", nombre: "Matemáticas A (4.º ESO)" },
+    { code: "MATB", nombre: "Matemáticas B (4.º ESO)" },
+    { code: "ING", nombre: "Lengua Extranjera (Inglés)" },
+    { code: "FRA", nombre: "Segunda Lengua (Francés)" },
     { code: "GH", nombre: "Geografía e Historia" },
     { code: "BG", nombre: "Biología y Geología" },
     { code: "FQ", nombre: "Física y Química" },
-    { code: "TYD", nombre: "Tecnología / Digitalización" },
+    { code: "TYD", nombre: "Tecnología y Digitalización" },
+    { code: "DIG", nombre: "Digitalización (4.º ESO)" },
+    { code: "ECO", nombre: "Economía y Emprendimiento" },
+    { code: "IAE", nombre: "Iniciación Act. Emprendedora" },
+    { code: "EPVA", nombre: "Ed. Plástica, Visual y Audiovisual" },
+    { code: "MUS", nombre: "Música" },
     { code: "EF", nombre: "Educación Física" },
-    { code: "EPVA", nombre: "Plástica / Música" }
+    { code: "ORA", nombre: "Oratoria y Debate" },
+    { code: "ACC", nombre: "Ampliación Cultura Clásica" },
+    { code: "REL", nombre: "Religión" },
+    { code: "VAL", nombre: "Educación en Valores Cívicos" },
+    { code: "ATEDU", nombre: "Atención Educativa" }
   ];
 
   const PAUTAS_BANCO = [
@@ -1055,26 +1115,72 @@
     });
   }
 
+  function toggleAcordeonPauta(headerBtn) {
+    const box = headerBtn.closest(".pauta-box");
+    if (box) box.classList.toggle("open");
+  }
+
+  function actualizarEstadoVisualPautaBox(areaCode) {
+    const box = document.querySelector(`.pauta-box[data-area-box="${areaCode}"]`);
+    if (!box) return;
+    const marcadas = box.querySelectorAll('input[type="checkbox"]:checked').length;
+    const pill = box.querySelector(".pauta-count-pill");
+    if (marcadas > 0) {
+      box.classList.add("has-pautas");
+      if (pill) {
+        pill.classList.remove("empty");
+        pill.textContent = `${marcadas} pauta${marcadas > 1 ? "s" : ""}`;
+      }
+    } else {
+      box.classList.remove("has-pautas");
+      if (pill) {
+        pill.classList.add("empty");
+        pill.textContent = "Sin pautas";
+      }
+    }
+  }
+
   function renderizarCajasPautasAreas(pautasGuardadas = {}) {
     const cont = document.getElementById("contenedorPautasAreas");
     if (!cont) return;
     cont.innerHTML = "";
     AREAS_PAUTAS_CENTRO.forEach(area => {
       const seleccionadas = Array.isArray(pautasGuardadas[area.code]) ? pautasGuardadas[area.code] : [];
+      const count = seleccionadas.length;
       const box = document.createElement("div");
-      box.className = "pauta-box";
-      let checksHtml = `<h4><span>${area.nombre}</span><span style="font-size:0.72rem; color:#6d28d9;">${area.code}</span></h4>`;
+      box.className = "pauta-box" + (count > 0 ? " has-pautas" : "");
+      box.setAttribute("data-area-box", area.code);
+
+      let checksHtml = `
+        <button type="button" class="pauta-accordion-header" onclick="toggleAcordeonPauta(this)">
+          <span>${area.nombre}</span>
+          <span style="display:inline-flex; align-items:center; gap:6px;">
+            <span class="pauta-count-pill ${count === 0 ? "empty" : ""}">${count > 0 ? count + " pauta" + (count > 1 ? "s" : "") : "Sin pautas"}</span>
+            <span class="pauta-chevron">▼</span>
+          </span>
+        </button>
+        <div class="pauta-accordion-body">
+      `;
       PAUTAS_BANCO.forEach((texto, idx) => {
         const checked = seleccionadas.includes(texto) ? "checked" : "";
         checksHtml += `
           <label class="pauta-item">
-            <input type="checkbox" data-area="${area.code}" data-idx="${idx}" value="${texto.replace(/"/g, '&quot;')}" ${checked}>
+            <input type="checkbox" data-area="${area.code}" data-idx="${idx}" value="${texto.replace(/"/g, '&quot;')}" ${checked} onchange="actualizarEstadoVisualPautaBox('${area.code}')">
             <span>${texto}</span>
           </label>
         `;
       });
+      checksHtml += `</div>`;
       box.innerHTML = checksHtml;
       cont.appendChild(box);
+    });
+  }
+
+  function filtrarCajasPautas() {
+    const q = (document.getElementById("filtroAsignaturaPauta")?.value || "").toLowerCase().trim();
+    document.querySelectorAll("#contenedorPautasAreas .pauta-box").forEach(box => {
+      const headerTxt = (box.querySelector(".pauta-accordion-header")?.textContent || "").toLowerCase();
+      box.style.display = (!q || headerTxt.includes(q)) ? "" : "none";
     });
   }
 
@@ -1085,6 +1191,7 @@
       const idx = Number(chk.getAttribute("data-idx"));
       chk.checked = indices.includes(idx);
     });
+    AREAS_PAUTAS_CENTRO.forEach(area => actualizarEstadoVisualPautaBox(area.code));
   }
 
   function onCambioCensoAlumno() {
