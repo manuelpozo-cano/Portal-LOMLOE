@@ -372,6 +372,83 @@
       background: #2563eb; color: #ffffff; border-color: #1d4ed8;
     }
 
+
+    /* ================= VISOR PROGRAMA ESPECÍFICO PT (A4) ================= */
+    .pe-document-preview {
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 24px 28px;
+      color: #0f172a;
+      line-height: 1.5;
+    }
+    .pe-doc-header {
+      border-bottom: 3px solid #1e1b4b;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .pe-doc-header h3 { font-size: 1.12rem; font-weight: 900; color: #1e1b4b; margin: 2px 0 0; }
+    .pe-doc-meta {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      margin-bottom: 16px;
+    }
+    .pe-section { margin-bottom: 14px; }
+    .pe-section h4 {
+      background: #ede9fe;
+      color: #4c1d95;
+      padding: 5px 10px;
+      border-left: 4px solid #7c3aed;
+      font-size: 0.88rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+    .pe-section p, .pe-section ul { font-size: 0.85rem; color: #1e293b; padding-left: 6px; }
+    .pe-section ul { padding-left: 22px; }
+    .pe-section li { margin-bottom: 4px; }
+    .pe-firmas {
+      margin-top: 26px;
+      padding-top: 14px;
+      border-top: 1px dashed #94a3b8;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      text-align: center;
+      font-size: 0.82rem;
+      color: #475569;
+    }
+    @media print {
+      body.printing-pe-modal #mainAppContainer { display: none !important; }
+      body.printing-pe-modal .modal-backdrop {
+        position: static !important;
+        background: #ffffff !important;
+        padding: 0 !important;
+        display: block !important;
+      }
+      body.printing-pe-modal .modal-box {
+        max-width: 100% !important;
+        max-height: none !important;
+        overflow: visible !important;
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+      }
+      body.printing-pe-modal .modal-header { display: none !important; }
+      body.printing-pe-modal .pe-document-preview {
+        border: none !important;
+        padding: 0 !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1607,17 +1684,11 @@
     return resultado;
   }
 
-  function redondearNota2Dec(valor) {
-    const num = Number(valor);
-    if (!Number.isFinite(num)) return NaN;
-    return Math.round((num + Number.EPSILON) * 100) / 100;
-  }
-
   function formatearCeldaNota(valor, onclickStr = "") {
     if (valor === null || valor === undefined || isNaN(valor)) {
       return `<span class="nota-cell nota-vacia" ${onclickStr ? `onclick="${onclickStr}"` : ""}>—</span>`;
     }
-    const num = redondearNota2Dec(valor);
+    const num = Number(valor);
     let clase = "nota-aprobado";
     if (num < 5) clase = "nota-suspenso";
     else if (num >= 9) clase = "nota-sobresaliente";
@@ -1630,7 +1701,7 @@
     if (valor === null || valor === undefined || isNaN(valor)) {
       return `<span class="nota-cell nota-vacia" ${onclickStr ? `onclick="${onclickStr}"` : ""}>—</span>`;
     }
-    const num = redondearNota2Dec(valor);
+    const num = Number(valor);
     let clase = "nota-aprobado";
     if (num < 5) clase = "nota-suspenso";
     else if (num >= 9) clase = "nota-sobresaliente";
@@ -1668,7 +1739,7 @@
       };
     }
 
-    const pendientes = evaluadas.filter(c => redondearNota2Dec(c.media) < 5);
+    const pendientes = evaluadas.filter(c => c.media < 5);
     const desfasadas = [];
     const desfasadasMap = {};
 
@@ -1677,7 +1748,7 @@
         const otros = evaluadas.filter(o => o.id !== c.id);
         const mediaOtros = otros.reduce((acc, o) => acc + o.media, 0) / otros.length;
         const diferencia = mediaOtros - c.media;
-        if (redondearNota2Dec(c.media) >= 5 && diferencia >= 2.5) {
+        if (c.media >= 5 && diferencia >= 2.5) {
           const info = { ...c, mediaOtros, diferencia };
           desfasadas.push(info);
           desfasadasMap[c.id] = info;
@@ -2123,6 +2194,116 @@
     return false;
   }
 
+
+  function imprimirProgramaEspecificoModal() {
+    document.body.classList.add("printing-pe-modal");
+    window.print();
+    setTimeout(() => {
+      document.body.classList.remove("printing-pe-modal");
+    }, 400);
+  }
+
+  function abrirModalProgramaEspecificoPT(grupo, alumno) {
+    if (!puedeVerGrupoNee(grupo)) return;
+    const key = obtenerAlumKeyNee(grupo, alumno);
+    const ficha = atencionDiversidadMap[key];
+    if (!ficha || ficha._eliminado || !ficha.programaEspecifico) return;
+
+    const doc = ficha.programaEspecifico;
+    const listHtml = (arr) => Array.isArray(arr)
+      ? `<ul>${arr.map(i => `<li>${i}</li>`).join("")}</ul>`
+      : `<p>${arr || ""}</p>`;
+
+    const modalBox = document.querySelector("#modalDetalle .modal-box");
+    if (modalBox) modalBox.style.maxWidth = "860px";
+
+    const html = `
+      <div class="no-print" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; background:#f5f3ff; border:1px solid #ddd6fe; border-radius:10px; padding:10px 14px; margin-bottom:14px;">
+        <span style="font-size:0.83rem; font-weight:800; color:#5b21b6;">
+          🧩 Documento Oficial elaborado por Pedagogía Terapéutica (PT) · Sincronizado con el Equipo Docente
+        </span>
+        <button type="button" class="btn btn-purple" style="padding:7px 14px; font-size:0.83rem;" onclick="imprimirProgramaEspecificoModal()">
+          🖨️ Imprimir / Guardar PDF (A4)
+        </button>
+      </div>
+
+      <div class="pe-document-preview">
+        <div class="pe-doc-header">
+          <div>
+            <div style="font-size:0.78rem; font-weight:800; color:#6d28d9; text-transform:uppercase;">Coop. de Enseñanza La Hispanidad · Departamento de Orientación / PT</div>
+            <h3>${doc.titulo || "PROGRAMA ESPECÍFICO DE PEDAGOGÍA TERAPÉUTICA"}</h3>
+          </div>
+          <div style="text-align:right; font-size:0.8rem; color:#475569; white-space:nowrap;">
+            <strong>Fecha:</strong> ${doc.fechaGeneracion || new Date().toLocaleDateString("es-ES")}<br>
+            <strong>Curso Escolar:</strong> 2026/2027
+          </div>
+        </div>
+
+        <div class="pe-doc-meta">
+          <div><strong>Alumno/a:</strong> ${doc.alumno || alumno}</div>
+          <div><strong>Grupo:</strong> ${doc.grupo || (NOMBRES_GRUPOS[grupo] || grupo)}</div>
+          <div><strong>Modalidad:</strong> ${doc.modalidad || ""}</div>
+          <div><strong>Perfil / NEAE:</strong> ${doc.perfil || ficha.neaeDetalle || ""}</div>
+        </div>
+
+        <div class="pe-section">
+          <h4>1. Justificación Psicopedagógica</h4>
+          <p>${doc.justificacion || ""}</p>
+        </div>
+
+        <div class="pe-section">
+          <h4>2. Objetivos Específicos de Intervención</h4>
+          ${listHtml(doc.objetivos)}
+        </div>
+
+        <div class="pe-section">
+          <h4>3. Contenidos y Secuencia de Actividades Tipo</h4>
+          ${listHtml(doc.contenidosActividades)}
+        </div>
+
+        <div class="pe-section">
+          <h4>4. Orientaciones Metodológicas y Coordinación Docente</h4>
+          <p>${doc.metodologia || ""}</p>
+        </div>
+
+        <div class="pe-section">
+          <h4>5. Temporalización y Seguimiento</h4>
+          <p>${doc.temporalizacion || ""}</p>
+        </div>
+
+        <div class="pe-section">
+          <h4>6. Criterios e Indicadores de Evaluación del Programa</h4>
+          ${listHtml(doc.criteriosEvaluacion)}
+        </div>
+
+        ${doc.pautasAmbitos ? `
+        <div class="pe-section">
+          <h4>7. Concreción de Pautas Metodológicas por Ámbitos Curriculares (Equipo Docente)</h4>
+          <ul>
+            <li><strong>Ámbito Lingüístico y Social (LCL, GEH, ING, FRA, ORA, VAL, REL):</strong> ${doc.pautasAmbitos.linguistico || ""}</li>
+            <li><strong>Ámbito Científico-Tecnológico y Matemático (MAT, BYG, FYQ, TYD, DIG, ECO):</strong> ${doc.pautasAmbitos.cientifico || ""}</li>
+            <li><strong>Ámbito Artístico y Motriz (EPVA, MUS, EFI):</strong> ${doc.pautasAmbitos.artistico || ""}</li>
+          </ul>
+        </div>` : ""}
+
+        <div class="pe-firmas">
+          <div>
+            <p><strong>Maestra de Pedagogía Terapéutica (PT)</strong></p>
+            <p style="margin-top:34px;">Fdo.: Cristina Báez Garrido</p>
+          </div>
+          <div>
+            <p><strong>V.º B.º Tutoría / Orientación</strong></p>
+            <p style="margin-top:34px;">Coop. de Enseñanza La Hispanidad</p>
+          </div>
+        </div>
+      </div>
+    `;
+
+    document.getElementById("modalTitulo").textContent = `📄 Programa Específico (PT) · ${doc.alumno || alumno}`;
+    document.getElementById("modalCuerpo").innerHTML = html;
+    document.getElementById("modalDetalle").style.display = "flex";
+  }
+
   function abrirModalRapidoNee(grupo, alumno) {
     if (!puedeVerGrupoNee(grupo)) return;
     const key = obtenerAlumKeyNee(grupo, alumno);
@@ -2195,7 +2376,8 @@
         `).join("")}
       </div>
 
-      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:10px;">
+      <div style="display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap; margin-top:10px;">
+        ${(ficha.programaEspecifico && (ficha.programaEspecifico.titulo || ficha.programaEspecifico.justificacion)) ? `<button class="btn" style="background:#ede9fe; color:#5b21b6; border:1.5px solid #c4b5fd; font-weight:800;" onclick="abrirModalProgramaEspecificoPT('${grpEsc}', '${alumEsc}')">📄 Ver Programa Específico (PT)</button>` : ""}
         <button class="btn btn-purple" onclick="cerrarModal(); abrirEnPestanaNee('${grpEsc}', '${alumEsc}')">🧩 Abrir Ficha Completa en Seguimiento NEAE</button>
       </div>
     `;
@@ -2321,7 +2503,7 @@
 
   function esPendienteSuperada(notaRaw) {
     if (notaRaw === "" || notaRaw === null || notaRaw === undefined) return false;
-    const num = redondearNota2Dec(notaRaw);
+    const num = Number(notaRaw);
     return !isNaN(num) && num >= 5;
   }
 
@@ -2509,7 +2691,7 @@
         if (nota !== null && computaEnMedia) {
           sumaAlum += nota;
           countAlum++;
-          if (redondearNota2Dec(nota) < 5) suspensosAlum++;
+          if (nota < 5) suspensosAlum++;
         }
         const clickFn = `abrirModalSabana('${grupo}', '${asigId}', '${m.nombre.replace(/'/g, "\'")}', '${trimestre}', '${alum.replace(/'/g, "\'")}')`;
         const resMinSab = obtenerResumenMinimosACS(fichaNee, m.sigla, trimestre);
@@ -3330,6 +3512,7 @@
           </div>
         </div>
         <div class="no-print" style="display:flex; gap:7px; flex-wrap:wrap;">
+          ${(ficha.programaEspecifico && (ficha.programaEspecifico.titulo || ficha.programaEspecifico.justificacion)) ? `<button class="btn" style="background:#ede9fe; color:#5b21b6; border:1.5px solid #c4b5fd; font-weight:800;" onclick="abrirModalProgramaEspecificoPT('${ficha.grupo.replace(/'/g, "\'")}', '${ficha.alumno.replace(/'/g, "\'")}')">📄 Ver Programa Específico (PT)</button>` : ""}
           ${puedeEditarGeneral ? `<button class="btn btn-outline" onclick="abrirModalEditarPerfilNee('${keyEsc}')">✏️ Editar Perfil / Tipología</button>` : ""}
           <button class="btn btn-primary" onclick="window.print()">🖨️ Imprimir Ficha</button>
           ${puedeEditarGeneral ? `<button class="btn btn-outline" style="color:#dc2626; border-color:#fca5a5;" onclick="confirmarEliminarFichaNee('${keyEsc}')">🗑️</button>` : ""}
@@ -4125,6 +4308,7 @@
 
   function cerrarModal() {
     document.getElementById("modalDetalle").style.display = "none";
+    const mb = document.querySelector("#modalDetalle .modal-box"); if (mb) mb.style.maxWidth = "760px";
   }
 
   function cerrarModalSiFondo(e) {
@@ -4159,7 +4343,7 @@
           const computaEnMedia = !["REL", "ATEDU"].includes(m.sigla);
           if (computaEnMedia) {
             suma += n; count++;
-            if (redondearNota2Dec(n) < 5) susp++;
+            if (n < 5) susp++;
           }
           const acsTag = tieneMateriaAdaptadaACS(fichaNee, m.sigla) ? " (ACS*)" : "";
           return n.toFixed(2).replace(".", ",") + acsTag;
@@ -4475,7 +4659,7 @@
     </tr>`;
 
     document.getElementById("compAlumTbody").innerHTML = ejes.map(e => {
-      const fNota = v => v !== null ? `<strong style="color:${redondearNota2Dec(v) < 5 ? "#dc2626" : "#0f172a"};">${redondearNota2Dec(v).toFixed(2)}</strong>` : `<span style="color:#94a3b8;">—</span>`;
+      const fNota = v => v !== null ? `<strong style="color:${v < 5 ? "#dc2626" : "#0f172a"};">${v.toFixed(2)}</strong>` : `<span style="color:#94a3b8;">—</span>`;
       let diffHtml = `<span class="diff-badge diff-neu">—</span>`;
       if (e.v1 !== null && e.mediaClase !== null) {
         const d = e.v1 - e.mediaClase;
@@ -4547,17 +4731,16 @@
         const n = obtenerNotaMateriaAlumno(m, trimestre, alum);
         if (n !== null) {
           s += n; c++; totalNotas++;
-          if (redondearNota2Dec(n) >= 5) notasAprob++; else susp++;
+          if (n >= 5) notasAprob++; else susp++;
         }
       });
       if (c > 0) {
         const med = s / c;
-        const medRed = redondearNota2Dec(med);
         sumaMedias += med; evalCount++;
         if (susp === 0) todoAprobado++;
-        if (medRed < 5) tramos.susp++;
-        else if (medRed < 7) tramos.sufBien++;
-        else if (medRed < 9) tramos.not++;
+        if (med < 5) tramos.susp++;
+        else if (med < 7) tramos.sufBien++;
+        else if (med < 9) tramos.not++;
         else tramos.sob++;
       }
     });
@@ -4689,7 +4872,7 @@
           vals = alumnos.map(a => calcularPerfilAlumno(k.grupo, trimestre, a)[eje.codigo]?.media).filter(n => n !== null && n !== undefined);
         }
         const media = vals.length ? (vals.reduce((s, x) => s + x, 0) / vals.length) : null;
-        const pctAprob = vals.length ? Math.round((vals.filter(v => redondearNota2Dec(v) >= 5).length / vals.length) * 100) : null;
+        const pctAprob = vals.length ? Math.round((vals.filter(v => v >= 5).length / vals.length) * 100) : null;
         return { media, pctAprob };
       });
       return {
@@ -4723,7 +4906,7 @@
       ${gruposData.map(g => {
         const d = g.detalles[idxE];
         if (!d || d.media === null) return `<td><span style="color:#94a3b8;">—</span></td>`;
-        return `<td><strong style="color:${redondearNota2Dec(d.media) < 5 ? "#dc2626" : "#0f172a"};">${redondearNota2Dec(d.media).toFixed(2)}</strong> <span style="font-size:0.75rem; color:#64748b;">(${d.pctAprob}%)</span></td>`;
+        return `<td><strong style="color:${d.media < 5 ? "#dc2626" : "#0f172a"};">${d.media.toFixed(2)}</strong> <span style="font-size:0.75rem; color:#64748b;">(${d.pctAprob}%)</span></td>`;
       }).join("")}
     </tr>`).join("");
   }
