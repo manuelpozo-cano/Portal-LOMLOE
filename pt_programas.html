@@ -603,8 +603,22 @@
 
 <script>
   const { auth, db } = HispanidadCore.initFirebase();
-  const ATENCION_DIVERSIDAD_KEY = "lomloe_atencion_diversidad_v1";
+  const STORAGE_KEY_NEE = "atencion_diversidad_lomloe_v2";
   const EVALUACION_PT_KEY = "lomloe_evaluacion_pt_v1";
+
+  const CENSO_NEE_PRECARGADO = {"1ESO_A__Beas Castilla, Alejandro": {"alumKey": "1ESO_A__Beas Castilla, Alejandro", "grupo": "1ESO_A", "alumno": "Beas Castilla, Alejandro", "tipo": "NEE_ACNS", "dictamenPrograma": "ACN", "categoriaSeneca": "DIA", "neaeDetalle": "TDAH", "medidasSeneca": "PR", "tipologias": ["DIA", "TDAH"], "medidasAulaChecks": ["+25% tiempo en pruebas escritas", "Lectura y aclaración de enunciados", "Ubicación cercana y supervisión", "Fragmentar pruebas / enunciados cortos"], "materias": ["LCL", "MAT"], "pautasAula": "Perfil Séneca: DIA (TDAH) · Medidas: PR\n• +25% tiempo en pruebas escritas\n• Lectura y aclaración de enunciados\n• Ubicación cercana y supervisión\n• Fragmentar pruebas / enunciados cortos", "medidasPorMateria": {}, "minimosACS": [], "diario": [], "updatedAt": "2026-11-18T00:00:00.000Z", "updatedBy": "Censo Oficial Séneca (Relación NEAE)"}, "1ESO_A__Castellano Díaz, Izan": {"alumKey": "1ESO_A__Castellano Díaz, Izan", "grupo": "1ESO_A", "alumno": "Castellano Díaz, Izan", "tipo": "NEE_ACNS", "dictamenPrograma": "AACC", "categoriaSeneca": "AACC", "neaeDetalle": "Sobredotación", "medidasSeneca": "P. Profundización", "tipologias": ["AACC"], "medidasAulaChecks": ["Actividades de profundización (AACC)"], "materias": ["TODAS"], "pautasAula": "Perfil Séneca: AACC (Sobredotación) · Medidas: P. Profundización\n• Actividades de profundización (AACC)", "medidasPorMateria": {}, "minimosACS": [], "diario": [], "updatedAt": "2026-11-18T00:00:00.000Z", "updatedBy": "Censo Oficial Séneca (Relación NEAE)"}, "1ESO_A__Cotallo Ibarra, Alejandro": {"alumKey": "1ESO_A__Cotallo Ibarra, Alejandro", "grupo": "1ESO_A", "alumno": "Cotallo Ibarra, Alejandro", "tipo": "NEE_ACNS", "dictamenPrograma": "AACC", "categoriaSeneca": "AACC", "neaeDetalle": "Talento Simple", "medidasSeneca": "P. Profundización", "tipologias": ["AACC"], "medidasAulaChecks": ["Actividades de profundización (AACC)"], "materias": ["TODAS"], "pautasAula": "Perfil Séneca: AACC (Talento Simple) · Medidas: P. Profundización\n• Actividades de profundización (AACC)", "medidasPorMateria": {}, "minimosACS": [], "diario": [], "updatedAt": "2026-11-18T00:00:00.000Z", "updatedBy": "Censo Oficial Séneca (Relación NEAE)"}, "1ESO_A__Flores Rueda, Adrián": {"alumKey": "1ESO_A__Flores Rueda, Adrián", "grupo": "1ESO_A", "alumno": "Flores Rueda, Adrián", "tipo": "NEE_ACNS", "dictamenPrograma": "ACN", "categoriaSeneca": "DIA", "neaeDetalle": "Dif. Retr. Leng./Dislexia/Disgrafía", "medidasSeneca": "PR y PE (AL)", "tipologias": ["DIA", "Dislexia", "Disgrafía/Disortografía", "TEL/Lenguaje"], "medidasAulaChecks": ["+25% tiempo en pruebas escritas", "Lectura y aclaración de enunciados", "No penalizar ortografía / expresión", "Evaluación oral complementaria", "Coordinación PT / AL / Compensatoria"], "materias": ["LCL", "MAT"], "pautasAula": "Perfil Séneca: DIA (Dif. Retr. Leng./Dislexia/Disgrafía) · Medidas: PR y PE (AL)\n• +25% tiempo en pruebas escritas\n• Lectura y aclaración de enunciados\n• No penalizar ortografía / expresión\n• Evaluación oral complementaria\n• Coordinación PT / AL / Compensatoria", "medidasPorMateria": {}, "minimosACS": [], "diario": [], "updatedAt": "2026-11-18T00:00:00.000Z", "updatedBy": "Censo Oficial Séneca (Relación NEAE)"}, "1ESO_A__Pavón Cabello, Joaquín": {"alumKey": "1ESO_A__Pavón Cabello, Joaquín", "grupo": "1ESO_A", "alumno": "Pavón Cabello, Joaquín", "tipo": "NEE_ACS", "dictamenPrograma": "ACS", "categoriaSeneca": "NEE y DIA", "neaeDetalle": "TEL Mixto/TDAH/Cap. Int. Límite", "medidasSeneca": "ACS y PE (PT)", "tipologias": ["DIA", "TDAH", "TEL/Lenguaje", "Cap. Int. Límite"], "medidasAulaChecks": ["Criterios mínimos / Referente ACS", "Fragmentar pruebas / enunciados cortos", "+25% tiempo en pruebas escritas", "Lectura y aclaración de enunciados", "Esquemas y apoyo visual", "Coordinación PT / AL / Compensatoria"], "materias": ["TODAS"], "pautasAula": "Perfil Séneca: NEE y DIA (TEL Mixto/TDAH/Cap. Int. Límite) · Medidas: ACS y PE (PT)\n• Criterios mínimos / Referente ACS\n• Fragmentar pruebas / enunciados cortos\n• +25% tiempo en pruebas escritas\n• Lectura y aclaración de enunciados\n• Esquemas y apoyo visual\n• Coordinación PT / AL / Compensatoria", "medidasPorMateria": {}, "minimosACS": [], "diario": [], "updatedAt": "2026-11-18T00:00:00.000Z", "updatedBy": "Censo Oficial Séneca (Relación NEAE)"}, "1ESO_A__Pavón Cabello, Sandra": {"alumKey": "1ESO_A__Pavón Cabello, Sandra", "grupo": "1ESO_A", "alumno": "Pavón Cabello, Sandra", "tipo": "NEE_ACS", "dictamenPrograma": "ACS", "categoriaSeneca": "NEE", "neaeDetalle": "TEL Mixto / TDAH", "medidasSeneca": "ACS y PE (PT)", "tipologias": ["TDAH", "TEL/Lenguaje"], "medidasAulaChecks": ["Criterios mínimos / Referente ACS", "Fragmentar pruebas / enunciados cortos", "+25% tiempo en pruebas escritas", "Lectura y aclaración de enunciados", "Esquemas y apoyo visual", "Coordinación PT / AL / Compensatoria"], "materias": ["TODAS"], "pautasAula": "Perfil Séneca: NEE (TEL Mixto / TDAH) · Medidas: ACS y PE (PT)\n• Criterios mínimos / Referente ACS\n• Fragmentar pruebas / enunciados cortos\n• +25% tiempo en pruebas escritas\n• Lectura y aclaración de enunciados\n• Esquemas y apoyo visual\n• Coordinación PT / AL / Compensatoria", "medidasPorMateria": {}, "minimosACS": [], "diario": [], "updatedAt": "2026-11-18T00:00:00.000Z", "updatedBy": "Censo Oficial Séneca (Relación NEAE)"}, "1ESO_A__Presa Bueno, Lucía del Rocío": {"alumKey": "1ESO_A__Presa Bueno, Lucía del Rocío", "grupo": "1ESO_A", "alumno": "Presa Bueno, Lucía del Rocío", "tipo": "NEE_ACNS", "dictamenPrograma": "ACN", "categoriaSeneca": "DIA", "neaeDetalle": "Disgrafía/Discalculia", "medidasSeneca": "PR", "tipologias": ["DIA", "Disgrafía/Disortografía", "Discalculia"], "medidasAulaChecks": ["+25% tiempo en pruebas escritas", "Lectura y aclaración de enunciados", "No penalizar ortografía / expresión", "Evaluación oral complementaria", "Uso de calculadora / herramientas de apoyo"], "materias": ["LCL", "MAT"], "pautasAula": "Perfil Séneca: DIA (Disgrafía/Discalculia) · Medidas: PR\n• +25% tiempo en pruebas escritas\n• Lectura y aclaración de enunciados\n• No penalizar ortografía / expresión\n• Evaluación oral complementaria\n• Uso de calculadora / herramientas de apoyo", "medidasPorMateria": {}, "minimosACS": [], "diario": [], "updatedAt": "2026-11-18T00:00:00.000Z", "updatedBy": "Censo Oficial Séneca (Relación NEAE)"}, "1ESO_A__Silva Rodríguez, Valerio": {"alumKey": "1ESO_A__Silva Rodríguez, Valerio", "grupo": "1ESO_A", "alumno": "Silva Rodríguez, Valerio", "tipo": "APOYO", "dictamenPrograma": "Apoyo", "categoriaSeneca": "AACC", "neaeDetalle": "Talento Complejo", "medidasSeneca": "P. Profundización", "tipologias": ["Compensatoria", "AACC"], "medidasAulaChecks": ["+25% tiempo en pruebas escritas", "Lectura y aclaración de enunciados", "Esquemas y apoyo visual"], "materias": ["LCL", "MAT"], "pautasAula": "Perfil Séneca: AACC (Talento Complejo) · Medidas: P. Profundización\n• +25% tiempo en pruebas escritas\n• Lectura y aclaración de enunciados\n• Esquemas y apoyo visual", "medidasPorMateria": {}, "minimosACS": [], "diario": [], "updatedAt": "2026-11-18T00:00:00.000Z", "updatedBy": "Censo Oficial Séneca (Relación NEAE)"}, "1ESO_B__Alcuña Romero, Ángel": {"alumKey": "1ESO_B__Alcuña Romero, Ángel", "grupo": "1ESO_B", "alumno": "Alcuña Romero, Ángel", "tipo": "NEE_ACNS", "dictamenPrograma": "ACN", "categoriaSeneca": "DIA", "neaeDetalle": "TDAH", "medidasSeneca": "PR", "tipologias": ["DIA", "TDAH"], "medidasAulaChecks": ["+25% tiempo en pruebas escritas", "Lectura y aclaración de enunciados", "Ubicación cercana y supervisión", "Fragmentar pruebas / enunciados cortos"], "materias": ["LCL", "MAT"], "pautasAula": "Perfil Séneca: DIA (TDAH) · Medidas: PR\n• +25% tiempo en pruebas escritas\n• Lectura y aclaración de enunciados\n• Ubicación cercana y supervisión\n• Fragmentar pruebas / enunciados cortos", "medidasPorMateria": {}, "minimosACS": [], "diario": [], "updatedAt": "2026-11-18T00:00:00.000Z", "updatedBy": "Censo Oficial Séneca (Relación NEAE)"}, "1ESO_B__Avilés Chamorro, Ylenia": {"alumKey": "1ESO_B__Avilés Chamorro, Ylenia", "grupo": "1ESO_B", "alumno": "Avilés Chamorro, Ylenia", "tipo": "NEE_ACNS", "dictamenPrograma": "ACN", "categoriaSeneca": "DIA", "neaeDetalle": "Cap. Intelectual Límite", "medidasSeneca": "PR y PE (PT)", "tipologias": ["DIA", "TEL/Lenguaje", "Cap. Int. Límite"], "medidasAulaChecks": ["+25% tiempo en pruebas escritas", "Lectura y aclaración de enunciados", "No penalizar ortografía / expresión", "Evaluación oral complementaria", "Esquemas y apoyo visual", "Coordinación PT / AL / Compensatoria"], "materias": ["LCL", "MAT"], "pautasAula": "Perfil Séneca: DIA (Cap. Intelectual Límite) · Medidas: PR y PE (PT)\n• +25% tiempo en pruebas escritas\n• Lectura y aclaración de enunciados\n• No penalizar ortografía / expresión\n• Evaluación oral complementaria\n• Esquemas y apoyo visual\n• Coordinación PT / AL / Compensatoria", "medidasPorMateria": {}, "minimosACS": [], "diario": [], "updatedAt": "2026-11-18T00:00:00.000Z", "updatedBy": "Censo Oficial Séneca (Relación NEAE)"}, "1ESO_B__Bautista Palacios, Ariadna": {"alumKey": "1ESO_B__Bautista Palacios, Ariadna", "grupo": "1ESO_B", "alumno": "Bautista Palacios, Ariadna", "tipo": "NEE_ACNS", "dictamenPrograma": "ACN", "categoriaSeneca": "DIA", "neaeDetalle": "TDAH", "medidasSeneca": "PR", "tipologias": ["DIA", "TDAH"], "medidasAulaChecks": ["+25% tiempo en pruebas escritas", "Lectura y aclaración de enunciados", "Ubicación cercana y supervisión", "Fragmentar pruebas / enunciados cortos"], "materias": ["LCL", "MAT"], "pautasAula": "Perfil Séneca: DIA (TDAH) · Medidas: PR\n• +25% tiempo en pruebas escritas\n• Lectura y aclaración de enunciados\n• Ubicación cercana y supervisión\n• Fragmentar pruebas / enunciados cortos", "medidasPorMateria": {}, "minimosACS": [], "diario": [], "updatedAt": "2026-11-18T00:00:00.000Z", "updatedBy": "Censo Oficial Séneca (Relación NEAE)"}, "1ESO_B__Bogado Aragón, Ainara": {"alumKey": "1ESO_B__Bogado Aragón, Ainara", "grupo": "1ESO_B", "alumno": "Bogado Aragón, Ainara", "tipo": "NEE_ACNS", "dictamenPrograma": "ACN", "categoriaSeneca": "DIA", "neaeDetalle": "Dif. Retraso Lenguaje", "medidasSeneca": "PR y PE (AL)", "tipologias": ["DIA", "TEL/Lenguaje"], "medidasAulaChecks": ["+25% tiempo en pruebas escritas", "Lectura y aclaración de enunciados", "No penalizar ortografía / expresión", "Evaluación oral complementaria", "Coordinación PT / AL / Compensatoria"], "materias": ["LCL", "MAT"], "pautasAula": "Perfil Séneca: DIA (Dif. Retraso Lenguaje) · Medidas: PR y PE (AL)\n• +25% tiempo en pruebas escritas\n• Lectura y aclaración de enunciados\n• No penalizar ortografía / expresión\n• Evaluación oral complementaria\n• Coordinación PT / AL / Compensatoria", "medidasPorMateria": {}, "minimosACS": [], "diario": [], "updatedAt": "2026-11-18T00:00:00.000Z", "updatedBy": "Censo Oficial Séneca (Relación NEAE)"}, "1ESO_B__González Trinidad, Gisela": {"alumKey": "1ESO_B__González Trinidad, Gisela", "grupo": "1ESO_B", "alumno": "González Trinidad, Gisela", "tipo": "APOYO", "dictamenPrograma": "Apoyo", "categoriaSeneca": "AACC/NEE", "neaeDetalle": "Talento Complejo / Autismo", "medidasSeneca": "P. Prof. y PE (PT)", "tipologias": ["TEA", "Compensatoria", "AACC"], "medidasAulaChecks": ["+25% tiempo en pruebas escritas", "Lectura y aclaración de enunciados", "Ubicación cercana y supervisión", "Fragmentar pruebas / enunciados cortos", "Esquemas y apoyo visual", "Coordinación PT / AL / Compensatoria"], "materias": ["LCL", "MAT"], "pautasAula": "Perfil Séneca: AACC/NEE (Talento Complejo / Autismo) · Medidas: P. Prof. y PE (PT)\n• +25% tiempo en pruebas escritas\n• Lectura y aclaración de enunciados\n• Ubicación cercana y supervisión\n• Fragmentar pruebas / enunciados cortos\n• Esquemas y apoyo visual\n• Coordinación PT / AL / Compensatoria", "medidasPorMateria": {}, "minimosACS": [], "diario": [], "updatedAt": "2026-11-18T00:00:00.000Z", "updatedBy": "Censo Oficial Séneca (Relación NEAE)"}, "1ESO_B__Serrano Pozón, Carla": {"alumKey": "1ESO_B__Serrano Pozón, Carla", "grupo": "1ESO_B", "alumno": "Serrano Pozón, Carla", "tipo": "NEE_ACNS", "dictamenPrograma": "ACN", "categoriaSeneca": "DIA", "neaeDetalle": "Disortografía/Discalculia", "medidasSeneca": "PR", "tipologias": ["DIA", "Disgrafía/Disortografía", "Discalculia"], "medidasAulaChecks": ["+25% tiempo en pruebas escritas", "Lectura y aclaración de enunciados", "No penalizar ortografía / expresión", "Evaluación oral complementaria", "Uso de calculadora / herramientas de apoyo"], "materias": ["LCL", "MAT"], "pautasAula": "Perfil Séneca: DIA (Disortografía/Discalculia) · Medidas: PR\n• +25% tiempo en pruebas escritas\n• Lectura y aclaración de enunciados\n• No penalizar ortografía / expresión\n• Evaluación oral complementaria\n• Uso de calculadora / herramientas de apoyo", "medidasPorMateria": {}, "minimosACS": [], "diario": [], "updatedAt": "2026-11-18T00:00:00.000Z", "updatedBy": "Censo Oficial Séneca (Relación NEAE)"}, "2ESO_A__Bada Blanco, Ainara": {"alumKey": "2ESO_A__Bada Blanco, Ainara", "grupo": "2ESO_A", "alumno": "Bada Blanco, Ainara", "tipo": "NEE_ACS", "dictamenPrograma": "ACS", "categoriaSeneca": "NEE", "neaeDetalle": "Disc. Intelectual Leve", "medidasSeneca": "ACS y PE (PT)", "tipologias": ["TEL/Lenguaje", "Disc. Intelectual"], "medidasAulaChecks": ["Criterios mínimos / Referente ACS", "Fragmentar pruebas / enunciados cortos", "+25% tiempo en pruebas escritas", "Lectura y aclaración de enunciados", "Esquemas y apoyo visual", "Coordinación PT / AL / Compensatoria"], "materias": ["TODAS"], "pautasAula": "Perfil Séneca: NEE (Disc. Intelectual Leve) · Medidas: ACS y PE (PT)\n• Criterios mínimos / Referente ACS\n• Fragmentar pruebas / enunciados cortos\n• +25% tiempo en pruebas escritas\n• Lectura y aclaración de enunciados\n• Esquemas y apoyo visual\n• Coordinación PT / AL / Compensatoria", "medidasPorMateria": {}, "minimosACS": [], "diario": [], "updatedAt": "2026-11-18T00:00:00.000Z", "updatedBy": "Censo Oficial Séneca (Relación NEAE)"}, "2ESO_A__Bravo Rodríguez, Lucía": {"alumKey": "2ESO_A__Bravo Rodríguez, Lucía", "grupo": "2ESO_A", "alumno": "Bravo Rodríguez, Lucía", "tipo": "NEE_ACNS", "dictamenPrograma": "ACN", "categoriaSeneca": "DIA", "neaeDetalle": "Dislexia/Disortografía", "medidasSeneca": "PR", "tipologias": ["DIA", "Dislexia", "Disgrafía/Disortografía"], "medidasAulaChecks": ["+25% tiempo en pruebas escritas", "Lectura y aclaración de enunciados", "No penalizar ortografía / expresión", "Evaluación oral complementaria"], "materias": ["LCL", "MAT"], "pautasAula": "Perfil Séneca: DIA (Dislexia/Disortografía) · Medidas: PR\n• +25% tiempo en pruebas escritas\n• Lectura y aclaración de enunciados\n• No penalizar ortografía / expresión\n• Evaluación oral complementaria", "medidasPorMateria": {}, "minimosACS": [], "diario": [], "updatedAt": "2026-11-18T00:00:00.000Z", "updatedBy": "Censo Oficial Séneca (Relación NEAE)"}, "2ESO_A__Cruz Feria, Esteban": {"alumKey": "2ESO_A__Cruz Feria, Esteban", "grupo": "2ESO_A", "alumno": "Cruz Feria, Esteban", "tipo": "APOYO", "dictamenPrograma": "Apoyo", "categoriaSeneca": "COMPENSATORIA", "neaeDetalle": "Compensación Educativa", "medidasSeneca": "PR (Prof Comp.)", "tipologias": ["Compensatoria"], "medidasAulaChecks": ["+25% tiempo en pruebas escritas", "Lectura y aclaración de enunciados", "Esquemas y apoyo visual", "Coordinación PT / AL / Compensatoria"], "materias": ["LCL", "MAT"], "pautasAula": "Perfil Séneca: COMPENSATORIA (Compensación Educativa) · Medidas: PR (Prof Comp.)\n• +25% tiempo en pruebas escritas\n• Lectura y aclaración de enunciados\n• Esquemas y apoyo visual\n• Coordinación PT / AL / Compensatoria", "medidasPorMateria": {}, "minimosACS": [], "diario": [], "updatedAt": "2026-11-18T00:00:00.000Z", "updatedBy": "Censo Oficial Séneca (Relación NEAE)"}, "2ESO_A__Cuaresma Rodríguez, Indhira": {"alumKey": "2ESO_A__Cuaresma Rodríguez, Indhira", "grupo": "2ESO_A", "alumno": "Cuaresma Rodríguez, Indhira", "tipo": "NEE_ACNS", "dictamenPrograma": "ACN", "categoriaSeneca": "DIA", "neaeDetalle": "Dislexia/Disortografía/Discalculia", "medidasSeneca": "PR", "tipologias": ["DIA", "Dislexia", "Disgrafía/Disortografía", "Discalculia"], "medidasAulaChecks": ["+25% tiempo en pruebas escritas", "Lectura y aclaración de enunciados", "No penalizar ortografía / expresión", "Evaluación oral complementaria", "Uso de calculadora / herramientas de apoyo"], "materias": ["LCL", "MAT"], "pautasAula": "Perfil Séneca: DIA (Dislexia/Disortografía/Discalculia) · Medidas: PR\n• +25% tiempo en pruebas escritas\n• Lectura y aclaración de enunciados\n• No penalizar ortografía / expresión\n• Evaluación oral complementaria\n• Uso de calculadora / herramientas de apoyo", "medidasPorMateria": {}, "minimosACS": [], "diario": [], "updatedAt": "2026-11-18T00:00:00.000Z", "updatedBy": "Censo Oficial Séneca (Relación NEAE)"}, "2ESO_A__Cuaresma Rodríguez, Nayma": {"alumKey": "2ESO_A__Cuaresma Rodríguez, Nayma", "grupo": "2ESO_A", "alumno": "Cuaresma Rodríguez, Nayma", "tipo": "NEE_ACNS", "dictamenPrograma": "ACN", "categoriaSeneca": "DIA", "neaeDetalle": "Dislexia/Disortografía/Discalculia", "medidasSeneca": "PR", "tipologias": ["DIA", "Dislexia", "Disgrafía/Disortografía", "Discalculia"], "medidasAulaChecks": ["+25% tiempo en pruebas escritas", "Lectura y aclaración de enunciados", "No penalizar ortografía / expresión", "Evaluación oral complementaria", "Uso de calculadora / herramientas de apoyo"], "materias": ["LCL", "MAT"], "pautasAula": "Perfil Séneca: DIA (Dislexia/Disortografía/Discalculia) · Medidas: PR\n• +25% tiempo en pruebas escritas\n• Lectura y aclaración de enunciados\n• No penalizar ortografía / expresión\n• Evaluación oral complementaria\n• Uso de calculadora / herramientas de apoyo", "medidasPorMateria": {}, "minimosACS": [], "diario": [], "updatedAt": "2026-11-18T00:00:00.000Z", "updatedBy": "Censo Oficial Séneca (Relación NEAE)"}, "2ESO_A__De la Luz Patricio, Elena": {"alumKey": "2ESO_A__De la Luz Patricio, Elena", "grupo": "2ESO_A", "alumno": "De la Luz Patricio, Elena", "tipo": "NEE_ACNS", "dictamenPrograma": "ACN", "categoriaSeneca": "DIA", "neaeDetalle": "Dislexia/Discalculia", "medidasSeneca": "PR", "tipologias": ["DIA", "Dislexia", "Discalculia"], "medidasAulaChecks": ["+25% tiempo en pruebas escritas", "Lectura y aclaración de enunciados", "No penalizar ortografía / expresión", "Evaluación oral complementaria", "Uso de calculadora / herramientas de apoyo"], "materias": ["LCL", "MAT"], "pautasAula": "Perfil Séneca: DIA (Dislexia/Discalculia) · Medidas: PR\n• +25% tiempo en pruebas escritas\n• Lectura y aclaración de enunciados\n• No penalizar ortografía / expresión\n• Evaluación oral complementaria\n• Uso de calculadora / herramientas de apoyo", "medidasPorMateria": {}, "minimosACS": [], "diario": [], "updatedAt": "2026-11-18T00:00:00.000Z", "updatedBy": "Censo Oficial Séneca (Relación NEAE)"}, "2ESO_A__Garrido Fernández, Yamileth": {"alumKey": "2ESO_A__Garrido Fernández, Yamileth", "grupo": "2ESO_A", "alumno": "Garrido Fernández, Yamileth", "tipo": "APOYO", "dictamenPrograma": "Apoyo", "categoriaSeneca": "COMPENSATORIA", "neaeDetalle": "Compensación Educativa", "medidasSeneca": "PR (Prof Comp.)", "tipologias": ["Compensatoria"], "medidasAulaChecks": ["+25% tiempo en pruebas escritas", "Lectura y aclaración de enunciados", "Esquemas y apoyo visual", "Coordinación PT / AL / Compensatoria"], "materias": ["LCL", "MAT"], "pautasAula": "Perfil Séneca: COMPENSATORIA (Compensación Educativa) · Medidas: PR (Prof Comp.)\n• +25% tiempo en pruebas escritas\n• Lectura y aclaración de enunciados\n• Esquemas y apoyo visual\n• Coordinación PT / AL / Compensatoria", "medidasPorMateria": {}, "minimosACS": [], "diario": [], "updatedAt": "2026-11-18T00:00:00.000Z", "updatedBy": "Censo Oficial Séneca (Relación NEAE)"}, "2ESO_A__Gómez Brito, Adriana": {"alumKey": "2ESO_A__Gómez Brito, Adriana", "grupo": "2ESO_A", "alumno": "Gómez Brito, Adriana", "tipo": "NEE_ACNS", "dictamenPrograma": "ACN", "categoriaSeneca": "DIA", "neaeDetalle": "Discalculia", "medidasSeneca": "PR", "tipologias": ["DIA", "Discalculia"], "medidasAulaChecks": ["+25% tiempo en pruebas escritas", "Lectura y aclaración de enunciados", "Uso de calculadora / herramientas de apoyo"], "materias": ["LCL", "MAT"], "pautasAula": "Perfil Séneca: DIA (Discalculia) · Medidas: PR\n• +25% tiempo en pruebas escritas\n• Lectura y aclaración de enunciados\n• Uso de calculadora / herramientas de apoyo", "medidasPorMateria": {}, "minimosACS": [], "diario": [], "updatedAt": "2026-11-18T00:00:00.000Z", "updatedBy": "Censo Oficial Séneca (Relación NEAE)"}, "2ESO_A__Gomes López, Daniella": {"alumKey": "2ESO_A__Gomes López, Daniella", "grupo": "2ESO_A", "alumno": "Gomes López, Daniella", "tipo": "APOYO", "dictamenPrograma": "Apoyo", "categoriaSeneca": "DIA y COMP", "neaeDetalle": "TDAH y COMP. EDUC.", "medidasSeneca": "PR y PE (PT)", "tipologias": ["DIA", "TDAH", "Compensatoria"], "medidasAulaChecks": ["+25% tiempo en pruebas escritas", "Lectura y aclaración de enunciados", "Ubicación cercana y supervisión", "Fragmentar pruebas / enunciados cortos", "Esquemas y apoyo visual", "Coordinación PT / AL / Compensatoria"], "materias": ["LCL", "MAT"], "pautasAula": "Perfil Séneca: DIA y COMP (TDAH y COMP. EDUC.) · Medidas: PR y PE (PT)\n• +25% tiempo en pruebas escritas\n• Lectura y aclaración de enunciados\n• Ubicación cercana y supervisión\n• Fragmentar pruebas / enunciados cortos\n• Esquemas y apoyo visual\n• Coordinación PT / AL / Compensatoria", "medidasPorMateria": {}, "minimosACS": [], "diario": [], "updatedAt": "2026-11-18T00:00:00.000Z", "updatedBy": "Censo Oficial Séneca (Relación NEAE)"}, "2ESO_A__López Salguero, Héctor Jesús": {"alumKey": "2ESO_A__López Salguero, Héctor Jesús", "grupo": "2ESO_A", "alumno": "López Salguero, Héctor Jesús", "tipo": "NEE_ACNS", "dictamenPrograma": "ACN", "categoriaSeneca": "NEE y AACC", "neaeDetalle": "TEA y Talento Simple", "medidasSeneca": "PE, P. Profund. (PT)", "tipologias": ["TEA", "AACC"], "medidasAulaChecks": ["+25% tiempo en pruebas escritas", "Lectura y aclaración de enunciados", "Ubicación cercana y supervisión", "Fragmentar pruebas / enunciados cortos", "Coordinación PT / AL / Compensatoria"], "materias": ["LCL", "MAT"], "pautasAula": "Perfil Séneca: NEE y AACC (TEA y Talento Simple) · Medidas: PE, P. Profund. (PT)\n• +25% tiempo en pruebas escritas\n• Lectura y aclaración de enunciados\n• Ubicación cercana y supervisión\n• Fragmentar pruebas / enunciados cortos\n• Coordinación PT / AL / Compensatoria", "medidasPorMateria": {}, "minimosACS": [], "diario": [], "updatedAt": "2026-11-18T00:00:00.000Z", "updatedBy": "Censo Oficial Séneca (Relación NEAE)"}, "2ESO_A__Mora Chico, Hugo": {"alumKey": "2ESO_A__Mora Chico, Hugo", "grupo": "2ESO_A", "alumno": "Mora Chico, Hugo", "tipo": "APOYO", "dictamenPrograma": "Apoyo", "categoriaSeneca": "AACC", "neaeDetalle": "Talento Complejo", "medidasSeneca": "P. Profundización", "tipologias": ["Compensatoria", "AACC"], "medidasAulaChecks": ["+25% tiempo en pruebas escritas", "Lectura y aclaración de enunciados", "Esquemas y apoyo visual"], "materias": ["LCL", "MAT"], "pautasAula": "Perfil Séneca: AACC (Talento Complejo) · Medidas: P. Profundización\n• +25% tiempo en pruebas escritas\n• Lectura y aclaración de enunciados\n• Esquemas y apoyo visual", "medidasPorMateria": {}, "minimosACS": [], "diario": [], "updatedAt": "2026-11-18T00:00:00.000Z", "updatedBy": "Censo Oficial Séneca (Relación NEAE)"}, "2ESO_A__Rengel Padilla, Alejandra": {"alumKey": "2ESO_A__Rengel Padilla, Alejandra", "grupo": "2ESO_A", "alumno": "Rengel Padilla, Alejandra", "tipo": "NEE_ACNS", "dictamenPrograma": "ACN", "categoriaSeneca": "DIA", "neaeDetalle": "Disortografía/Discalculia", "medidasSeneca": "PR", "tipologias": ["DIA", "Disgrafía/Disortografía", "Discalculia"], "medidasAulaChecks": ["+25% tiempo en pruebas escritas", "Lectura y aclaración de enunciados", "No penalizar ortografía / expresión", "Evaluación oral complementaria", "Uso de calculadora / herramientas de apoyo"], "materias": ["LCL", "MAT"], "pautasAula": "Perfil Séneca: DIA (Disortografía/Discalculia) · Medidas: PR\n• +25% tiempo en pruebas escritas\n• Lectura y aclaración de enunciados\n• No penalizar ortografía / expresión\n• Evaluación oral complementaria\n• Uso de calculadora / herramientas de apoyo", "medidasPorMateria": {}, "minimosACS": [], "diario": [], "updatedAt": "2026-11-18T00:00:00.000Z", "updatedBy": "Censo Oficial Séneca (Relación NEAE)"}, "2ESO_A__Reyes Pérez, Francisco José": {"alumKey": "2ESO_A__Reyes Pérez, Francisco José", "grupo": "2ESO_A", "alumno": "Reyes Pérez, Francisco José", "tipo": "NEE_ACNS", "dictamenPrograma": "ACN", "categoriaSeneca": "DIA", "neaeDetalle": "Dislexia y Discalculia", "medidasSeneca": "PR", "tipologias": ["DIA", "Dislexia", "Discalculia"], "medidasAulaChecks": ["+25% tiempo en pruebas escritas", "Lectura y aclaración de enunciados", "No penalizar ortografía / expresión", "Evaluación oral complementaria", "Uso de calculadora / herramientas de apoyo"], "materias": ["LCL", "MAT"], "pautasAula": "Perfil Séneca: DIA (Dislexia y Discalculia) · Medidas: PR\n• +25% tiempo en pruebas escritas\n• Lectura y aclaración de enunciados\n• No penalizar ortografía / expresión\n• Evaluación oral complementaria\n• Uso de calculadora / herramientas de apoyo", "medidasPorMateria": {}, "minimosACS": [], "diario": [], "updatedAt": "2026-11-18T00:00:00.000Z", "updatedBy": "Censo Oficial Séneca (Relación NEAE)"}, "2ESO_A__Rodríguez Domínguez, Antonio": {"alumKey": "2ESO_A__Rodríguez Domínguez, Antonio", "grupo": "2ESO_A", "alumno": "Rodríguez Domínguez, Antonio", "tipo": "NEE_ACNS", "dictamenPrograma": "ACN", "categoriaSeneca": "DIA", "neaeDetalle": "Dislexia/Discalculia", "medidasSeneca": "PR", "tipologias": ["DIA", "Dislexia", "Discalculia"], "medidasAulaChecks": ["+25% tiempo en pruebas escritas", "Lectura y aclaración de enunciados", "No penalizar ortografía / expresión", "Evaluación oral complementaria", "Uso de calculadora / herramientas de apoyo"], "materias": ["LCL", "MAT"], "pautasAula": "Perfil Séneca: DIA (Dislexia/Discalculia) · Medidas: PR\n• +25% tiempo en pruebas escritas\n• Lectura y aclaración de enunciados\n• No penalizar ortografía / expresión\n• Evaluación oral complementaria\n• Uso de calculadora / herramientas de apoyo", "medidasPorMateria": {}, "minimosACS": [], "diario": [], "updatedAt": "2026-11-18T00:00:00.000Z", "updatedBy": "Censo Oficial Séneca (Relación NEAE)"}, "2ESO_A__Torrescusa Borrero, Miguel": {"alumKey": "2ESO_A__Torrescusa Borrero, Miguel", "grupo": "2ESO_A", "alumno": "Torrescusa Borrero, Miguel", "tipo": "APOYO", "dictamenPrograma": "Apoyo", "categoriaSeneca": "AACC", "neaeDetalle": "Talento Complejo", "medidasSeneca": "P. Profundización", "tipologias": ["Compensatoria", "AACC"], "medidasAulaChecks": ["+25% tiempo en pruebas escritas", "Lectura y aclaración de enunciados", "Esquemas y apoyo visual"], "materias": ["LCL", "MAT"], "pautasAula": "Perfil Séneca: AACC (Talento Complejo) · Medidas: P. Profundización\n• +25% tiempo en pruebas escritas\n• Lectura y aclaración de enunciados\n• Esquemas y apoyo visual", "medidasPorMateria": {}, "minimosACS": [], "diario": [], "updatedAt": "2026-11-18T00:00:00.000Z", "updatedBy": "Censo Oficial Séneca (Relación NEAE)"}, "2ESO_B__Bautista Lepe, Izan": {"alumKey": "2ESO_B__Bautista Lepe, Izan", "grupo": "2ESO_B", "alumno": "Bautista Lepe, Izan", "tipo": "NEE_ACNS", "dictamenPrograma": "ACN", "categoriaSeneca": "DIA", "neaeDetalle": "Dislexia/Discalculia", "medidasSeneca": "PR", "tipologias": ["DIA", "Dislexia", "Discalculia"], "medidasAulaChecks": ["+25% tiempo en pruebas escritas", "Lectura y aclaración de enunciados", "No penalizar ortografía / expresión", "Evaluación oral complementaria", "Uso de calculadora / herramientas de apoyo"], "materias": ["LCL", "MAT"], "pautasAula": "Perfil Séneca: DIA (Dislexia/Discalculia) · Medidas: PR\n• +25% tiempo en pruebas escritas\n• Lectura y aclaración de enunciados\n• No penalizar ortografía / expresión\n• Evaluación oral complementaria\n• Uso de calculadora / herramientas de apoyo", "medidasPorMateria": {}, "minimosACS": [], "diario": [], "updatedAt": "2026-11-18T00:00:00.000Z", "updatedBy": "Censo Oficial Séneca (Relación NEAE)"}, "2ESO_B__Bueno Merino, Indira": {"alumKey": "2ESO_B__Bueno Merino, Indira", "grupo": "2ESO_B", "alumno": "Bueno Merino, Indira", "tipo": "NEE_ACNS", "dictamenPrograma": "ACN", "categoriaSeneca": "DIA", "neaeDetalle": "Cap. Intelectual Límite", "medidasSeneca": "PR", "tipologias": ["DIA", "TEL/Lenguaje", "Cap. Int. Límite"], "medidasAulaChecks": ["+25% tiempo en pruebas escritas", "Lectura y aclaración de enunciados", "No penalizar ortografía / expresión", "Evaluación oral complementaria", "Esquemas y apoyo visual"], "materias": ["LCL", "MAT"], "pautasAula": "Perfil Séneca: DIA (Cap. Intelectual Límite) · Medidas: PR\n• +25% tiempo en pruebas escritas\n• Lectura y aclaración de enunciados\n• No penalizar ortografía / expresión\n• Evaluación oral complementaria\n• Esquemas y apoyo visual", "medidasPorMateria": {}, "minimosACS": [], "diario": [], "updatedAt": "2026-11-18T00:00:00.000Z", "updatedBy": "Censo Oficial Séneca (Relación NEAE)"}, "2ESO_B__Diallo, Zoumana": {"alumKey": "2ESO_B__Diallo, Zoumana", "grupo": "2ESO_B", "alumno": "Diallo, Zoumana", "tipo": "APOYO", "dictamenPrograma": "Apoyo", "categoriaSeneca": "COMPENSATORIA", "neaeDetalle": "Compensación Educativa", "medidasSeneca": "PR (Prof. Comp.)", "tipologias": ["Compensatoria"], "medidasAulaChecks": ["+25% tiempo en pruebas escritas", "Lectura y aclaración de enunciados", "Esquemas y apoyo visual", "Coordinación PT / AL / Compensatoria"], "materias": ["LCL", "MAT"], "pautasAula": "Perfil Séneca: COMPENSATORIA (Compensación Educativa) · Medidas: PR (Prof. Comp.)\n• +25% tiempo en pruebas escritas\n• Lectura y aclaración de enunciados\n• Esquemas y apoyo visual\n• Coordinación PT / AL / Compensatoria", "medidasPorMateria": {}, "minimosACS": [], "diario": [], "updatedAt": "2026-11-18T00:00:00.000Z", "updatedBy": "Censo Oficial Séneca (Relación NEAE)"}, "2ESO_B__El Hajoui Moustekfy, Ryan": {"alumKey": "2ESO_B__El Hajoui Moustekfy, Ryan", "grupo": "2ESO_B", "alumno": "El Hajoui Moustekfy, Ryan", "tipo": "NEE_ACNS", "dictamenPrograma": "ACN", "categoriaSeneca": "DIA", "neaeDetalle": "Cap. Intelectual Límite y TDAH", "medidasSeneca": "PR", "tipologias": ["DIA", "TDAH", "TEL/Lenguaje", "Cap. Int. Límite"], "medidasAulaChecks": ["+25% tiempo en pruebas escritas", "Lectura y aclaración de enunciados", "No penalizar ortografía / expresión", "Evaluación oral complementaria", "Ubicación cercana y supervisión", "Fragmentar pruebas / enunciados cortos", "Esquemas y apoyo visual"], "materias": ["LCL", "MAT"], "pautasAula": "Perfil Séneca: DIA (Cap. Intelectual Límite y TDAH) · Medidas: PR\n• +25% tiempo en pruebas escritas\n• Lectura y aclaración de enunciados\n• No penalizar ortografía / expresión\n• Evaluación oral complementaria\n• Ubicación cercana y supervisión\n• Fragmentar pruebas / enunciados cortos\n• Esquemas y apoyo visual", "medidasPorMateria": {}, "minimosACS": [], "diario": [], "updatedAt": "2026-11-18T00:00:00.000Z", "updatedBy": "Censo Oficial Séneca (Relación NEAE)"}, "2ESO_B__Gutiérrez Álvarez, Adriano": {"alumKey": "2ESO_B__Gutiérrez Álvarez, Adriano", "grupo": "2ESO_B", "alumno": "Gutiérrez Álvarez, Adriano", "tipo": "NEE_ACNS", "dictamenPrograma": "AACC", "categoriaSeneca": "AACC", "neaeDetalle": "Sobredotación", "medidasSeneca": "P. Profundización", "tipologias": ["AACC"], "medidasAulaChecks": ["Actividades de profundización (AACC)"], "materias": ["TODAS"], "pautasAula": "Perfil Séneca: AACC (Sobredotación) · Medidas: P. Profundización\n• Actividades de profundización (AACC)", "medidasPorMateria": {}, "minimosACS": [], "diario": [], "updatedAt": "2026-11-18T00:00:00.000Z", "updatedBy": "Censo Oficial Séneca (Relación NEAE)"}, "2ESO_B__Jiménez Vázquez, Indira": {"alumKey": "2ESO_B__Jiménez Vázquez, Indira", "grupo": "2ESO_B", "alumno": "Jiménez Vázquez, Indira", "tipo": "NEE_ACNS", "dictamenPrograma": "ACN", "categoriaSeneca": "DIA", "neaeDetalle": "Disgrafía, Disortografía y Discalculia", "medidasSeneca": "PR", "tipologias": ["DIA", "Disgrafía/Disortografía", "Discalculia"], "medidasAulaChecks": ["+25% tiempo en pruebas escritas", "Lectura y aclaración de enunciados", "No penalizar ortografía / expresión", "Evaluación oral complementaria", "Uso de calculadora / herramientas de apoyo"], "materias": ["LCL", "MAT"], "pautasAula": "Perfil Séneca: DIA (Disgrafía, Disortografía y Discalculia) · Medidas: PR\n• +25% tiempo en pruebas escritas\n• Lectura y aclaración de enunciados\n• No penalizar ortografía / expresión\n• Evaluación oral complementaria\n• Uso de calculadora / herramientas de apoyo", "medidasPorMateria": {}, "minimosACS": [], "diario": [], "updatedAt": "2026-11-18T00:00:00.000Z", "updatedBy": "Censo Oficial Séneca (Relación NEAE)"}, "2ESO_B__Masero Rodríguez, Ana de los Remedios": {"alumKey": "2ESO_B__Masero Rodríguez, Ana de los Remedios", "grupo": "2ESO_B", "alumno": "Masero Rodríguez, Ana de los Remedios", "tipo": "APOYO", "dictamenPrograma": "Apoyo", "categoriaSeneca": "COMPENSATORIA", "neaeDetalle": "Compensación Educativa", "medidasSeneca": "PR (Prof. Comp.)", "tipologias": ["Compensatoria"], "medidasAulaChecks": ["+25% tiempo en pruebas escritas", "Lectura y aclaración de enunciados", "Esquemas y apoyo visual", "Coordinación PT / AL / Compensatoria"], "materias": ["LCL", "MAT"], "pautasAula": "Perfil Séneca: COMPENSATORIA (Compensación Educativa) · Medidas: PR (Prof. Comp.)\n• +25% tiempo en pruebas escritas\n• Lectura y aclaración de enunciados\n• Esquemas y apoyo visual\n• Coordinación PT / AL / Compensatoria", "medidasPorMateria": {}, "minimosACS": [], "diario": [], "updatedAt": "2026-11-18T00:00:00.000Z", "updatedBy": "Censo Oficial Séneca (Relación NEAE)"}, "2ESO_B__Moya Mera, Aitor": {"alumKey": "2ESO_B__Moya Mera, Aitor", "grupo": "2ESO_B", "alumno": "Moya Mera, Aitor", "tipo": "NEE_ACNS", "dictamenPrograma": "ACN", "categoriaSeneca": "DIA", "neaeDetalle": "Dislexia", "medidasSeneca": "PR", "tipologias": ["DIA", "Dislexia"], "medidasAulaChecks": ["+25% tiempo en pruebas escritas", "Lectura y aclaración de enunciados", "No penalizar ortografía / expresión", "Evaluación oral complementaria"], "materias": ["LCL", "MAT"], "pautasAula": "Perfil Séneca: DIA (Dislexia) · Medidas: PR\n• +25% tiempo en pruebas escritas\n• Lectura y aclaración de enunciados\n• No penalizar ortografía / expresión\n• Evaluación oral complementaria", "medidasPorMateria": {}, "minimosACS": [], "diario": [], "updatedAt": "2026-11-18T00:00:00.000Z", "updatedBy": "Censo Oficial Séneca (Relación NEAE)"}, "2ESO_B__Muñoz López, Yerai": {"alumKey": "2ESO_B__Muñoz López, Yerai", "grupo": "2ESO_B", "alumno": "Muñoz López, Yerai", "tipo": "NEE_ACNS", "dictamenPrograma": "ACN", "categoriaSeneca": "DIA", "neaeDetalle": "Cap. Intelectual Límite", "medidasSeneca": "PR", "tipologias": ["DIA", "TEL/Lenguaje", "Cap. Int. Límite"], "medidasAulaChecks": ["+25% tiempo en pruebas escritas", "Lectura y aclaración de enunciados", "No penalizar ortografía / expresión", "Evaluación oral complementaria", "Esquemas y apoyo visual"], "materias": ["LCL", "MAT"], "pautasAula": "Perfil Séneca: DIA (Cap. Intelectual Límite) · Medidas: PR\n• +25% tiempo en pruebas escritas\n• Lectura y aclaración de enunciados\n• No penalizar ortografía / expresión\n• Evaluación oral complementaria\n• Esquemas y apoyo visual", "medidasPorMateria": {}, "minimosACS": [], "diario": [], "updatedAt": "2026-11-18T00:00:00.000Z", "updatedBy": "Censo Oficial Séneca (Relación NEAE)"}, "2ESO_B__Pérez Márquez, Juan Marcelo": {"alumKey": "2ESO_B__Pérez Márquez, Juan Marcelo", "grupo": "2ESO_B", "alumno": "Pérez Márquez, Juan Marcelo", "tipo": "NEE_ACNS", "dictamenPrograma": "AACC", "categoriaSeneca": "AACC", "neaeDetalle": "Sobredotación", "medidasSeneca": "P. Profundización", "tipologias": ["AACC"], "medidasAulaChecks": ["Actividades de profundización (AACC)"], "materias": ["TODAS"], "pautasAula": "Perfil Séneca: AACC (Sobredotación) · Medidas: P. Profundización\n• Actividades de profundización (AACC)", "medidasPorMateria": {}, "minimosACS": [], "diario": [], "updatedAt": "2026-11-18T00:00:00.000Z", "updatedBy": "Censo Oficial Séneca (Relación NEAE)"}, "2ESO_B__Pozo Orta, Julia": {"alumKey": "2ESO_B__Pozo Orta, Julia", "grupo": "2ESO_B", "alumno": "Pozo Orta, Julia", "tipo": "APOYO", "dictamenPrograma": "Apoyo", "categoriaSeneca": "AACC", "neaeDetalle": "Talento Complejo", "medidasSeneca": "P. Profundización", "tipologias": ["Compensatoria", "AACC"], "medidasAulaChecks": ["+25% tiempo en pruebas escritas", "Lectura y aclaración de enunciados", "Esquemas y apoyo visual"], "materias": ["LCL", "MAT"], "pautasAula": "Perfil Séneca: AACC (Talento Complejo) · Medidas: P. Profundización\n• +25% tiempo en pruebas escritas\n• Lectura y aclaración de enunciados\n• Esquemas y apoyo visual", "medidasPorMateria": {}, "minimosACS": [], "diario": [], "updatedAt": "2026-11-18T00:00:00.000Z", "updatedBy": "Censo Oficial Séneca (Relación NEAE)"}, "2ESO_B__Rodríguez Ospina, Juan David": {"alumKey": "2ESO_B__Rodríguez Ospina, Juan David", "grupo": "2ESO_B", "alumno": "Rodríguez Ospina, Juan David", "tipo": "NEE_ACNS", "dictamenPrograma": "AACC", "categoriaSeneca": "AACC", "neaeDetalle": "Sobredotación", "medidasSeneca": "P. Profundización", "tipologias": ["AACC"], "medidasAulaChecks": ["Actividades de profundización (AACC)"], "materias": ["TODAS"], "pautasAula": "Perfil Séneca: AACC (Sobredotación) · Medidas: P. Profundización\n• Actividades de profundización (AACC)", "medidasPorMateria": {}, "minimosACS": [], "diario": [], "updatedAt": "2026-11-18T00:00:00.000Z", "updatedBy": "Censo Oficial Séneca (Relación NEAE)"}, "2ESO_B__Sánchez Alonso, Libertad": {"alumKey": "2ESO_B__Sánchez Alonso, Libertad", "grupo": "2ESO_B", "alumno": "Sánchez Alonso, Libertad", "tipo": "NEE_ACNS", "dictamenPrograma": "ACN", "categoriaSeneca": "DIA", "neaeDetalle": "Dislexia/Disortografía/Discalculia", "medidasSeneca": "PR", "tipologias": ["DIA", "Dislexia", "Disgrafía/Disortografía", "Discalculia"], "medidasAulaChecks": ["+25% tiempo en pruebas escritas", "Lectura y aclaración de enunciados", "No penalizar ortografía / expresión", "Evaluación oral complementaria", "Uso de calculadora / herramientas de apoyo"], "materias": ["LCL", "MAT"], "pautasAula": "Perfil Séneca: DIA (Dislexia/Disortografía/Discalculia) · Medidas: PR\n• +25% tiempo en pruebas escritas\n• Lectura y aclaración de enunciados\n• No penalizar ortografía / expresión\n• Evaluación oral complementaria\n• Uso de calculadora / herramientas de apoyo", "medidasPorMateria": {}, "minimosACS": [], "diario": [], "updatedAt": "2026-11-18T00:00:00.000Z", "updatedBy": "Censo Oficial Séneca (Relación NEAE)"}, "2ESO_B__Sánchez Pérez, Erick": {"alumKey": "2ESO_B__Sánchez Pérez, Erick", "grupo": "2ESO_B", "alumno": "Sánchez Pérez, Erick", "tipo": "NEE_ACNS", "dictamenPrograma": "ACN", "categoriaSeneca": "DIA", "neaeDetalle": "Dislexia/Discalculia", "medidasSeneca": "PR", "tipologias": ["DIA", "Dislexia", "Discalculia"], "medidasAulaChecks": ["+25% tiempo en pruebas escritas", "Lectura y aclaración de enunciados", "No penalizar ortografía / expresión", "Evaluación oral complementaria", "Uso de calculadora / herramientas de apoyo"], "materias": ["LCL", "MAT"], "pautasAula": "Perfil Séneca: DIA (Dislexia/Discalculia) · Medidas: PR\n• +25% tiempo en pruebas escritas\n• Lectura y aclaración de enunciados\n• No penalizar ortografía / expresión\n• Evaluación oral complementaria\n• Uso de calculadora / herramientas de apoyo", "medidasPorMateria": {}, "minimosACS": [], "diario": [], "updatedAt": "2026-11-18T00:00:00.000Z", "updatedBy": "Censo Oficial Séneca (Relación NEAE)"}, "2ESO_B__Tristán Wert, Aarón": {"alumKey": "2ESO_B__Tristán Wert, Aarón", "grupo": "2ESO_B", "alumno": "Tristán Wert, Aarón", "tipo": "NEE_ACNS", "dictamenPrograma": "ACN", "categoriaSeneca": "DIA", "neaeDetalle": "Dislexia/Discalculia", "medidasSeneca": "PR", "tipologias": ["DIA", "Dislexia", "Discalculia"], "medidasAulaChecks": ["+25% tiempo en pruebas escritas", "Lectura y aclaración de enunciados", "No penalizar ortografía / expresión", "Evaluación oral complementaria", "Uso de calculadora / herramientas de apoyo"], "materias": ["LCL", "MAT"], "pautasAula": "Perfil Séneca: DIA (Dislexia/Discalculia) · Medidas: PR\n• +25% tiempo en pruebas escritas\n• Lectura y aclaración de enunciados\n• No penalizar ortografía / expresión\n• Evaluación oral complementaria\n• Uso de calculadora / herramientas de apoyo", "medidasPorMateria": {}, "minimosACS": [], "diario": [], "updatedAt": "2026-11-18T00:00:00.000Z", "updatedBy": "Censo Oficial Séneca (Relación NEAE)"}, "3ESO_A__Becerro Larios, Aitana": {"alumKey": "3ESO_A__Becerro Larios, Aitana", "grupo": "3ESO_A", "alumno": "Becerro Larios, Aitana", "tipo": "NEE_ACNS", "dictamenPrograma": "ACN", "categoriaSeneca": "DIA", "neaeDetalle": "Dislexia/Discalculia", "medidasSeneca": "PR", "tipologias": ["DIA", "Dislexia", "Discalculia"], "medidasAulaChecks": ["+25% tiempo en pruebas escritas", "Lectura y aclaración de enunciados", "No penalizar ortografía / expresión", "Evaluación oral complementaria", "Uso de calculadora / herramientas de apoyo"], "materias": ["LCL", "MAT"], "pautasAula": "Perfil Séneca: DIA (Dislexia/Discalculia) · Medidas: PR\n• +25% tiempo en pruebas escritas\n• Lectura y aclaración de enunciados\n• No penalizar ortografía / expresión\n• Evaluación oral complementaria\n• Uso de calculadora / herramientas de apoyo", "medidasPorMateria": {}, "minimosACS": [], "diario": [], "updatedAt": "2026-11-18T00:00:00.000Z", "updatedBy": "Censo Oficial Séneca (Relación NEAE)"}, "3ESO_A__Fernández Rebollo, Alejandro": {"alumKey": "3ESO_A__Fernández Rebollo, Alejandro", "grupo": "3ESO_A", "alumno": "Fernández Rebollo, Alejandro", "tipo": "APOYO", "dictamenPrograma": "Apoyo", "categoriaSeneca": "COMPENSATORIA", "neaeDetalle": "Compensación Educativa", "medidasSeneca": "PR (Prof. Comp.)", "tipologias": ["Compensatoria"], "medidasAulaChecks": ["+25% tiempo en pruebas escritas", "Lectura y aclaración de enunciados", "Esquemas y apoyo visual", "Coordinación PT / AL / Compensatoria"], "materias": ["LCL", "MAT"], "pautasAula": "Perfil Séneca: COMPENSATORIA (Compensación Educativa) · Medidas: PR (Prof. Comp.)\n• +25% tiempo en pruebas escritas\n• Lectura y aclaración de enunciados\n• Esquemas y apoyo visual\n• Coordinación PT / AL / Compensatoria", "medidasPorMateria": {}, "minimosACS": [], "diario": [], "updatedAt": "2026-11-18T00:00:00.000Z", "updatedBy": "Censo Oficial Séneca (Relación NEAE)"}, "3ESO_A__Gómez Soto, Francisco Javier": {"alumKey": "3ESO_A__Gómez Soto, Francisco Javier", "grupo": "3ESO_A", "alumno": "Gómez Soto, Francisco Javier", "tipo": "NEE_ACNS", "dictamenPrograma": "ACN", "categoriaSeneca": "DIA", "neaeDetalle": "Dif. Retraso en el Lenguaje", "medidasSeneca": "", "tipologias": ["DIA", "TEL/Lenguaje"], "medidasAulaChecks": ["+25% tiempo en pruebas escritas", "Lectura y aclaración de enunciados", "No penalizar ortografía / expresión", "Evaluación oral complementaria"], "materias": ["LCL", "MAT"], "pautasAula": "Perfil Séneca: DIA (Dif. Retraso en el Lenguaje)\n• +25% tiempo en pruebas escritas\n• Lectura y aclaración de enunciados\n• No penalizar ortografía / expresión\n• Evaluación oral complementaria", "medidasPorMateria": {}, "minimosACS": [], "diario": [], "updatedAt": "2026-11-18T00:00:00.000Z", "updatedBy": "Censo Oficial Séneca (Relación NEAE)"}, "3ESO_A__Heredia Medel, Rocío": {"alumKey": "3ESO_A__Heredia Medel, Rocío", "grupo": "3ESO_A", "alumno": "Heredia Medel, Rocío", "tipo": "NEE_ACNS", "dictamenPrograma": "ACN", "categoriaSeneca": "DIA", "neaeDetalle": "Cap. Intelectual Límite", "medidasSeneca": "PR", "tipologias": ["DIA", "TEL/Lenguaje", "Cap. Int. Límite"], "medidasAulaChecks": ["+25% tiempo en pruebas escritas", "Lectura y aclaración de enunciados", "No penalizar ortografía / expresión", "Evaluación oral complementaria", "Esquemas y apoyo visual"], "materias": ["LCL", "MAT"], "pautasAula": "Perfil Séneca: DIA (Cap. Intelectual Límite) · Medidas: PR\n• +25% tiempo en pruebas escritas\n• Lectura y aclaración de enunciados\n• No penalizar ortografía / expresión\n• Evaluación oral complementaria\n• Esquemas y apoyo visual", "medidasPorMateria": {}, "minimosACS": [], "diario": [], "updatedAt": "2026-11-18T00:00:00.000Z", "updatedBy": "Censo Oficial Séneca (Relación NEAE)"}, "3ESO_A__Naranjo Romero, David": {"alumKey": "3ESO_A__Naranjo Romero, David", "grupo": "3ESO_A", "alumno": "Naranjo Romero, David", "tipo": "NEE_ACNS", "dictamenPrograma": "ACN", "categoriaSeneca": "DIA", "neaeDetalle": "Cap. Intelectual Límite y Discalculia", "medidasSeneca": "PR", "tipologias": ["DIA", "Discalculia", "TEL/Lenguaje", "Cap. Int. Límite"], "medidasAulaChecks": ["+25% tiempo en pruebas escritas", "Lectura y aclaración de enunciados", "No penalizar ortografía / expresión", "Evaluación oral complementaria", "Uso de calculadora / herramientas de apoyo", "Esquemas y apoyo visual"], "materias": ["LCL", "MAT"], "pautasAula": "Perfil Séneca: DIA (Cap. Intelectual Límite y Discalculia) · Medidas: PR\n• +25% tiempo en pruebas escritas\n• Lectura y aclaración de enunciados\n• No penalizar ortografía / expresión\n• Evaluación oral complementaria\n• Uso de calculadora / herramientas de apoyo\n• Esquemas y apoyo visual", "medidasPorMateria": {}, "minimosACS": [], "diario": [], "updatedAt": "2026-11-18T00:00:00.000Z", "updatedBy": "Censo Oficial Séneca (Relación NEAE)"}, "3ESO_A__Palomares Magro, Jesús": {"alumKey": "3ESO_A__Palomares Magro, Jesús", "grupo": "3ESO_A", "alumno": "Palomares Magro, Jesús", "tipo": "NEE_ACNS", "dictamenPrograma": "ACN", "categoriaSeneca": "NEE", "neaeDetalle": "TDAH / Autismo", "medidasSeneca": "PR y PE (PT)", "tipologias": ["TDAH", "TEA"], "medidasAulaChecks": ["+25% tiempo en pruebas escritas", "Lectura y aclaración de enunciados", "Ubicación cercana y supervisión", "Fragmentar pruebas / enunciados cortos", "Coordinación PT / AL / Compensatoria"], "materias": ["LCL", "MAT"], "pautasAula": "Perfil Séneca: NEE (TDAH / Autismo) · Medidas: PR y PE (PT)\n• +25% tiempo en pruebas escritas\n• Lectura y aclaración de enunciados\n• Ubicación cercana y supervisión\n• Fragmentar pruebas / enunciados cortos\n• Coordinación PT / AL / Compensatoria", "medidasPorMateria": {}, "minimosACS": [], "diario": [], "updatedAt": "2026-11-18T00:00:00.000Z", "updatedBy": "Censo Oficial Séneca (Relación NEAE)"}, "3ESO_A__Silvera Iftimie, José Miguel": {"alumKey": "3ESO_A__Silvera Iftimie, José Miguel", "grupo": "3ESO_A", "alumno": "Silvera Iftimie, José Miguel", "tipo": "APOYO", "dictamenPrograma": "Apoyo", "categoriaSeneca": "COMPENSATORIA", "neaeDetalle": "Compensación Educativa", "medidasSeneca": "PR (Prof. Comp.)", "tipologias": ["Compensatoria"], "medidasAulaChecks": ["+25% tiempo en pruebas escritas", "Lectura y aclaración de enunciados", "Esquemas y apoyo visual", "Coordinación PT / AL / Compensatoria"], "materias": ["LCL", "MAT"], "pautasAula": "Perfil Séneca: COMPENSATORIA (Compensación Educativa) · Medidas: PR (Prof. Comp.)\n• +25% tiempo en pruebas escritas\n• Lectura y aclaración de enunciados\n• Esquemas y apoyo visual\n• Coordinación PT / AL / Compensatoria", "medidasPorMateria": {}, "minimosACS": [], "diario": [], "updatedAt": "2026-11-18T00:00:00.000Z", "updatedBy": "Censo Oficial Séneca (Relación NEAE)"}, "3ESO_B__Gómez Borrero, Alejandro": {"alumKey": "3ESO_B__Gómez Borrero, Alejandro", "grupo": "3ESO_B", "alumno": "Gómez Borrero, Alejandro", "tipo": "NEE_ACNS", "dictamenPrograma": "AACC", "categoriaSeneca": "AACC", "neaeDetalle": "Sobredotación", "medidasSeneca": "P. Profundización", "tipologias": ["AACC"], "medidasAulaChecks": ["Actividades de profundización (AACC)"], "materias": ["TODAS"], "pautasAula": "Perfil Séneca: AACC (Sobredotación) · Medidas: P. Profundización\n• Actividades de profundización (AACC)", "medidasPorMateria": {}, "minimosACS": [], "diario": [], "updatedAt": "2026-11-18T00:00:00.000Z", "updatedBy": "Censo Oficial Séneca (Relación NEAE)"}, "3ESO_B__Gómez Del Pino, Enrique": {"alumKey": "3ESO_B__Gómez Del Pino, Enrique", "grupo": "3ESO_B", "alumno": "Gómez Del Pino, Enrique", "tipo": "NEE_ACNS", "dictamenPrograma": "ACN", "categoriaSeneca": "DIA", "neaeDetalle": "Dislexia/Discalculia", "medidasSeneca": "PR", "tipologias": ["DIA", "Dislexia", "Discalculia"], "medidasAulaChecks": ["+25% tiempo en pruebas escritas", "Lectura y aclaración de enunciados", "No penalizar ortografía / expresión", "Evaluación oral complementaria", "Uso de calculadora / herramientas de apoyo"], "materias": ["LCL", "MAT"], "pautasAula": "Perfil Séneca: DIA (Dislexia/Discalculia) · Medidas: PR\n• +25% tiempo en pruebas escritas\n• Lectura y aclaración de enunciados\n• No penalizar ortografía / expresión\n• Evaluación oral complementaria\n• Uso de calculadora / herramientas de apoyo", "medidasPorMateria": {}, "minimosACS": [], "diario": [], "updatedAt": "2026-11-18T00:00:00.000Z", "updatedBy": "Censo Oficial Séneca (Relación NEAE)"}, "3ESO_B__Gutiérrez Colete, Miguel": {"alumKey": "3ESO_B__Gutiérrez Colete, Miguel", "grupo": "3ESO_B", "alumno": "Gutiérrez Colete, Miguel", "tipo": "NEE_ACNS", "dictamenPrograma": "ACN", "categoriaSeneca": "DIA", "neaeDetalle": "Dislexia/Discalculia", "medidasSeneca": "PR", "tipologias": ["DIA", "Dislexia", "Discalculia"], "medidasAulaChecks": ["+25% tiempo en pruebas escritas", "Lectura y aclaración de enunciados", "No penalizar ortografía / expresión", "Evaluación oral complementaria", "Uso de calculadora / herramientas de apoyo"], "materias": ["LCL", "MAT"], "pautasAula": "Perfil Séneca: DIA (Dislexia/Discalculia) · Medidas: PR\n• +25% tiempo en pruebas escritas\n• Lectura y aclaración de enunciados\n• No penalizar ortografía / expresión\n• Evaluación oral complementaria\n• Uso de calculadora / herramientas de apoyo", "medidasPorMateria": {}, "minimosACS": [], "diario": [], "updatedAt": "2026-11-18T00:00:00.000Z", "updatedBy": "Censo Oficial Séneca (Relación NEAE)"}, "3ESO_B__Ichou Er Raji, Chaima": {"alumKey": "3ESO_B__Ichou Er Raji, Chaima", "grupo": "3ESO_B", "alumno": "Ichou Er Raji, Chaima", "tipo": "APOYO", "dictamenPrograma": "Apoyo", "categoriaSeneca": "COMPENSATORIA", "neaeDetalle": "Compensación Educativa", "medidasSeneca": "PR (Prof. Comp.)", "tipologias": ["Compensatoria"], "medidasAulaChecks": ["+25% tiempo en pruebas escritas", "Lectura y aclaración de enunciados", "Esquemas y apoyo visual", "Coordinación PT / AL / Compensatoria"], "materias": ["LCL", "MAT"], "pautasAula": "Perfil Séneca: COMPENSATORIA (Compensación Educativa) · Medidas: PR (Prof. Comp.)\n• +25% tiempo en pruebas escritas\n• Lectura y aclaración de enunciados\n• Esquemas y apoyo visual\n• Coordinación PT / AL / Compensatoria", "medidasPorMateria": {}, "minimosACS": [], "diario": [], "updatedAt": "2026-11-18T00:00:00.000Z", "updatedBy": "Censo Oficial Séneca (Relación NEAE)"}, "3ESO_B__López González, María": {"alumKey": "3ESO_B__López González, María", "grupo": "3ESO_B", "alumno": "López González, María", "tipo": "APOYO", "dictamenPrograma": "Apoyo", "categoriaSeneca": "COMPENSATORIA", "neaeDetalle": "Compensación Educativa", "medidasSeneca": "PR (Prof. Comp.)", "tipologias": ["Compensatoria"], "medidasAulaChecks": ["+25% tiempo en pruebas escritas", "Lectura y aclaración de enunciados", "Esquemas y apoyo visual", "Coordinación PT / AL / Compensatoria"], "materias": ["LCL", "MAT"], "pautasAula": "Perfil Séneca: COMPENSATORIA (Compensación Educativa) · Medidas: PR (Prof. Comp.)\n• +25% tiempo en pruebas escritas\n• Lectura y aclaración de enunciados\n• Esquemas y apoyo visual\n• Coordinación PT / AL / Compensatoria", "medidasPorMateria": {}, "minimosACS": [], "diario": [], "updatedAt": "2026-11-18T00:00:00.000Z", "updatedBy": "Censo Oficial Séneca (Relación NEAE)"}, "3ESO_B__Luque Lorenzo, Adrián": {"alumKey": "3ESO_B__Luque Lorenzo, Adrián", "grupo": "3ESO_B", "alumno": "Luque Lorenzo, Adrián", "tipo": "NEE_ACNS", "dictamenPrograma": "ACN", "categoriaSeneca": "DIA", "neaeDetalle": "Dislexia/Discalculia", "medidasSeneca": "PR", "tipologias": ["DIA", "Dislexia", "Discalculia"], "medidasAulaChecks": ["+25% tiempo en pruebas escritas", "Lectura y aclaración de enunciados", "No penalizar ortografía / expresión", "Evaluación oral complementaria", "Uso de calculadora / herramientas de apoyo"], "materias": ["LCL", "MAT"], "pautasAula": "Perfil Séneca: DIA (Dislexia/Discalculia) · Medidas: PR\n• +25% tiempo en pruebas escritas\n• Lectura y aclaración de enunciados\n• No penalizar ortografía / expresión\n• Evaluación oral complementaria\n• Uso de calculadora / herramientas de apoyo", "medidasPorMateria": {}, "minimosACS": [], "diario": [], "updatedAt": "2026-11-18T00:00:00.000Z", "updatedBy": "Censo Oficial Séneca (Relación NEAE)"}, "3ESO_B__Márquez Rivero, Oriol": {"alumKey": "3ESO_B__Márquez Rivero, Oriol", "grupo": "3ESO_B", "alumno": "Márquez Rivero, Oriol", "tipo": "NEE_ACNS", "dictamenPrograma": "ACN", "categoriaSeneca": "DIA", "neaeDetalle": "Cap. Intelectual Límite", "medidasSeneca": "PR", "tipologias": ["DIA", "TEL/Lenguaje", "Cap. Int. Límite"], "medidasAulaChecks": ["+25% tiempo en pruebas escritas", "Lectura y aclaración de enunciados", "No penalizar ortografía / expresión", "Evaluación oral complementaria", "Esquemas y apoyo visual"], "materias": ["LCL", "MAT"], "pautasAula": "Perfil Séneca: DIA (Cap. Intelectual Límite) · Medidas: PR\n• +25% tiempo en pruebas escritas\n• Lectura y aclaración de enunciados\n• No penalizar ortografía / expresión\n• Evaluación oral complementaria\n• Esquemas y apoyo visual", "medidasPorMateria": {}, "minimosACS": [], "diario": [], "updatedAt": "2026-11-18T00:00:00.000Z", "updatedBy": "Censo Oficial Séneca (Relación NEAE)"}, "3ESO_B__Martín Cerrejón, Antonio": {"alumKey": "3ESO_B__Martín Cerrejón, Antonio", "grupo": "3ESO_B", "alumno": "Martín Cerrejón, Antonio", "tipo": "NEE_ACS", "dictamenPrograma": "ACS", "categoriaSeneca": "NEE", "neaeDetalle": "TDAH (predominio impulsividad)", "medidasSeneca": "ACS (PT)", "tipologias": ["TDAH"], "medidasAulaChecks": ["Criterios mínimos / Referente ACS", "Fragmentar pruebas / enunciados cortos", "+25% tiempo en pruebas escritas", "Lectura y aclaración de enunciados", "Esquemas y apoyo visual", "Coordinación PT / AL / Compensatoria"], "materias": ["TODAS"], "pautasAula": "Perfil Séneca: NEE (TDAH (predominio impulsividad)) · Medidas: ACS (PT)\n• Criterios mínimos / Referente ACS\n• Fragmentar pruebas / enunciados cortos\n• +25% tiempo en pruebas escritas\n• Lectura y aclaración de enunciados\n• Esquemas y apoyo visual\n• Coordinación PT / AL / Compensatoria", "medidasPorMateria": {}, "minimosACS": [], "diario": [], "updatedAt": "2026-11-18T00:00:00.000Z", "updatedBy": "Censo Oficial Séneca (Relación NEAE)"}, "3ESO_B__Mora Garrido, Rita": {"alumKey": "3ESO_B__Mora Garrido, Rita", "grupo": "3ESO_B", "alumno": "Mora Garrido, Rita", "tipo": "NEE_ACNS", "dictamenPrograma": "ACN", "categoriaSeneca": "DIA", "neaeDetalle": "Dislexia / Disgrafía / Discalculia", "medidasSeneca": "PR", "tipologias": ["DIA", "Dislexia", "Disgrafía/Disortografía", "Discalculia"], "medidasAulaChecks": ["+25% tiempo en pruebas escritas", "Lectura y aclaración de enunciados", "No penalizar ortografía / expresión", "Evaluación oral complementaria", "Uso de calculadora / herramientas de apoyo"], "materias": ["LCL", "MAT"], "pautasAula": "Perfil Séneca: DIA (Dislexia / Disgrafía / Discalculia) · Medidas: PR\n• +25% tiempo en pruebas escritas\n• Lectura y aclaración de enunciados\n• No penalizar ortografía / expresión\n• Evaluación oral complementaria\n• Uso de calculadora / herramientas de apoyo", "medidasPorMateria": {}, "minimosACS": [], "diario": [], "updatedAt": "2026-11-18T00:00:00.000Z", "updatedBy": "Censo Oficial Séneca (Relación NEAE)"}, "3ESO_B__Suero Robles, Daniel": {"alumKey": "3ESO_B__Suero Robles, Daniel", "grupo": "3ESO_B", "alumno": "Suero Robles, Daniel", "tipo": "NEE_ACNS", "dictamenPrograma": "ACN", "categoriaSeneca": "DIA", "neaeDetalle": "Disortografía", "medidasSeneca": "PR", "tipologias": ["DIA", "Disgrafía/Disortografía"], "medidasAulaChecks": ["+25% tiempo en pruebas escritas", "Lectura y aclaración de enunciados", "No penalizar ortografía / expresión", "Evaluación oral complementaria"], "materias": ["LCL", "MAT"], "pautasAula": "Perfil Séneca: DIA (Disortografía) · Medidas: PR\n• +25% tiempo en pruebas escritas\n• Lectura y aclaración de enunciados\n• No penalizar ortografía / expresión\n• Evaluación oral complementaria", "medidasPorMateria": {}, "minimosACS": [], "diario": [], "updatedAt": "2026-11-18T00:00:00.000Z", "updatedBy": "Censo Oficial Séneca (Relación NEAE)"}, "3ESO_B__Suero Robles, Iván": {"alumKey": "3ESO_B__Suero Robles, Iván", "grupo": "3ESO_B", "alumno": "Suero Robles, Iván", "tipo": "NEE_ACS", "dictamenPrograma": "ACS", "categoriaSeneca": "NEE", "neaeDetalle": "Enfermedades Raras y Crónicas", "medidasSeneca": "ACS y PE (PT)", "tipologias": ["Enf. Raras/Crónicas"], "medidasAulaChecks": ["Criterios mínimos / Referente ACS", "Fragmentar pruebas / enunciados cortos", "+25% tiempo en pruebas escritas", "Lectura y aclaración de enunciados", "Esquemas y apoyo visual", "Coordinación PT / AL / Compensatoria"], "materias": ["TODAS"], "pautasAula": "Perfil Séneca: NEE (Enfermedades Raras y Crónicas) · Medidas: ACS y PE (PT)\n• Criterios mínimos / Referente ACS\n• Fragmentar pruebas / enunciados cortos\n• +25% tiempo en pruebas escritas\n• Lectura y aclaración de enunciados\n• Esquemas y apoyo visual\n• Coordinación PT / AL / Compensatoria", "medidasPorMateria": {}, "minimosACS": [], "diario": [], "updatedAt": "2026-11-18T00:00:00.000Z", "updatedBy": "Censo Oficial Séneca (Relación NEAE)"}, "3ESO_B__Vázquez Boza, María": {"alumKey": "3ESO_B__Vázquez Boza, María", "grupo": "3ESO_B", "alumno": "Vázquez Boza, María", "tipo": "NEE_ACS", "dictamenPrograma": "ACS", "categoriaSeneca": "NEE", "neaeDetalle": "TDAH (predominio déf. atención)", "medidasSeneca": "PR, ACS, PE (PT)", "tipologias": ["TDAH"], "medidasAulaChecks": ["Criterios mínimos / Referente ACS", "Fragmentar pruebas / enunciados cortos", "+25% tiempo en pruebas escritas", "Lectura y aclaración de enunciados", "Esquemas y apoyo visual", "Coordinación PT / AL / Compensatoria"], "materias": ["TODAS"], "pautasAula": "Perfil Séneca: NEE (TDAH (predominio déf. atención)) · Medidas: PR, ACS, PE (PT)\n• Criterios mínimos / Referente ACS\n• Fragmentar pruebas / enunciados cortos\n• +25% tiempo en pruebas escritas\n• Lectura y aclaración de enunciados\n• Esquemas y apoyo visual\n• Coordinación PT / AL / Compensatoria", "medidasPorMateria": {}, "minimosACS": [], "diario": [], "updatedAt": "2026-11-18T00:00:00.000Z", "updatedBy": "Censo Oficial Séneca (Relación NEAE)"}, "4ESO_A__Luardo Pérez, David": {"alumKey": "4ESO_A__Luardo Pérez, David", "grupo": "4ESO_A", "alumno": "Luardo Pérez, David", "tipo": "NEE_ACNS", "dictamenPrograma": "AACC", "categoriaSeneca": "AACC", "neaeDetalle": "Sobredotación", "medidasSeneca": "P. Profundización", "tipologias": ["AACC"], "medidasAulaChecks": ["Actividades de profundización (AACC)"], "materias": ["TODAS"], "pautasAula": "Perfil Séneca: AACC (Sobredotación) · Medidas: P. Profundización\n• Actividades de profundización (AACC)", "medidasPorMateria": {}, "minimosACS": [], "diario": [], "updatedAt": "2026-11-18T00:00:00.000Z", "updatedBy": "Censo Oficial Séneca (Relación NEAE)"}, "4ESO_A__Pavón Barrera, Andrea": {"alumKey": "4ESO_A__Pavón Barrera, Andrea", "grupo": "4ESO_A", "alumno": "Pavón Barrera, Andrea", "tipo": "APOYO", "dictamenPrograma": "Apoyo", "categoriaSeneca": "AACC", "neaeDetalle": "Talento Complejo", "medidasSeneca": "P. Profundización", "tipologias": ["Compensatoria", "AACC"], "medidasAulaChecks": ["+25% tiempo en pruebas escritas", "Lectura y aclaración de enunciados", "Esquemas y apoyo visual"], "materias": ["LCL", "MAT"], "pautasAula": "Perfil Séneca: AACC (Talento Complejo) · Medidas: P. Profundización\n• +25% tiempo en pruebas escritas\n• Lectura y aclaración de enunciados\n• Esquemas y apoyo visual", "medidasPorMateria": {}, "minimosACS": [], "diario": [], "updatedAt": "2026-11-18T00:00:00.000Z", "updatedBy": "Censo Oficial Séneca (Relación NEAE)"}, "4ESO_A__Pérez Calvo, Angelo": {"alumKey": "4ESO_A__Pérez Calvo, Angelo", "grupo": "4ESO_A", "alumno": "Pérez Calvo, Angelo", "tipo": "APOYO", "dictamenPrograma": "Apoyo", "categoriaSeneca": "AACC", "neaeDetalle": "Talento Complejo", "medidasSeneca": "P. Profundización", "tipologias": ["Compensatoria", "AACC"], "medidasAulaChecks": ["+25% tiempo en pruebas escritas", "Lectura y aclaración de enunciados", "Esquemas y apoyo visual"], "materias": ["LCL", "MAT"], "pautasAula": "Perfil Séneca: AACC (Talento Complejo) · Medidas: P. Profundización\n• +25% tiempo en pruebas escritas\n• Lectura y aclaración de enunciados\n• Esquemas y apoyo visual", "medidasPorMateria": {}, "minimosACS": [], "diario": [], "updatedAt": "2026-11-18T00:00:00.000Z", "updatedBy": "Censo Oficial Séneca (Relación NEAE)"}, "4ESO_B__Sánchez Ternero, Alejandro": {"alumKey": "4ESO_B__Sánchez Ternero, Alejandro", "grupo": "4ESO_B", "alumno": "Sánchez Ternero, Alejandro", "tipo": "APOYO", "dictamenPrograma": "Apoyo", "categoriaSeneca": "AACC", "neaeDetalle": "Talento Complejo", "medidasSeneca": "P. Profundización", "tipologias": ["Compensatoria", "AACC"], "medidasAulaChecks": ["+25% tiempo en pruebas escritas", "Lectura y aclaración de enunciados", "Esquemas y apoyo visual"], "materias": ["LCL", "MAT"], "pautasAula": "Perfil Séneca: AACC (Talento Complejo) · Medidas: P. Profundización\n• +25% tiempo en pruebas escritas\n• Lectura y aclaración de enunciados\n• Esquemas y apoyo visual", "medidasPorMateria": {}, "minimosACS": [], "diario": [], "updatedAt": "2026-11-18T00:00:00.000Z", "updatedBy": "Censo Oficial Séneca (Relación NEAE)"}, "4ESO_B__Araujo Carrasco, José Manuel": {"alumKey": "4ESO_B__Araujo Carrasco, José Manuel", "grupo": "4ESO_B", "alumno": "Araujo Carrasco, José Manuel", "tipo": "NEE_ACNS", "dictamenPrograma": "ACN", "categoriaSeneca": "DIA", "neaeDetalle": "Dislexia", "medidasSeneca": "PR", "tipologias": ["DIA", "Dislexia"], "medidasAulaChecks": ["+25% tiempo en pruebas escritas", "Lectura y aclaración de enunciados", "No penalizar ortografía / expresión", "Evaluación oral complementaria"], "materias": ["LCL", "MAT"], "pautasAula": "Perfil Séneca: DIA (Dislexia) · Medidas: PR\n• +25% tiempo en pruebas escritas\n• Lectura y aclaración de enunciados\n• No penalizar ortografía / expresión\n• Evaluación oral complementaria", "medidasPorMateria": {}, "minimosACS": [], "diario": [], "updatedAt": "2026-11-18T00:00:00.000Z", "updatedBy": "Censo Oficial Séneca (Relación NEAE)"}, "4ESO_B__Borrero De Paula, José Antonio": {"alumKey": "4ESO_B__Borrero De Paula, José Antonio", "grupo": "4ESO_B", "alumno": "Borrero De Paula, José Antonio", "tipo": "APOYO", "dictamenPrograma": "Apoyo", "categoriaSeneca": "NEE", "neaeDetalle": "Trast. De Comportamiento", "medidasSeneca": "PE (PT)", "tipologias": ["Compensatoria", "Trast. Conducta"], "medidasAulaChecks": ["+25% tiempo en pruebas escritas", "Lectura y aclaración de enunciados", "Ubicación cercana y supervisión", "Fragmentar pruebas / enunciados cortos", "Esquemas y apoyo visual", "Coordinación PT / AL / Compensatoria"], "materias": ["LCL", "MAT"], "pautasAula": "Perfil Séneca: NEE (Trast. De Comportamiento) · Medidas: PE (PT)\n• +25% tiempo en pruebas escritas\n• Lectura y aclaración de enunciados\n• Ubicación cercana y supervisión\n• Fragmentar pruebas / enunciados cortos\n• Esquemas y apoyo visual\n• Coordinación PT / AL / Compensatoria", "medidasPorMateria": {}, "minimosACS": [], "diario": [], "updatedAt": "2026-11-18T00:00:00.000Z", "updatedBy": "Censo Oficial Séneca (Relación NEAE)"}, "4ESO_B__Naranjo Romero, Aitana": {"alumKey": "4ESO_B__Naranjo Romero, Aitana", "grupo": "4ESO_B", "alumno": "Naranjo Romero, Aitana", "tipo": "NEE_ACNS", "dictamenPrograma": "ACN", "categoriaSeneca": "DIA", "neaeDetalle": "Discalculia", "medidasSeneca": "PR", "tipologias": ["DIA", "Discalculia"], "medidasAulaChecks": ["+25% tiempo en pruebas escritas", "Lectura y aclaración de enunciados", "Uso de calculadora / herramientas de apoyo"], "materias": ["LCL", "MAT"], "pautasAula": "Perfil Séneca: DIA (Discalculia) · Medidas: PR\n• +25% tiempo en pruebas escritas\n• Lectura y aclaración de enunciados\n• Uso de calculadora / herramientas de apoyo", "medidasPorMateria": {}, "minimosACS": [], "diario": [], "updatedAt": "2026-11-18T00:00:00.000Z", "updatedBy": "Censo Oficial Séneca (Relación NEAE)"}, "4ESO_B__Rodríguez Brejano, Alexys": {"alumKey": "4ESO_B__Rodríguez Brejano, Alexys", "grupo": "4ESO_B", "alumno": "Rodríguez Brejano, Alexys", "tipo": "NEE_ACS", "dictamenPrograma": "ACS", "categoriaSeneca": "NEE y DIA", "neaeDetalle": "TDAH / Cap. Int. Límite", "medidasSeneca": "ACS y PE (PT)", "tipologias": ["DIA", "TDAH", "Cap. Int. Límite"], "medidasAulaChecks": ["Criterios mínimos / Referente ACS", "Fragmentar pruebas / enunciados cortos", "+25% tiempo en pruebas escritas", "Lectura y aclaración de enunciados", "Esquemas y apoyo visual", "Coordinación PT / AL / Compensatoria"], "materias": ["TODAS"], "pautasAula": "Perfil Séneca: NEE y DIA (TDAH / Cap. Int. Límite) · Medidas: ACS y PE (PT)\n• Criterios mínimos / Referente ACS\n• Fragmentar pruebas / enunciados cortos\n• +25% tiempo en pruebas escritas\n• Lectura y aclaración de enunciados\n• Esquemas y apoyo visual\n• Coordinación PT / AL / Compensatoria", "medidasPorMateria": {}, "minimosACS": [], "diario": [], "updatedAt": "2026-11-18T00:00:00.000Z", "updatedBy": "Censo Oficial Séneca (Relación NEAE)"}, "4ESO_B__Salazar Fernández, Yamilet": {"alumKey": "4ESO_B__Salazar Fernández, Yamilet", "grupo": "4ESO_B", "alumno": "Salazar Fernández, Yamilet", "tipo": "NEE_ACNS", "dictamenPrograma": "ACN", "categoriaSeneca": "NEE", "neaeDetalle": "TEL Semántico Pragmático", "medidasSeneca": "", "tipologias": ["TEL/Lenguaje"], "medidasAulaChecks": ["+25% tiempo en pruebas escritas", "Lectura y aclaración de enunciados", "No penalizar ortografía / expresión", "Evaluación oral complementaria"], "materias": ["LCL", "MAT"], "pautasAula": "Perfil Séneca: NEE (TEL Semántico Pragmático)\n• +25% tiempo en pruebas escritas\n• Lectura y aclaración de enunciados\n• No penalizar ortografía / expresión\n• Evaluación oral complementaria", "medidasPorMateria": {}, "minimosACS": [], "diario": [], "updatedAt": "2026-11-18T00:00:00.000Z", "updatedBy": "Censo Oficial Séneca (Relación NEAE)"}, "4ESO_B__Sánchez Pérez, Induara": {"alumKey": "4ESO_B__Sánchez Pérez, Induara", "grupo": "4ESO_B", "alumno": "Sánchez Pérez, Induara", "tipo": "NEE_ACNS", "dictamenPrograma": "ACN", "categoriaSeneca": "DIA", "neaeDetalle": "Cap. Intelectual Límite", "medidasSeneca": "PR", "tipologias": ["DIA", "TEL/Lenguaje", "Cap. Int. Límite"], "medidasAulaChecks": ["+25% tiempo en pruebas escritas", "Lectura y aclaración de enunciados", "No penalizar ortografía / expresión", "Evaluación oral complementaria", "Esquemas y apoyo visual"], "materias": ["LCL", "MAT"], "pautasAula": "Perfil Séneca: DIA (Cap. Intelectual Límite) · Medidas: PR\n• +25% tiempo en pruebas escritas\n• Lectura y aclaración de enunciados\n• No penalizar ortografía / expresión\n• Evaluación oral complementaria\n• Esquemas y apoyo visual", "medidasPorMateria": {}, "minimosACS": [], "diario": [], "updatedAt": "2026-11-18T00:00:00.000Z", "updatedBy": "Censo Oficial Séneca (Relación NEAE)"}, "4ESO_B__Torres Hernández, Javier": {"alumKey": "4ESO_B__Torres Hernández, Javier", "grupo": "4ESO_B", "alumno": "Torres Hernández, Javier", "tipo": "APOYO", "dictamenPrograma": "Apoyo", "categoriaSeneca": "COMPENSATORIA", "neaeDetalle": "Compensación Educativa", "medidasSeneca": "PR (Prof. Comp.)", "tipologias": ["Compensatoria"], "medidasAulaChecks": ["+25% tiempo en pruebas escritas", "Lectura y aclaración de enunciados", "Esquemas y apoyo visual", "Coordinación PT / AL / Compensatoria"], "materias": ["LCL", "MAT"], "pautasAula": "Perfil Séneca: COMPENSATORIA (Compensación Educativa) · Medidas: PR (Prof. Comp.)\n• +25% tiempo en pruebas escritas\n• Lectura y aclaración de enunciados\n• Esquemas y apoyo visual\n• Coordinación PT / AL / Compensatoria", "medidasPorMateria": {}, "minimosACS": [], "diario": [], "updatedAt": "2026-11-18T00:00:00.000Z", "updatedBy": "Censo Oficial Séneca (Relación NEAE)"}};
+
+  let atencionDiversidadMap = {}; // alumKey ("3ESO_A__Alumno") -> ficha NEE
+  let filtroSoloNeeSabana = false;
+  let filtroSoloNeePerfil = false;
+  let neeAlumnoSeleccionadoKey = null;
+  let neeMateriaActiva = "LCL";
+  let neeTrimestreActivo = "1T";
+
+  const MAP_TUTORIA_A_GRUPO = {
+    "1ºA": "1ESO_A", "1ºB": "1ESO_B", "2ºA": "2ESO_A", "2ºB": "2ESO_B",
+    "3ºA": "3ESO_A", "3ºB": "3ESO_B", "4ºA": "4ESO_A", "4ºB": "4ESO_B"
+  };
 
   const GRUPOS_ESO = ["1ESO_A", "1ESO_B", "2ESO_A", "2ESO_B", "3ESO_A", "3ESO_B", "4ESO_A", "4ESO_B"];
 
@@ -660,7 +674,17 @@
     if (btn) btn.classList.add("active");
   }
 
+  function getCatalogoCriteriosGlobal() {
+    if (typeof window.CRITERIOS_LOMLOE_COMPLETOS !== "undefined") return window.CRITERIOS_LOMLOE_COMPLETOS;
+    if (typeof window.BANK_CRITERIOS_OFICIAL !== "undefined") return window.BANK_CRITERIOS_OFICIAL;
+    if (typeof CRITERIOS_LOMLOE !== "undefined") return CRITERIOS_LOMLOE;
+    return {};
+  }
+
   function obtenerAlumnosDeGrupo(grupo) {
+    if (typeof ALUMNOS_OFICIALES !== "undefined" && Array.isArray(ALUMNOS_OFICIALES[grupo])) {
+      return ALUMNOS_OFICIALES[grupo];
+    }
     if (typeof ALUMNADO_OFICIAL !== "undefined" && Array.isArray(ALUMNADO_OFICIAL[grupo])) {
       return ALUMNADO_OFICIAL[grupo];
     }
@@ -668,6 +692,94 @@
       return window.ALUMNADO_POR_GRUPO[grupo];
     }
     return [];
+  }
+
+  function mapearCategoriaParaUI(ficha) {
+    if (!ficha || ficha._eliminado) return "";
+    if (ficha.categoria) return ficha.categoria;
+    if (ficha.dictamenPrograma === "ACS" || ficha.tipo === "NEE_ACS") return "NEE_ACS";
+    if (ficha.dictamenPrograma === "Apoyo" || ficha.tipo === "APOYO") return "APOYO";
+    if (ficha.tipo === "PE") return "PE";
+    return "NEE_ACNS";
+  }
+
+  function normalizarFichaUnificada(raw, alumKey) {
+    const f = Object.assign({}, raw || {});
+    const parts = (alumKey || f.alumKey || "").split("__");
+    f.alumKey = alumKey || f.alumKey || "";
+    if (!f.grupo && parts[0]) f.grupo = parts[0];
+    if (!f.alumno && parts[1]) f.alumno = parts[1];
+
+    const catUI = mapearCategoriaParaUI(f);
+    f.categoria = catUI;
+    if (catUI === "NEE_ACS") {
+      f.tipo = "NEE_ACS";
+      f.dictamenPrograma = f.dictamenPrograma || "ACS";
+    } else if (catUI === "APOYO") {
+      f.tipo = "APOYO";
+      f.dictamenPrograma = f.dictamenPrograma || "Apoyo";
+    } else if (catUI === "PE") {
+      f.tipo = f.tipo || "NEE_ACNS";
+      f.dictamenPrograma = f.dictamenPrograma || "ACN";
+    } else {
+      f.tipo = "NEE_ACNS";
+      f.dictamenPrograma = f.dictamenPrograma || "ACN";
+    }
+
+    if (!f.diagnostico) {
+      if (f.neaeDetalle) f.diagnostico = f.neaeDetalle;
+      else if (f.categoriaSeneca === "AACC" || f.dictamenPrograma === "AACC") f.diagnostico = "ALTAS_CAPACIDADES";
+      else if (Array.isArray(f.tipologias) && f.tipologias.length) f.diagnostico = f.tipologias.join(" · ");
+      else f.diagnostico = "TDAH";
+    }
+    if (!f.observaciones) {
+      f.observaciones = f.pautasAula || "";
+    }
+    if (!f.pautasAula && f.observaciones) {
+      f.pautasAula = f.observaciones;
+    }
+    if (!Array.isArray(f.tipologias)) f.tipologias = [];
+    if (!Array.isArray(f.medidasAulaChecks)) f.medidasAulaChecks = [];
+    if (!Array.isArray(f.materias)) f.materias = ["LCL", "MAT"];
+    if (!f.medidasPorMateria || typeof f.medidasPorMateria !== "object") f.medidasPorMateria = {};
+    if (!f.pautasPorArea || typeof f.pautasPorArea !== "object") {
+      f.pautasPorArea = {};
+      Object.entries(f.medidasPorMateria).forEach(([sigla, reg]) => {
+        if (reg && Array.isArray(reg.checks) && reg.checks.length) {
+          f.pautasPorArea[sigla] = reg.checks;
+        }
+      });
+    }
+    if (!Array.isArray(f.minimosACS)) f.minimosACS = [];
+    if (!Array.isArray(f.diario)) f.diario = [];
+    return f;
+  }
+
+  function cargarAtencionDiversidadUnificadaLocal() {
+    const base = {};
+    Object.entries(CENSO_NEE_PRECARGADO).forEach(([k, v]) => {
+      base[k] = normalizarFichaUnificada(JSON.parse(JSON.stringify(v)), k);
+    });
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY_NEE);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        Object.entries(parsed).forEach(([k, v]) => {
+          if (v && v._eliminado) {
+            delete base[k];
+          } else if (v && (v.grupo || k.includes("__"))) {
+            base[k] = normalizarFichaUnificada(Object.assign({}, base[k] || {}, v), k);
+          }
+        });
+      }
+    } catch (e) {}
+    atencionDiversidadMap = base;
+  }
+
+  function guardarAtencionDiversidadUnificadaLocal() {
+    try {
+      localStorage.setItem(STORAGE_KEY_NEE, JSON.stringify(atencionDiversidadMap));
+    } catch (e) {}
   }
 
   function poblarSelectGrupos(selectId) {
@@ -691,7 +803,8 @@
     lista.forEach(nombre => {
       const clave = `${grupo}__${nombre}`;
       const ficha = atencionDiversidadMap[clave];
-      const tag = ficha && ficha.categoria ? ` [${ficha.categoria}]` : "";
+      const cat = (ficha && !ficha._eliminado) ? mapearCategoriaParaUI(ficha) : "";
+      const tag = cat ? ` [${ficha.dictamenPrograma || cat}]` : "";
       const opt = document.createElement("option");
       opt.value = nombre;
       opt.textContent = nombre + tag;
@@ -703,7 +816,7 @@
     const sel = document.getElementById("ptEvalClaveCriterios");
     if (!sel) return;
     sel.innerHTML = "";
-    const catalogo = (typeof CRITERIOS_LOMLOE !== "undefined") ? CRITERIOS_LOMLOE : {};
+    const catalogo = getCatalogoCriteriosGlobal();
     const claves = Object.keys(catalogo).sort();
     claves.forEach(k => {
       const opt = document.createElement("option");
@@ -749,12 +862,24 @@
     const grupo = document.getElementById("censoGrupo").value;
     const alumno = document.getElementById("censoAlumno").value;
     const clave = `${grupo}__${alumno}`;
-    const ficha = atencionDiversidadMap[clave] || null;
+    const rawFicha = atencionDiversidadMap[clave];
+    const ficha = (rawFicha && !rawFicha._eliminado) ? rawFicha : null;
 
-    document.getElementById("censoCategoria").value = ficha && ficha.categoria ? ficha.categoria : "";
-    document.getElementById("censoDiagnostico").value = ficha && ficha.diagnostico ? ficha.diagnostico : "TDAH";
+    document.getElementById("censoCategoria").value = ficha ? mapearCategoriaParaUI(ficha) : "";
+
+    const selDiag = document.getElementById("censoDiagnostico");
+    const diagVal = ficha && ficha.diagnostico ? ficha.diagnostico : "TDAH";
+    const existeOpc = Array.from(selDiag.options).some(o => o.value === diagVal);
+    if (!existeOpc && diagVal) {
+      const optCustom = document.createElement("option");
+      optCustom.value = diagVal;
+      optCustom.textContent = `Perfil Séneca: ${diagVal}`;
+      selDiag.appendChild(optCustom);
+    }
+    selDiag.value = diagVal;
+
     document.getElementById("censoNivelCompetencial").value = ficha && ficha.nivelCompetencial ? ficha.nivelCompetencial : "MISMO_CURSO";
-    document.getElementById("censoObservaciones").value = ficha && ficha.observaciones ? ficha.observaciones : "";
+    document.getElementById("censoObservaciones").value = ficha ? (ficha.observaciones || ficha.pautasAula || "") : "";
     renderizarCajasPautasAreas(ficha && ficha.pautasPorArea ? ficha.pautasPorArea : {});
   }
 
@@ -762,11 +887,21 @@
     const grupo = document.getElementById("censoGrupo").value;
     const alumno = document.getElementById("censoAlumno").value;
     if (!grupo || !alumno) return;
-    const clave = `${grupo}__${alumno}`;
+    const alumKey = `${grupo}__${alumno}`;
+    const docId = alumKey.replace(/[^a-zA-Z0-9_]/g, "_");
     const categoria = document.getElementById("censoCategoria").value;
 
     if (!categoria) {
-      delete atencionDiversidadMap[clave];
+      atencionDiversidadMap[alumKey] = { alumKey, _eliminado: true };
+      guardarAtencionDiversidadUnificadaLocal();
+      if (db) {
+        try {
+          await db.collection("atencion_diversidad").doc(docId).delete();
+          actualizarSyncPill("ok", "☁️ Baja sincronizada con Seguimiento");
+        } catch (e) {
+          actualizarSyncPill("warn", "⚠️ Guardado local (revisar conexión)");
+        }
+      }
     } else {
       const pautasPorArea = {};
       document.querySelectorAll('#contenedorPautasAreas input[type="checkbox"]:checked').forEach(chk => {
@@ -775,58 +910,76 @@
         pautasPorArea[area].push(chk.value);
       });
 
-      const previa = atencionDiversidadMap[clave] || {};
-      atencionDiversidadMap[clave] = {
+      const previa = (atencionDiversidadMap[alumKey] && !atencionDiversidadMap[alumKey]._eliminado)
+        ? atencionDiversidadMap[alumKey]
+        : {};
+
+      const medidasPorMateria = Object.assign({}, previa.medidasPorMateria || {});
+      Object.entries(pautasPorArea).forEach(([sigla, checks]) => {
+        medidasPorMateria[sigla] = Object.assign({}, medidasPorMateria[sigla] || {}, {
+          checks,
+          updatedBy: docenteNombreActivo,
+          updatedAt: new Date().toISOString()
+        });
+      });
+
+      const obsTexto = document.getElementById("censoObservaciones").value.trim();
+      const diagTexto = document.getElementById("censoDiagnostico").value;
+      const dictamen = categoria === "NEE_ACS" ? "ACS" : (categoria === "APOYO" ? "Apoyo" : "ACN");
+
+      const fichaActualizada = normalizarFichaUnificada({
         ...previa,
+        alumKey,
         grupo,
         alumno,
         categoria,
-        diagnostico: document.getElementById("censoDiagnostico").value,
+        tipo: categoria === "NEE_ACS" ? "NEE_ACS" : (categoria === "APOYO" ? "APOYO" : "NEE_ACNS"),
+        dictamenPrograma: dictamen,
+        diagnostico: diagTexto,
+        neaeDetalle: diagTexto,
         nivelCompetencial: document.getElementById("censoNivelCompetencial").value,
-        observaciones: document.getElementById("censoObservaciones").value.trim(),
+        observaciones: obsTexto,
+        pautasAula: obsTexto || previa.pautasAula || "",
         pautasPorArea,
+        medidasPorMateria,
         actualizadoPor: docenteEmailActivo,
-        actualizadoEn: new Date().toISOString()
-      };
+        actualizadoEn: new Date().toISOString(),
+        updatedBy: docenteNombreActivo,
+        updatedAt: new Date().toISOString()
+      }, alumKey);
+
+      delete fichaActualizada._eliminado;
+      atencionDiversidadMap[alumKey] = fichaActualizada;
+      guardarAtencionDiversidadUnificadaLocal();
+
+      if (db) {
+        try {
+          await db.collection("atencion_diversidad").doc(docId).set(fichaActualizada, { merge: true });
+          actualizarSyncPill("ok", "☁️ Ficha sincronizada con Seguimiento");
+        } catch (e) {
+          console.error("Error guardando ficha NEAE en Firestore:", e);
+          actualizarSyncPill("warn", "⚠️ Guardado local (revisar conexión Firestore)");
+        }
+      }
     }
 
-    await persistirAtencionDiversidad();
     poblarSelectAlumnos("censoGrupo", "censoAlumno");
     document.getElementById("censoAlumno").value = alumno;
     poblarSelectAlumnos("peGrupo", "peAlumno");
     poblarSelectAlumnos("ptEvalGrupo", "ptEvalAlumno");
     renderizarTablaCenso();
-    alert(`✅ Ficha NEAE de ${alumno} guardada y sincronizada con todo el claustro.`);
-  }
-
-  async function persistirAtencionDiversidad() {
-    try {
-      localStorage.setItem(ATENCION_DIVERSIDAD_KEY, JSON.stringify(atencionDiversidadMap));
-    } catch (e) {}
-
-    if (db) {
-      try {
-        await db.collection("atencion_diversidad").doc("censo_centro").set({
-          registros: atencionDiversidadMap,
-          actualizadoEn: new Date().toISOString()
-        }, { merge: true });
-        actualizarSyncPill("ok", "☁️ Censo NEAE sincronizado en Firestore");
-      } catch (e) {
-        console.error("Error guardando censo NEAE:", e);
-        actualizarSyncPill("warn", "⚠️ Guardado local (revisar conexión Firestore)");
-      }
-    }
+    alert(`✅ Ficha NEAE de ${alumno} guardada y sincronizada con seguimiento.html y todo el claustro.`);
   }
 
   function renderizarTablaCenso() {
     const tbody = document.getElementById("tbodyCensoNEAE");
     const filtro = document.getElementById("filtroGrupoCenso").value;
-    const entradas = Object.values(atencionDiversidadMap)
-      .filter(f => f && f.categoria)
+    const activos = Object.values(atencionDiversidadMap).filter(f => f && !f._eliminado && f.grupo && f.alumno);
+    const entradas = activos
       .filter(f => filtro === "TODOS" || f.grupo === filtro)
       .sort((a, b) => (a.grupo + a.alumno).localeCompare(b.grupo + b.alumno));
 
-    document.getElementById("totalCensadosCount").innerText = Object.values(atencionDiversidadMap).filter(f => f && f.categoria).length;
+    document.getElementById("totalCensadosCount").innerText = activos.length;
     tbody.innerHTML = "";
 
     if (!entradas.length) {
@@ -835,20 +988,24 @@
     }
 
     entradas.forEach(f => {
+      const cat = mapearCategoriaParaUI(f);
       let badgeCls = "badge-apoyo";
-      if (f.categoria === "NEE_ACS") badgeCls = "badge-acs";
-      else if (f.categoria === "NEE_ACNS") badgeCls = "badge-acns";
-      else if (f.categoria === "PE") badgeCls = "badge-pe";
+      if (cat === "NEE_ACS") badgeCls = "badge-acs";
+      else if (cat === "NEE_ACNS") badgeCls = "badge-acns";
+      else if (cat === "PE") badgeCls = "badge-pe";
 
       const tienePE = f.programaEspecifico && f.programaEspecifico.titulo
         ? `<span class="badge-nee badge-pe">📄 PE Adjunto</span>`
         : `<span style="color:#94a3b8; font-size:0.78rem;">Pendiente</span>`;
 
+      const perfilStr = f.neaeDetalle || f.diagnostico || (Array.isArray(f.tipologias) ? f.tipologias.join(", ") : "");
+      const resumenPautas = (f.observaciones || f.pautasAula || "").split("\n")[0];
+
       const tr = document.createElement("tr");
       tr.innerHTML = `
         <td><strong>${f.grupo.replace("ESO_", ".º ")}</strong></td>
-        <td><strong>${f.alumno}</strong><div style="font-size:0.76rem; color:#64748b;">${f.observaciones || ""}</div></td>
-        <td><span class="badge-nee ${badgeCls}">${f.categoria} · ${f.diagnostico || ""}</span></td>
+        <td><strong>${f.alumno}</strong><div style="font-size:0.76rem; color:#64748b;">${resumenPautas}</div></td>
+        <td><span class="badge-nee ${badgeCls}">${f.dictamenPrograma || cat} · ${perfilStr}</span></td>
         <td style="font-size:0.8rem;">${f.nivelCompetencial || "MISMO_CURSO"}</td>
         <td>${tienePE}</td>
         <td>
@@ -892,12 +1049,14 @@
     const grupo = document.getElementById("peGrupo").value;
     const alumno = document.getElementById("peAlumno").value;
     const clave = `${grupo}__${alumno}`;
-    const ficha = atencionDiversidadMap[clave];
+    const rawFicha = atencionDiversidadMap[clave];
+    const ficha = (rawFicha && !rawFicha._eliminado) ? rawFicha : null;
 
     if (ficha) {
-      document.getElementById("peModalidad").value = ficha.categoria === "NEE_ACS" ? "PE_CON_ACS" : "PE_SIN_ACS";
-      document.getElementById("pePerfil").value = ficha.diagnostico || "";
-      document.getElementById("peObservaciones").value = ficha.observaciones || "";
+      const cat = mapearCategoriaParaUI(ficha);
+      document.getElementById("peModalidad").value = cat === "NEE_ACS" ? "PE_CON_ACS" : "PE_SIN_ACS";
+      document.getElementById("pePerfil").value = ficha.neaeDetalle || ficha.diagnostico || "";
+      document.getElementById("peObservaciones").value = ficha.observaciones || ficha.pautasAula || "";
       if (ficha.programaEspecifico) {
         documentoPEActual = ficha.programaEspecifico;
         renderizarVistaPreviaPE(documentoPEActual);
@@ -1084,23 +1243,42 @@ Devuelve ÚNICAMENTE un objeto JSON válido (sin markdown ni texto extra) con es
     }
     const grupo = document.getElementById("peGrupo").value;
     const alumno = document.getElementById("peAlumno").value;
-    const clave = `${grupo}__${alumno}`;
-    const previa = atencionDiversidadMap[clave] || {
-      grupo,
-      alumno,
-      categoria: document.getElementById("peModalidad").value === "PE_CON_ACS" ? "NEE_ACS" : "PE",
-      diagnostico: document.getElementById("pePerfil").value.trim() || "NEAE",
-      nivelCompetencial: "MISMO_CURSO",
-      observaciones: document.getElementById("peObservaciones").value.trim(),
-      pautasPorArea: {}
-    };
+    const alumKey = `${grupo}__${alumno}`;
+    const docId = alumKey.replace(/[^a-zA-Z0-9_]/g, "_");
+    const previa = (atencionDiversidadMap[alumKey] && !atencionDiversidadMap[alumKey]._eliminado)
+      ? atencionDiversidadMap[alumKey]
+      : {
+          alumKey,
+          grupo,
+          alumno,
+          categoria: document.getElementById("peModalidad").value === "PE_CON_ACS" ? "NEE_ACS" : "PE",
+          tipo: document.getElementById("peModalidad").value === "PE_CON_ACS" ? "NEE_ACS" : "NEE_ACNS",
+          dictamenPrograma: document.getElementById("peModalidad").value === "PE_CON_ACS" ? "ACS" : "ACN",
+          diagnostico: document.getElementById("pePerfil").value.trim() || "NEAE",
+          nivelCompetencial: "MISMO_CURSO",
+          observaciones: document.getElementById("peObservaciones").value.trim(),
+          pautasPorArea: {}
+        };
 
     previa.programaEspecifico = documentoPEActual;
     previa.actualizadoPor = docenteEmailActivo;
     previa.actualizadoEn = new Date().toISOString();
-    atencionDiversidadMap[clave] = previa;
+    previa.updatedBy = docenteNombreActivo;
+    previa.updatedAt = new Date().toISOString();
+    delete previa._eliminado;
 
-    await persistirAtencionDiversidad();
+    atencionDiversidadMap[alumKey] = normalizarFichaUnificada(previa, alumKey);
+    guardarAtencionDiversidadUnificadaLocal();
+
+    if (db) {
+      try {
+        await db.collection("atencion_diversidad").doc(docId).set(atencionDiversidadMap[alumKey], { merge: true });
+        actualizarSyncPill("ok", "☁️ PE guardado y sincronizado");
+      } catch (e) {
+        actualizarSyncPill("warn", "⚠️ PE guardado localmente");
+      }
+    }
+
     renderizarTablaCenso();
     alert(`✅ Programa Específico guardado y adjunto en la ficha de ${alumno}. Ya es accesible desde Seguimiento, Evaluador Directo y SdAs.`);
   }
@@ -1112,11 +1290,14 @@ Devuelve ÚNICAMENTE un objeto JSON válido (sin markdown ni texto extra) con es
     const grupo = document.getElementById("ptEvalGrupo").value;
     const alumno = document.getElementById("ptEvalAlumno").value;
     const clave = `${grupo}__${alumno}`;
-    const ficha = atencionDiversidadMap[clave];
+    const rawFicha = atencionDiversidadMap[clave];
+    const ficha = (rawFicha && !rawFicha._eliminado) ? rawFicha : null;
     const infoBox = document.getElementById("infoAlumnoPTBox");
 
-    if (ficha && ficha.categoria) {
-      infoBox.innerHTML = `Medida: <span style="color:#6d28d9;">${ficha.categoria}</span> · Perfil: ${ficha.diagnostico || "-"} · Nivel Ref.: ${ficha.nivelCompetencial || "MISMO_CURSO"}`;
+    if (ficha) {
+      const cat = mapearCategoriaParaUI(ficha);
+      const perfil = ficha.neaeDetalle || ficha.diagnostico || "-";
+      infoBox.innerHTML = `Medida: <span style="color:#6d28d9;">${ficha.dictamenPrograma || cat}</span> · Perfil: ${perfil} · Nivel Ref.: ${ficha.nivelCompetencial || "MISMO_CURSO"}`;
     } else {
       infoBox.innerHTML = `<span style="color:#64748b;">Alumno/a sin medida NEAE censada aún (puedes evaluarlo igualmente en apoyo PT).</span>`;
     }
@@ -1129,7 +1310,7 @@ Devuelve ÚNICAMENTE un objeto JSON válido (sin markdown ni texto extra) con es
     const grupo = document.getElementById("ptEvalGrupo").value;
     const alumno = document.getElementById("ptEvalAlumno").value;
     const trim = document.getElementById("ptEvalTrimestre").value;
-    const catalogo = (typeof CRITERIOS_LOMLOE !== "undefined") ? CRITERIOS_LOMLOE : {};
+    const catalogo = getCatalogoCriteriosGlobal();
     const criterios = catalogo[catKey] || [];
 
     const evalKey = `${grupo}__${alumno}__${trim}__${catKey}`;
@@ -1210,44 +1391,73 @@ Devuelve ÚNICAMENTE un objeto JSON válido (sin markdown ni texto extra) con es
   // =========================================================
   // INICIALIZACIÓN Y CARGA DESDE FIRESTORE / LOCALSTORAGE
   // =========================================================
+  let moduloPTInicializado = false;
   async function inicializarModuloPT() {
+    if (moduloPTInicializado) return;
+    moduloPTInicializado = true;
+
     const params = new URLSearchParams(window.location.search);
     const paramDocente = params.get("docente");
-    const perfilLocal = HispanidadCore.obtenerPerfilActivo ? HispanidadCore.obtenerPerfilActivo() : null;
+    const infoPerfil = (typeof HispanidadCore.getPerfilActivo === "function")
+      ? HispanidadCore.getPerfilActivo()
+      : null;
+
     if (paramDocente) {
-      docenteEmailActivo = paramDocente;
-    } else if (perfilLocal && perfilLocal.email) {
-      docenteEmailActivo = perfilLocal.email;
-      docenteNombreActivo = perfilLocal.nombre || docenteNombreActivo;
+      docenteEmailActivo = paramDocente.toLowerCase().trim();
+    } else if (infoPerfil && infoPerfil.storageEmail) {
+      docenteEmailActivo = infoPerfil.storageEmail;
+      if (infoPerfil.perfil && infoPerfil.perfil.nombre) {
+        docenteNombreActivo = infoPerfil.perfil.nombre;
+      }
     }
     document.getElementById("btnVolverInicio").href = `index.html?docente=${encodeURIComponent(docenteEmailActivo)}`;
 
-    // Cargar caché local primero
+    // 1. Cargar censo precargado oficial + caché local unificada (atencion_diversidad_lomloe_v2)
+    cargarAtencionDiversidadUnificadaLocal();
     try {
-      const rawDiv = localStorage.getItem(ATENCION_DIVERSIDAD_KEY);
-      if (rawDiv) atencionDiversidadMap = JSON.parse(rawDiv) || {};
       const rawPt = localStorage.getItem(EVALUACION_PT_KEY);
       if (rawPt) evaluacionPtMap = JSON.parse(rawPt) || {};
     } catch (e) {}
 
-    // Cargar desde Firestore si está disponible
+    // 2. Sincronizar documentos individuales de la colección atencion_diversidad (igual que seguimiento.html)
     if (db) {
       try {
-        const snapDiv = await db.collection("atencion_diversidad").doc("censo_centro").get();
-        if (snapDiv.exists && snapDiv.data().registros) {
-          atencionDiversidadMap = { ...atencionDiversidadMap, ...snapDiv.data().registros };
-          localStorage.setItem(ATENCION_DIVERSIDAD_KEY, JSON.stringify(atencionDiversidadMap));
-        }
+        const snapDiv = await db.collection("atencion_diversidad").get();
+        snapDiv.forEach(doc => {
+          const d = doc.data();
+          if (d && d.alumKey) {
+            if (d._eliminado) {
+              delete atencionDiversidadMap[d.alumKey];
+            } else {
+              atencionDiversidadMap[d.alumKey] = normalizarFichaUnificada(
+                Object.assign({}, atencionDiversidadMap[d.alumKey] || {}, d),
+                d.alumKey
+              );
+            }
+          } else if (doc.id === "censo_centro" && d && d.registros) {
+            // Compatibilidad retroactiva si hubiese algún registro antiguo
+            Object.entries(d.registros).forEach(([k, v]) => {
+              if (v && !v._eliminado) {
+                atencionDiversidadMap[k] = normalizarFichaUnificada(
+                  Object.assign({}, atencionDiversidadMap[k] || {}, v),
+                  k
+                );
+              }
+            });
+          }
+        });
+        guardarAtencionDiversidadUnificadaLocal();
+
         const snapEval = await db.collection("apoyo_pt_evaluaciones").get();
         snapEval.forEach(doc => {
           const d = doc.data();
           if (d && d.criterios) evaluacionPtMap[doc.id] = d.criterios;
         });
         localStorage.setItem(EVALUACION_PT_KEY, JSON.stringify(evaluacionPtMap));
-        actualizarSyncPill("ok", "☁️ Conectado · Censo NEAE y PT al día");
+        actualizarSyncPill("ok", "☁️ Sincronizado · Censo NEAE oficial al día");
       } catch (e) {
         console.warn("Error leyendo Firestore en pt_programas:", e);
-        actualizarSyncPill("warn", "⚠️ Modo local (Firestore pendiente)");
+        actualizarSyncPill("warn", "⚠️ Modo local (Censo precargado activo)");
       }
     }
 
@@ -1266,17 +1476,21 @@ Devuelve ÚNICAMENTE un objeto JSON válido (sin markdown ni texto extra) con es
     cargarEvaluacionCriterialPT();
   }
 
-  auth.onAuthStateChanged((user) => {
-    if (user && user.email) {
-      const em = user.email.toLowerCase();
-      if (em.includes("cristina")) {
-        docenteNombreActivo = "Cristina Báez Garrido";
-      } else if (em.includes("pozo")) {
-        docenteNombreActivo = "Manuel Pozo Cano";
+  if (auth) {
+    auth.onAuthStateChanged((user) => {
+      if (user && user.email) {
+        const em = user.email.toLowerCase();
+        if (em.includes("cristina")) {
+          docenteNombreActivo = "Cristina Báez Garrido";
+        } else if (em.includes("pozo")) {
+          docenteNombreActivo = "Manuel Pozo Cano";
+        }
       }
-    }
+      inicializarModuloPT();
+    });
+  } else {
     inicializarModuloPT();
-  });
+  }
 </script>
 </body>
 </html>
