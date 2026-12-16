@@ -3,11 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Gestión de Materias Pendientes - Colegio La Hispanidad</title>
+  <title>Gestión de Materias Pendientes y PRA - Colegio La Hispanidad</title>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="hispanidad-core.js"></script>
+  <script src="Criterios.js"></script>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -20,15 +21,16 @@
       --amber: #d97706;
       --green: #16a34a;
       --red: #dc2626;
+      --purple: #7c3aed;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
     body {
       background: var(--bg);
       color: var(--text);
-      padding: 18px 16px 40px 16px;
+      padding: 18px 16px 48px 16px;
       line-height: 1.45;
     }
-    .container { max-width: 1220px; margin: 0 auto; }
+    .container { max-width: 1260px; margin: 0 auto; }
 
     /* Top Header */
     .topbar {
@@ -151,7 +153,7 @@
     /* KPIs */
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
       gap: 12px;
       margin-bottom: 16px;
     }
@@ -162,11 +164,11 @@
       padding: 14px 16px;
       box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
     }
-    .kpi-label { font-size: 0.78rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
-    .kpi-val { font-size: 1.65rem; font-weight: 800; color: #0f172a; margin-top: 2px; }
+    .kpi-label { font-size: 0.76rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+    .kpi-val { font-size: 1.6rem; font-weight: 800; color: #0f172a; margin-top: 2px; }
     .kpi-card.ok .kpi-val { color: #16a34a; }
     .kpi-card.pend .kpi-val { color: #dc2626; }
-    .kpi-card.wait .kpi-val { color: #d97706; }
+    .kpi-card.pra .kpi-val { color: #7c3aed; }
 
     /* Toolbar & Filters */
     .toolbar {
@@ -201,22 +203,22 @@
     .filters-group select:focus, .filters-group input:focus {
       border-color: var(--primary);
     }
-    .filters-group input[type="search"] { min-width: 210px; }
+    .filters-group input[type="search"] { min-width: 195px; }
 
     .cta-group {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 7px;
       align-items: center;
     }
     .btn-add {
       background: var(--primary);
       color: #ffffff;
       border: none;
-      padding: 9px 15px;
+      padding: 9px 14px;
       border-radius: 9px;
       font-weight: 700;
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -230,11 +232,14 @@
       background: #f1f5f9;
       color: #334155;
       border: 1px solid #cbd5e1;
-      padding: 8px 12px;
+      padding: 8px 11px;
       border-radius: 9px;
       font-weight: 700;
-      font-size: 0.82rem;
+      font-size: 0.81rem;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
     }
     .btn-secondary:hover { background: #e2e8f0; }
 
@@ -379,6 +384,7 @@
     }
     .student-stats {
       display: flex;
+      flex-wrap: wrap;
       gap: 6px;
       align-items: center;
       font-size: 0.78rem;
@@ -391,32 +397,34 @@
     .mini-pill.ok { background: #dcfce7; color: #15803d; }
     .mini-pill.pend { background: #fee2e2; color: #b91c1c; }
     .mini-pill.wait { background: #fef3c7; color: #b45309; }
+    .mini-pill.pra { background: #ede9fe; color: #6d28d9; }
 
     .subjects-table {
       width: 100%;
       border-collapse: collapse;
     }
     .subjects-table td {
-      padding: 9px 14px;
+      padding: 9px 12px;
       border-bottom: 1px solid #f1f5f9;
       vertical-align: middle;
-      font-size: 0.88rem;
+      font-size: 0.87rem;
     }
     .subjects-table tr:last-child td { border-bottom: none; }
     .subjects-table tr:hover { background: #f8fafc; }
 
-    .col-materia { width: 34%; font-weight: 700; color: #1e293b; }
-    .col-scope { width: 15%; }
-    .col-nota { width: 12%; text-align: center; }
-    .col-estado { width: 15%; text-align: center; }
-    .col-obs { width: 20%; }
+    .col-materia { width: 29%; font-weight: 700; color: #1e293b; }
+    .col-scope { width: 13%; }
+    .col-pra { width: 14%; text-align: center; }
+    .col-nota { width: 10%; text-align: center; }
+    .col-estado { width: 13%; text-align: center; }
+    .col-obs { width: 17%; }
     .col-del { width: 4%; text-align: right; }
 
     .scope-tag {
       display: inline-block;
       padding: 2px 8px;
       border-radius: 6px;
-      font-size: 0.72rem;
+      font-size: 0.71rem;
       font-weight: 700;
     }
     .scope-area { background: #e0f2fe; color: #0369a1; }
@@ -424,12 +432,46 @@
     .scope-both { background: #dcfce7; color: #15803d; }
     .scope-pt { background: #ede9fe; color: #6d28d9; }
 
+    /* Botón PRA */
+    .btn-pra {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      color: #475569;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .btn-pra:hover:not(:disabled) {
+      border-color: #7c3aed;
+      color: #6d28d9;
+      background: #f5f3ff;
+    }
+    .btn-pra:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-pra.definido {
+      background: #ede9fe;
+      border-color: #a78bfa;
+      color: #5b21b6;
+    }
+    .btn-pra.superado {
+      background: #dcfce7;
+      border-color: #86efac;
+      color: #15803d;
+    }
+
     .nota-input {
-      width: 76px;
-      padding: 6px 8px;
+      width: 72px;
+      padding: 6px 7px;
       border: 1.5px solid #cbd5e1;
       border-radius: 8px;
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       font-weight: 800;
       text-align: center;
       outline: none;
@@ -449,11 +491,11 @@
       align-items: center;
       justify-content: center;
       gap: 4px;
-      padding: 4px 10px;
+      padding: 4px 9px;
       border-radius: 999px;
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       font-weight: 800;
-      min-width: 112px;
+      min-width: 106px;
     }
     .status-wait { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
     .status-fail { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
@@ -464,7 +506,7 @@
       padding: 6px 9px;
       border: 1px solid #e2e8f0;
       border-radius: 7px;
-      font-size: 0.82rem;
+      font-size: 0.81rem;
       color: #334155;
       background: #f8fafc;
       outline: none;
@@ -497,47 +539,54 @@
     }
     .empty-state h3 { color: #1e293b; margin-bottom: 6px; font-size: 1.1rem; }
 
-    /* Modal */
+    /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.55);
+      background: rgba(15, 23, 42, 0.58);
       backdrop-filter: blur(2px);
       display: none;
       align-items: center;
       justify-content: center;
       padding: 16px;
       z-index: 1000;
+      overflow-y: auto;
     }
     .modal-backdrop.active { display: flex; }
     .modal-card {
       background: #ffffff;
       border-radius: 16px;
-      max-width: 490px;
+      max-width: 500px;
       width: 100%;
       padding: 24px;
-      box-shadow: 0 20px 35px rgba(15, 23, 42, 0.22);
+      box-shadow: 0 20px 35px rgba(15, 23, 42, 0.24);
       border: 1px solid var(--border);
+      max-height: 92vh;
+      overflow-y: auto;
     }
-    .modal-card h3 { font-size: 1.18rem; font-weight: 800; margin-bottom: 6px; color: #0f172a; }
-    .modal-card p.sub { font-size: 0.84rem; color: var(--muted); margin-bottom: 16px; }
+    .modal-card.modal-pra {
+      max-width: 820px;
+    }
+    .modal-card h3 { font-size: 1.18rem; font-weight: 800; margin-bottom: 4px; color: #0f172a; }
+    .modal-card p.sub { font-size: 0.84rem; color: var(--muted); margin-bottom: 14px; }
     .form-group { margin-bottom: 13px; }
     .form-group label {
       display: block;
-      font-size: 0.82rem;
+      font-size: 0.81rem;
       font-weight: 700;
       color: #334155;
       margin-bottom: 5px;
     }
-    .form-group select, .form-group input {
+    .form-group select, .form-group input, .form-group textarea {
       width: 100%;
-      padding: 9px 11px;
+      padding: 8px 11px;
       border: 1.5px solid #cbd5e1;
       border-radius: 8px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       outline: none;
+      font-family: inherit;
     }
-    .form-group select:focus, .form-group input:focus { border-color: var(--primary); }
+    .form-group select:focus, .form-group input:focus, .form-group textarea:focus { border-color: var(--primary); }
     .check-inline {
       display: flex;
       align-items: center;
@@ -548,11 +597,105 @@
       cursor: pointer;
     }
     .check-inline input { width: auto; }
+
+    /* PRA Specific Styles */
+    .pra-header-box {
+      background: #f5f3ff;
+      border: 1px solid #ddd6fe;
+      border-radius: 12px;
+      padding: 12px 15px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .pra-section-title {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: #5b21b6;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin: 14px 0 8px 0;
+      padding-bottom: 4px;
+      border-bottom: 1px solid #ede9fe;
+    }
+    .criterios-box {
+      max-height: 195px;
+      overflow-y: auto;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 8px 10px;
+      background: #f8fafc;
+    }
+    .criterio-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 6px 6px;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .criterio-item:last-child { border-bottom: none; }
+    .criterio-item:hover { background: #eff6ff; }
+    .criterio-item input { margin-top: 3px; flex-shrink: 0; }
+    .criterio-code {
+      font-weight: 800;
+      color: #0369a1;
+      white-space: nowrap;
+    }
+    .instrumentos-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 6px;
+      background: #f8fafc;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+    }
+    .inst-check {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #334155;
+      cursor: pointer;
+    }
+    .trimestres-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .trim-card {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px;
+    }
+    .trim-card h4 {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #1e293b;
+      margin-bottom: 6px;
+    }
+
     .modal-actions {
       display: flex;
-      justify-content: flex-end;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
       gap: 8px;
       margin-top: 18px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .modal-actions-right {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
     }
     .btn-cancel {
       background: #f1f5f9;
@@ -573,6 +716,8 @@
       cursor: pointer;
     }
     .btn-save:hover { background: var(--primary-dark); }
+    .btn-save.purple { background: var(--purple); }
+    .btn-save.purple:hover { background: #6d28d9; }
 
     .toast {
       position: fixed;
@@ -593,7 +738,12 @@
     }
     .toast.show { opacity: 1; transform: translateY(0); }
 
-    @media (max-width: 780px) {
+    /* Ficha de impresión individual PRA */
+    #fichaImpresionPRA {
+      display: none;
+    }
+
+    @media (max-width: 820px) {
       .subjects-table, .subjects-table tbody, .subjects-table tr, .subjects-table td {
         display: block;
         width: 100%;
@@ -607,10 +757,20 @@
         border: none;
         text-align: left !important;
       }
+      .trimestres-grid {
+        grid-template-columns: 1fr;
+      }
     }
 
     @media print {
       body { background: #ffffff; padding: 0; }
+      body.printing-pra-single .container,
+      body.printing-pra-single .modal-backdrop { display: none !important; }
+      body.printing-pra-single #fichaImpresionPRA {
+        display: block !important;
+        padding: 16px;
+        color: #000;
+      }
       .nav-actions, .toolbar, .btn-del, .auth-banner, .chevron-toggle, .sync-lock-banner { display: none !important; }
       .topbar, .kpi-card, .student-card { box-shadow: none; border-color: #cbd5e1; }
       .student-card-body { display: block !important; }
@@ -624,8 +784,8 @@
   <!-- Cabecera principal -->
   <div class="topbar">
     <div class="topbar-left">
-      <h1><span>📌</span> Gestión de Materias Pendientes</h1>
-      <div class="topbar-sub">Seguimiento de materias no superadas de cursos anteriores (aislado de medias LOMLOE del curso actual)</div>
+      <h1><span>📌</span> Gestión de Materias Pendientes y PRA</h1>
+      <div class="topbar-sub">Seguimiento de materias no superadas de cursos anteriores y Programas de Refuerzo del Aprendizaje (aislado de medias del curso actual)</div>
       <div class="role-badges" id="headerBadges"></div>
     </div>
     <div class="nav-actions">
@@ -660,12 +820,16 @@
       <div class="kpi-label">Materias visibles</div>
       <div class="kpi-val" id="kpiTotal">0</div>
     </div>
+    <div class="kpi-card pra">
+      <div class="kpi-label">PRA Elaborados</div>
+      <div class="kpi-val" id="kpiPRA">0</div>
+    </div>
     <div class="kpi-card ok">
       <div class="kpi-label">Recuperadas (≥ 5)</div>
       <div class="kpi-val" id="kpiRecuperadas">0</div>
     </div>
     <div class="kpi-card pend">
-      <div class="kpi-label">Pendientes (< 5 o sin nota)</div>
+      <div class="kpi-label">Pendientes (&lt; 5 o sin nota)</div>
       <div class="kpi-val" id="kpiPendientes">0</div>
     </div>
   </div>
@@ -673,10 +837,11 @@
   <!-- Barra de filtros y acciones -->
   <div class="toolbar">
     <div class="filters-group">
-      <select id="filtroAmbito" onchange="renderizarLista()" style="display:none;" title="Filtrar por tipo de permiso">
-        <option value="TODOS">👁️ Todas mis visibles (Área + Tutoría)</option>
+      <select id="filtroAmbito" onchange="onCambiarFiltroAmbito()" style="display:none;" title="Filtrar por tipo de permiso">
+        <option value="AREA">🏢 Solo mis Asignaturas (Dpto.)</option>
+        <option value="TODOS">👁️ Mis Asignaturas + Mi Tutoría</option>
         <option value="TUTORIA">🎓 Solo mi Tutoría</option>
-        <option value="AREA">🏢 Solo mi Departamento</option>
+        <option value="ADMIN_GLOBAL">🛡️ Supervisión Global (Todo el centro)</option>
       </select>
 
       <select id="filtroGrupo" onchange="renderizarLista()" title="Filtrar por grupo actual">
@@ -700,6 +865,8 @@
         <option value="SIN_NOTA">⏳ Sin evaluar</option>
         <option value="SUSPENSA">❌ Pendiente (&lt; 5)</option>
         <option value="RECUPERADA">✅ Recuperada (≥ 5)</option>
+        <option value="SIN_PRA">📋 Sin PRA redactado</option>
+        <option value="CON_PRA">📑 Con PRA redactado</option>
       </select>
 
       <input type="search" id="filtroBusqueda" oninput="renderizarLista()" placeholder="🔍 Buscar alumno/a...">
@@ -707,9 +874,10 @@
 
     <div class="cta-group">
       <button id="btnAddPendiente" onclick="abrirModalAñadir()" class="btn-add" disabled>➕ Añadir alumno / pendiente</button>
-      <button onclick="expandirTodosVisibles(true)" class="btn-secondary" title="Desplegar todos los alumnos mostrados">📂 Expandir todo</button>
-      <button onclick="expandirTodosVisibles(false)" class="btn-secondary" title="Contraer todos los alumnos mostrados">📁 Contraer todo</button>
-      <button onclick="window.print()" class="btn-secondary" title="Imprimir o guardar en PDF">🖨️ Imprimir</button>
+      <button onclick="exportarCSV()" class="btn-secondary" title="Descargar tabla actual en CSV para Excel">📊 Exportar CSV</button>
+      <button onclick="expandirTodosVisibles(true)" class="btn-secondary" title="Desplegar todos los alumnos mostrados">📂 Expandir</button>
+      <button onclick="expandirTodosVisibles(false)" class="btn-secondary" title="Contraer todos los alumnos mostrados">📁 Contraer</button>
+      <button onclick="window.print()" class="btn-secondary" title="Imprimir listado general">🖨️ Imprimir</button>
     </div>
   </div>
 
@@ -719,6 +887,9 @@
   <!-- Listado agrupado por curso y alumno (solo alumnos con pendientes) -->
   <div id="contenedorPrincipal"></div>
 </div>
+
+<!-- Contenedor oculto para impresión de Ficha PRA Individual -->
+<div id="fichaImpresionPRA"></div>
 
 <!-- Modal Añadir Alumno / Materia Pendiente -->
 <div id="modalAñadir" class="modal-backdrop">
@@ -762,8 +933,109 @@
     </div>
 
     <div class="modal-actions">
-      <button type="button" class="btn-cancel" onclick="cerrarModalAñadir()">Cancelar</button>
-      <button type="button" class="btn-save" onclick="guardarNuevaPendiente()">Guardar Pendiente</button>
+      <div></div>
+      <div class="modal-actions-right">
+        <button type="button" class="btn-cancel" onclick="cerrarModalAñadir()">Cancelar</button>
+        <button type="button" class="btn-save" onclick="guardarNuevaPendiente()">Guardar Pendiente</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Programa de Refuerzo del Aprendizaje (PRA) -->
+<div id="modalPRA" class="modal-backdrop">
+  <div class="modal-card modal-pra">
+    <h3>📑 Programa de Refuerzo del Aprendizaje (PRA)</h3>
+    <p class="sub">Plan individualizado de recuperación de aprendizajes no adquiridos de curso anterior.</p>
+
+    <div class="pra-header-box" id="praInfoCabecera"></div>
+
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+      <div class="form-group">
+        <label for="praEstado">Estado del PRA</label>
+        <select id="praEstado">
+          <option value="elaborado">📋 Elaborado / En seguimiento</option>
+          <option value="en_progreso">🔄 En progreso (entregando tareas)</option>
+          <option value="superado">✅ Superado (aprendizajes recuperados)</option>
+          <option value="no_superado">❌ No superado al cierre</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="praResponsable">Docente responsable del seguimiento</label>
+        <input type="text" id="praResponsable" placeholder="Nombre del docente responsable">
+      </div>
+    </div>
+
+    <div class="pra-section-title">1. Criterios de Evaluación No Superados (Catálogo Oficial)</div>
+    <div class="form-group">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <span style="font-size:0.78rem; color:#475569;" id="praCriteriosHint">Selecciona los criterios objeto de refuerzo:</span>
+        <button type="button" class="btn-secondary" style="padding:4px 9px; font-size:0.75rem;" onclick="seleccionarTodosCriteriosPRA()">☑️ Marcar / Desmarcar todos</button>
+      </div>
+      <div id="praListaCriterios" class="criterios-box"></div>
+    </div>
+
+    <div class="pra-section-title">2. Saberes Básicos, Contenidos y Plan de Trabajo / Actividades</div>
+    <div class="form-group">
+      <label for="praPlanTrabajo">Descripción de actividades de refuerzo, cuadernillos, tareas o pruebas previstas</label>
+      <textarea id="praPlanTrabajo" rows="3" placeholder="Ej. Realización de cuadernillo de actividades por bloques temáticos, entrega mensual y prueba escrita de verificación en abril..."></textarea>
+    </div>
+
+    <div class="pra-section-title">3. Instrumentos de Evaluación del PRA</div>
+    <div class="form-group">
+      <div class="instrumentos-grid" id="praInstrumentosGrid">
+        <label class="inst-check"><input type="checkbox" value="Cuadernillo / Actividades de refuerzo"> Cuadernillo / Actividades</label>
+        <label class="inst-check"><input type="checkbox" value="Prueba escrita de recuperación"> Prueba escrita</label>
+        <label class="inst-check"><input type="checkbox" value="Prueba oral / Exposición"> Prueba oral / Exposición</label>
+        <label class="inst-check"><input type="checkbox" value="Trabajos / Proyectos prácticos"> Trabajos / Proyectos</label>
+        <label class="inst-check"><input type="checkbox" value="Evaluación continua en materia de continuidad"> Materia de continuidad</label>
+        <label class="inst-check"><input type="checkbox" value="Observación sistemática / Portfolio"> Observación / Portfolio</label>
+      </div>
+    </div>
+
+    <div class="pra-section-title">4. Seguimiento Trimestral y Compromisos</div>
+    <div class="trimestres-grid">
+      <div class="trim-card">
+        <h4>1ª Evaluación (T1)</h4>
+        <select id="praT1Estado" style="width:100%; padding:5px 7px; border-radius:6px; border:1px solid #cbd5e1; font-size:0.8rem; margin-bottom:6px;">
+          <option value="pendiente">⏳ Pendiente / Iniciado</option>
+          <option value="favorable">📈 Evolución favorable</option>
+          <option value="no_entrega">⚠️ No entrega tareas</option>
+          <option value="recuperado">✅ Recuperado en T1</option>
+        </select>
+        <textarea id="praT1Obs" rows="2" style="width:100%; padding:6px; border-radius:6px; border:1px solid #cbd5e1; font-size:0.79rem;" placeholder="Observaciones T1..."></textarea>
+      </div>
+      <div class="trim-card">
+        <h4>2ª Evaluación (T2)</h4>
+        <select id="praT2Estado" style="width:100%; padding:5px 7px; border-radius:6px; border:1px solid #cbd5e1; font-size:0.8rem; margin-bottom:6px;">
+          <option value="pendiente">⏳ Pendiente</option>
+          <option value="favorable">📈 Evolución favorable</option>
+          <option value="no_entrega">⚠️ No entrega tareas</option>
+          <option value="recuperado">✅ Recuperado en T2</option>
+        </select>
+        <textarea id="praT2Obs" rows="2" style="width:100%; padding:6px; border-radius:6px; border:1px solid #cbd5e1; font-size:0.79rem;" placeholder="Observaciones T2..."></textarea>
+      </div>
+      <div class="trim-card">
+        <h4>3ª Evaluación / Final</h4>
+        <select id="praT3Estado" style="width:100%; padding:5px 7px; border-radius:6px; border:1px solid #cbd5e1; font-size:0.8rem; margin-bottom:6px;">
+          <option value="pendiente">⏳ Pendiente</option>
+          <option value="favorable">📈 Evolución favorable</option>
+          <option value="no_entrega">⚠️ No entrega tareas</option>
+          <option value="recuperado">✅ Recuperado Final</option>
+        </select>
+        <textarea id="praT3Obs" rows="2" style="width:100%; padding:6px; border-radius:6px; border:1px solid #cbd5e1; font-size:0.79rem;" placeholder="Valoración final..."></textarea>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button type="button" class="btn-secondary" onclick="copiarTextoPRASeneca()" title="Copiar resumen formateado para pegar en Séneca">📋 Copiar texto para Séneca</button>
+        <button type="button" class="btn-secondary" onclick="imprimirFichaIndividualPRA()" title="Imprimir o guardar en PDF esta ficha PRA">🖨️ Imprimir Ficha PRA</button>
+      </div>
+      <div class="modal-actions-right">
+        <button type="button" class="btn-cancel" onclick="cerrarModalPRA()">Cancelar</button>
+        <button type="button" class="btn-save purple" onclick="guardarPRA()">💾 Guardar PRA</button>
+      </div>
     </div>
   </div>
 </div>
@@ -771,8 +1043,26 @@
 <div id="toast" class="toast"></div>
 
 <script>
-  const { db } = HispanidadCore.initFirebase();
-  let PROFESORADO_PERFILES = JSON.parse(JSON.stringify(HispanidadCore.PROFESORADO_BASE));
+  // Claustro fallback completo para funcionar incluso abierto en local con doble clic (file:///)
+  const CLAUSTRO_FALLBACK_LOCAL = [{"email": "manuel.pozo@colegiolahispanidad.es", "legacyEmail": "mpozo@colegiolahispanidad.es", "nombre": "Manuel Pozo Cano", "departamento": "Tecnología", "areasBase": ["TYD", "DIG", "CYR"], "tutoria": "4ºB", "rolPT": false, "esAdmin": true, "icono": "🛠️"}, {"email": "cristina_baez@colegiolahispanidad.es", "legacyEmail": "cristina_baez@colegiolahispanidad.es", "nombre": "Cristina Báez Garrido", "departamento": "Orientación / PT", "areasBase": ["LCL", "MAT"], "tutoria": null, "rolPT": true, "icono": "🤝"}, {"email": "ana_garrido@colegiolahispanidad.es", "legacyEmail": "ana_garrido@colegiolahispanidad.es", "nombre": "Ana Garrido Fargas", "departamento": "Religión", "areasBase": ["REL"], "tutoria": null, "rolPT": false, "icono": "🕊️"}, {"email": "ana_palma@colegiolahispanidad.es", "legacyEmail": "ana_palma@colegiolahispanidad.es", "nombre": "Ana Mª Palma Morgado", "departamento": "Matemáticas", "areasBase": ["MAT", "MAA", "MAB"], "tutoria": "3ºB", "rolPT": false, "icono": "📐"}, {"email": "carmen_gomez@colegiolahispanidad.es", "legacyEmail": "carmen_gomez@colegiolahispanidad.es", "nombre": "Carmen Gómez Rodríguez", "departamento": "Geografía e Historia", "areasBase": ["GEH", "ECO", "ECE"], "tutoria": "4ºA", "rolPT": false, "icono": "🌍"}, {"email": "francisco_marquez@colegiolahispanidad.es", "legacyEmail": "francisco_marquez@colegiolahispanidad.es", "nombre": "Francisco Márquez Arroyo", "departamento": "Inglés", "areasBase": ["ING", "ATEDU"], "tutoria": null, "rolPT": false, "icono": "🇬🇧"}, {"email": "isabel_manga@colegiolahispanidad.es", "legacyEmail": "isabel_manga@colegiolahispanidad.es", "nombre": "Isabel Manga Gómez", "departamento": "Inglés", "areasBase": ["ING"], "tutoria": null, "rolPT": false, "icono": "🇬🇧"}, {"email": "isabel_riquelme@colegiolahispanidad.es", "legacyEmail": "isabel_riquelme@colegiolahispanidad.es", "nombre": "Isabel Riquelme Llompart", "departamento": "Lengua Castellana", "areasBase": ["LCL", "ATEDU"], "tutoria": "3ºA", "rolPT": false, "icono": "📚"}, {"email": "leandro_flores@colegiolahispanidad.es", "legacyEmail": "leandro_flores@colegiolahispanidad.es", "nombre": "Leandro Flores Pérez", "departamento": "Educación Física", "areasBase": ["EFI"], "tutoria": "1ºA", "rolPT": false, "icono": "🏃"}, {"email": "lidia_calvo@colegiolahispanidad.es", "legacyEmail": "lidia_calvo@colegiolahispanidad.es", "nombre": "Lidia Calvo Lagares", "departamento": "Artes Plásticas", "areasBase": ["EPV"], "tutoria": null, "rolPT": false, "icono": "🎨"}, {"email": "lorena_quintero@colegiolahispanidad.es", "legacyEmail": "lorena_quintero@colegiolahispanidad.es", "nombre": "Lorena Quintero Domínguez", "departamento": "Música", "areasBase": ["MUS"], "tutoria": null, "rolPT": false, "icono": "🎵"}, {"email": "marta_garcia@colegiolahispanidad.es", "legacyEmail": "marta_garcia@colegiolahispanidad.es", "nombre": "Marta García Valle", "departamento": "Lengua / Oratoria / Valores", "areasBase": ["LCL", "OYD", "VCE", "IAE"], "tutoria": null, "rolPT": false, "icono": "🗣️"}, {"email": "eugenia_beltran@colegiolahispanidad.es", "legacyEmail": "eugenia_beltran@colegiolahispanidad.es", "nombre": "Mª Eugenia Beltrán Becerril", "departamento": "Ciencias Experimentales", "areasBase": ["BYG", "FYQ", "LCL"], "tutoria": "2ºB", "rolPT": false, "icono": "🧬"}, {"email": "pedro_oliveira@colegiolahispanidad.es", "legacyEmail": "pedro_oliveira@colegiolahispanidad.es", "nombre": "Pedro Oliveira Asensi", "departamento": "Física y Química / Biología", "areasBase": ["FYQ", "BYG"], "tutoria": null, "rolPT": false, "icono": "⚗️"}, {"email": "ramon_calles@colegiolahispanidad.es", "legacyEmail": "ramon_calles@colegiolahispanidad.es", "nombre": "Ramón Calles Rodríguez", "departamento": "Matemáticas", "areasBase": ["MAT", "MAA", "MAB"], "tutoria": "2ºA", "rolPT": false, "icono": "➗"}, {"email": "rocio_arias@colegiolahispanidad.es", "legacyEmail": "rocio_arias@colegiolahispanidad.es", "nombre": "Rocío Arias Márquez", "departamento": "Lengua / Francés", "areasBase": ["LCL", "FRA2"], "tutoria": "1ºB", "rolPT": false, "icono": "🇫🇷"}, {"email": "rosario_dominguez@colegiolahispanidad.es", "legacyEmail": "rosario_dominguez@colegiolahispanidad.es", "nombre": "Rosario Domínguez Díaz", "departamento": "Geografía e Historia / Clásica", "areasBase": ["GEH", "ACC"], "tutoria": null, "rolPT": false, "icono": "🏛️"}];
+  const CRITERIOS_FALLBACK_LOCAL = {};
+
+  // Inicialización segura de Firebase y Core (soporta apertura directa sin servidor o sin hispanidad-core.js)
+  let db = null;
+  const tieneCore = (typeof HispanidadCore !== "undefined" && HispanidadCore);
+  try {
+    if (tieneCore && typeof HispanidadCore.initFirebase === "function") {
+      const fbInit = HispanidadCore.initFirebase();
+      db = fbInit ? fbInit.db : null;
+    }
+  } catch (e) {
+    console.warn("Firebase no disponible en entorno local directo:", e);
+    db = null;
+  }
+
+  let PROFESORADO_PERFILES = (tieneCore && Array.isArray(HispanidadCore.PROFESORADO_BASE))
+    ? JSON.parse(JSON.stringify(HispanidadCore.PROFESORADO_BASE))
+    : JSON.parse(JSON.stringify(CLAUSTRO_FALLBACK_LOCAL));
   let SUSTITUCIONES_ACTIVAS = [];
 
   const CENSO_ALUMNADO_CENTRO = {"1ºA": ["Barroso Santos, Ádam", "Bayo Montaño, Adriana", "Beas Castilla, Alejandro", "Blanco Rodríguez, Lucía", "Carrasco Constantín, Zoila M", "Castellano Díaz, Izan", "Cotallo Ibarra, Alejandro", "Egea Luque, Alejandro", "Fernández Limpio, Anabella Sofía", "Ferreira Castilla, Claudia", "Flores Rueda, Adrián", "Galloso Rodríguez, Germán Junior", "García Bermúdez, Daniela", "Gómez Hernández, Laurent Mariana", "Jiménez Rodríguez, Emilia", "Montaño Martín, Baldomero", "Pavón Cabello, Joaquín", "Pavón Cabello, Sandra", "Pérez Martínez, Ariadna", "Presa Bueno, Lucía del Rocío", "Ramos Aznar, Elsa", "Rodríguez De Lucas, Paula", "Salvador Romero, Paula", "Silva Rodríguez, Valerio"], "1ºB": ["Alcuña Romero, Ángel", "Álvarez Ndiaye, Diala", "Avilés Chamorro, Ylenia", "Bautista Palacios, Ariadna", "Bogado Aragón, Ainara", "Bolovan, Andrea María", "Botello Acin, Jimena", "Carrasco Melero, Rocío", "Delgado Quintero, Lorena", "García Luna, Ana", "González Maestre, Coraima", "González Trinidad, Gisela", "Hernández Luna, Alba del Rocío", "Luque Lorenzo, Israel", "Mocanu García, Diana", "Molina Nieto, Antonio", "Ndiaye Salazar, Diarra", "Orta Contreras, Sara", "Ortiz Azaustre, Álvaro", "Rodríguez Garrido, Ehilyn Aranza", "Rodríguez Sánchez, Azahara", "Romero Corral, Gael", "Salazar Moreno, Fernando", "Serrano Pozón, Carla"], "2ºA": ["Bada Blanco, Ainara", "Bravo Rodríguez, Lucía", "Contreras Santiago, Manuel", "Contreras Santiago, Paula", "Correa Rodríguez, Ainara", "Costa Redondo, Saray", "Cruz Feria, Esteban", "Cuaresma Rodríguez, Indhira", "Cuaresma Rodríguez, Nayma", "De la Luz Patricio, Elena", "García Caparrós, Indira", "Garrido Fernández, Yamileth", "Gomes López, Daniella", "Gómez Brito, Adriana", "Gutiérrez Valencia, Thomas", "López Gómez, Hugo", "López Salguero, Héctor Jesús", "Mora Chico, Hugo", "Mykhailyshyn, Iryna", "Presa Bueno, Luca", "Rengel Padilla, Alejandra", "Reyes Pérez, Francisco José", "Rodríguez Domínguez, Antonio", "Silva López, Ainhoa", "Torrescusa Borrero, Miguel"], "2ºB": ["Bautista Lepe, Izan", "Bueno Merino, Indira", "Diallo, Zoumana", "Díaz Pinto, Giulia", "El Hajoui Moustekfy, Ryan", "El Hajoui Moustekfy, Yasmina", "Funes Aranda, Jean Alessandro", "Gutiérrez Álvarez, Adriano", "Hernández Tarriño, Estrella", "Herrán Góngora, Laura Sofía", "Hierro Masa, Ximena", "Jiménez Vázquez, Indira", "Lemos Del Toro, Alejandro", "Masero Rodríguez, Ana de los Remedios", "Moya Mera, Aitor", "Muñoz López, Yerai", "Núñez Álvarez, Jose", "Pérez Márquez, Juan Marcelo", "Pozo Orta, Julia", "Rodríguez Enríquez, Daniela", "Rodríguez Ospina, Juan David", "Sánchez Alonso, Libertad", "Sánchez Pérez, Erick", "Sola Infantes, Lucía", "Tristán Wert, Aarón"], "3ºA": ["Becerro Larios, Aitana", "Benítez Márquez, Azahara", "Brito Rasero, Valeria", "Cordón Pérez, Bryam", "Fernández Rebollo, Alejandro", "Flores Rueda, Lucía", "Gálvez Sfatolea, Rocío", "Gómez Damota, Aitor", "Gómez Soto, Francisco Javier", "González Rodríguez, Adriana", "Heredia Medel, Rocío", "Hernández Barrera, Alejandro José", "Ibánez Montagut, Ainhoa", "Martín Griñolo, Paula", "Mateo Ramos, Rubén", "Mora Reyes, Manuel", "Naranjo Romero, David", "Nawaz Kousar, Muhammad Afnan", "Palomares Magro, Jesús", "Palomares Puga, Alejandro", "Pérez Hermoso, Jesús", "Prieto Évora, Judith", "Rodríguez Rodríguez, Alicia", "Silvera Iftimie, José Miguel", "Toledano Millares, Sergio", "Torres Benítez, Diego", "Viatela Arteaga, Juan Manuel"], "3ºB": ["Beas Castilla, Sara", "Canelo Suárez, Manuel Darío", "Contreras Cuaresma, Daniela", "Díaz Fariña, Iker", "García Varela, Marco", "Gómez Borrero, Alejandro", "Gómez Del Pino, Enrique", "Gómez Fernández, Adrián", "Gutiérrez Colete, Miguel", "Ichou Er Raji, Chaima", "Jiménez Rodríguez, Sheila", "López González, María", "Luque Lorenzo, Adrián", "Márquez Rivero, Oriol", "Martín Cerrejón, Antonio", "Mora Garrido, Rita", "Moreno Lepe, Andrés", "Muñoz Díaz, Coraima", "Nieto González, Daniel", "Orta Gómez, Samuel", "Pérez Paredes, Natalia", "Rodríguez De Lucas, Alejandro", "Romero Barbero, José Antonio", "Suero Robles, Daniel", "Suero Robles, Iván", "Vázquez Boza, María"], "4ºA": ["Arazo Pérez, Nahyra", "Bacedoni Camero, Minerva", "Cáceres Cruz, Andrea", "Castellano Díaz, Paula", "De la Rosa Paredes, Claudia", "González Rodríguez, Miguel Ángel", "López Borrero, José Francisco", "Luardo Pérez, David", "Marín García, Yaiza", "Márquez Domínguez, Natalia", "Martín Gómez, Alicia", "Oliva Pernil, Eva", "Ortiz Azaustre, Claudia", "Palomares Magro, Juan Manuel", "Paredes Díaz, Ainhoa", "Paredes Gil, Sergio", "Pavón Barrera, Andrea", "Pérez Calvo, Angelo", "Torrado Ternero, Estela"], "4ºB": ["Araujo Carrasco, José Manuel", "Borrero De Paula, José Antonio", "Boulal, Jilali", "Escudero Limón, Daniela", "Kykish Toporovska, Diana", "Lobato Ramos, Hugo", "Martín Venegas, Ester", "Naranjo Romero, Aitana", "Pérez Rodríguez, Pablo", "Rivero Hernández, Diego Alejandro", "Rivero Hernández, Enrique Alejandro", "Rodríguez Brejano, Alexys", "Salazar Fernández, Yamilet", "Soto García, Ángela", "Sánchez Lozada, Sergio Enrique", "Sánchez Pérez, Induara", "Sánchez Ternero, Alejandro", "Terrón Quintero, José Antonio", "Torres Hernández, Javier", "Tounsi Tounsi, Rayan", "Wert Hermoso, Laura"]};
@@ -824,13 +1114,40 @@
     { codigo: "ATEDU_3", baseCode: "ATEDU", nivel: 3, label: "Atención Educativa (3º ESO)" }
   ];
 
+  // Mapeo entre códigos de pendientes y claves de Criterios.js
+  const MAPA_CODIGO_CRITERIOS = {
+    "LCL": "LCL",
+    "MAT": "MAT",
+    "MAA": "MATA",
+    "MAB": "MATB",
+    "ING": "ING",
+    "GEH": "GH",
+    "BYG": "BG",
+    "FYQ": "FQ",
+    "TYD": "TYD",
+    "CYR": "CYR",
+    "EFI": "EF",
+    "EPV": "EPVA",
+    "MUS": "MUS",
+    "FRA2": "FRA",
+    "OYD": "ORA",
+    "VCE": "VAL",
+    "IAE": "IAE",
+    "ACC": "ACC",
+    "DIG": "DIG",
+    "ECE": "ECO",
+    "REL": "REL",
+    "ATEDU": "ATEDU"
+  };
+
   let perfilActivo = null;
   let registros = [];
   let estadoNube = "conectando"; // "conectando" | "ok" | "warn"
-  let nubeSincronizadaInicial = false; // Bloquea escritura hasta recibir el estado real de Firestore
+  let nubeSincronizadaInicial = false;
   const idsGuardando = new Set();
   const alumnosExpandidos = new Set();
-  let alumnoDeepLink = null; // { grupo, alumno }
+  let alumnoDeepLink = null;
+  let registroPRAEnEdicionId = null;
 
   function normalizarTextoBusqueda(str) {
     return String(str || "")
@@ -845,7 +1162,7 @@
     t.innerText = texto;
     t.classList.add("show");
     clearTimeout(window._toastTimer);
-    window._toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+    window._toastTimer = setTimeout(() => t.classList.remove("show"), 2300);
   }
 
   function actualizarEstadoBloqueoNube() {
@@ -859,26 +1176,84 @@
       } else {
         banner.style.display = "flex";
         banner.classList.add("offline");
-        msg.innerText = "⚠️ Sin conexión con Firestore. Estás trabajando sobre la copia local; los cambios se guardarán en este navegador hasta recuperar red.";
+        msg.innerText = "⚠️ Modo local activo (sin conexión con Firestore). Estás trabajando sobre los datos cargados en este navegador.";
       }
       if (btnAdd) btnAdd.disabled = !perfilActivo;
     } else {
       banner.style.display = "flex";
       banner.classList.remove("offline");
-      msg.innerText = "⏳ Sincronizando con Firebase (fuente principal del centro)... Edición bloqueada unos instantes para evitar sobrescrituras con caché local.";
+      msg.innerText = "⏳ Sincronizando con Firebase (fuente principal del centro)... Edición bloqueada unos instantes para evitar sobrescrituras con caché local antigua.";
       if (btnAdd) btnAdd.disabled = true;
     }
   }
 
-  async function detectarDocenteActivo() {
-    const claustro = await HispanidadCore.cargarClaustroDinamico(db);
-    PROFESORADO_PERFILES = claustro.titulares || PROFESORADO_PERFILES;
-    SUSTITUCIONES_ACTIVAS = claustro.sustituciones || [];
+  function resolverPerfilLocalFallback() {
+    const params = new URLSearchParams(window.location.search);
+    const docUrl = (params.get("docente") || "").toLowerCase().trim();
+    let savedPerfil = null;
+    try {
+      const raw = localStorage.getItem(PERFIL_DOCENTE_KEY);
+      if (raw) savedPerfil = JSON.parse(raw);
+    } catch (e) {}
 
-    const resuelto = HispanidadCore.resolverPerfilModuloHijo(PROFESORADO_PERFILES, SUSTITUCIONES_ACTIVAS);
+    const emailBuscado = docUrl ||
+      (savedPerfil && (savedPerfil.storageEmail || savedPerfil.email || "").toLowerCase().trim()) ||
+      (localStorage.getItem("sesion_docente_activa") || "").toLowerCase().trim();
+
+    if (!emailBuscado) return null;
+
+    const match = PROFESORADO_PERFILES.find(p =>
+      (p.email || "").toLowerCase() === emailBuscado ||
+      (p.legacyEmail || "").toLowerCase() === emailBuscado
+    );
+    if (match) {
+      return {
+        email: match.email,
+        storageEmail: match.legacyEmail || match.email,
+        nombre: match.nombre,
+        etiqueta: match.nombre,
+        icono: match.icono || "🧑‍🏫",
+        departamento: match.departamento || "Docente",
+        areasBase: match.areasBase || [],
+        tutoria: match.tutoria || null,
+        rolPT: Boolean(match.rolPT) && (match.email || "").toLowerCase() !== "manuel.pozo@colegiolahispanidad.es",
+        esAdmin: Boolean(match.esAdmin) || (match.email || "").toLowerCase() === "manuel.pozo@colegiolahispanidad.es",
+        esSustituto: false,
+        titularNombre: null
+      };
+    }
+    if (savedPerfil && savedPerfil.nombre) {
+      return savedPerfil;
+    }
+    return null;
+  }
+
+  async function detectarDocenteActivo() {
+    try {
+      if (tieneCore && typeof HispanidadCore.cargarClaustroDinamico === "function" && db) {
+        const claustro = await Promise.race([
+          HispanidadCore.cargarClaustroDinamico(db),
+          new Promise((_, rej) => setTimeout(() => rej(new Error("timeout_claustro")), 4000))
+        ]);
+        if (claustro && Array.isArray(claustro.titulares) && claustro.titulares.length > 0) {
+          PROFESORADO_PERFILES = claustro.titulares;
+        }
+        SUSTITUCIONES_ACTIVAS = (claustro && claustro.sustituciones) || [];
+      }
+    } catch (e) {
+      console.warn("Usando claustro local embebido:", e);
+    }
+
+    let resuelto = null;
+    try {
+      if (tieneCore && typeof HispanidadCore.resolverPerfilModuloHijo === "function") {
+        resuelto = HispanidadCore.resolverPerfilModuloHijo(PROFESORADO_PERFILES, SUSTITUCIONES_ACTIVAS);
+      }
+    } catch (e) {}
+
     if (resuelto) {
       const baseMatch = PROFESORADO_PERFILES.find(
-        p => p.email.toLowerCase() === (resuelto.googleEmail || "").toLowerCase() ||
+        p => (p.email || "").toLowerCase() === (resuelto.googleEmail || "").toLowerCase() ||
              (p.legacyEmail || "").toLowerCase() === (resuelto.storageEmail || "").toLowerCase()
       );
       perfilActivo = {
@@ -890,10 +1265,13 @@
         departamento: resuelto.departamento,
         areasBase: resuelto.areasBase || [],
         tutoria: resuelto.tutoria || null,
-        rolPT: Boolean(resuelto.rolPT),
+        rolPT: Boolean(resuelto.rolPT) && (resuelto.googleEmail || "").toLowerCase() !== "manuel.pozo@colegiolahispanidad.es",
+        esAdmin: (resuelto.googleEmail || "").toLowerCase() === "manuel.pozo@colegiolahispanidad.es" || (resuelto.storageEmail || "").toLowerCase() === "mpozo@colegiolahispanidad.es",
         esSustituto: Boolean(resuelto.esSustituto),
         titularNombre: resuelto.titularNombre || null
       };
+    } else {
+      perfilActivo = resolverPerfilLocalFallback();
     }
 
     if (!perfilActivo) {
@@ -905,7 +1283,7 @@
       const optsSustitutos = SUSTITUCIONES_ACTIVAS
         .filter(s => s.activa !== false && s.sustitutoEmail)
         .map(s => {
-          const tit = PROFESORADO_PERFILES.find(p => p.email.toLowerCase() === (s.titularEmail || "").toLowerCase());
+          const tit = PROFESORADO_PERFILES.find(p => (p.email || "").toLowerCase() === (s.titularEmail || "").toLowerCase());
           const titNom = tit ? tit.nombre : s.titularEmail;
           const nomSub = (s.sustitutoNombre || "").trim() || s.sustitutoEmail;
           return `<option value="${escapeAttr(s.sustitutoEmail)}">🔄 ${escapeHtml(nomSub)} (Sustitución de ${escapeHtml(titNom)})</option>`;
@@ -927,14 +1305,57 @@
   function cambiarDocenteFallback(email) {
     if (!email) return;
     const norm = email.toLowerCase().trim();
-    const accesos = HispanidadCore.resolverAccesoDocente(norm, PROFESORADO_PERFILES, SUSTITUCIONES_ACTIVAS);
-    if (accesos.length > 0) {
-      const elegido = accesos[0];
-      const sync = HispanidadCore.sincronizarSesionLocal(elegido.prof, norm, elegido.esSustituto, elegido.sustitucionInfo);
-      window.location.href = "pendientes.html?docente=" + encodeURIComponent(sync.storageEmail);
-      return;
+    if (tieneCore && typeof HispanidadCore.resolverAccesoDocente === "function") {
+      const accesos = HispanidadCore.resolverAccesoDocente(norm, PROFESORADO_PERFILES, SUSTITUCIONES_ACTIVAS);
+      if (accesos.length > 0) {
+        const elegido = accesos[0];
+        const sync = HispanidadCore.sincronizarSesionLocal(elegido.prof, norm, elegido.esSustituto, elegido.sustitucionInfo);
+        const url = new URL(window.location.href);
+        url.searchParams.set("docente", sync.storageEmail);
+        window.location.href = url.toString();
+        return;
+      }
     }
-    window.location.href = "pendientes.html?docente=" + encodeURIComponent(norm);
+    const match = PROFESORADO_PERFILES.find(p =>
+      (p.email || "").toLowerCase() === norm || (p.legacyEmail || "").toLowerCase() === norm
+    );
+    if (match) {
+      const storageEmail = match.legacyEmail || match.email;
+      try {
+        localStorage.setItem("sesion_docente_activa", storageEmail);
+        localStorage.setItem("sesion_docente_nombre", match.nombre);
+        localStorage.setItem(PERFIL_DOCENTE_KEY, JSON.stringify({
+          email: match.email,
+          googleEmail: match.email,
+          storageEmail,
+          nombre: match.nombre,
+          etiqueta: match.nombre,
+          departamento: match.departamento,
+          areasBase: match.areasBase || [],
+          tutoria: match.tutoria || null,
+          rolPT: Boolean(match.rolPT)
+        }));
+      } catch (e) {}
+      perfilActivo = {
+        email: match.email,
+        storageEmail,
+        nombre: match.nombre,
+        etiqueta: match.nombre,
+        icono: match.icono || "🧑‍🏫",
+        departamento: match.departamento,
+        areasBase: match.areasBase || [],
+        tutoria: match.tutoria || null,
+        rolPT: Boolean(match.rolPT) && (match.email || "").toLowerCase() !== "manuel.pozo@colegiolahispanidad.es",
+        esAdmin: Boolean(match.esAdmin) || (match.email || "").toLowerCase() === "manuel.pozo@colegiolahispanidad.es",
+        esSustituto: false,
+        titularNombre: null
+      };
+      document.getElementById("authBanner").style.display = "none";
+      actualizarCabeceraBadges();
+      actualizarEstadoBloqueoNube();
+      actualizarOpcionesFiltroMateria();
+      renderizarLista();
+    }
   }
 
   function actualizarCabeceraBadges() {
@@ -942,7 +1363,7 @@
     box.innerHTML = "";
 
     if (perfilActivo) {
-      box.innerHTML += `<span class="badge badge-user">${perfilActivo.icono} ${escapeHtml(perfilActivo.nombre)}</span>`;
+      box.innerHTML += `<span class="badge badge-user">${perfilActivo.icono || "🧑‍🏫"} ${escapeHtml(perfilActivo.nombre)}</span>`;
       if (perfilActivo.esSustituto) {
         box.innerHTML += `<span class="badge badge-tutor">🔄 Sustitución${perfilActivo.titularNombre ? ' de ' + escapeHtml(perfilActivo.titularNombre) : ''}</span>`;
       }
@@ -953,12 +1374,28 @@
       if (perfilActivo.rolPT) {
         box.innerHTML += `<span class="badge badge-pt">🤝 Rol PT / Orientación (Acceso Global)</span>`;
       }
+      if (perfilActivo.esAdmin) {
+        box.innerHTML += `<span class="badge badge-pt">🛡️ Administrador</span>`;
+      }
 
       const selAmbito = document.getElementById("filtroAmbito");
-      if (perfilActivo.tutoria && !perfilActivo.rolPT) {
+      const optArea = selAmbito.querySelector('option[value="AREA"]');
+      const optTodos = selAmbito.querySelector('option[value="TODOS"]');
+      const optTut = selAmbito.querySelector('option[value="TUTORIA"]');
+      const optAdmin = selAmbito.querySelector('option[value="ADMIN_GLOBAL"]');
+
+      if (optArea) optArea.text = `🏢 Mis Asignaturas (${perfilActivo.departamento})`;
+      if (optTut) optTut.text = perfilActivo.tutoria ? `🎓 Solo mi Tutoría (${perfilActivo.tutoria})` : "🎓 Solo mi Tutoría";
+      if (optTodos) optTodos.style.display = perfilActivo.tutoria ? "" : "none";
+      if (optTut) optTut.style.display = perfilActivo.tutoria ? "" : "none";
+      if (optAdmin) optAdmin.style.display = perfilActivo.esAdmin ? "" : "none";
+
+      if (!perfilActivo.rolPT && (perfilActivo.tutoria || perfilActivo.esAdmin)) {
         selAmbito.style.display = "inline-block";
-        selAmbito.options[1].text = `🎓 Solo mi Tutoría (${perfilActivo.tutoria})`;
-        selAmbito.options[2].text = `🏢 Solo mi Dpto. (${perfilActivo.departamento})`;
+        if (!selAmbito.dataset.inicializado) {
+          selAmbito.value = "AREA";
+          selAmbito.dataset.inicializado = "true";
+        }
       } else {
         selAmbito.style.display = "none";
       }
@@ -967,32 +1404,83 @@
     if (estadoNube === "ok") {
       box.innerHTML += `<span class="badge badge-sync-ok">☁️ Firebase conectado (fuente principal)</span>`;
     } else if (estadoNube === "warn") {
-      box.innerHTML += `<span class="badge badge-sync-warn">⚠️ Modo local (sin conexión nube)</span>`;
+      box.innerHTML += `<span class="badge badge-sync-warn">💾 Modo local (datos Séneca + caché navegador)</span>`;
     } else {
       box.innerHTML += `<span class="badge badge-dept">⏳ Conectando con Firebase...</span>`;
     }
   }
 
-  function evaluarPermisoRegistro(reg) {
-    if (!perfilActivo) return { visible: false, tipo: "none", etiqueta: "" };
-    if (perfilActivo.rolPT) {
-      return { visible: true, tipo: "pt", etiqueta: "🤝 PT / Global" };
+  // Tabla de asignaturas afines para materias de cursos anteriores que no se imparten este año
+  const MATERIAS_AFINES_MAP = {
+    "CYR": ["TYD", "DIG"],   // Computación y Robótica -> Tecnología y Digitalización
+    "DIG": ["TYD", "CYR"],
+    "TYD": ["DIG", "CYR"],
+    "ACC": ["GEH"],          // Ampliación Cultura Clásica -> Geografía e Historia / Clásicas
+    "OYD": ["LCL"],          // Oratoria y Debate -> Lengua Castellana / Especialista OYD
+    "VCE": ["GEH", "LCL"],   // Valores Cívicos y Éticos -> Especialista VCE / Afines
+    "IAE": ["ECE", "GEH"]    // Iniciación Act. Emprendedora -> Economía / Especialista IAE
+  };
+
+  function docenteImparteOEsAfin(baseCode) {
+    if (!perfilActivo || !baseCode) return { match: false, afin: false };
+    const misAreas = perfilActivo.areasBase || [];
+    if (misAreas.includes(baseCode)) {
+      return { match: true, afin: false };
     }
-    const esArea = (perfilActivo.areasBase || []).includes(reg.baseCode);
-    const esTutor = Boolean(perfilActivo.tutoria && perfilActivo.tutoria === reg.grupo);
-    if (esArea && esTutor) {
-      return { visible: true, tipo: "both", etiqueta: "🏢 Área + 🎓 Tutoría" };
+    const afines = MATERIAS_AFINES_MAP[baseCode] || [];
+    if (afines.some(cod => misAreas.includes(cod))) {
+      return { match: true, afin: true };
     }
-    if (esArea) {
-      return { visible: true, tipo: "area", etiqueta: "🏢 Tu Área" };
-    }
-    if (esTutor) {
-      return { visible: true, tipo: "tutor", etiqueta: `🎓 Tutoría ${perfilActivo.tutoria}` };
-    }
-    return { visible: false, tipo: "none", etiqueta: "" };
+    return { match: false, afin: false };
   }
 
-  // Solo carga caché local como vista previa de lectura mientras Firebase responde
+  function evaluarPermisoRegistro(reg) {
+    if (!perfilActivo) return { visible: false, editable: false, tipo: "none", etiqueta: "" };
+    if (perfilActivo.rolPT) {
+      return { visible: true, editable: true, tipo: "pt", etiqueta: "🤝 PT / Global" };
+    }
+    const selAmbito = document.getElementById("filtroAmbito");
+    const modoAdminGlobal = Boolean(perfilActivo.esAdmin && selAmbito && selAmbito.value === "ADMIN_GLOBAL");
+
+    const areaCheck = docenteImparteOEsAfin(reg.baseCode);
+    const esArea = areaCheck.match;
+    const esTutor = Boolean(perfilActivo.tutoria && perfilActivo.tutoria === reg.grupo);
+
+    if (esArea && esTutor) {
+      return {
+        visible: true,
+        editable: true,
+        tipo: "both",
+        etiqueta: areaCheck.afin ? "🏢 Afín + 🎓 Tutoría" : "🏢 Área + 🎓 Tutoría"
+      };
+    }
+    if (esArea) {
+      return {
+        visible: true,
+        editable: true,
+        tipo: "area",
+        etiqueta: areaCheck.afin ? "🏢 Área afín (Dpto.)" : "🏢 Tu Asignatura"
+      };
+    }
+    if (esTutor) {
+      return {
+        visible: true,
+        editable: false,
+        tipo: "tutor",
+        etiqueta: `👁️ Tutoría ${perfilActivo.tutoria} (Consulta)`
+      };
+    }
+    if (modoAdminGlobal) {
+      return { visible: true, editable: true, tipo: "admin", etiqueta: "🛡️ Supervisión Centro" };
+    }
+    return { visible: false, editable: false, tipo: "none", etiqueta: "" };
+  }
+
+  function onCambiarFiltroAmbito() {
+    actualizarOpcionesFiltroMateria();
+    renderizarLista();
+  }
+
   function cargarCacheLocalSoloLectura() {
     try {
       const raw = localStorage.getItem(PENDIENTES_STORAGE_KEY);
@@ -1022,12 +1510,6 @@
     }
   }
 
-  /**
-   * Escritura atómica mediante transacción en Firestore:
-   * Lee el estado más reciente del documento compartido en la nube antes de aplicar
-   * únicamente la operación sobre el registro afectado, impidiendo que dos docentes
-   * se pisen las notas entre sí aunque guarden a la vez.
-   */
   async function aplicarMutacionAtomicaNube(operacionFn, mensajeToast, lockId = null) {
     if (!nubeSincronizadaInicial) {
       mostrarToast("⏳ Espera a que termine de sincronizar con Firebase...");
@@ -1036,17 +1518,17 @@
 
     if (lockId) idsGuardando.add(lockId);
 
-    if (!db) {
-      // Fallback offline exclusivo si Firestore no está disponible
+    if (!db || estadoNube === "warn") {
       const res = operacionFn(registros);
       if (!res.ok) {
         if (lockId) idsGuardando.delete(lockId);
+        if (res.errorMsg) alert(res.errorMsg);
         return false;
       }
       registros = res.registros;
       guardarCopiaCacheLocal();
       if (lockId) idsGuardando.delete(lockId);
-      if (mensajeToast) mostrarToast(mensajeToast + " (local)");
+      if (mensajeToast) mostrarToast(mensajeToast + " (guardado local)");
       return true;
     }
 
@@ -1093,32 +1575,41 @@
       }
     } catch (err) {
       console.error("Error en transacción atómica de pendientes:", err);
+      const resLocal = operacionFn(registros);
+      if (resLocal && resLocal.ok) {
+        registros = resLocal.registros;
+        guardarCopiaCacheLocal();
+      }
       estadoNube = "warn";
       actualizarCabeceraBadges();
-      alert("⚠️ No se pudo guardar en Firebase. Comprueba tu conexión a internet e inténtalo de nuevo.");
-      return false;
+      actualizarEstadoBloqueoNube();
+      mostrarToast("💾 Guardado en local (sin conexión a Firebase)");
+      return true;
     } finally {
       if (lockId) idsGuardando.delete(lockId);
     }
   }
 
   async function iniciarSincronizacionFirebase() {
-    if (!db) {
+    if (!db || window.location.protocol === "file:") {
       estadoNube = "warn";
       nubeSincronizadaInicial = true;
       actualizarCabeceraBadges();
       actualizarEstadoBloqueoNube();
+      actualizarOpcionesFiltroMateria();
       renderizarLista();
       return;
     }
 
     const docRef = db.collection("pendientes_centro").doc("estado_general");
 
-    // 1. Lectura inicial prioritaria desde el servidor (Firebase manda sobre localStorage)
     try {
       let snapInicial = null;
       try {
-        snapInicial = await docRef.get({ source: "server" });
+        snapInicial = await Promise.race([
+          docRef.get({ source: "server" }),
+          new Promise((_, rej) => setTimeout(() => rej(new Error("timeout_server")), 5000))
+        ]);
       } catch (serverErr) {
         console.warn("Lectura directa de servidor no disponible, usando caché Firestore:", serverErr);
         snapInicial = await docRef.get();
@@ -1130,7 +1621,6 @@
         guardarCopiaCacheLocal(data);
         estadoNube = "ok";
       } else {
-        // Solo si el documento NO existe en absoluto en Firestore, sembrar desde Séneca oficial
         const semilla = JSON.parse(JSON.stringify(DATOS_INICIALES_SENECA));
         const metaSemilla = {
           registros: semilla,
@@ -1153,13 +1643,10 @@
       renderizarLista();
     }
 
-    // 2. Listener en tiempo real para recibir al segundo cambios de otros compañeros
     docRef.onSnapshot((snap) => {
       if (!snap.exists) return;
       const data = snap.data();
       if (!Array.isArray(data.registros)) return;
-
-      // Si hay una transacción propia en curso, esperamos a que termine para no pisar la UI
       if (idsGuardando.size > 0) return;
 
       registros = data.registros;
@@ -1168,10 +1655,9 @@
       actualizarCabeceraBadges();
       actualizarEstadoBloqueoNube();
 
-      // Preservar foco si el docente está escribiendo en un input
       const activeEl = document.activeElement;
       const activeTag = activeEl ? activeEl.tagName : "";
-      if (activeTag !== "INPUT") {
+      if (activeTag !== "INPUT" && activeTag !== "TEXTAREA") {
         actualizarOpcionesFiltroMateria();
         renderizarLista();
       }
@@ -1183,10 +1669,38 @@
     });
   }
 
+  function obtenerRegistrosSegunAmbito() {
+    const selAmbito = document.getElementById("filtroAmbito");
+    const fAmbito = (selAmbito && selAmbito.style.display !== "none") ? selAmbito.value : "TODOS";
+    return registros.filter(r => {
+      const perm = evaluarPermisoRegistro(r);
+      if (!perm.visible) return false;
+      if (fAmbito === "TUTORIA" && !(perm.tipo === "tutor" || perm.tipo === "both")) return false;
+      if (fAmbito === "AREA" && !(perm.tipo === "area" || perm.tipo === "both")) return false;
+      return true;
+    });
+  }
+
   function actualizarOpcionesFiltroMateria() {
+    const visibles = obtenerRegistrosSegunAmbito();
+
+    // 1) Actualizar dinámicamente el selector de Grupos (solo grupos donde el docente tiene alumnos visibles)
+    const selGrupo = document.getElementById("filtroGrupo");
+    if (selGrupo) {
+      const grupoPrevio = selGrupo.value;
+      const gruposDisponibles = Array.from(new Set(visibles.map(r => r.grupo))).sort();
+      selGrupo.innerHTML = `<option value="TODOS">Mis grupos con pendientes (${gruposDisponibles.length})</option>` +
+        gruposDisponibles.map(g => `<option value="${g}">${g} ESO</option>`).join("");
+      if (gruposDisponibles.includes(grupoPrevio)) {
+        selGrupo.value = grupoPrevio;
+      } else {
+        selGrupo.value = "TODOS";
+      }
+    }
+
+    // 2) Actualizar dinámicamente el selector de Materias
     const sel = document.getElementById("filtroMateria");
     const valorPrevio = sel.value;
-    const visibles = registros.filter(r => evaluarPermisoRegistro(r).visible);
     const mapaMaterias = new Map();
     visibles.forEach(r => {
       if (!mapaMaterias.has(r.codigo)) {
@@ -1195,11 +1709,13 @@
     });
 
     const ordenadas = Array.from(mapaMaterias.entries()).sort((a, b) => a[1].localeCompare(b[1], "es"));
-    sel.innerHTML = `<option value="TODAS">Todas las materias (${ordenadas.length})</option>` +
+    sel.innerHTML = `<option value="TODAS">Mis materias (${ordenadas.length})</option>` +
       ordenadas.map(([cod, nom]) => `<option value="${cod}">${nom}</option>`).join("");
 
     if (mapaMaterias.has(valorPrevio)) {
       sel.value = valorPrevio;
+    } else {
+      sel.value = "TODAS";
     }
   }
 
@@ -1217,6 +1733,14 @@
     return { code: "SUSPENSA", label: "❌ Pendiente", cls: "status-fail", inputCls: "fail" };
   }
 
+  function tienePRADefinido(reg) {
+    return Boolean(reg && reg.pra && (
+      (Array.isArray(reg.pra.criterios) && reg.pra.criterios.length > 0) ||
+      (reg.pra.planTrabajo && reg.pra.planTrabajo.trim().length > 0) ||
+      (Array.isArray(reg.pra.instrumentos) && reg.pra.instrumentos.length > 0)
+    ));
+  }
+
   function renderizarLista() {
     const contenedor = document.getElementById("contenedorPrincipal");
 
@@ -1230,7 +1754,8 @@
       return;
     }
 
-    const fAmbito = document.getElementById("filtroAmbito").value;
+    const selAmbitoEl = document.getElementById("filtroAmbito");
+    const fAmbito = (selAmbitoEl && selAmbitoEl.style.display !== "none") ? selAmbitoEl.value : "TODOS";
     const fGrupo = document.getElementById("filtroGrupo").value;
     const fMateria = document.getElementById("filtroMateria").value;
     const fEstado = document.getElementById("filtroEstado").value;
@@ -1238,7 +1763,6 @@
     const fBusq = normalizarTextoBusqueda(fBusqRaw);
     const bloqueadoEdicion = !nubeSincronizadaInicial;
 
-    // 1. Filtrar por permisos del docente
     const visiblesBase = [];
     registros.forEach(r => {
       const perm = evaluarPermisoRegistro(r);
@@ -1248,22 +1772,24 @@
       visiblesBase.push({ ...r, perm });
     });
 
-    // KPIs sobre el ámbito visible (antes de filtros de búsqueda)
     const alumnosUnicosTotal = new Set(visiblesBase.map(x => x.grupo + "__" + x.alumno)).size;
+    const praElaboradosTotal = visiblesBase.filter(x => tienePRADefinido(x)).length;
     const recuperadasTotal = visiblesBase.filter(x => obtenerEstadoNota(x.nota).code === "RECUPERADA").length;
     const sinSuperarTotal = visiblesBase.length - recuperadasTotal;
 
     document.getElementById("kpiAlumnos").innerText = alumnosUnicosTotal;
     document.getElementById("kpiTotal").innerText = visiblesBase.length;
+    document.getElementById("kpiPRA").innerText = `${praElaboradosTotal} / ${visiblesBase.length}`;
     document.getElementById("kpiRecuperadas").innerText = recuperadasTotal;
     document.getElementById("kpiPendientes").innerText = sinSuperarTotal;
 
-    // 2. Aplicar filtros activos de barra
     const filtrados = visiblesBase.filter(r => {
       if (fGrupo !== "TODOS" && r.grupo !== fGrupo) return false;
       if (fMateria !== "TODAS" && r.codigo !== fMateria) return false;
       const st = obtenerEstadoNota(r.nota).code;
-      if (fEstado !== "TODOS" && st !== fEstado) return false;
+      if (fEstado === "SIN_PRA" && tienePRADefinido(r)) return false;
+      if (fEstado === "CON_PRA" && !tienePRADefinido(r)) return false;
+      if (["SIN_NOTA", "SUSPENSA", "RECUPERADA"].includes(fEstado) && st !== fEstado) return false;
       if (fBusq && !normalizarTextoBusqueda(r.alumno).includes(fBusq)) return false;
       return true;
     });
@@ -1278,7 +1804,6 @@
       return;
     }
 
-    // 3. Agrupar por Grupo -> Alumno (solo alumnos con pendientes visibles)
     const porGrupo = new Map();
     filtrados.forEach(item => {
       if (!porGrupo.has(item.grupo)) porGrupo.set(item.grupo, new Map());
@@ -1308,6 +1833,7 @@
         const nRec = listaMat.filter(m => obtenerEstadoNota(m.nota).code === "RECUPERADA").length;
         const nSus = listaMat.filter(m => obtenerEstadoNota(m.nota).code === "SUSPENSA").length;
         const nWait = listaMat.filter(m => obtenerEstadoNota(m.nota).code === "SIN_NOTA").length;
+        const nPRA = listaMat.filter(m => tienePRADefinido(m)).length;
         const claveAlumno = `${grupo}__${alumno}`;
         const esDestinoEnlace = Boolean(
           alumnoDeepLink &&
@@ -1326,6 +1852,7 @@
                 <span class="count-tag">${listaMat.length} ${listaMat.length === 1 ? 'materia' : 'materias'}</span>
               </div>
               <div class="student-stats">
+                <span class="mini-pill pra">📑 PRA: ${nPRA}/${listaMat.length}</span>
                 ${nRec > 0 ? `<span class="mini-pill ok">✅ ${nRec} recup.</span>` : ""}
                 ${nSus > 0 ? `<span class="mini-pill pend">❌ ${nSus} susp.</span>` : ""}
                 ${nWait > 0 ? `<span class="mini-pill wait">⏳ ${nWait} sin nota</span>` : ""}
@@ -1341,6 +1868,18 @@
           const scopeCls = m.perm.tipo === "pt" ? "scope-pt"
                          : m.perm.tipo === "both" ? "scope-both"
                          : m.perm.tipo === "tutor" ? "scope-tutor" : "scope-area";
+          const puedeEditarFila = !bloqueadoEdicion && Boolean(m.perm.editable);
+          const conPRA = tienePRADefinido(m);
+          const praSup = m.pra && m.pra.estado === "superado";
+          const praBtnCls = praSup ? "superado" : (conPRA ? "definido" : "");
+          const praBtnLabel = !m.perm.editable
+            ? (conPRA ? `👁️ Ver PRA (${(m.pra.criterios || []).length} crit.)` : "— Sin PRA")
+            : (praSup
+                ? "✅ PRA Superado"
+                : (conPRA ? `📑 PRA (${(m.pra.criterios || []).length} crit.)` : "➕ Redactar PRA"));
+          const praBtnDisabled = bloqueadoEdicion || (!m.perm.editable && !conPRA);
+          const tooltipSoloConsulta = !m.perm.editable ? "Solo lectura: materia de otro departamento (vista de tutoría)" : "";
+
           html += `
             <tr data-row-id="${escapeAttr(m.id)}">
               <td class="col-materia">
@@ -1350,6 +1889,11 @@
               <td class="col-scope">
                 <span class="scope-tag ${scopeCls}">${m.perm.etiqueta}</span>
               </td>
+              <td class="col-pra">
+                <button type="button" class="btn-pra ${praBtnCls}" ${praBtnDisabled ? "disabled" : ""} onclick="abrirModalPRA('${escapeAttr(m.id)}')" title="${m.perm.editable ? 'Abrir o editar Programa de Refuerzo del Aprendizaje (PRA)' : (conPRA ? 'Consultar PRA redactado por el departamento' : 'Aún no hay PRA redactado por el departamento')}">
+                  ${praBtnLabel}
+                </button>
+              </td>
               <td class="col-nota">
                 <input
                   type="number"
@@ -1358,8 +1902,9 @@
                   step="0.1"
                   class="nota-input ${st.inputCls}"
                   value="${m.nota !== '' && m.nota !== null ? m.nota : ''}"
-                  placeholder="0–10"
-                  ${bloqueadoEdicion ? "disabled" : ""}
+                  placeholder="${m.perm.editable ? '0–10' : '—'}"
+                  ${!puedeEditarFila ? "disabled" : ""}
+                  title="${tooltipSoloConsulta}"
                   aria-label="Nota de ${escapeAttr(m.materia)} para ${escapeAttr(alumno)}"
                   onchange="actualizarNota('${escapeAttr(m.id)}', this.value)"
                 >
@@ -1372,13 +1917,16 @@
                   type="text"
                   class="obs-input"
                   value="${escapeAttr(m.obs || '')}"
-                  placeholder="Observación breve opcional..."
-                  ${bloqueadoEdicion ? "disabled" : ""}
+                  placeholder="${m.perm.editable ? 'Observación breve opcional...' : 'Sin observaciones'}"
+                  ${!puedeEditarFila ? "disabled" : ""}
+                  title="${tooltipSoloConsulta}"
                   onchange="actualizarObs('${escapeAttr(m.id)}', this.value)"
                 >
               </td>
               <td class="col-del">
-                <button class="btn-del" ${bloqueadoEdicion ? "disabled" : ""} title="Quitar esta materia pendiente" onclick="eliminarPendiente('${escapeAttr(m.id)}')">🗑️</button>
+                ${m.perm.editable
+                  ? `<button class="btn-del" ${bloqueadoEdicion ? "disabled" : ""} title="Quitar esta materia pendiente" onclick="eliminarPendiente('${escapeAttr(m.id)}')">🗑️</button>`
+                  : `<span title="Solo editable por el departamento de la materia" style="color:#cbd5e1; font-size:0.85rem; user-select:none;">🔒</span>`}
               </td>
             </tr>
           `;
@@ -1398,7 +1946,6 @@
     contenedor.innerHTML = html;
   }
 
-  // Helper para desplegar / contraer tarjetas de alumno
   window.toggleAlumnoCard = function(headerEl) {
     const card = headerEl.closest(".student-card");
     if (!card) return;
@@ -1428,6 +1975,12 @@
   };
 
   async function actualizarNota(id, rawVal) {
+    const regCheck = registros.find(r => r.id === id);
+    if (regCheck && !evaluarPermisoRegistro(regCheck).editable) {
+      mostrarToast("🔒 Solo lectura: esta materia pertenece a otro departamento");
+      renderizarLista();
+      return;
+    }
     const limpio = String(rawVal).replace(",", ".").trim();
     let nuevaNota = "";
 
@@ -1451,15 +2004,24 @@
         return { ok: false, errorMsg: "ℹ️ Este registro ya no existe en la base de datos del centro." };
       }
       copia[idx].nota = nuevaNota;
+      if (nuevaNota !== "" && Number(nuevaNota) >= 5 && copia[idx].pra) {
+        copia[idx].pra.estado = "superado";
+      }
       copia[idx].modificadoPor = autor;
       copia[idx].modificadoEn = ahoraIso;
       return { ok: true, registros: copia };
-    }, "☁️ Nota guardada en Firebase", id);
+    }, "☁️ Nota guardada", id);
 
     renderizarLista();
   }
 
   async function actualizarObs(id, rawObs) {
+    const regCheck = registros.find(r => r.id === id);
+    if (regCheck && !evaluarPermisoRegistro(regCheck).editable) {
+      mostrarToast("🔒 Solo lectura: esta materia pertenece a otro departamento");
+      renderizarLista();
+      return;
+    }
     const textoObs = rawObs.trim();
     const autor = perfilActivo ? perfilActivo.email : "docente";
     const ahoraIso = new Date().toISOString();
@@ -1474,7 +2036,7 @@
       copia[idx].modificadoPor = autor;
       copia[idx].modificadoEn = ahoraIso;
       return { ok: true, registros: copia };
-    }, "☁️ Observación guardada en Firebase", id);
+    }, "☁️ Observación guardada", id);
 
     renderizarLista();
   }
@@ -1482,6 +2044,10 @@
   async function eliminarPendiente(id) {
     const reg = registros.find(r => r.id === id);
     if (!reg) return;
+    if (!evaluarPermisoRegistro(reg).editable) {
+      mostrarToast("🔒 No puedes eliminar pendientes de otro departamento");
+      return;
+    }
     if (!confirm(`🗑️ ¿Seguro que deseas quitar "${reg.materia}" de ${reg.alumno} (${reg.grupo})?`)) return;
 
     const ok = await aplicarMutacionAtomicaNube((listaActualNube) => {
@@ -1493,6 +2059,301 @@
       actualizarOpcionesFiltroMateria();
       renderizarLista();
     }
+  }
+
+  // ============================================================================
+  // MODAL PRA (PROGRAMA DE REFUERZO DEL APRENDIZAJE)
+  // ============================================================================
+  function obtenerCriteriosParaMateria(reg) {
+    const base = reg.baseCode || "";
+    const nivel = reg.nivelOrigen || 1;
+    const prefijoCrit = MAPA_CODIGO_CRITERIOS[base] || base;
+    const clave = `${prefijoCrit}_${nivel}`;
+
+    if (typeof CRITERIOS_LOMLOE !== "undefined" && Array.isArray(CRITERIOS_LOMLOE[clave])) {
+      return CRITERIOS_LOMLOE[clave];
+    }
+    if (typeof window !== "undefined" && window.CRITERIOS_OFICIALES && Array.isArray(window.CRITERIOS_OFICIALES[clave])) {
+      return window.CRITERIOS_OFICIALES[clave];
+    }
+    if (CRITERIOS_FALLBACK_LOCAL && Array.isArray(CRITERIOS_FALLBACK_LOCAL[clave])) {
+      return CRITERIOS_FALLBACK_LOCAL[clave];
+    }
+    return [];
+  }
+
+  function abrirModalPRA(id) {
+    const reg = registros.find(r => r.id === id);
+    if (!reg) return;
+    registroPRAEnEdicionId = id;
+
+    const pra = reg.pra || {};
+    document.getElementById("praInfoCabecera").innerHTML = `
+      <div>
+        <div style="font-size:0.78rem; color:#6d28d9; font-weight:800;">ALUMNO/A · GRUPO ACTUAL ${escapeHtml(reg.grupo)} ESO</div>
+        <div style="font-size:1.05rem; font-weight:800; color:#0f172a;">${escapeHtml(reg.alumno)}</div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:0.78rem; color:#6d28d9; font-weight:800;">MATERIA PENDIENTE</div>
+        <div style="font-size:0.96rem; font-weight:800; color:#1e293b;">${escapeHtml(reg.materia)}</div>
+      </div>
+    `;
+
+    document.getElementById("praEstado").value = pra.estado || (Number(reg.nota) >= 5 && reg.nota !== "" ? "superado" : "elaborado");
+    document.getElementById("praResponsable").value = pra.responsable || (perfilActivo ? perfilActivo.nombre : "");
+    document.getElementById("praPlanTrabajo").value = pra.planTrabajo || "";
+
+    const criteriosDisponibles = obtenerCriteriosParaMateria(reg);
+    const seleccionadosSet = new Set(Array.isArray(pra.criterios) ? pra.criterios : []);
+    const boxCrit = document.getElementById("praListaCriterios");
+
+    if (criteriosDisponibles.length > 0) {
+      document.getElementById("praCriteriosHint").innerText = `Catálogo LOMLOE (${criteriosDisponibles.length} criterios disponibles para ${reg.materia}):`;
+      boxCrit.innerHTML = criteriosDisponibles.map(c => `
+        <label class="criterio-item">
+          <input type="checkbox" class="pra-crit-chk" value="${escapeAttr(c.id)}" data-label="${escapeAttr(c.label)}" ${seleccionadosSet.has(c.id) ? "checked" : ""}>
+          <span><span class="criterio-code">${escapeHtml(c.id)}</span> — ${escapeHtml(c.label)}</span>
+        </label>
+      `).join("");
+    } else {
+      document.getElementById("praCriteriosHint").innerText = "Criterios / Contenidos mínimos a recuperar (escribe o detalla abajo si no hay catálogo automático para este código):";
+      const textoManualCrit = Array.isArray(pra.criterios) ? pra.criterios.join(", ") : "";
+      boxCrit.innerHTML = `
+        <div style="padding:4px;">
+          <input type="text" id="praCriteriosManuales" value="${escapeAttr(textoManualCrit)}" placeholder="Ej. Criterios esenciales de ${escapeAttr(reg.materia)} (separados por comas)" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:8px;">
+        </div>
+      `;
+    }
+
+    const instSet = new Set(Array.isArray(pra.instrumentos) ? pra.instrumentos : []);
+    document.querySelectorAll("#praInstrumentosGrid input[type='checkbox']").forEach(chk => {
+      chk.checked = instSet.has(chk.value);
+    });
+
+    const seg = pra.seguimiento || {};
+    document.getElementById("praT1Estado").value = (seg.t1 && seg.t1.estado) || "pendiente";
+    document.getElementById("praT1Obs").value = (seg.t1 && seg.t1.obs) || "";
+    document.getElementById("praT2Estado").value = (seg.t2 && seg.t2.estado) || "pendiente";
+    document.getElementById("praT2Obs").value = (seg.t2 && seg.t2.obs) || "";
+    document.getElementById("praT3Estado").value = (seg.t3 && seg.t3.estado) || "pendiente";
+    document.getElementById("praT3Obs").value = (seg.t3 && seg.t3.obs) || "";
+
+    const permActual = evaluarPermisoRegistro(reg);
+    const soloLecturaPRA = !permActual.editable;
+    const modalPRAEl = document.getElementById("modalPRA");
+    modalPRAEl.querySelectorAll("input, select, textarea").forEach(el => {
+      el.disabled = soloLecturaPRA;
+    });
+    const btnGuardarPRA = modalPRAEl.querySelector(".btn-save.purple");
+    if (btnGuardarPRA) {
+      btnGuardarPRA.style.display = soloLecturaPRA ? "none" : "inline-block";
+    }
+    const btnToggleTodosCrit = modalPRAEl.querySelector("button[onclick='seleccionarTodosCriteriosPRA()']");
+    if (btnToggleTodosCrit) {
+      btnToggleTodosCrit.style.display = soloLecturaPRA ? "none" : "inline-block";
+    }
+
+    modalPRAEl.classList.add("active");
+  }
+
+  function cerrarModalPRA() {
+    document.getElementById("modalPRA").classList.remove("active");
+    registroPRAEnEdicionId = null;
+  }
+
+  function seleccionarTodosCriteriosPRA() {
+    const chks = Array.from(document.querySelectorAll(".pra-crit-chk"));
+    if (!chks.length) return;
+    const todosMarcados = chks.every(c => c.checked);
+    chks.forEach(c => c.checked = !todosMarcados);
+  }
+
+  function recopilarDatosFormularioPRA() {
+    const chksCrit = Array.from(document.querySelectorAll(".pra-crit-chk:checked"));
+    let criterios = chksCrit.map(c => c.value);
+    const manualInput = document.getElementById("praCriteriosManuales");
+    if (manualInput && manualInput.value.trim()) {
+      criterios = manualInput.value.split(",").map(s => s.trim()).filter(Boolean);
+    }
+
+    const instrumentos = Array.from(document.querySelectorAll("#praInstrumentosGrid input[type='checkbox']:checked"))
+      .map(c => c.value);
+
+    return {
+      estado: document.getElementById("praEstado").value,
+      responsable: document.getElementById("praResponsable").value.trim(),
+      criterios,
+      planTrabajo: document.getElementById("praPlanTrabajo").value.trim(),
+      instrumentos,
+      seguimiento: {
+        t1: {
+          estado: document.getElementById("praT1Estado").value,
+          obs: document.getElementById("praT1Obs").value.trim()
+        },
+        t2: {
+          estado: document.getElementById("praT2Estado").value,
+          obs: document.getElementById("praT2Obs").value.trim()
+        },
+        t3: {
+          estado: document.getElementById("praT3Estado").value,
+          obs: document.getElementById("praT3Obs").value.trim()
+        }
+      },
+      actualizadoEn: new Date().toISOString(),
+      actualizadoPor: perfilActivo ? perfilActivo.email : "docente"
+    };
+  }
+
+  async function guardarPRA() {
+    if (!registroPRAEnEdicionId) return;
+    const id = registroPRAEnEdicionId;
+    const datosPRA = recopilarDatosFormularioPRA();
+    const autor = perfilActivo ? perfilActivo.email : "docente";
+    const ahoraIso = new Date().toISOString();
+
+    const ok = await aplicarMutacionAtomicaNube((listaActualNube) => {
+      const copia = JSON.parse(JSON.stringify(listaActualNube));
+      const idx = copia.findIndex(r => r.id === id);
+      if (idx === -1) {
+        return { ok: false, errorMsg: "ℹ️ Este registro ya no existe en la base de datos del centro." };
+      }
+      copia[idx].pra = datosPRA;
+      copia[idx].modificadoPor = autor;
+      copia[idx].modificadoEn = ahoraIso;
+      return { ok: true, registros: copia };
+    }, "📑 PRA guardado correctamente", id);
+
+    if (ok) {
+      cerrarModalPRA();
+      renderizarLista();
+    }
+  }
+
+  function copiarTextoPRASeneca() {
+    const reg = registros.find(r => r.id === registroPRAEnEdicionId);
+    if (!reg) return;
+    const pra = recopilarDatosFormularioPRA();
+    const texto = [
+      `PROGRAMA DE REFUERZO DEL APRENDIZAJE (PRA) - COOP. DE ENSEÑANZA LA HISPANIDAD`,
+      `Alumno/a: ${reg.alumno} (${reg.grupo} ESO)`,
+      `Materia pendiente: ${reg.materia} [${reg.codigo}]`,
+      `Docente responsable: ${pra.responsable || "No especificado"}`,
+      `Criterios de evaluación objeto de refuerzo: ${pra.criterios.length ? pra.criterios.join(", ") : "Criterios esenciales de la materia"}`,
+      `Plan de trabajo y actividades: ${pra.planTrabajo || "Actividades de refuerzo y prueba de verificación"}`,
+      `Instrumentos de evaluación: ${pra.instrumentos.length ? pra.instrumentos.join(", ") : "Cuadernillo y prueba escrita"}`,
+      `Seguimiento T1: ${pra.seguimiento.t1.estado} ${pra.seguimiento.t1.obs ? '(' + pra.seguimiento.t1.obs + ')' : ''}`,
+      `Seguimiento T2: ${pra.seguimiento.t2.estado} ${pra.seguimiento.t2.obs ? '(' + pra.seguimiento.t2.obs + ')' : ''}`,
+      `Seguimiento Final: ${pra.seguimiento.t3.estado} ${pra.seguimiento.t3.obs ? '(' + pra.seguimiento.t3.obs + ')' : ''}`
+    ].join("\n");
+
+    navigator.clipboard.writeText(texto).then(() => {
+      mostrarToast("📋 Texto del PRA copiado al portapapeles para Séneca");
+    }).catch(() => {
+      prompt("Copia el texto del PRA para Séneca:", texto);
+    });
+  }
+
+  function imprimirFichaIndividualPRA() {
+    const reg = registros.find(r => r.id === registroPRAEnEdicionId);
+    if (!reg) return;
+    const pra = recopilarDatosFormularioPRA();
+    const ficha = document.getElementById("fichaImpresionPRA");
+
+    ficha.innerHTML = `
+      <div style="border:2px solid #1e293b; border-radius:10px; padding:20px;">
+        <div style="display:flex; justify-content:space-between; border-bottom:2px solid #1e293b; padding-bottom:10px; margin-bottom:14px;">
+          <div>
+            <h2 style="font-size:1.25rem; margin:0;">PROGRAMA DE REFUERZO DEL APRENDIZAJE (PRA)</h2>
+            <p style="font-size:0.85rem; color:#475569; margin-top:2px;">Coop. de Enseñanza La Hispanidad · Seguimiento de Materias Pendientes</p>
+          </div>
+          <div style="text-align:right; font-size:0.82rem;">
+            <strong>Fecha:</strong> ${new Date().toLocaleDateString("es-ES")}<br>
+            <strong>Grupo actual:</strong> ${escapeHtml(reg.grupo)} ESO
+          </div>
+        </div>
+
+        <table style="width:100%; border-collapse:collapse; margin-bottom:14px; font-size:0.9rem;">
+          <tr>
+            <td style="border:1px solid #cbd5e1; padding:8px; width:50%;"><strong>Alumno/a:</strong> ${escapeHtml(reg.alumno)}</td>
+            <td style="border:1px solid #cbd5e1; padding:8px; width:50%;"><strong>Materia Pendiente:</strong> ${escapeHtml(reg.materia)}</td>
+          </tr>
+          <tr>
+            <td style="border:1px solid #cbd5e1; padding:8px;"><strong>Docente Responsable:</strong> ${escapeHtml(pra.responsable || "-")}</td>
+            <td style="border:1px solid #cbd5e1; padding:8px;"><strong>Calificación actual:</strong> ${reg.nota !== "" && reg.nota !== null ? reg.nota : "Sin calificar"}</td>
+          </tr>
+        </table>
+
+        <div style="margin-bottom:12px;">
+          <h4 style="background:#f1f5f9; padding:6px 10px; border-left:4px solid #0284c7; margin-bottom:6px;">1. Criterios de Evaluación No Superados</h4>
+          <p style="font-size:0.88rem; padding:4px 8px;">${pra.criterios.length ? escapeHtml(pra.criterios.join(", ")) : "Pendiente de concretar criterios específicos."}</p>
+        </div>
+
+        <div style="margin-bottom:12px;">
+          <h4 style="background:#f1f5f9; padding:6px 10px; border-left:4px solid #0284c7; margin-bottom:6px;">2. Plan de Trabajo y Actividades de Refuerzo</h4>
+          <p style="font-size:0.88rem; padding:4px 8px; white-space:pre-wrap;">${escapeHtml(pra.planTrabajo || "No especificado.")}</p>
+        </div>
+
+        <div style="margin-bottom:12px;">
+          <h4 style="background:#f1f5f9; padding:6px 10px; border-left:4px solid #0284c7; margin-bottom:6px;">3. Instrumentos de Evaluación</h4>
+          <p style="font-size:0.88rem; padding:4px 8px;">${pra.instrumentos.length ? escapeHtml(pra.instrumentos.join(" · ")) : "No seleccionados."}</p>
+        </div>
+
+        <div style="margin-bottom:16px;">
+          <h4 style="background:#f1f5f9; padding:6px 10px; border-left:4px solid #0284c7; margin-bottom:6px;">4. Seguimiento Trimestral</h4>
+          <table style="width:100%; border-collapse:collapse; font-size:0.85rem;">
+            <tr>
+              <th style="border:1px solid #cbd5e1; padding:6px; background:#f8fafc;">1ª Evaluación</th>
+              <th style="border:1px solid #cbd5e1; padding:6px; background:#f8fafc;">2ª Evaluación</th>
+              <th style="border:1px solid #cbd5e1; padding:6px; background:#f8fafc;">3ª Evaluación / Final</th>
+            </tr>
+            <tr>
+              <td style="border:1px solid #cbd5e1; padding:8px; vertical-align:top;"><strong>${escapeHtml(pra.seguimiento.t1.estado)}</strong><br>${escapeHtml(pra.seguimiento.t1.obs || "-")}</td>
+              <td style="border:1px solid #cbd5e1; padding:8px; vertical-align:top;"><strong>${escapeHtml(pra.seguimiento.t2.estado)}</strong><br>${escapeHtml(pra.seguimiento.t2.obs || "-")}</td>
+              <td style="border:1px solid #cbd5e1; padding:8px; vertical-align:top;"><strong>${escapeHtml(pra.seguimiento.t3.estado)}</strong><br>${escapeHtml(pra.seguimiento.t3.obs || "-")}</td>
+            </tr>
+          </table>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; margin-top:34px; font-size:0.82rem; color:#475569;">
+          <div>Fdo. Docente Responsable / Departamento</div>
+          <div>Enterado Familia / Tutor/a Legal</div>
+        </div>
+      </div>
+    `;
+
+    document.body.classList.add("printing-pra-single");
+    window.print();
+    setTimeout(() => {
+      document.body.classList.remove("printing-pra-single");
+    }, 400);
+  }
+
+  function exportarCSV() {
+    if (!perfilActivo) return;
+    const visibles = registros.filter(r => evaluarPermisoRegistro(r).visible);
+    if (!visibles.length) {
+      alert("No hay registros visibles para exportar.");
+      return;
+    }
+    const cabeceras = ["Grupo", "Alumno", "Codigo", "Materia", "Nota", "Estado", "PRA_Estado", "PRA_Criterios", "Observaciones"];
+    const filas = visibles.map(r => {
+      const st = obtenerEstadoNota(r.nota).label.replace(/^[^\w]+/, "").trim();
+      const praSt = tienePRADefinido(r) ? (r.pra.estado || "elaborado") : "Sin PRA";
+      const praCrit = (r.pra && Array.isArray(r.pra.criterios)) ? r.pra.criterios.join("; ") : "";
+      return [r.grupo, r.alumno, r.codigo, r.materia, r.nota ?? "", st, praSt, praCrit, r.obs || ""]
+        .map(v => `"${String(v).replace(/"/g, '""')}"`)
+        .join(";");
+    });
+
+    const csvContent = "\uFEFF" + [cabeceras.join(";"), ...filas].join("\n");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `Pendientes_PRA_${perfilActivo.departamento.replace(/\s+/g, "_")}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    mostrarToast("📊 CSV descargado correctamente");
   }
 
   // ============================================================================
@@ -1508,7 +2369,6 @@
     const grupos = Object.keys(CENSO_ALUMNADO_CENTRO).sort();
     selGrupo.innerHTML = grupos.map(g => `<option value="${g}">${g} ESO</option>`).join("");
 
-    // Si es tutor/a, preseleccionar su grupo de tutoría por comodidad
     if (perfilActivo.tutoria && grupos.includes(perfilActivo.tutoria)) {
       selGrupo.value = perfilActivo.tutoria;
     } else if (document.getElementById("filtroGrupo").value !== "TODOS") {
@@ -1554,11 +2414,13 @@
 
   function actualizarSelectMateriasModal(grupo) {
     const selMat = document.getElementById("addMateria");
-    const puedeTodas = perfilActivo.rolPT || (perfilActivo.tutoria && perfilActivo.tutoria === grupo);
+    const puedeTodas = Boolean(perfilActivo.rolPT);
 
+    const selAmbitoModal = document.getElementById("filtroAmbito");
+    const modoAdminModal = Boolean(perfilActivo.esAdmin && selAmbitoModal && selAmbitoModal.value === "ADMIN_GLOBAL");
     const disponibles = CATALOGO_PENDIENTES.filter(m => {
-      if (puedeTodas) return true;
-      return (perfilActivo.areasBase || []).includes(m.baseCode);
+      if (puedeTodas || modoAdminModal) return true;
+      return docenteImparteOEsAfin(m.baseCode).match;
     });
 
     let opts = disponibles.map(m => `<option value="${m.codigo}">${m.label}</option>`).join("");
@@ -1642,7 +2504,7 @@
         origenDato: "manual_" + autor
       });
       return { ok: true, registros: copia };
-    }, "✅ Materia pendiente añadida en Firebase", nuevoId);
+    }, "✅ Materia pendiente añadida", nuevoId);
 
     if (ok) {
       alumnosExpandidos.add(`${grupo}__${alumno}`);
@@ -1652,9 +2514,6 @@
     }
   }
 
-  // ============================================================================
-  // [RESERVADO CURSOS POSTERIORES] Carga masiva desde nuevas Actas de Séneca
-  // ============================================================================
   async function importarNuevasActasSeneca(nuevosRegistros, reemplazarTodo = false) {
     if (!Array.isArray(nuevosRegistros) || !nuevosRegistros.length) return;
     const ok = await aplicarMutacionAtomicaNube((listaActualNube) => {
