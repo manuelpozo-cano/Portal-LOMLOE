@@ -2695,17 +2695,14 @@ Devuelve ÚNICAMENTE un objeto JSON válido (sin markdown ni texto extra) con es
       `Referente curricular: ${refTxt}`,
       "",
       "1. EVOLUCIÓN DEL PROGRAMA ESPECÍFICO (PE):",
-      lineasObj.length ? lineasObj.join("
-") : "- Sin valoración registrada aún en los objetivos del PE.",
+      lineasObj.length ? lineasObj.join("\n") : "- Sin valoración registrada aún en los objetivos del PE.",
       "",
       "2. SEGUIMIENTO POR ASIGNATURAS:",
-      lineasMat.length ? lineasMat.join("
-") : "- Sin anotaciones específicas por materia este trimestre.",
+      lineasMat.length ? lineasMat.join("\n") : "- Sin anotaciones específicas por materia este trimestre.",
       "",
       "3. VALORACIÓN GLOBAL PT:",
       obsGen || "Sin observaciones adicionales."
-    ].join("
-");
+    ].join("\n");
 
     navigator.clipboard.writeText(texto).then(() => {
       alert("📋 Resumen trimestral de Apoyo PT copiado al portapapeles. Listo para pegar en Séneca o en el boletín informativo.");
