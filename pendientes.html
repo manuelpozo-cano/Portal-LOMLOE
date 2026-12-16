@@ -2065,19 +2065,24 @@
   // MODAL PRA (PROGRAMA DE REFUERZO DEL APRENDIZAJE)
   // ============================================================================
   function obtenerCriteriosParaMateria(reg) {
-    const base = reg.baseCode || "";
+    const base = String(reg.baseCode || "").toUpperCase();
     const nivel = reg.nivelOrigen || 1;
     const prefijoCrit = MAPA_CODIGO_CRITERIOS[base] || base;
     const clave = `${prefijoCrit}_${nivel}`;
 
-    if (typeof CRITERIOS_LOMLOE !== "undefined" && Array.isArray(CRITERIOS_LOMLOE[clave])) {
-      return CRITERIOS_LOMLOE[clave];
-    }
-    if (typeof window !== "undefined" && window.CRITERIOS_OFICIALES && Array.isArray(window.CRITERIOS_OFICIALES[clave])) {
-      return window.CRITERIOS_OFICIALES[clave];
-    }
-    if (CRITERIOS_FALLBACK_LOCAL && Array.isArray(CRITERIOS_FALLBACK_LOCAL[clave])) {
-      return CRITERIOS_FALLBACK_LOCAL[clave];
+    const fuentes = [
+      typeof window !== "undefined" ? window.CRITERIOS_LOMLOE_COMPLETOS : null,
+      typeof window !== "undefined" ? window.BANK_CRITERIOS_OFICIAL : null,
+      typeof window !== "undefined" ? window.CRITERIOS_AUDITADOS_ORDEN_2023 : null,
+      typeof window !== "undefined" ? window.CRITERIOS_OFICIALES : null,
+      typeof CRITERIOS_LOMLOE !== "undefined" ? CRITERIOS_LOMLOE : null,
+      CRITERIOS_FALLBACK_LOCAL
+    ];
+
+    for (const src of fuentes) {
+      if (!src || typeof src !== "object") continue;
+      if (Array.isArray(src[clave])) return src[clave];
+      if (Array.isArray(src[base])) return src[base];
     }
     return [];
   }
