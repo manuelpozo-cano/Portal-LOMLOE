@@ -428,6 +428,46 @@
     }
     .crit-desc { font-size: 0.82rem; color: #334155; }
 
+    .pe-seg-row {
+      display: grid;
+      grid-template-columns: 185px 1fr 165px 1fr;
+      gap: 10px;
+      align-items: center;
+      padding: 10px 12px;
+      border: 1.5px solid #ddd6fe;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      background: #faf5ff;
+    }
+    .mat-seg-row {
+      display: grid;
+      grid-template-columns: 1.2fr 150px 110px 1.2fr;
+      gap: 10px;
+      align-items: center;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 7px;
+      background: #ffffff;
+    }
+    @media (max-width: 820px) {
+      .pe-seg-row, .mat-seg-row { grid-template-columns: 1fr; }
+    }
+    .seg-badge-area {
+      font-weight: 800;
+      font-size: 0.78rem;
+      color: #4c1d95;
+      background: #ede9fe;
+      padding: 5px 8px;
+      border-radius: 7px;
+    }
+    .seg-select-estado {
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 7px 9px;
+      border-radius: 8px;
+    }
+
     /* Estilos específicos de Impresión A4 */
     @media print {
       body { background: #ffffff; padding: 0; }
@@ -470,7 +510,7 @@
       <span>📄</span> 2. Generador Programa Específico (PE)
     </button>
     <button type="button" class="tab-btn" onclick="cambiarTabPT('tabCuadernoPT', this)">
-      <span>📊</span> 3. Cuaderno de Apoyo PT (Criterios)
+      <span>📊</span> 3. Seguimiento Trimestral PE y Materias
     </button>
   </div>
 
@@ -681,18 +721,25 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- PESTAÑA 3: CUADERNO DE APOYO PT POR CRITERIOS LOMLOE      -->
+  <!-- PESTAÑA 3: SEGUIMIENTO TRIMESTRAL PE Y POR ASIGNATURAS    -->
   <!-- ========================================================= -->
   <div id="tabCuadernoPT" class="tab-panel">
     <div class="card">
-      <h2>📊 Cuaderno de Evaluación de Apoyo PT (Criterios LOMLOE)</h2>
-      <p style="font-size:0.84rem; color:var(--muted); margin-bottom:14px;">
-        Califica criterios del curso matriculado (ACNS/Apoyo) o de cursos inferiores (ACS). Las notas se guardan en el canal de Apoyo PT sin sobrescribir las pruebas del docente titular de la materia.
-      </p>
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+        <div>
+          <h2 style="margin-bottom:4px;">📊 Seguimiento Trimestral del Programa Específico y Materias</h2>
+          <p style="font-size:0.84rem; color:var(--muted);">
+            Evalúa de forma ágil los objetivos propios del <strong>Programa Específico (PE)</strong> y registra la evolución global por <strong>asignatura del alumno/a</strong> (según su curso matriculado o nivel de referencia ACS), sin tener que calificar criterio por criterio.
+          </p>
+        </div>
+        <button type="button" class="btn btn-soft" style="font-size:0.8rem;" onclick="copiarInformeTrimestralPE()">
+          📋 Copiar Resumen Trimestral (para Séneca / Familias)
+        </button>
+      </div>
 
       <div class="grid-3" style="margin-bottom:14px;">
         <div class="form-group">
-          <label for="ptEvalGrupo">Grupo del Alumno</label>
+          <label for="ptEvalGrupo">Grupo del Alumno/a</label>
           <select id="ptEvalGrupo" onchange="poblarSelectAlumnos('ptEvalGrupo', 'ptEvalAlumno'); cargarEvaluacionCriterialPT()"></select>
         </div>
         <div class="form-group">
@@ -709,24 +756,68 @@
         </div>
       </div>
 
-      <div class="grid-2" style="margin-bottom:14px;">
+      <div class="grid-2" style="margin-bottom:16px;">
         <div class="form-group">
-          <label for="ptEvalClaveCriterios">Catálogo de Criterios a Evaluar (permite elegir curso inferior para ACS)</label>
-          <select id="ptEvalClaveCriterios" onchange="renderizarListaCriteriosPT()"></select>
-        </div>
-        <div class="form-group">
-          <label>Resumen Ficha NEAE del Alumno Seleccionado</label>
-          <div id="infoAlumnoPTBox" style="padding:9px 12px; border-radius:9px; background:#f8fafc; border:1px solid #cbd5e1; font-size:0.83rem; font-weight:700; color:#334155;">
+          <label>Resumen Ficha NEAE del Alumno/a</label>
+          <div id="infoAlumnoPTBox" style="padding:10px 12px; border-radius:9px; background:#f8fafc; border:1px solid #cbd5e1; font-size:0.83rem; font-weight:700; color:#334155;">
             Selecciona un alumno para ver su medida NEAE...
           </div>
         </div>
+        <div class="form-group">
+          <label for="ptEvalCursoReferencia">Nivel Curricular de Referencia en este Trimestre</label>
+          <select id="ptEvalCursoReferencia" onchange="renderizarBloquesSeguimientoPT()">
+            <option value="CURSO_MATRICULADO">Currículo del curso matriculado (ACNS / Apoyo / Ordinario)</option>
+            <option value="ACS_1ESO">Referente ACS: 1.º ESO</option>
+            <option value="ACS_2ESO">Referente ACS: 2.º ESO</option>
+            <option value="ACS_3ESO">Referente ACS: 3.º ESO</option>
+            <option value="ACS_PRIMARIA">Referente ACS: 3.º Ciclo Primaria (Base instrumental)</option>
+          </select>
+        </div>
       </div>
 
-      <div id="listaCriteriosPT"></div>
+      <!-- BLOQUE A: SEGUIMIENTO DE OBJETIVOS DEL PROGRAMA ESPECÍFICO (OPCIÓN B) -->
+      <div style="margin-bottom:18px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+          <h3 style="font-size:0.96rem; font-weight:800; color:#4c1d95;">
+            🧩 Bloque 1 · Evolución de los Objetivos del Programa Específico (PE)
+          </h3>
+          <span id="badgeOrigenObjetivosPE" style="font-size:0.75rem; font-weight:700; color:#6d28d9; background:#ede9fe; padding:3px 9px; border-radius:999px;">
+            Objetivos vinculados al PE
+          </span>
+        </div>
+        <div id="listaObjetivosPETrimestre"></div>
+      </div>
 
-      <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+      <!-- BLOQUE B: VALORACIÓN GLOBAL POR ASIGNATURAS DEL ALUMNO (OPCIÓN C SIMPLIFICADA POR MATERIAS) -->
+      <div style="margin-bottom:16px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+          <div>
+            <h3 style="font-size:0.96rem; font-weight:800; color:#0f172a;">
+              📚 Bloque 2 · Seguimiento por Asignaturas del Alumno/a (Apoyo PT)
+            </h3>
+            <div style="font-size:0.77rem; color:#64748b;">
+              Marca únicamente las materias en las que interviene o coordina PT este trimestre (deja en blanco las demás).
+            </div>
+          </div>
+          <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.8rem; font-weight:700; color:#334155; cursor:pointer;">
+            <input type="checkbox" id="chkSoloMateriasConApoyo" onchange="renderizarBloquesSeguimientoPT()" style="accent-color:#7c3aed;">
+            Mostrar solo materias priorizadas/pendientes
+          </label>
+        </div>
+        <div id="listaMateriasPTTrimestre"></div>
+      </div>
+
+      <div class="form-group" style="margin-bottom:14px;">
+        <label for="ptObservacionGeneralTrimestre">✍️ Valoración Cualitativa Global del Trimestre (para Sesión de Evaluación / Familias)</label>
+        <textarea id="ptObservacionGeneralTrimestre" placeholder="Resume los avances en autonomía, hábitos de trabajo, respuesta a las adaptaciones y propuestas para el próximo trimestre..."></textarea>
+      </div>
+
+      <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
         <button type="button" class="btn btn-pt" onclick="guardarNotasApoyoPT()">
-          💾 Guardar Calificaciones PT en Firestore
+          💾 Guardar Seguimiento Trimestral PT en Firestore
+        </button>
+        <button type="button" class="btn btn-soft" onclick="copiarInformeTrimestralPE()">
+          📋 Copiar Texto para Informe / Séneca
         </button>
         <span id="estadoGuardadoPT" style="font-size:0.83rem; font-weight:700; color:var(--ok);"></span>
       </div>
@@ -2335,8 +2426,30 @@ Devuelve ÚNICAMENTE un objeto JSON válido (sin markdown ni texto extra) con es
   }
 
   // =========================================================
-  // PESTAÑA 3: CUADERNO DE APOYO PT POR CRITERIOS LOMLOE
+  // PESTAÑA 3: SEGUIMIENTO TRIMESTRAL PE Y POR ASIGNATURAS
   // =========================================================
+  function obtenerObjetivosParaSeguimientoPE(ficha) {
+    if (ficha && ficha.programaEspecifico && Array.isArray(ficha.programaEspecifico.objetivos) && ficha.programaEspecifico.objetivos.length) {
+      return ficha.programaEspecifico.objetivos.map((txt, i) => ({
+        id: `OBJ_PE_${i + 1}`,
+        area: `Objetivo PE ${i + 1}`,
+        descripcion: txt
+      }));
+    }
+    if (ficha && Array.isArray(ficha.ambitosPT) && ficha.ambitosPT.length) {
+      return ficha.ambitosPT.map((amb, i) => ({
+        id: `AMB_PT_${i + 1}`,
+        area: amb,
+        descripcion: `Desarrollo y transferencia de estrategias en: ${amb}.`
+      }));
+    }
+    return [
+      { id: "OBJ_BASE_1", area: "Atención y Funciones Ejecutivas", descripcion: "Planifica tareas por pasos, mantiene la atención sostenida y revisa su trabajo antes de entregar." },
+      { id: "OBJ_BASE_2", area: "Comprensión y Competencia Instrumental", descripcion: "Comprende consignas escritas/orales con apoyo visual y aplica estrategias básicas de lectura y cálculo." },
+      { id: "OBJ_BASE_3", area: "Autorregulación y Hábitos de Estudio", descripcion: "Gestiona su agenda, tolera la frustración ante dificultades y participa de forma estructurada en clase." }
+    ];
+  }
+
   function cargarEvaluacionCriterialPT() {
     const grupo = document.getElementById("ptEvalGrupo").value;
     const alumno = document.getElementById("ptEvalAlumno").value;
@@ -2344,99 +2457,261 @@ Devuelve ÚNICAMENTE un objeto JSON válido (sin markdown ni texto extra) con es
     const rawFicha = atencionDiversidadMap[clave];
     const ficha = (rawFicha && !rawFicha._eliminado) ? rawFicha : null;
     const infoBox = document.getElementById("infoAlumnoPTBox");
+    const selRef = document.getElementById("ptEvalCursoReferencia");
 
     if (ficha) {
       const cat = mapearCategoriaParaUI(ficha);
       const perfil = ficha.neaeDetalle || ficha.diagnostico || "-";
-      infoBox.innerHTML = `Medida: <span style="color:#6d28d9;">${ficha.dictamenPrograma || cat}</span> · Perfil: ${perfil} · Nivel Ref.: ${ficha.nivelCompetencial || "MISMO_CURSO"}`;
+      const tienePE = (ficha.programaEspecifico && ficha.programaEspecifico.titulo) ? " · 📄 PE Activo" : "";
+      infoBox.innerHTML = `Medida: <span style="color:#6d28d9;">${ficha.dictamenPrograma || cat}</span> · Perfil: ${perfil}${tienePE}`;
+
+      // Preseleccionar nivel curricular de referencia según su ficha NEAE si aún no se ha guardado otro
+      if (selRef) {
+        if (ficha.nivelCompetencial === "1ESO") selRef.value = "ACS_1ESO";
+        else if (ficha.nivelCompetencial === "2ESO") selRef.value = "ACS_2ESO";
+        else if (ficha.nivelCompetencial === "3ESO") selRef.value = "ACS_3ESO";
+        else if (ficha.nivelCompetencial === "PRIMARIA_3CICLO") selRef.value = "ACS_PRIMARIA";
+        else selRef.value = "CURSO_MATRICULADO";
+      }
     } else {
-      infoBox.innerHTML = `<span style="color:#64748b;">Alumno/a sin medida NEAE censada aún (puedes evaluarlo igualmente en apoyo PT).</span>`;
+      infoBox.innerHTML = `<span style="color:#64748b;">Alumno/a sin medida NEAE censada aún (puedes registrar igualmente su seguimiento PT).</span>`;
+      if (selRef) selRef.value = "CURSO_MATRICULADO";
     }
-    renderizarListaCriteriosPT();
+
+    document.getElementById("estadoGuardadoPT").innerText = "";
+    renderizarBloquesSeguimientoPT();
   }
 
-  function renderizarListaCriteriosPT() {
-    const cont = document.getElementById("listaCriteriosPT");
-    const catKey = document.getElementById("ptEvalClaveCriterios").value;
+  function renderizarBloquesSeguimientoPT() {
     const grupo = document.getElementById("ptEvalGrupo").value;
     const alumno = document.getElementById("ptEvalAlumno").value;
     const trim = document.getElementById("ptEvalTrimestre").value;
-    const catalogo = getCatalogoCriteriosGlobal();
-    const criterios = catalogo[catKey] || [];
+    const clave = `${grupo}__${alumno}`;
+    const rawFicha = atencionDiversidadMap[clave];
+    const ficha = (rawFicha && !rawFicha._eliminado) ? rawFicha : null;
 
-    const evalKey = `${grupo}__${alumno}__${trim}__${catKey}`;
-    const notasGuardadas = evaluacionPtMap[evalKey] || {};
+    const evalKey = `${grupo}__${alumno}__${trim}__SEGUIMIENTO_PE`;
+    const regGuardado = evaluacionPtMap[evalKey] || {};
 
-    cont.innerHTML = "";
-    if (!criterios.length) {
-      cont.innerHTML = `<p style="color:#64748b; font-size:0.85rem;">No hay criterios disponibles en esta clave.</p>`;
-      return;
+    if (regGuardado.cursoReferencia) {
+      document.getElementById("ptEvalCursoReferencia").value = regGuardado.cursoReferencia;
+    }
+    document.getElementById("ptObservacionGeneralTrimestre").value = regGuardado.observacionGeneral || "";
+
+    // 1. Renderizar Objetivos del PE
+    const contObj = document.getElementById("listaObjetivosPETrimestre");
+    const badgeOrigen = document.getElementById("badgeOrigenObjetivosPE");
+    const objetivosPE = obtenerObjetivosParaSeguimientoPE(ficha);
+    const guardadosObj = regGuardado.objetivosPE || {};
+
+    if (badgeOrigen) {
+      badgeOrigen.textContent = (ficha && ficha.programaEspecifico && Array.isArray(ficha.programaEspecifico.objetivos))
+        ? "✅ Objetivos extraídos de su Programa Específico"
+        : "📋 Objetivos base por ámbitos PT";
     }
 
-    criterios.forEach(c => {
-      const reg = notasGuardadas[c.id] || { nota: "", obs: "" };
-      const row = document.createElement("div");
-      row.className = "criterio-row";
-      row.innerHTML = `
-        <div class="crit-code">${c.id}</div>
-        <div class="crit-desc">${c.label}</div>
-        <div>
-          <input type="number" min="0" max="10" step="0.1" data-crit-nota="${c.id}" value="${reg.nota !== undefined ? reg.nota : ""}" placeholder="0-10">
-        </div>
-        <div>
-          <input type="text" data-crit-obs="${c.id}" value="${(reg.obs || "").replace(/"/g, '&quot;')}" placeholder="Observación PT (ej. Con apoyo visual)">
+    contObj.innerHTML = objetivosPE.map(obj => {
+      const prev = guardadosObj[obj.id] || { estado: "", obs: "" };
+      return `
+        <div class="pe-seg-row" data-pe-obj-id="${obj.id}" data-pe-obj-label="${obj.descripcion.replace(/"/g, '&quot;')}">
+          <div class="seg-badge-area">${obj.area}</div>
+          <div style="font-size:0.81rem; color:#1e293b;">${obj.descripcion}</div>
+          <div>
+            <select class="seg-select-estado" data-pe-obj-estado="${obj.id}">
+              <option value="" ${prev.estado === "" ? "selected" : ""}>-- Valorar logro --</option>
+              <option value="CONSEGUIDO" ${prev.estado === "CONSEGUIDO" ? "selected" : ""}>🟢 Conseguido</option>
+              <option value="EN_PROCESO" ${prev.estado === "EN_PROCESO" ? "selected" : ""}>🟡 En proceso</option>
+              <option value="INICIADO" ${prev.estado === "INICIADO" ? "selected" : ""}>🟠 Iniciado / Requiere apoyo</option>
+              <option value="NO_TRABAJADO" ${prev.estado === "NO_TRABAJADO" ? "selected" : ""}>⚪ No trabajado este trim.</option>
+            </select>
+          </div>
+          <div>
+            <input type="text" data-pe-obj-obs="${obj.id}" value="${(prev.obs || "").replace(/"/g, '&quot;')}" placeholder="Observación trimestral del objetivo...">
+          </div>
         </div>
       `;
-      cont.appendChild(row);
-    });
+    }).join("");
+
+    // 2. Renderizar Asignaturas reales del alumno (curso + pendientes)
+    const contMat = document.getElementById("listaMateriasPTTrimestre");
+    const soloPriorizadas = document.getElementById("chkSoloMateriasConApoyo")?.checked || false;
+    const pautasGuardadas = (ficha && ficha.pautasPorArea) ? ficha.pautasPorArea : {};
+    let materiasAlumno = obtenerMateriasRealesAlumno(grupo, alumno, pautasGuardadas);
+
+    if (soloPriorizadas) {
+      const filtradas = materiasAlumno.filter(m =>
+        m.esPendiente ||
+        (Array.isArray(pautasGuardadas[m.code]) && pautasGuardadas[m.code].length > 0) ||
+        ["LCL", "MAT", "MATA", "MATB", "ING", "GH", "BG", "FQ"].includes(m.code)
+      );
+      if (filtradas.length) materiasAlumno = filtradas;
+    }
+
+    const guardadasMat = regGuardado.materiasPT || {};
+    contMat.innerHTML = materiasAlumno.map(m => {
+      const prev = guardadasMat[m.code] || { estado: "", nota: "", obs: "" };
+      const badgePend = m.esPendiente ? `<span class="badge-pendiente-tag">PENDIENTE</span>` : "";
+      const tienePauta = (Array.isArray(pautasGuardadas[m.code]) && pautasGuardadas[m.code].length > 0)
+        ? `<span style="font-size:0.69rem; font-weight:800; color:#6d28d9; background:#ede9fe; padding:1px 6px; border-radius:5px; margin-left:4px;">Con pautas PT</span>`
+        : "";
+      return `
+        <div class="mat-seg-row" data-mat-code="${m.code}" data-mat-nombre="${m.nombre.replace(/"/g, '&quot;')}">
+          <div>
+            <strong style="font-size:0.84rem; color:#0f172a;">${m.nombre}</strong>${badgePend}${tienePauta}
+            <div style="font-size:0.73rem; color:#64748b;">${m.docente ? "Prof.: " + m.docente : ""}</div>
+          </div>
+          <div>
+            <select class="seg-select-estado" data-mat-estado="${m.code}">
+              <option value="" ${prev.estado === "" ? "selected" : ""}>-- Sin intervención --</option>
+              <option value="EVOLUCION_FAVORABLE" ${prev.estado === "EVOLUCION_FAVORABLE" ? "selected" : ""}>🟢 Evolución favorable</option>
+              <option value="EVOLUCION_LENTA" ${prev.estado === "EVOLUCION_LENTA" ? "selected" : ""}>🟡 Evolución lenta / En proceso</option>
+              <option value="NECESITA_REFUERZO" ${prev.estado === "NECESITA_REFUERZO" ? "selected" : ""}>🔴 Precisa refuerzo / Ajuste</option>
+              <option value="COORDINACION_AULA" ${prev.estado === "COORDINACION_AULA" ? "selected" : ""}>🔵 Seguimiento en aula</option>
+            </select>
+          </div>
+          <div>
+            <input type="number" min="0" max="10" step="0.1" data-mat-nota="${m.code}" value="${prev.nota !== undefined ? prev.nota : ""}" placeholder="Nota ref. (opc.)">
+          </div>
+          <div>
+            <input type="text" data-mat-obs="${m.code}" value="${(prev.obs || "").replace(/"/g, '&quot;')}" placeholder="Pauta / evolución en ${m.code}...">
+          </div>
+        </div>
+      `;
+    }).join("");
   }
 
   async function guardarNotasApoyoPT() {
-    const catKey = document.getElementById("ptEvalClaveCriterios").value;
     const grupo = document.getElementById("ptEvalGrupo").value;
     const alumno = document.getElementById("ptEvalAlumno").value;
     const trim = document.getElementById("ptEvalTrimestre").value;
-    const evalKey = `${grupo}__${alumno}__${trim}__${catKey}`;
+    const cursoReferencia = document.getElementById("ptEvalCursoReferencia").value;
+    const observacionGeneral = document.getElementById("ptObservacionGeneralTrimestre").value.trim();
+    const evalKey = `${grupo}__${alumno}__${trim}__SEGUIMIENTO_PE`;
 
-    const registro = {};
-    document.querySelectorAll('[data-crit-nota]').forEach(inp => {
-      const critId = inp.getAttribute("data-crit-nota");
-      const val = inp.value.trim();
-      const obsInp = document.querySelector(`[data-crit-obs="${critId}"]`);
-      const obs = obsInp ? obsInp.value.trim() : "";
-      if (val !== "" || obs !== "") {
-        registro[critId] = {
-          nota: val === "" ? "" : Number(val),
-          obs,
-          docentePT: docenteEmailActivo,
-          fecha: new Date().toISOString()
+    const objetivosPE = {};
+    document.querySelectorAll("[data-pe-obj-id]").forEach(row => {
+      const id = row.getAttribute("data-pe-obj-id");
+      const label = row.getAttribute("data-pe-obj-label") || "";
+      const estado = row.querySelector(`[data-pe-obj-estado="${id}"]`)?.value || "";
+      const obs = row.querySelector(`[data-pe-obj-obs="${id}"]`)?.value.trim() || "";
+      if (estado !== "" || obs !== "") {
+        objetivosPE[id] = { label, estado, obs };
+      }
+    });
+
+    const materiasPT = {};
+    document.querySelectorAll("[data-mat-code]").forEach(row => {
+      const code = row.getAttribute("data-mat-code");
+      const nombre = row.getAttribute("data-mat-nombre") || code;
+      const estado = row.querySelector(`[data-mat-estado="${code}"]`)?.value || "";
+      const notaRaw = row.querySelector(`[data-mat-nota="${code}"]`)?.value.trim() || "";
+      const obs = row.querySelector(`[data-mat-obs="${code}"]`)?.value.trim() || "";
+      if (estado !== "" || notaRaw !== "" || obs !== "") {
+        materiasPT[code] = {
+          nombre,
+          estado,
+          nota: notaRaw === "" ? "" : Number(notaRaw),
+          obs
         };
       }
     });
 
-    evaluacionPtMap[evalKey] = registro;
+    const payload = {
+      grupo,
+      alumno,
+      trimestre: trim,
+      cursoReferencia,
+      objetivosPE,
+      materiasPT,
+      observacionGeneral,
+      actualizadoPor: docenteEmailActivo,
+      actualizadoEn: new Date().toISOString()
+    };
+
+    evaluacionPtMap[evalKey] = payload;
     try {
       localStorage.setItem(EVALUACION_PT_KEY, JSON.stringify(evaluacionPtMap));
     } catch (e) {}
 
     if (db) {
       try {
-        await db.collection("apoyo_pt_evaluaciones").doc(evalKey).set({
-          grupo,
-          alumno,
-          trimestre: trim,
-          catCrit: catKey,
-          criterios: registro,
-          actualizadoPor: docenteEmailActivo,
-          actualizadoEn: new Date().toISOString()
-        }, { merge: true });
-        document.getElementById("estadoGuardadoPT").innerText = "✅ Calificaciones PT guardadas en Firestore.";
+        await db.collection("apoyo_pt_evaluaciones").doc(evalKey).set(payload, { merge: true });
+        document.getElementById("estadoGuardadoPT").innerText = "✅ Seguimiento trimestral PT guardado en Firestore.";
       } catch (e) {
-        document.getElementById("estadoGuardadoPT").innerText = "⚠️ Guardado localmente (error de red).";
+        document.getElementById("estadoGuardadoPT").innerText = "⚠️ Guardado localmente (revisar conexión).";
       }
     } else {
       document.getElementById("estadoGuardadoPT").innerText = "✅ Guardado en almacenamiento local.";
     }
+  }
+
+  function copiarInformeTrimestralPE() {
+    const grupo = document.getElementById("ptEvalGrupo").value;
+    const alumno = document.getElementById("ptEvalAlumno").value;
+    const trim = document.getElementById("ptEvalTrimestre").value;
+    const refSel = document.getElementById("ptEvalCursoReferencia");
+    const refTxt = refSel ? refSel.options[refSel.selectedIndex].text : "";
+    const obsGen = document.getElementById("ptObservacionGeneralTrimestre").value.trim();
+
+    const mapEstadoObj = {
+      CONSEGUIDO: "Conseguido",
+      EN_PROCESO: "En proceso",
+      INICIADO: "Iniciado / Requiere apoyo",
+      NO_TRABAJADO: "No trabajado este trimestre"
+    };
+    const mapEstadoMat = {
+      EVOLUCION_FAVORABLE: "Evolución favorable",
+      EVOLUCION_LENTA: "Evolución lenta / En proceso",
+      NECESITA_REFUERZO: "Precisa refuerzo / Ajuste",
+      COORDINACION_AULA: "Seguimiento coordinado en aula"
+    };
+
+    const lineasObj = [];
+    document.querySelectorAll("[data-pe-obj-id]").forEach(row => {
+      const id = row.getAttribute("data-pe-obj-id");
+      const label = row.getAttribute("data-pe-obj-label") || "";
+      const est = row.querySelector(`[data-pe-obj-estado="${id}"]`)?.value || "";
+      const obs = row.querySelector(`[data-pe-obj-obs="${id}"]`)?.value.trim() || "";
+      if (est || obs) {
+        lineasObj.push(`- ${label} -> [${mapEstadoObj[est] || "Valorado"}]${obs ? " (" + obs + ")" : ""}`);
+      }
+    });
+
+    const lineasMat = [];
+    document.querySelectorAll("[data-mat-code]").forEach(row => {
+      const code = row.getAttribute("data-mat-code");
+      const nombre = row.getAttribute("data-mat-nombre") || code;
+      const est = row.querySelector(`[data-mat-estado="${code}"]`)?.value || "";
+      const nota = row.querySelector(`[data-mat-nota="${code}"]`)?.value.trim() || "";
+      const obs = row.querySelector(`[data-mat-obs="${code}"]`)?.value.trim() || "";
+      if (est || nota || obs) {
+        lineasMat.push(`- ${nombre}: ${mapEstadoMat[est] || ""}${nota ? " (Ref.: " + nota + ")" : ""}${obs ? " · " + obs : ""}`);
+      }
+    });
+
+    const texto = [
+      `SEGUIMIENTO TRIMESTRAL DE APOYO PT (${trim.replace("T", ".º Trimestre")})`,
+      `Alumno/a: ${alumno} (${grupo.replace("ESO_", ".º ESO ")})`,
+      `Referente curricular: ${refTxt}`,
+      "",
+      "1. EVOLUCIÓN DEL PROGRAMA ESPECÍFICO (PE):",
+      lineasObj.length ? lineasObj.join("
+") : "- Sin valoración registrada aún en los objetivos del PE.",
+      "",
+      "2. SEGUIMIENTO POR ASIGNATURAS:",
+      lineasMat.length ? lineasMat.join("
+") : "- Sin anotaciones específicas por materia este trimestre.",
+      "",
+      "3. VALORACIÓN GLOBAL PT:",
+      obsGen || "Sin observaciones adicionales."
+    ].join("
+");
+
+    navigator.clipboard.writeText(texto).then(() => {
+      alert("📋 Resumen trimestral de Apoyo PT copiado al portapapeles. Listo para pegar en Séneca o en el boletín informativo.");
+    }).catch(() => {
+      prompt("Copia manualmente el resumen trimestral:", texto);
+    });
   }
 
   // =========================================================
@@ -2519,7 +2794,7 @@ Devuelve ÚNICAMENTE un objeto JSON válido (sin markdown ni texto extra) con es
         const snapEval = await db.collection("apoyo_pt_evaluaciones").get();
         snapEval.forEach(doc => {
           const d = doc.data();
-          if (d && d.criterios) evaluacionPtMap[doc.id] = d.criterios;
+          if (d) evaluacionPtMap[doc.id] = d.criterios ? d.criterios : d;
         });
         localStorage.setItem(EVALUACION_PT_KEY, JSON.stringify(evaluacionPtMap));
         actualizarSyncPill("ok", "☁️ Sincronizado · Censo NEAE oficial al día");
@@ -2540,7 +2815,6 @@ Devuelve ÚNICAMENTE un objeto JSON válido (sin markdown ni texto extra) con es
 
     poblarSelectGrupos("ptEvalGrupo");
     poblarSelectAlumnos("ptEvalGrupo", "ptEvalAlumno");
-    poblarCatalogoCriteriosPT();
     cargarEvaluacionCriterialPT();
   }
 
