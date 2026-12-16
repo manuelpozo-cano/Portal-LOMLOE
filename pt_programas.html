@@ -369,8 +369,27 @@
       font-weight: 800;
       margin-bottom: 6px;
     }
-    .pe-section p, .pe-section ul { font-size: 0.85rem; color: #1e293b; padding-left: 6px; }
+    .pe-section p, .pe-section ul { font-size: 0.85rem; color: #1e293b; padding-left: 6px; text-align: justify; }
     .pe-section ul { padding-left: 22px; }
+    .pe-section li { text-align: justify; margin-bottom: 3px; }
+    .pe-edit-toolbar {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .pe-document-preview.editing-mode {
+      border-color: #7c3aed;
+      box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.14);
+    }
+    .pe-document-preview.editing-mode [data-pe-edit] {
+      outline: 1.5px dashed #a78bfa;
+      background: #faf5ff;
+      border-radius: 4px;
+      padding: 4px 6px;
+      cursor: text;
+    }
     .pe-firmas {
       margin-top: 28px;
       padding-top: 14px;
@@ -412,7 +431,9 @@
     /* Estilos específicos de Impresión A4 */
     @media print {
       body { background: #ffffff; padding: 0; }
-      .topbar, .tabs-bar, .no-print { display: none !important; }
+      .topbar, .tabs-bar, .no-print, .pe-edit-toolbar { display: none !important; }
+      .pe-document-preview.editing-mode { border: none !important; box-shadow: none !important; }
+      .pe-document-preview.editing-mode [data-pe-edit] { outline: none !important; background: transparent !important; padding: 0 !important; }
       .tab-panel { display: none !important; }
       #tabProgramaEspecifico { display: block !important; }
       .card { border: none; box-shadow: none; padding: 0; }
@@ -649,6 +670,12 @@
 
     <!-- Vista Previa Oficial A4 -->
     <div id="contenedorVistaPreviaPE" class="card" style="display:none;">
+      <div class="pe-edit-toolbar no-print">
+        <span id="peEditHint" style="display:none; font-size:0.78rem; color:#6d28d9; font-weight:700;">✍️ Modo edición activo: haz clic sobre cualquier texto del informe para modificarlo</span>
+        <button type="button" id="btnToggleEditarPE" class="btn btn-soft" style="padding:6px 12px; font-size:0.8rem;" onclick="toggleEdicionDocumentoPE()">
+          ✏️ Editar texto del informe
+        </button>
+      </div>
       <div id="peDocumentoA4" class="pe-document-preview"></div>
     </div>
   </div>
@@ -1988,13 +2015,26 @@ Devuelve ÚNICAMENTE un objeto JSON válido (sin markdown ni texto extra) con es
     const box = document.getElementById("peDocumentoA4");
     cont.style.display = "block";
 
-    const listHtml = (arr) => Array.isArray(arr) ? `<ul>${arr.map(i => `<li>${i}</li>`).join("")}</ul>` : `<p>${arr || ""}</p>`;
+    const listHtml = (arr, fieldKey) => Array.isArray(arr)
+      ? `<ul data-pe-edit="${fieldKey}">${arr.map(i => `<li>${i}</li>`).join("")}</ul>`
+      : `<p data-pe-edit="${fieldKey}">${arr || ""}</p>`;
+
+    // Reiniciar estado visual de edición al renderizar de nuevo
+    box.classList.remove("editing-mode");
+    const btnEdit = document.getElementById("btnToggleEditarPE");
+    const hintEdit = document.getElementById("peEditHint");
+    if (btnEdit) {
+      btnEdit.innerHTML = "✏️ Editar texto del informe";
+      btnEdit.classList.remove("btn-ok");
+      btnEdit.classList.add("btn-soft");
+    }
+    if (hintEdit) hintEdit.style.display = "none";
 
     box.innerHTML = `
       <div class="pe-doc-header">
         <div>
           <div style="font-size:0.78rem; font-weight:800; color:#6d28d9; text-transform:uppercase;">Coop. de Enseñanza La Hispanidad · Departamento de Orientación / PT</div>
-          <h3>${doc.titulo || "PROGRAMA ESPECÍFICO DE PEDAGOGÍA TERAPÉUTICA"}</h3>
+          <h3 data-pe-edit="titulo">${doc.titulo || "PROGRAMA ESPECÍFICO DE PEDAGOGÍA TERAPÉUTICA"}</h3>
         </div>
         <div style="text-align:right; font-size:0.8rem; color:#475569;">
           <strong>Fecha:</strong> ${doc.fechaGeneracion || new Date().toLocaleDateString("es-ES")}<br>
@@ -2005,54 +2045,54 @@ Devuelve ÚNICAMENTE un objeto JSON válido (sin markdown ni texto extra) con es
       <div class="pe-doc-meta">
         <div><strong>Alumno/a:</strong> ${doc.alumno || ""}</div>
         <div><strong>Grupo:</strong> ${doc.grupo || ""}</div>
-        <div><strong>Modalidad:</strong> ${doc.modalidad || ""}</div>
-        <div><strong>Perfil / NEAE:</strong> ${doc.perfil || ""}</div>
+        <div><strong>Modalidad:</strong> <span data-pe-edit="modalidad">${doc.modalidad || ""}</span></div>
+        <div><strong>Perfil / NEAE:</strong> <span data-pe-edit="perfil">${doc.perfil || ""}</span></div>
       </div>
 
       <div class="pe-section">
         <h4>1. Justificación Psicopedagógica</h4>
-        <p>${doc.justificacion || ""}</p>
+        <p data-pe-edit="justificacion">${doc.justificacion || ""}</p>
       </div>
 
       <div class="pe-section">
         <h4>2. Objetivos Específicos de Intervención</h4>
-        ${listHtml(doc.objetivos)}
+        ${listHtml(doc.objetivos, "objetivos")}
       </div>
 
       <div class="pe-section">
         <h4>3. Contenidos y Secuencia de Actividades Tipo</h4>
-        ${listHtml(doc.contenidosActividades)}
+        ${listHtml(doc.contenidosActividades, "contenidosActividades")}
       </div>
 
       <div class="pe-section">
         <h4>4. Orientaciones Metodológicas y Coordinación Docente</h4>
-        <p>${doc.metodologia || ""}</p>
+        <p data-pe-edit="metodologia">${doc.metodologia || ""}</p>
       </div>
 
       <div class="pe-section">
         <h4>5. Temporalización y Seguimiento</h4>
-        <p>${doc.temporalizacion || ""}</p>
+        <p data-pe-edit="temporalizacion">${doc.temporalizacion || ""}</p>
       </div>
 
       <div class="pe-section">
         <h4>6. Criterios e Indicadores de Evaluación del Programa</h4>
-        ${listHtml(doc.criteriosEvaluacion)}
+        ${listHtml(doc.criteriosEvaluacion, "criteriosEvaluacion")}
       </div>
 
       ${doc.pautasAmbitos ? `
       <div class="pe-section">
         <h4>7. Concreción de Pautas Metodológicas por Ámbitos Curriculares (Equipo Docente)</h4>
         <ul>
-          <li><strong>Ámbito Lingüístico y Social (LCL, GEH, ING, FRA, ORA, VAL, REL):</strong> ${doc.pautasAmbitos.linguistico || ""}</li>
-          <li><strong>Ámbito Científico-Tecnológico y Matemático (MAT, BYG, FYQ, TYD, DIG, ECO):</strong> ${doc.pautasAmbitos.cientifico || ""}</li>
-          <li><strong>Ámbito Artístico y Motriz (EPVA, MUS, EFI):</strong> ${doc.pautasAmbitos.artistico || ""}</li>
+          <li><strong>Ámbito Lingüístico y Social (LCL, GEH, ING, FRA, ORA, VAL, REL):</strong> <span data-pe-edit="pautas_linguistico">${doc.pautasAmbitos.linguistico || ""}</span></li>
+          <li><strong>Ámbito Científico-Tecnológico y Matemático (MAT, BYG, FYQ, TYD, DIG, ECO):</strong> <span data-pe-edit="pautas_cientifico">${doc.pautasAmbitos.cientifico || ""}</span></li>
+          <li><strong>Ámbito Artístico y Motriz (EPVA, MUS, EFI):</strong> <span data-pe-edit="pautas_artistico">${doc.pautasAmbitos.artistico || ""}</span></li>
         </ul>
       </div>` : ""}
 
       ${(doc.ambitosPrioritarios && doc.ambitosPrioritarios.length) ? `
       <div class="pe-section">
         <h4>8. Ámbitos Prioritarios de Intervención PT Seleccionados</h4>
-        <p>${doc.ambitosPrioritarios.join(" · ")}</p>
+        <p data-pe-edit="ambitosPrioritarios">${doc.ambitosPrioritarios.join(" · ")}</p>
       </div>` : ""}
 
       <div class="pe-firmas">
@@ -2148,11 +2188,94 @@ Devuelve ÚNICAMENTE un objeto JSON válido (sin markdown ni texto extra) con es
     `).join("");
   }
 
+  function sincronizarEdicionesPEEnObjeto() {
+    if (!documentoPEActual) return;
+    const box = document.getElementById("peDocumentoA4");
+    if (!box) return;
+
+    const getTxt = (key) => {
+      const el = box.querySelector(`[data-pe-edit="${key}"]`);
+      return el ? el.innerText.trim() : null;
+    };
+    const getList = (key) => {
+      const el = box.querySelector(`[data-pe-edit="${key}"]`);
+      if (!el) return null;
+      if (el.tagName === "UL" || el.tagName === "OL") {
+        return Array.from(el.querySelectorAll("li")).map(li => li.innerText.trim()).filter(Boolean);
+      }
+      return el.innerText.trim();
+    };
+
+    const titulo = getTxt("titulo");
+    if (titulo !== null) documentoPEActual.titulo = titulo;
+    const modalidad = getTxt("modalidad");
+    if (modalidad !== null) documentoPEActual.modalidad = modalidad;
+    const perfil = getTxt("perfil");
+    if (perfil !== null) documentoPEActual.perfil = perfil;
+    const justif = getTxt("justificacion");
+    if (justif !== null) documentoPEActual.justificacion = justif;
+    const met = getTxt("metodologia");
+    if (met !== null) documentoPEActual.metodologia = met;
+    const temp = getTxt("temporalizacion");
+    if (temp !== null) documentoPEActual.temporalizacion = temp;
+
+    const obj = getList("objetivos");
+    if (obj !== null) documentoPEActual.objetivos = obj;
+    const contAct = getList("contenidosActividades");
+    if (contAct !== null) documentoPEActual.contenidosActividades = contAct;
+    const critEv = getList("criteriosEvaluacion");
+    if (critEv !== null) documentoPEActual.criteriosEvaluacion = critEv;
+
+    if (documentoPEActual.pautasAmbitos) {
+      const pLing = getTxt("pautas_linguistico");
+      if (pLing !== null) documentoPEActual.pautasAmbitos.linguistico = pLing;
+      const pCien = getTxt("pautas_cientifico");
+      if (pCien !== null) documentoPEActual.pautasAmbitos.cientifico = pCien;
+      const pArt = getTxt("pautas_artistico");
+      if (pArt !== null) documentoPEActual.pautasAmbitos.artistico = pArt;
+    }
+
+    const amb = getTxt("ambitosPrioritarios");
+    if (amb !== null) {
+      documentoPEActual.ambitosPrioritarios = amb.split("·").map(s => s.trim()).filter(Boolean);
+    }
+  }
+
+  function toggleEdicionDocumentoPE() {
+    const box = document.getElementById("peDocumentoA4");
+    const btn = document.getElementById("btnToggleEditarPE");
+    const hint = document.getElementById("peEditHint");
+    if (!box || !btn) return;
+
+    const activando = !box.classList.contains("editing-mode");
+    box.classList.toggle("editing-mode", activando);
+
+    box.querySelectorAll("[data-pe-edit]").forEach(el => {
+      el.contentEditable = activando ? "true" : "false";
+    });
+
+    if (activando) {
+      btn.innerHTML = "✅ Terminar edición";
+      btn.classList.remove("btn-soft");
+      btn.classList.add("btn-ok");
+      if (hint) hint.style.display = "inline";
+      const justifEl = box.querySelector('[data-pe-edit="justificacion"]');
+      if (justifEl) justifEl.focus();
+    } else {
+      sincronizarEdicionesPEEnObjeto();
+      btn.innerHTML = "✏️ Editar texto del informe";
+      btn.classList.remove("btn-ok");
+      btn.classList.add("btn-soft");
+      if (hint) hint.style.display = "none";
+    }
+  }
+
   async function guardarDocumentoPEEnFicha() {
     if (!documentoPEActual) {
       alert("⚠️ Genera o procesa primero la vista previa del Programa Específico.");
       return;
     }
+    sincronizarEdicionesPEEnObjeto();
     const grupo = document.getElementById("peGrupo").value;
     const alumno = document.getElementById("peAlumno").value;
     const alumKey = `${grupo}__${alumno}`;
