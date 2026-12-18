@@ -1090,6 +1090,10 @@
 @media print {
   .pra-tabs-bar, .pra-no-print { display: none !important; }
 }
+/* Ocultar el logo en la cabecera del modal; solo sale en el documento PRA oficial A4 */
+.pra-logo-banner {
+  display: none !important;
+}
 /* === END PRA_3TABS_ENHANCEMENT_V1 CSS === */
 
 </style>
@@ -1328,19 +1332,33 @@
 
     <div class="pra-section-title">2. Saberes Básicos Prioritarios y Plan de Trabajo / Actividades</div>
     <div class="form-group">
-      <div class="pra-checklist-panel" id="praSaberesChecklistBox">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:6px;">
-          <span style="font-size:0.79rem; font-weight:700; color:#0f172a;">Criterios heredados del Punto 1 (asigna el tipo de actividad adaptado a la asignatura):</span>
-          <button type="button" class="btn-secondary" style="padding:3px 8px; font-size:0.73rem;" onclick="actualizarPlanTrabajoAutoPRA()">🔄 Volcar al Plan de Trabajo</button>
+      <div id="praSaberesAccordion" class="criterios-accordion">
+        <div class="criterios-accordion-header"
+             onclick="document.getElementById('praSaberesAccordion').classList.toggle('open')"
+             role="button" tabindex="0"
+             onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
+          <span>
+            <span class="criterios-chevron">▶</span>
+            <span id="praSaberesSummary">Saberes básicos y plan de trabajo</span>
+          </span>
+          <span style="font-size:0.75rem; color:#475569;">Pulsa para desplegar / ocultar</span>
         </div>
-        <div id="praSaberesChecklist" style="display:flex; flex-direction:column; gap:5px; max-height:190px; overflow-y:auto;"></div>
+        <div class="criterios-accordion-body">
+          <div class="pra-checklist-panel" id="praSaberesChecklistBox">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:6px;">
+              <span style="font-size:0.79rem; font-weight:700; color:#0f172a;">Criterios heredados del Punto 1 (asigna el tipo de actividad adaptado a la asignatura):</span>
+              <button type="button" class="btn-secondary" style="padding:3px 8px; font-size:0.73rem;" onclick="actualizarPlanTrabajoAutoPRA()">🔄 Volcar al Plan de Trabajo</button>
+            </div>
+            <div id="praSaberesChecklist" style="display:flex; flex-direction:column; gap:5px; max-height:190px; overflow-y:auto;"></div>
+          </div>
+          <div style="margin-top:8px;">
+            <label for="praTemaSaberesInput" style="font-weight:700; font-size:0.82rem; color:#0f172a;">Tema / Saberes básicos concretos (para el plan y el Puente IA)</label>
+            <input type="text" id="praTemaSaberesInput" placeholder="Ej. Estructuras, esfuerzos y triangulación / Circuitos eléctricos y Ley de Ohm..." style="width:100%; padding:7px 10px; border:1px solid #cbd5e1; border-radius:6px; font-size:0.84rem; margin-top:4px;">
+          </div>
+          <label for="praPlanTrabajo" style="margin-top:8px; display:block;">Descripción de saberes básicos, actividades de refuerzo, cuadernillos o pruebas previstas</label>
+          <textarea id="praPlanTrabajo" rows="3" placeholder="Ej. Operaciones con enteros y fracciones, ecuaciones sencillas. Realización de cuadernillo por bloques, entrega mensual y prueba escrita de verificación..."></textarea>
+        </div>
       </div>
-      <div style="margin-top:8px;">
-        <label for="praTemaSaberesInput" style="font-weight:700; font-size:0.82rem; color:#0f172a;">Tema / Saberes básicos concretos (para el plan y el Puente IA)</label>
-        <input type="text" id="praTemaSaberesInput" placeholder="Ej. Estructuras, esfuerzos y triangulación / Circuitos eléctricos y Ley de Ohm..." style="width:100%; padding:7px 10px; border:1px solid #cbd5e1; border-radius:6px; font-size:0.84rem; margin-top:4px;">
-      </div>
-      <label for="praPlanTrabajo" style="margin-top:8px; display:block;">Descripción de saberes básicos, actividades de refuerzo, cuadernillos o pruebas previstas</label>
-      <textarea id="praPlanTrabajo" rows="3" placeholder="Ej. Operaciones con enteros y fracciones, ecuaciones sencillas. Realización de cuadernillo por bloques, entrega mensual y prueba escrita de verificación..."></textarea>
     </div>
 
     <div class="pra-section-title">3. Metodología, Estrategias y Recursos / Materiales</div>
@@ -1428,38 +1446,13 @@
       <textarea id="praCoordinacion" rows="2" placeholder="Ej. Coordinación con tutor/a y departamento de orientación en sesiones de evaluación. Comunicación a la familia vía iPasen y tutorías trimestrales..."></textarea>
     </div>
 
-    <div class="modal-actions">
-      <div style="display:flex; gap:6px; flex-wrap:wrap;">
-        <div class="pra-salida-bar">
-          <select id="praTipoSalida" title="Selecciona el tipo de documento o recurso a generar">
-            <option value="pra">📄 Documento PRA completo</option>
-            <option value="cuadernillo">📘 Cuadernillo de refuerzo</option>
-            <option value="examen">📝 Examen / Prueba de mínimos</option>
-            <option value="interactiva">🧩 Actividad interactiva autoevaluable (HTML)</option>
-          </select>
-          <button type="button" class="btn-secondary" onclick="generarSalidaPRA()" title="Generar salida según los criterios marcados">⚡ Generar</button>
-          <button type="button" class="btn-secondary" onclick="copiarPromptPuenteIAPRA()" title="Copiar prompt listo para pegar en Gemini o ChatGPT">🤖 Copiar Prompt IA</button>
-          <button type="button" class="btn-secondary" onclick="togglePanelImportarIAPRA()" title="Pegar resultado de la IA e incorporarlo al informe">📥 Pegar resultado IA</button>
-        </div>
-        <button type="button" class="btn-secondary" onclick="abrirVisorPreviewPRA()" title="Ver previsualización oficial y editar antes de imprimir">👁️ Vista previa</button>
-        <button type="button" class="btn-secondary" onclick="copiarTextoPRASeneca()" title="Copiar resumen formateado para pegar en Séneca">📋 Copiar texto para Séneca</button>
-        <button type="button" class="btn-secondary" onclick="imprimirFichaIndividualPRA()" title="Imprimir o guardar en PDF esta ficha PRA">🖨️ Imprimir Ficha PRA</button>
+    <div class="modal-actions pra-no-print" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+      <div style="font-size:0.78rem; color:#64748b;">
+        Usa las pestañas superiores para ir al <strong>Puente IA</strong> o a la <strong>Vista previa / Impresión</strong>.
       </div>
       <div class="modal-actions-right">
         <button type="button" class="btn-cancel" onclick="cerrarModalPRA()">Cancelar</button>
         <button type="button" class="btn-save purple" onclick="guardarPRA()">💾 Guardar PRA</button>
-      </div>
-    </div>
-    <div id="panelImportarIAPRA" style="display:none; margin-top:10px; padding:10px; background:#f8fafc; border:1px dashed #6366f1; border-radius:8px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px; flex-wrap:wrap;">
-        <span style="font-size:0.82rem; font-weight:700; color:#312e81;">📥 Pega aquí el resultado generado por Gemini / ChatGPT</span>
-        <button type="button" class="btn-secondary" style="padding:3px 8px; font-size:0.73rem;" onclick="togglePanelImportarIAPRA()">Ocultar</button>
-      </div>
-      <textarea id="inputResultadoIAPRA" rows="5" placeholder="Pega aquí el texto del PRA, el cuadernillo de repaso, el examen de mínimos o el código HTML de la actividad interactiva..." style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:6px; font-size:0.82rem; font-family:inherit;"></textarea>
-      <div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;">
-        <button type="button" class="btn-save purple" style="padding:5px 10px; font-size:0.78rem;" onclick="volcarResultadoIAAlPlanPRA()">📝 Volcar al Plan de Trabajo</button>
-        <button type="button" class="btn-secondary" style="padding:5px 10px; font-size:0.78rem;" onclick="volcarResultadoIAAlVisorPRA()">👁️ Enviar a Vista previa / Imprimir</button>
-        <button type="button" class="btn-secondary" style="padding:5px 10px; font-size:0.78rem;" onclick="descargarActividadHTMLDesdeIAPRA()">⬇️ Descargar como HTML</button>
       </div>
     </div>
   </div>
