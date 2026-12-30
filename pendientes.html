@@ -3858,6 +3858,12 @@ window.LOGO_HISPANIDAD_DATA_URI = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQ
       `Estado del PRA: ${estado}`,
       checked.length ? `\nCriterios / elementos seleccionados:\n- ${checked.slice(0, 20).join('\n- ')}` : '',
       extra ? `\nInstrucciones adicionales del docente:\n${extra}` : '',
+      `\nEstructura obligatoria para Séneca (adaptada a la materia, curso y criterios seleccionados, válida para cualquier asignatura del claustro):\n` +
+      `1. Tipos de actividades y tareas (actividades graduadas de repaso y consolidación centradas en los criterios no superados, tareas prácticas o mini-proyectos con entregables verificables, aplicación a los contenidos del curso actual y corrección guiada).\n` +
+      `2. Formas de acceso a la información (presentación multimodal de contenidos y enunciados, instrucciones paso a paso con ejemplos modelo, acceso dual físico/digital y explicaciones breves con comprobación frecuente de la comprensión).\n` +
+      `3. Recursos didácticos (cuadernillo o fichas graduadas de refuerzo, guiones de tareas/proyectos con rúbricas o listas de cotejo, recursos digitales o simuladores propios de la materia, equipamiento del aula y apoyos visuales o glosarios).\n` +
+      `4. Agrupamientos, distribución espacios y tiempos (trabajo individual y cooperativo en parejas o pequeños grupos; uso del aula ordinaria y espacios específicos de la asignatura; seguimiento continuo durante todo el curso con revisiones trimestrales).\n` +
+      `5. Instrumentos de evaluación (seguimiento continuo en la materia de continuidad si procede, cuadernillo y actividades entregadas, trabajos o pruebas adaptadas evaluadas con rúbricas/listas de cotejo, observación directa y portfolio/registro de evidencias).\n` +
       `\nRedacta con claridad, tono profesional y estructura lista para imprimir o aplicar en el aula.`
     ].filter(Boolean).join('\n');
 
@@ -3883,6 +3889,10 @@ window.LOGO_HISPANIDAD_DATA_URI = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQ
   window.praSelectAiDocType = function (type) {
     currentAiDocType = type;
     document.querySelectorAll('.pra-ai-doc-btn').forEach(b => b.classList.toggle('active', b.dataset.doctype === type));
+    const respTa = document.getElementById('praAiRespuestaInput');
+    if (respTa) respTa.value = '';
+    const extraTa = document.getElementById('praAiExtraInstrucciones');
+    if (extraTa) extraTa.value = '';
     updatePromptPreview();
   };
 
@@ -3924,13 +3934,14 @@ window.LOGO_HISPANIDAD_DATA_URI = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQ
   window.praInsertarPlantillaSaberes = function (sel) {
     const val = sel.value;
     if (!val) return;
-    const target = document.getElementById('praSaberes') ||
+    const target = document.getElementById('praPlanTrabajo') ||
+      document.getElementById('praSaberes') ||
       document.querySelector('#modalPRA textarea');
     if (target) {
       target.value = (target.value ? target.value + '\n\n' : '') + val;
       target.dispatchEvent(new Event('input', { bubbles: true }));
     }
-    sel.value = '';
+    // Se mantiene visible la opción elegida (no se resetea sel.value)
   };
 
   window.praRenderPreviewA4 = function () {
@@ -3944,8 +3955,58 @@ window.LOGO_HISPANIDAD_DATA_URI = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQ
     const mats = all[getCurrentStudentKey()] || {};
     const activeText = mats[currentAiDocType] || mats.pra || document.getElementById('praAiRespuestaInput')?.value || '';
 
+    function praMarkdownToHtml(md) {
+      if (!md) return '';
+      let s = md.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+      const lines = s.split(/\r?\n/);
+      let out = [];
+      let inUl = false;
+      let inOl = false;
+      const closeLists = () => {
+        if (inUl) { out.push('</ul>'); inUl = false; }
+        if (inOl) { out.push('</ol>'); inOl = false; }
+      };
+      const fmtInline = (txt) => txt
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*(.+?)\*/g, '<em>$1</em>');
+
+      for (let line of lines) {
+        const t = line.trim();
+        if (!t) {
+          closeLists();
+          continue;
+        }
+        if (/^---+$/.test(t)) {
+          closeLists();
+          out.push('<hr style="border:none;border-top:1px solid #cbd5e1;margin:12px 0;">');
+        } else if (/^###\s+(.+)/.test(t)) {
+          closeLists();
+          out.push('<h3 style="font-size:1rem;color:#1e3a8a;margin:12px 0 6px 0;">' + fmtInline(t.replace(/^###\s+/, '')) + '</h3>');
+        } else if (/^##\s+(.+)/.test(t)) {
+          closeLists();
+          out.push('<h2 style="font-size:1.12rem;color:#0f172a;border-bottom:1px solid #e2e8f0;padding-bottom:3px;margin:14px 0 6px 0;">' + fmtInline(t.replace(/^##\s+/, '')) + '</h2>');
+        } else if (/^#\s+(.+)/.test(t)) {
+          closeLists();
+          out.push('<h1 style="font-size:1.28rem;color:#1e3a8a;margin:0 0 8px 0;">' + fmtInline(t.replace(/^#\s+/, '')) + '</h1>');
+        } else if (/^[-*]\s+(.+)/.test(t)) {
+          if (inOl) { out.push('</ol>'); inOl = false; }
+          if (!inUl) { out.push('<ul style="margin:6px 0 8px 20px;padding:0;">'); inUl = true; }
+          out.push('<li style="margin:3px 0;">' + fmtInline(t.replace(/^[-*]\s+/, '')) + '</li>');
+        } else if (/^\d+\.\s+(.+)/.test(t)) {
+          if (inUl) { out.push('</ul>'); inUl = false; }
+          if (!inOl) { out.push('<ol style="margin:6px 0 8px 20px;padding:0;">'); inOl = true; }
+          out.push('<li style="margin:3px 0;">' + fmtInline(t.replace(/^\d+\.\s+/, '')) + '</li>');
+        } else {
+          closeLists();
+          out.push('<p style="margin:6px 0;">' + fmtInline(t) + '</p>');
+        }
+      }
+      closeLists();
+      return out.join('\n');
+    }
+
     const escapedText = activeText
-      ? activeText.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>')
+      ? praMarkdownToHtml(activeText)
       : '<em>Todavía no se ha aplicado ningún documento desde el Puente IA. Puedes generarlo en la Pestaña 2 o imprimir la ficha oficial directamente.</em>';
 
     box.innerHTML = `
@@ -3953,8 +4014,8 @@ window.LOGO_HISPANIDAD_DATA_URI = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQ
         <img src="${window.LOGO_HISPANIDAD_DATA_URI}" alt="Logo La Hispanidad">
         <div class="center-info">
           <strong>Coop. de Enseñanza La Hispanidad</strong>
-          Programa de Refuerzo del Aprendizaje (PRA) · Huelva<br>
-          <span>Docente responsable: ${resp} · Estado: ${estadoTxt}</span>
+          Programa de Refuerzo del Aprendizaje<br>
+          <span>Docente responsable: ${resp}</span>
         </div>
       </div>
       <div style="margin-bottom:14px;padding:10px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;font-size:0.86rem;">
