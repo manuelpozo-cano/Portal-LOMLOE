@@ -3835,13 +3835,32 @@ window.LOGO_HISPANIDAD_DATA_URI = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQ
     return txt.slice(0, 80).replace(/\s+/g, '_') || 'alumno';
   }
 
-  function buildPromptText() {
+ function buildPromptText() {
     const cab = (document.getElementById('praInfoCabecera')?.innerText || '').trim();
     const estado = document.getElementById('praEstado')?.value || 'elaborado';
     const resp = document.getElementById('praResponsable')?.value || '';
-    const extra = document.getElementById('praAiExtraInstrucciones')?.value || '';
-    const checked = Array.from(document.querySelectorAll('#modalPRA input[type="checkbox"]:checked'))
-      .map(el => el.closest('label')?.innerText?.trim() || el.value || '').filter(Boolean);
+    const extra = (document.getElementById('praAiExtraInstrucciones')?.value || '').trim();
+
+    // 1. Leer los datos reales de la Pestaña 1 (Tema y Plan de Trabajo)
+    const tema = (document.getElementById('praTemaSaberesInput')?.value || '').trim();
+    const plan = (document.getElementById('praPlanTrabajo')?.value || '').trim();
+
+    // 2. Leer los criterios/saberes junto con la ACTIVIDAD ELEGIDA en cada desplegable
+    const actividadesElegidas = Array.from(
+      document.querySelectorAll('#praSaberesChecklist select[data-saber-id], #praSaberesChecklist select[data-crit-id]')
+    ).map(sel => {
+      const id = sel.dataset.saberId || sel.dataset.critId;
+      const textoFila = (sel.closest('div')?.querySelector('span')?.innerText || id).trim();
+      return `- ${textoFila} → Actividad asignada: "${sel.value}"`;
+    });
+
+    // Fallback: si no hay filas con select en #praSaberesChecklist, recoge los checkboxes del Punto 1
+    const criteriosFallback = !actividadesElegidas.length
+      ? Array.from(document.querySelectorAll('#praListaCriterios input[type="checkbox"]:checked'))
+          .map(el => el.closest('label')?.innerText?.trim() || el.value || '')
+          .filter(Boolean)
+          .map(txt => `- ${txt}`)
+      : [];
 
     const docLabels = {
       pra: 'PRA completo oficial (objetivos, plan de trabajo, temporalización, instrumentos y criterios para familia y profesor)',
@@ -3850,13 +3869,19 @@ window.LOGO_HISPANIDAD_DATA_URI = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQ
       html: 'Actividad interactiva autoevaluable en un único archivo HTML limpio con corrección inmediata y puntuación'
     };
 
+    const bloqueCriterios = actividadesElegidas.length
+      ? actividadesElegidas.join('\n')
+      : criteriosFallback.join('\n');
+
     const prompt = [
       `Actúa como docente especialista de ESO en Andalucía (Coop. de Enseñanza La Hispanidad, Huelva).`,
       `Necesito elaborar el siguiente material: ${docLabels[currentAiDocType] || docLabels.pra}.`,
       cab ? `\nContexto del alumno/a:\n${cab}` : '',
       resp ? `Docente responsable: ${resp}` : '',
       `Estado del PRA: ${estado}`,
-      checked.length ? `\nCriterios / elementos seleccionados:\n- ${checked.slice(0, 20).join('\n- ')}` : '',
+      tema ? `\nTema / Saberes básicos concretos:\n${tema}` : '',
+      bloqueCriterios ? `\nCriterios / saberes seleccionados y tipo de actividad elegida:\n${bloqueCriterios}` : '',
+      plan ? `\nPlan de trabajo y plantilla elegida en la Pestaña 1:\n${plan}` : '',
       extra ? `\nInstrucciones adicionales del docente:\n${extra}` : '',
       `\nEstructura obligatoria para Séneca (adaptada a la materia, curso y criterios seleccionados, válida para cualquier asignatura del claustro):\n` +
       `1. Tipos de actividades y tareas (actividades graduadas de repaso y consolidación centradas en los criterios no superados, tareas prácticas o mini-proyectos con entregables verificables, aplicación a los contenidos del curso actual y corrección guiada).\n` +
@@ -3878,6 +3903,7 @@ window.LOGO_HISPANIDAD_DATA_URI = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQ
     pre.textContent = p;
     if (counter) counter.textContent = `${p.length} caracteres`;
   }
+  window.praUpdatePromptPreview = updatePromptPreview;
 
   window.praSwitchTab = function (tabId) {
     document.querySelectorAll('.pra-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
@@ -3889,10 +3915,7 @@ window.LOGO_HISPANIDAD_DATA_URI = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQ
   window.praSelectAiDocType = function (type) {
     currentAiDocType = type;
     document.querySelectorAll('.pra-ai-doc-btn').forEach(b => b.classList.toggle('active', b.dataset.doctype === type));
-    const respTa = document.getElementById('praAiRespuestaInput');
-    if (respTa) respTa.value = '';
-    const extraTa = document.getElementById('praAiExtraInstrucciones');
-    if (extraTa) extraTa.value = '';
+    // Se mantienen las instrucciones extra del docente al cambiar de tipo de documento
     updatePromptPreview();
   };
 
@@ -4114,7 +4137,7 @@ window.LOGO_HISPANIDAD_DATA_URI = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQ
         </div>
 
         <label style="display:block;font-weight:700;font-size:0.86rem;color:#334155;margin-bottom:4px;">Instrucciones extra del docente (opcional):</label>
-        <textarea id="praAiExtraInstrucciones" rows="2" style="width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;margin-bottom:12px;font-family:inherit;" placeholder="Ej.: Adapta el lenguaje a nivel básico, incluye 5 ejercicios tipo test y 2 de desarrollo..." oninput="praSwitchTab('praTabIA')"></textarea>
+        <textarea id="praAiExtraInstrucciones" rows="2" style="width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;margin-bottom:12px;font-family:inherit;" placeholder="Ej.: Adapta el lenguaje a nivel básico, incluye 5 ejercicios tipo test y 2 de desarrollo..." oninput="praUpdatePromptPreview()"></textarea>
 
         <details style="margin-bottom:12px;background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:8px 12px;">
           <summary style="cursor:pointer;font-weight:700;font-size:0.86rem;color:#1e3a8a;">Ver prompt exacto que se va a copiar (<span id="praAiCharCount">0 caracteres</span>)</summary>
