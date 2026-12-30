@@ -2813,11 +2813,55 @@
     actualizarPlanTrabajoAutoPRA();
   }
 
+  function sugerirActividadPorSaber(asignatura, textoSaber, opciones) {
+    const txt = (textoSaber || "").toLowerCase();
+    const asig = (asignatura || "").toLowerCase();
+
+    // Tecnología / Digitalización / Robótica
+    if (asig.includes("tec") || asig.includes("dig") || asig.includes("rob")) {
+      if (/(simula|tinkercad|crocodile|cad|3d|circuito|diagrama|esquema|digital|software|programac|app)/.test(txt)) {
+        return opciones.find(o => /simulaci/i.test(o)) || opciones[0];
+      }
+      if (/(taller|maqueta|constru|fabric|montaje|herramienta|prototipo|mecanism|estructur)/.test(txt)) {
+        return opciones.find(o => /taller|maqueta/i.test(o)) || opciones[0];
+      }
+      if (/(cálculo|ley de ohm|escala|vista|magnitud|unidad)/.test(txt)) {
+        return opciones.find(o => /ficha|esquema|cálculo/i.test(o)) || opciones[0];
+      }
+      if (/(analiz|objeto|sistema|impacto|sostenib|ods|emergente)/.test(txt)) {
+        return opciones.find(o => /análisis/i.test(o)) || opciones[0];
+      }
+    }
+
+    // Ciencias / Física y Química / Biología
+    if (asig.includes("fís") || asig.includes("quí") || asig.includes("bio") || asig.includes("geo")) {
+      if (/(laboratorio|experimento|microscop|práctica|diseñ|ensayo)/.test(txt)) {
+        return opciones.find(o => /práctica|taller|laboratorio/i.test(o)) || opciones[0];
+      }
+      if (/(cálculo|problema|ecuaci|ley|fórmula|estequio|mol|fuerza)/.test(txt)) {
+        return opciones.find(o => /cálculo|ficha|problema/i.test(o)) || opciones[0];
+      }
+    }
+
+    // Lengua / Inglés / Historia / Otras
+    if (/(redac|escrib|texto|comentario|ensayo|lectura|comprens|resum)/.test(txt)) {
+      return opciones.find(o => /ficha|esquema|cuestionario/i.test(o)) || opciones[0];
+    }
+    if (/(proyecto|exposici|presenta|investig)/.test(txt)) {
+      return opciones.find(o => /proyecto/i.test(o)) || opciones[0];
+    }
+
+    return opciones[0];
+  }
+
   function actualizarPlanTrabajoAutoPRA() {
     const checks = [...document.querySelectorAll(".pra-saber-check:checked")];
     const area = document.getElementById("praPlanTrabajo");
     if (!area) return;
-    if (checks.length === 0) return;
+    if (checks.length === 0) {
+      area.value = "";
+      return;
+    }
     const lineas = checks.map(chk => {
       const idx = chk.dataset.idx;
       const sel = document.querySelector(`.pra-saber-act[data-idx="${idx}"]`);
@@ -2899,6 +2943,7 @@
     const todosMarcados = chks.every(c => c.checked);
     chks.forEach(c => c.checked = !todosMarcados);
     actualizarResumenCriteriosPRA();
+    sincronizarSaberesDesdeCriteriosPRA();
   }
 
   function recopilarDatosFormularioPRA() {
@@ -3589,7 +3634,7 @@
   }
 
 
-  // === PARCHE PUNTO 2 (1->2) + PUENTE IA ===
+ // === PARCHE PUNTO 2 (1->2) + PUENTE IA ===
   const ACTIVIDADES_POR_MATERIA_PRA = {
     TYD: [
       "Práctica de taller / maqueta guiada",
@@ -3627,6 +3672,47 @@
       "Speaking / diálogo guiado",
       "Quiz interactivo autoevaluable"
     ],
+    GH: [
+      "Eje cronológico / línea del tiempo guiada",
+      "Análisis de mapas históricos o geográficos",
+      "Comentario de fuente histórica / texto / imagen",
+      "Esquema o mapa conceptual de causas y consecuencias",
+      "Trabajo de investigación breve con guion",
+      "Prueba escrita de mínimos adaptada"
+    ],
+    BG: [
+      "Práctica de laboratorio o experiencia guiada",
+      "Esquema o diagrama etiquetado (célula, sistemas, ecosistemas)",
+      "Análisis de datos, gráficas o tablas científicas",
+      "Cuestionario de conceptos clave y vocabulario científico",
+      "Mini-informe de investigación o observación",
+      "Prueba escrita de mínimos adaptada"
+    ],
+    FYQ: [
+      "Resolución de problemas numéricos guiados con fórmula y unidades",
+      "Práctica de laboratorio / simulación virtual (PhET)",
+      "Tabla periódica, formulación y ajustes guiados",
+      "Análisis de gráficas de movimiento o energía",
+      "Prueba escrita de mínimos adaptada"
+    ],
+    EF: [
+      "Circuito práctico o ejecución técnica guiada",
+      "Ficha de autoevaluación de condición física",
+      "Trabajo teórico breve de salud / reglamento",
+      "Observación directa en sesión práctica"
+    ],
+    MUS: [
+      "Audición guiada / análisis de obra",
+      "Práctica instrumental o vocal básica",
+      "Ejercicios de lenguaje musical / ritmo",
+      "Trabajo de investigación sobre estilos o compositores"
+    ],
+    EPVA: [
+      "Lámina de dibujo técnico / trazados geométricos",
+      "Ejercicio práctico de color, composición o volumen",
+      "Análisis de obra artística / visual",
+      "Portfolio de láminas entregadas"
+    ],
     GENERAL: [
       "Ficha de refuerzo graduada",
       "Esquema / mapa conceptual guiado",
@@ -3635,17 +3721,21 @@
       "Prueba escrita / oral de verificación"
     ]
   };
-
   function obtenerOpcionesActividadPRA() {
     const txt = ((document.getElementById('praAsignatura')?.value) || (document.getElementById('praDeptoLabel')?.innerText) || '').toUpperCase();
     if (txt.includes('TYD') || txt.includes('TECNO')) return ACTIVIDADES_POR_MATERIA_PRA.TYD;
-    if (txt.includes('DIG') || txt.includes('CYR') || txt.includes('COMPUT')) return ACTIVIDADES_POR_MATERIA_PRA.DIG;
+    if (txt.includes('DIG') || txt.includes('CYR') || txt.includes('COMPUT') || txt.includes('TIC')) return ACTIVIDADES_POR_MATERIA_PRA.DIG;
     if (txt.includes('MAT')) return ACTIVIDADES_POR_MATERIA_PRA.MAT;
     if (txt.includes('LCL') || txt.includes('LENG')) return ACTIVIDADES_POR_MATERIA_PRA.LCL;
-    if (txt.includes('ING') || txt.includes('FRA')) return ACTIVIDADES_POR_MATERIA_PRA.ING;
+    if (txt.includes('ING') || txt.includes('FRA') || txt.includes('EXTRANJ')) return ACTIVIDADES_POR_MATERIA_PRA.ING;
+    if (txt.includes('GEH') || txt.includes('GH') || txt.includes('GEOG') || txt.includes('HIST') || txt.includes('SOC')) return ACTIVIDADES_POR_MATERIA_PRA.GH;
+    if (txt.includes('BYG') || txt.includes('BG') || txt.includes('BIOL') || txt.includes('GEOL') || txt.includes('CCNN')) return ACTIVIDADES_POR_MATERIA_PRA.BG;
+    if (txt.includes('FYQ') || txt.includes('FÍS') || txt.includes('FIS') || txt.includes('QUÍM') || txt.includes('QUIM')) return ACTIVIDADES_POR_MATERIA_PRA.FYQ;
+    if (txt.includes('EF') || txt.includes('EDUCACIÓN FÍSICA') || txt.includes('EDUCACION FISICA')) return ACTIVIDADES_POR_MATERIA_PRA.EF;
+    if (txt.includes('MUS') || txt.includes('MÚS')) return ACTIVIDADES_POR_MATERIA_PRA.MUS;
+    if (txt.includes('EPV') || txt.includes('PLÁST') || txt.includes('PLAST') || txt.includes('VISUAL') || txt.includes('DIBU')) return ACTIVIDADES_POR_MATERIA_PRA.EPVA;
     return ACTIVIDADES_POR_MATERIA_PRA.GENERAL;
   }
-
   function sincronizarSaberesDesdeCriteriosPRA() {
     const cont = document.getElementById('praSaberesChecklist');
     if (!cont) return;
@@ -3673,19 +3763,26 @@
       ? obtenerSaberesDeCriterios(criteriosIds)
       : [];
 
+    const regActual = (typeof registros !== 'undefined' && typeof registroPRAEnEdicionId !== 'undefined')
+      ? registros.find(r => r.id === registroPRAEnEdicionId)
+      : null;
+    const asignaturaActual = regActual ? (regActual.materia || regActual.asignatura || '') : '';
+
     if (saberes.length > 0) {
       cont.innerHTML = saberes.map(s => {
+        const valorDefecto = previos[s.codigo] || sugerirActividadPorSaber(asignaturaActual, s.texto, opciones);
         const optsHtml = opciones.map(op =>
-          `<option value="${op}" ${previos[s.codigo] === op ? 'selected' : ''}>${op}</option>`
+          `<option value="${op}" ${valorDefecto === op ? 'selected' : ''}>${op}</option>`
         ).join('');
         return `
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:4px 6px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; flex-wrap:wrap;">
             <span style="font-size:0.77rem; color:#0f172a; flex:1; min-width:200px;"><b>${s.codigo}</b> — ${s.texto}</span>
-            <select data-saber-id="${s.codigo}" style="padding:4px 6px; font-size:0.75rem; border:1px solid #cbd5e1; border-radius:5px; max-width:260px;">
+            <select data-saber-id="${s.codigo}" data-saber-label="${(s.texto || '').replace(/"/g, '&quot;')}" onchange="volcarSaberesDesdeSincronizacionPRA()" style="padding:4px 6px; font-size:0.75rem; border:1px solid #cbd5e1; border-radius:5px; max-width:260px;">
               ${optsHtml}
             </select>
           </div>`;
       }).join('');
+      volcarSaberesDesdeSincronizacionPRA();
       return;
     }
 
@@ -3693,17 +3790,20 @@
     cont.innerHTML = seleccionados.map(chk => {
       const id = chk.value || chk.dataset.id || 'CRIT';
       const labelTxt = (chk.closest('label')?.innerText || id).trim();
+      const textoLimpio = labelTxt.replace(id, '').trim();
+      const valorDefecto = previos[id] || sugerirActividadPorSaber(asignaturaActual, textoLimpio, opciones);
       const optsHtml = opciones.map(op =>
-        `<option value="${op}" ${previos[id] === op ? 'selected' : ''}>${op}</option>`
+        `<option value="${op}" ${valorDefecto === op ? 'selected' : ''}>${op}</option>`
       ).join('');
       return `
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:4px 6px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; flex-wrap:wrap;">
-          <span style="font-size:0.77rem; color:#0f172a; flex:1; min-width:200px;"><b>${id}</b> — ${labelTxt.replace(id, '').trim()}</span>
-          <select data-crit-id="${id}" style="padding:4px 6px; font-size:0.75rem; border:1px solid #cbd5e1; border-radius:5px; max-width:260px;">
+          <span style="font-size:0.77rem; color:#0f172a; flex:1; min-width:200px;"><b>${id}</b> — ${textoLimpio}</span>
+          <select data-crit-id="${id}" data-saber-label="${textoLimpio.replace(/"/g, '&quot;')}" onchange="volcarSaberesDesdeSincronizacionPRA()" style="padding:4px 6px; font-size:0.75rem; border:1px solid #cbd5e1; border-radius:5px; max-width:260px;">
             ${optsHtml}
           </select>
         </div>`;
     }).join('');
+    volcarSaberesDesdeSincronizacionPRA();
   }
 
   document.addEventListener('change', (e) => {
@@ -3711,7 +3811,24 @@
       sincronizarSaberesDesdeCriteriosPRA();
     }
   });
+function volcarSaberesDesdeSincronizacionPRA() {
+    const area = document.getElementById('praPlanTrabajo');
+    const cont = document.getElementById('praSaberesChecklist');
+    if (!area || !cont) return;
 
+    const selects = [...cont.querySelectorAll('select[data-saber-id], select[data-crit-id]')];
+    if (selects.length === 0) {
+      area.value = '';
+      return;
+    }
+
+    const lineas = selects.map(sel => {
+      const id = sel.dataset.saberId || sel.dataset.critId || '';
+      const label = sel.dataset.saberLabel || 'Saber / criterio prioritario';
+      return `• ${id} (${label}) → ${sel.value}`;
+    });
+    area.value = lineas.join('\n') + '\n\nTemporalización: Entrega progresiva por bloques y prueba de mínimos al cierre del trimestre.';
+  }
   function copiarPromptPuenteIAPRA() {
     const tipo = document.getElementById('praTipoSalida')?.value || 'pra';
     const tema = (document.getElementById('praTemaSaberesInput')?.value || '').trim();
@@ -3835,13 +3952,32 @@ window.LOGO_HISPANIDAD_DATA_URI = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQ
     return txt.slice(0, 80).replace(/\s+/g, '_') || 'alumno';
   }
 
-  function buildPromptText() {
+ function buildPromptText() {
     const cab = (document.getElementById('praInfoCabecera')?.innerText || '').trim();
     const estado = document.getElementById('praEstado')?.value || 'elaborado';
     const resp = document.getElementById('praResponsable')?.value || '';
-    const extra = document.getElementById('praAiExtraInstrucciones')?.value || '';
-    const checked = Array.from(document.querySelectorAll('#modalPRA input[type="checkbox"]:checked'))
-      .map(el => el.closest('label')?.innerText?.trim() || el.value || '').filter(Boolean);
+    const extra = (document.getElementById('praAiExtraInstrucciones')?.value || '').trim();
+
+    // 1. Leer los datos reales de la Pestaña 1 (Tema y Plan de Trabajo)
+    const tema = (document.getElementById('praTemaSaberesInput')?.value || '').trim();
+    const plan = (document.getElementById('praPlanTrabajo')?.value || '').trim();
+
+    // 2. Leer los criterios/saberes junto con la ACTIVIDAD ELEGIDA en cada desplegable
+    const actividadesElegidas = Array.from(
+      document.querySelectorAll('#praSaberesChecklist select[data-saber-id], #praSaberesChecklist select[data-crit-id]')
+    ).map(sel => {
+      const id = sel.dataset.saberId || sel.dataset.critId;
+      const textoFila = (sel.closest('div')?.querySelector('span')?.innerText || id).trim();
+      return `- ${textoFila} → Actividad asignada: "${sel.value}"`;
+    });
+
+    // Fallback: si no hay filas con select en #praSaberesChecklist, recoge los checkboxes del Punto 1
+    const criteriosFallback = !actividadesElegidas.length
+      ? Array.from(document.querySelectorAll('#praListaCriterios input[type="checkbox"]:checked'))
+          .map(el => el.closest('label')?.innerText?.trim() || el.value || '')
+          .filter(Boolean)
+          .map(txt => `- ${txt}`)
+      : [];
 
     const docLabels = {
       pra: 'PRA completo oficial (objetivos, plan de trabajo, temporalización, instrumentos y criterios para familia y profesor)',
@@ -3850,13 +3986,19 @@ window.LOGO_HISPANIDAD_DATA_URI = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQ
       html: 'Actividad interactiva autoevaluable en un único archivo HTML limpio con corrección inmediata y puntuación'
     };
 
+    const bloqueCriterios = actividadesElegidas.length
+      ? actividadesElegidas.join('\n')
+      : criteriosFallback.join('\n');
+
     const prompt = [
       `Actúa como docente especialista de ESO en Andalucía (Coop. de Enseñanza La Hispanidad, Huelva).`,
       `Necesito elaborar el siguiente material: ${docLabels[currentAiDocType] || docLabels.pra}.`,
       cab ? `\nContexto del alumno/a:\n${cab}` : '',
       resp ? `Docente responsable: ${resp}` : '',
       `Estado del PRA: ${estado}`,
-      checked.length ? `\nCriterios / elementos seleccionados:\n- ${checked.slice(0, 20).join('\n- ')}` : '',
+      tema ? `\nTema / Saberes básicos concretos:\n${tema}` : '',
+      bloqueCriterios ? `\nCriterios / saberes seleccionados y tipo de actividad elegida:\n${bloqueCriterios}` : '',
+      plan ? `\nPlan de trabajo y plantilla elegida en la Pestaña 1:\n${plan}` : '',
       extra ? `\nInstrucciones adicionales del docente:\n${extra}` : '',
       `\nEstructura obligatoria para Séneca (adaptada a la materia, curso y criterios seleccionados, válida para cualquier asignatura del claustro):\n` +
       `1. Tipos de actividades y tareas (actividades graduadas de repaso y consolidación centradas en los criterios no superados, tareas prácticas o mini-proyectos con entregables verificables, aplicación a los contenidos del curso actual y corrección guiada).\n` +
@@ -3864,12 +4006,28 @@ window.LOGO_HISPANIDAD_DATA_URI = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQ
       `3. Recursos didácticos (cuadernillo o fichas graduadas de refuerzo, guiones de tareas/proyectos con rúbricas o listas de cotejo, recursos digitales o simuladores propios de la materia, equipamiento del aula y apoyos visuales o glosarios).\n` +
       `4. Agrupamientos, distribución espacios y tiempos (trabajo individual y cooperativo en parejas o pequeños grupos; uso del aula ordinaria y espacios específicos de la asignatura; seguimiento continuo durante todo el curso con revisiones trimestrales).\n` +
       `5. Instrumentos de evaluación (seguimiento continuo en la materia de continuidad si procede, cuadernillo y actividades entregadas, trabajos o pruebas adaptadas evaluadas con rúbricas/listas de cotejo, observación directa y portfolio/registro de evidencias).\n` +
-      `\nRedacta con claridad, tono profesional y estructura lista para imprimir o aplicar en el aula.`
+      `\nFecha de elaboración: ${new Date().toLocaleDateString('es-ES')}`,
+      `\nREGLAS DE FORMATO OBLIGATORIAS (MUY IMPORTANTE):\n` +
+      `- NO uses sintaxis LaTeX (prohibido usar signos de dólar $...$ o $$...$$ para fórmulas; escribe las expresiones en texto normal, por ejemplo: x², √x, a/b, °C, →).\n` +
+      `- NO uses tablas en formato Markdown con barras y guiones (prohibido | col | col | y | --- | --- |). Usa listas con guiones (-) o viñetas (•) con subtítulos en negrita.\n` +
+      `- Redacta en texto limpio, con claridad, tono profesional y estructura lista para imprimir o pegar directamente en Séneca.`
     ].filter(Boolean).join('\n');
 
     return prompt;
   }
-
+function limpiarTextoRespuestaIA(texto) {
+    if (!texto) return '';
+    return String(texto)
+      .replace(/\$\$([\s\S]*?)\$\$/g, '$1')
+      .replace(/\$([^$\n]+)\$/g, '$1')
+      .replace(/^\s*\|[\s:-]+\|[\s|:-]*$/gm, '')
+      .replace(/^\s*\|\s*/gm, '• ')
+      .replace(/\s*\|\s*$/gm, '')
+      .replace(/\s*\|\s*/g, ' — ')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
+  }
+  
   function updatePromptPreview() {
     const pre = document.getElementById('praAiPromptPreview');
     const counter = document.getElementById('praAiCharCount');
@@ -3878,6 +4036,7 @@ window.LOGO_HISPANIDAD_DATA_URI = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQ
     pre.textContent = p;
     if (counter) counter.textContent = `${p.length} caracteres`;
   }
+  window.praUpdatePromptPreview = updatePromptPreview;
 
   window.praSwitchTab = function (tabId) {
     document.querySelectorAll('.pra-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
@@ -3889,10 +4048,7 @@ window.LOGO_HISPANIDAD_DATA_URI = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQ
   window.praSelectAiDocType = function (type) {
     currentAiDocType = type;
     document.querySelectorAll('.pra-ai-doc-btn').forEach(b => b.classList.toggle('active', b.dataset.doctype === type));
-    const respTa = document.getElementById('praAiRespuestaInput');
-    if (respTa) respTa.value = '';
-    const extraTa = document.getElementById('praAiExtraInstrucciones');
-    if (extraTa) extraTa.value = '';
+    // Se mantienen las instrucciones extra del docente al cambiar de tipo de documento
     updatePromptPreview();
   };
 
@@ -4006,7 +4162,7 @@ window.LOGO_HISPANIDAD_DATA_URI = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQ
     }
 
     const escapedText = activeText
-      ? praMarkdownToHtml(activeText)
+      ? praMarkdownToHtml(limpiarTextoRespuestaIA(activeText))
       : '<em>Todavía no se ha aplicado ningún documento desde el Puente IA. Puedes generarlo en la Pestaña 2 o imprimir la ficha oficial directamente.</em>';
 
     box.innerHTML = `
@@ -4114,7 +4270,7 @@ window.LOGO_HISPANIDAD_DATA_URI = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQ
         </div>
 
         <label style="display:block;font-weight:700;font-size:0.86rem;color:#334155;margin-bottom:4px;">Instrucciones extra del docente (opcional):</label>
-        <textarea id="praAiExtraInstrucciones" rows="2" style="width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;margin-bottom:12px;font-family:inherit;" placeholder="Ej.: Adapta el lenguaje a nivel básico, incluye 5 ejercicios tipo test y 2 de desarrollo..." oninput="praSwitchTab('praTabIA')"></textarea>
+        <textarea id="praAiExtraInstrucciones" rows="2" style="width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;margin-bottom:12px;font-family:inherit;" placeholder="Ej.: Adapta el lenguaje a nivel básico, incluye 5 ejercicios tipo test y 2 de desarrollo..." oninput="praUpdatePromptPreview()"></textarea>
 
         <details style="margin-bottom:12px;background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:8px 12px;">
           <summary style="cursor:pointer;font-weight:700;font-size:0.86rem;color:#1e3a8a;">Ver prompt exacto que se va a copiar (<span id="praAiCharCount">0 caracteres</span>)</summary>
