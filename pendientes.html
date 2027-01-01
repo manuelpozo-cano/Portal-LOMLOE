@@ -2958,6 +2958,23 @@
     const instrumentos = Array.from(document.querySelectorAll("#praInstrumentosGrid input[type='checkbox']:checked"))
       .map(c => c.value);
 
+    // Conservar los materiales IA previos y actualizar el que esté en pantalla
+    const regPrevio = (typeof registros !== "undefined" && typeof registroPRAEnEdicionId !== "undefined")
+      ? registros.find(r => r.id === registroPRAEnEdicionId)
+      : null;
+    const materialesIAPrevios = (regPrevio && regPrevio.pra && regPrevio.pra.materialesIA)
+      ? { ...regPrevio.pra.materialesIA }
+      : {};
+
+    const aiInput = document.getElementById("praAiRespuestaInput");
+    if (aiInput && aiInput.value.trim()) {
+      const claveActual = (window.praTipoMaterialActual || "cuadernillo");
+      materialesIAPrevios[claveActual] = aiInput.value.trim();
+      materialesIAPrevios.ultimoTexto = aiInput.value.trim();
+      materialesIAPrevios.ultimoTipo = claveActual;
+      materialesIAPrevios.actualizadoEn = new Date().toISOString();
+    }
+
     return {
       estado: document.getElementById("praEstado").value,
       responsable: document.getElementById("praResponsable").value.trim(),
@@ -2970,6 +2987,7 @@
       recursos: document.getElementById("praRecursos").value.trim(),
       coordinacion: document.getElementById("praCoordinacion").value.trim(),
       instrumentos,
+      materialesIA: materialesIAPrevios,
       seguimiento: {
         t1: {
           estado: document.getElementById("praT1Estado").value,
@@ -2988,7 +3006,6 @@
       actualizadoPor: perfilActivo ? perfilActivo.email : "docente"
     };
   }
-
   async function guardarPRA() {
     if (!registroPRAEnEdicionId) return;
     const id = registroPRAEnEdicionId;
@@ -3015,7 +3032,102 @@
       renderizarLista();
     }
   }
+  
+function cambiarTipoMaterialGuardadoPRA() {
+    const sel = document.getElementById("praTipoMaterialGuardar");
+    const aiInput = document.getElementById("praAiRespuestaInput");
+    const badge = document.getElementById("praBadgeEstadoMaterial");
+    if (!sel || !aiInput) return;
 
+    const tipo = sel.value;
+    window.praTipoMaterialActual = tipo;
+
+    const reg = (typeof registros !== "undefined" && typeof registroPRAEnEdicionId !== "undefined")
+      ? registros.find(r => r.id === registroPRAEnEdicionId)
+      : null;
+    const mat = (reg && reg.pra && reg.pra.materialesIA) ? reg.pra.materialesIA : {};
+
+    if (mat[tipo]) {
+      aiInput.value = mat[tipo];
+      if (badge) badge.innerHTML = `<span style="color:#15803d; font-weight:700;">✅ Guardado en este alumno</span>`;
+    } else {
+      aiInput.value = "";
+      if (badge) badge.innerHTML = `<span style="color:#b45309;">Sin guardar aún</span>`;
+    }
+    if (typeof window.praRenderPreviewA4 === "function") window.praRenderPreviewA4();
+  }
+
+  async function guardarMaterialActualPRA() {
+    if (!registroPRAEnEdicionId) return;
+    const sel = document.getElementById("praTipoMaterialGuardar");
+    const aiInput = document.getElementById("praAiRespuestaInput");
+    const badge = document.getElementById("praBadgeEstadoMaterial");
+    if (!sel || !aiInput) return;
+
+    const tipo = sel.value;
+    const texto = aiInput.value.trim();
+    if (!texto) {
+      if (typeof mostrarToast === "function") mostrarToast("⚠️ Pega o escribe primero el contenido del material.");
+      return;
+    }
+
+    const id = registroPRAEnEdicionId;
+    const autor = perfilActivo ? perfilActivo.email : "docente";
+    const ahoraIso = new Date().toISOString();
+
+    const ok = await aplicarMutacionAtomicaNube((listaActualNube) => {
+      const copia = JSON.parse(JSON.stringify(listaActualNube));
+      const idx = copia.findIndex(r => r.id === id);
+      if (idx === -1) return { ok: false, errorMsg: "ℹ️ Este registro ya no existe en la base de datos." };
+
+      if (!copia[idx].pra) copia[idx].pra = {};
+      if (!copia[idx].pra.materialesIA) copia[idx].pra.materialesIA = {};
+
+      copia[idx].pra.materialesIA[tipo] = texto;
+      copia[idx].pra.materialesIA.ultimoTexto = texto;
+      copia[idx].pra.materialesIA.ultimoTipo = tipo;
+      copia[idx].pra.materialesIA.actualizadoEn = ahoraIso;
+      copia[idx].modificadoPor = autor;
+      copia[idx].modificadoEn = ahoraIso;
+      return { ok: true, registros: copia };
+    }, `💾 ${tipo.charAt(0).toUpperCase() + tipo.slice(1)} guardado en el expediente`, id);
+
+    if (ok) {
+      // Actualizar también en memoria local para que no se pierda al cambiar de desplegable
+      const regLocal = registros.find(r => r.id === id);
+      if (regLocal) {
+        if (!regLocal.pra) regLocal.pra = {};
+        if (!regLocal.pra.materialesIA) regLocal.pra.materialesIA = {};
+        regLocal.pra.materialesIA[tipo] = texto;
+        regLocal.pra.materialesIA.ultimoTexto = texto;
+        regLocal.pra.materialesIA.ultimoTipo = tipo;
+      }
+      if (badge) badge.innerHTML = `<span style="color:#15803d; font-weight:700;">✅ Guardado en este alumno</span>`;
+      if (typeof window.praRenderPreviewA4 === "function") window.praRenderPreviewA4();
+    }
+  }
+  function limpiarRespuestaIAPRA() {
+    const aiInput = document.getElementById("praAiRespuestaInput");
+    if (!aiInput) return;
+    aiInput.value = "";
+    aiInput.focus();
+  }
+
+  async function pegarRespuestaIAPRA() {
+    const aiInput = document.getElementById("praAiRespuestaInput");
+    if (!aiInput) return;
+    try {
+      const texto = await navigator.clipboard.readText();
+      if (texto) {
+        aiInput.value = texto;
+        if (typeof mostrarToast === "function") mostrarToast("📋 Respuesta pegada");
+      }
+    } catch (e) {
+      aiInput.value = "";
+      aiInput.focus();
+      if (typeof mostrarToast === "function") mostrarToast("Pulsa Ctrl+V para pegar el nuevo texto");
+    }
+  }
   function copiarTextoPRASeneca() {
     const reg = registros.find(r => r.id === registroPRAEnEdicionId);
     if (!reg) return;
@@ -4281,9 +4393,26 @@ function limpiarTextoRespuestaIA(texto) {
           <button type="button" id="praAiCopyBtn" class="pra-copy-btn" onclick="praCopyAiPrompt()">📋 Copiar Prompt IA</button>
         </div>
 
-        <label style="display:block;font-weight:700;font-size:0.86rem;color:#334155;margin-bottom:4px;">Pega aquí la respuesta generada por Gemini / ChatGPT:</label>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px; flex-wrap:wrap;">
+          <label style="font-weight:700;font-size:0.86rem;color:#334155;margin:0;">Pega aquí la respuesta generada por Gemini / ChatGPT:</label>
+          <div style="display:flex; gap:6px;">
+            <button type="button" onclick="limpiarRespuestaIAPRA()" style="background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;border-radius:6px;padding:3px 9px;font-size:0.78rem;font-weight:700;cursor:pointer;" title="Vaciar el cuadro para pegar otro material">🧹 Limpiar</button>
+            <button type="button" onclick="pegarRespuestaIAPRA()" style="background:#e0f2fe;color:#0369a1;border:1px solid #7dd3fc;border-radius:6px;padding:3px 9px;font-size:0.78rem;font-weight:700;cursor:pointer;" title="Sustituir el contenido con lo que tienes copiado">📋 Reemplazar con portapapeles</button>
+          </div>
+        </div>
         <textarea id="praAiRespuestaInput" rows="7" style="width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:10px;margin-bottom:12px;font-family:inherit;" placeholder="Pega aquí el contenido generado por la IA..."></textarea>
-
+<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
+          <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+            <span style="font-size:0.78rem; color:#475569; font-weight:700;">Guardar como:</span>
+            <select id="praTipoMaterialGuardar" onchange="cambiarTipoMaterialGuardadoPRA()" style="padding:5px 8px; border:1px solid #cbd5e1; border-radius:6px; font-size:0.82rem;">
+              <option value="cuadernillo">Cuadernillo</option>
+              <option value="prueba">Prueba escrita</option>
+              <option value="interactivas">Actividades interactivas</option>
+            </select>
+            <span id="praBadgeEstadoMaterial" style="font-size:0.78rem; color:#64748b;"></span>
+          </div>
+          <button type="button" class="btn-save purple" style="padding:6px 12px; font-size:0.82rem;" onclick="guardarMaterialActualPRA()">💾 Guardar este material</button>
+        </div>
         <button type="button" style="background:#1e3a8a;color:#fff;border:none;border-radius:10px;padding:11px 18px;font-weight:800;cursor:pointer;" onclick="praAplicarRespuestaIA()">Aplicar al documento e ir a Vista Previa →</button>
       </div>
     `;
